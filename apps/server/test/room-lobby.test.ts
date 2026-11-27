@@ -1,4 +1,5 @@
 import { DEFAULT_ROOM_RULES, HAND_SIZE } from "@onnu/rules"
+import { runInDurableObject } from "cloudflare:test"
 import { describe, expect, it } from "vitest"
 import { CLOSE_ROOM_NOT_FOUND, CLOSE_UNAUTHENTICATED } from "../src/constants"
 import {
@@ -8,6 +9,7 @@ import {
   joinRoom,
   moveFrom,
   openSocket,
+  roomStub,
   seedRoom,
   type JoinedSocket,
 } from "./socket"
@@ -48,6 +50,20 @@ describe("D35 hello", () => {
   it("refuses a room that was never created", async () => {
     const socket = await openSocket(UNCREATED_ROOM)
     expect(await socket.closed).toBe(CLOSE_ROOM_NOT_FOUND)
+  })
+
+  it("a guessed room link stores nothing", async () => {
+    const guessed = "BBBBBBBBBBBBBBBBBBBBBB"
+    const socket = await openSocket(guessed)
+    expect(await socket.closed).toBe(CLOSE_ROOM_NOT_FOUND)
+    const tables = await runInDurableObject(roomStub(guessed), (_room, state) =>
+      state.storage.sql
+        .exec(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE '\\_%' ESCAPE '\\'"
+        )
+        .toArray()
+    )
+    expect(tables).toEqual([])
   })
 
   it("keeps a socket open after a malformed frame", async () => {

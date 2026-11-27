@@ -23,12 +23,14 @@ export class Room extends DurableObject<Env> {
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env)
-    migrateRoom(ctx.storage.sql)
     this.store = new RoomStore(ctx.storage)
+    // Only a created room has tables, so a guessed link stores nothing (D36).
+    if (this.store.isCreated()) migrateRoom(ctx.storage.sql)
   }
 
   // Called once by POST /api/rooms. A second call changes nothing.
   create(roomId: string, hostId: PlayerId): { ok: boolean } {
+    migrateRoom(this.ctx.storage.sql)
     return { ok: this.store.createRoom(roomId, hostId) }
   }
 

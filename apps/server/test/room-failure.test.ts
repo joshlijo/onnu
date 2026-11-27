@@ -1,6 +1,6 @@
 import { runInDurableObject } from "cloudflare:test"
 import { describe, expect, it } from "vitest"
-import { stateWith } from "../../../packages/rules/test/state-with"
+import { stateWith } from "@onnu/rules/testing"
 import { RoomStore } from "../src/room-store"
 import {
   breakDirectory,

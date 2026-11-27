@@ -9,11 +9,11 @@ Plan 2 is built on the branch, not merged or pushed. Nothing is deployed.
 | Area | State |
 |---|---|
 | Rules engine | 435 tests. New: D40 dead game (`emptyDraws`, `endReason`), D39 `toSpectatorView`, `parseRoomRules`, `parseGameState` (every stored row is parsed, never cast), `isRecord`/`hasExactKeys`, `SetupErrorCode`, and `@onnu/rules/testing` (`seededRng`) |
-| Server | `apps/server`, 95 tests. Directory DO (players, SHA-256 of tokens, D36 claims), Room DO (lobby, hello, live play, results, rematch, spectators), HTTP `POST /api/players`, `GET /api/me`, `POST /api/rooms`, `GET /api/rooms/<id>/ws` |
+| Server | `apps/server`, 96 tests. Directory DO (players, SHA-256 of tokens, D36 claims), Room DO (lobby, hello, live play, results, rematch, spectators), HTTP `POST /api/players`, `GET /api/me`, `POST /api/rooms`, `GET /api/rooms/<id>/ws` |
 | Spike | Removed; `apps/server` replaces it. Its evidence stays in D21, A4 and A5 |
 | Spec | A7: the schema version lives in a `schema_meta` row, because Durable Object SQLite refuses `PRAGMA user_version` |
 | Spec | A8: `try_again` when the Directory fails mid-hello or mid-deal (no Room reset); the host's lobby seat is kept free until they join |
-| Deferred minors | Deal claims the set before its last checks; a guessed room id leaves empty tables; HTTP bodies read in full before the 1 KB check; server tests import `stateWith` by relative path |
+| Review minors | All four fixed on the PR: a deal claims the set last; a guessed room id stores nothing; HTTP bodies are read with a 1 KB cap; `stateWith` is exported as `@onnu/rules/testing`. The claim reorder and the body cap have no failing-first test (the path is unreachable today, and the test runtime buffers bodies); the guessed-id fix failed first |
 
 Calls Joshua made during execution: refspec-delete deny pattern is `Bash(git push * :**)` (the plan's `:?*` did not bite); `Room.create(roomId, hostId)` carries its own id; a repeated `hello` on a live socket re-syncs it.
 
