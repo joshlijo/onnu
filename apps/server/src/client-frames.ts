@@ -39,6 +39,11 @@ function parseFrameValue(input: Record<string, unknown>): ClientFrame | null {
       const rules = hasExactKeys(input, ["type", "rules"]) ? parseRoomRules(input.rules) : null
       return rules === null ? null : { type: "set-rules", rules }
     }
+    case "presence": {
+      const { visible } = input
+      const valid = hasExactKeys(input, ["type", "visible"]) && typeof visible === "boolean"
+      return valid ? { type: "presence", visible } : null
+    }
     case "start":
     case "rematch":
       return hasExactKeys(input, ["type"]) ? { type: input.type } : null

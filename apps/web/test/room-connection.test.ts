@@ -18,9 +18,11 @@ const DRAW = { type: "move", move: { type: "draw" } } as const
 function setUp() {
   const sockets: FakeSocket[] = []
   const scheduler = new ManualScheduler()
+  const page = { visible: true }
   const connection = new RoomConnection({
     roomId: ROOM_ID,
     token: TOKEN,
+    visible: () => page.visible,
     url: roomSocketUrl({ protocol: "http:", host: "localhost:5173" }, ROOM_ID),
     schedule: scheduler.schedule,
     openSocket: (url) => {
@@ -35,7 +37,7 @@ function setUp() {
     if (socket === undefined) throw new Error("no socket opened")
     return socket
   }
-  return { connection, sockets, scheduler, latest }
+  return { connection, sockets, scheduler, latest, page }
 }
 
 function openWithState(seq: number) {
@@ -253,5 +255,67 @@ describe("D48 RoomConnection", () => {
     open.latest().emit("close", { code: 1006 })
     expect(open.scheduler.pending()).toHaveLength(0)
     expect(sockets).toHaveLength(1)
+  })
+})
+
+describe("D63 presence", () => {
+  const presence = (visible: boolean) => ({ type: "presence", visible })
+
+  it("sends presence once the hello is answered, after a reconnect too", () => {
+    const { scheduler, latest, page } = setUp()
+    latest().emit("open")
+    expect(latest().sent).toEqual([HELLO])
+    latest().receive(roomFrame())
+    latest().receive(roomFrame())
+    expect(latest().sent).toEqual([HELLO, presence(true)])
+    latest().emit("close", { code: 1006 })
+    page.visible = false
+    scheduler.runNext()
+    latest().emit("open")
+    latest().receive(roomFrame())
+    expect(latest().sent).toEqual([HELLO, presence(false)])
+  })
+
+  it("a hello answered with try_again sends no presence", () => {
+    const { latest } = setUp()
+    latest().emit("open")
+    latest().receive(errorFrame("try_again"))
+    expect(latest().sent).toEqual([HELLO])
+  })
+
+  it("setVisible sends a presence frame and never locks moves", () => {
+    const { connection, latest } = setUp()
+    latest().emit("open")
+    latest().receive(roomFrame())
+    connection.setVisible(false)
+    connection.setVisible(false)
+    expect(connection.getModel().pending).toBe(false)
+    connection.send(DRAW)
+    expect(latest().sent).toEqual([HELLO, presence(true), presence(false), DRAW])
+  })
+
+  it("setVisible while reconnecting sends nothing, and the next hello carries the current visibility", () => {
+    const { connection, scheduler, latest, page } = setUp()
+    latest().emit("open")
+    latest().receive(roomFrame())
+    latest().emit("close", { code: 1006 })
+    page.visible = false
+    connection.setVisible(false)
+    const dropped = latest()
+    scheduler.runNext()
+    expect(dropped.sent).toEqual([HELLO, presence(true)])
+    latest().emit("open")
+    latest().receive(roomFrame())
+    expect(latest().sent).toEqual([HELLO, presence(false)])
+  })
+
+  it("a presence frame is never what try_again re-sends", () => {
+    const { connection, scheduler, latest } = openWithState(5)
+    latest().receive(roomFrame())
+    connection.send({ type: "start" })
+    connection.setVisible(false)
+    latest().receive(errorFrame("try_again"))
+    scheduler.runDelay(TRY_AGAIN_MS)
+    expect(latest().sent.at(-1)).toEqual({ type: "start" })
   })
 })

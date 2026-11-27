@@ -3,11 +3,12 @@ import { describe, expect, it } from "vitest"
 import { TableScreen } from "../src/table/table-screen"
 import { PLAYER_A, PLAYER_B, roomFrame, spectatorFrame, stateFrame } from "./frames"
 
-const WATCHER = { id: "w", name: "Player W", avatar: "owl" }
+const WATCHER = { id: "w", name: "Player W", avatar: "owl", here: false }
 const SIX = ["a", "b", "c", "d", "e", "f"].map((id) => ({
   id,
   name: `Player ${id}`,
   avatar: "cat",
+  here: false,
 }))
 
 describe("D39 spectators", () => {

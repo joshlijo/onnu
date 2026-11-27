@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest"
 import { TableScreen } from "../src/table/table-screen"
 import { PLAYER_A, PLAYER_B, playerView, roomFrame, stateFrame } from "./frames"
 
-const PLAYER_C = { id: "c", name: "Player C", avatar: "fox" }
+const PLAYER_C = { id: "c", name: "Player C", avatar: "fox", here: false }
 const RED_7: Card = { id: "red-7-1", kind: "number", colour: "red", value: 7 }
 const RAINBOW: Card = { id: "rainbow-da-1", kind: "rainbow-da" }
 

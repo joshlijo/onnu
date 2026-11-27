@@ -8,7 +8,8 @@ import { directoryCalls, playerFor, type DirectoryCalls } from "./directory"
 import { handleMove } from "./room-game"
 import { rematch, setRules, start, type RoomDeps } from "./room-lobby"
 import { migrateRoom } from "./room-schema"
-import { send, sendError, sendRoom, sessionOf, stateFrameFor } from "./room-send"
+import { herePlayers, samePlayers, sessionOf } from "./room-presence"
+import { send, sendError, sendRoom, stateFrameFor } from "./room-send"
 import { RoomStore } from "./room-store"
 
 const SWITCHING_PROTOCOLS = 101
@@ -64,15 +65,37 @@ export class Room extends DurableObject<Env> {
       sendError(socket, "bad_message")
       return
     }
+    // D63: presence only decides pings and the dot; it never reaches the game.
+    if (frame.type === "presence") {
+      const before = herePlayers(this.ctx)
+      socket.serializeAttachment({ playerId: session.playerId, visible: frame.visible })
+      this.presenceChanged(before, herePlayers(this.ctx))
+      return
+    }
     const error = await this.act(frame, session.playerId)
     if (error !== null) sendError(socket, error.code, error.roomId)
+  }
+
+  // D63: a closed socket is away, even when its page never said it was hidden.
+  // The runtime may already have dropped the socket from getWebSockets, so whether it was
+  // here comes from its own attachment.
+  override webSocketClose(socket: WebSocket): void {
+    const before = herePlayers(this.ctx)
+    const closing = sessionOf(socket)
+    if (closing?.visible === true) before.add(closing.playerId)
+    this.presenceChanged(before, herePlayers(this.ctx, socket), socket)
+  }
+
+  // The room frame carries here, so it is re-sent only when someone arrived or left.
+  private presenceChanged(before: Set<PlayerId>, after: Set<PlayerId>, closing?: WebSocket) {
+    if (!samePlayers(before, after)) sendRoom(this.ctx, this.store, closing)
   }
 
   private deps(): RoomDeps {
     return { ctx: this.ctx, directory: this.directory(this.env), store: this.store, rng: this.rng }
   }
 
-  private act(frame: Exclude<ClientFrame, { type: "hello" }>, playerId: PlayerId) {
+  private act(frame: Exclude<ClientFrame, { type: "hello" | "presence" }>, playerId: PlayerId) {
     switch (frame.type) {
       case "set-rules":
         return Promise.resolve(setRules(this.deps(), playerId, frame.rules))
@@ -111,7 +134,8 @@ export class Room extends DurableObject<Env> {
         sendError(socket, player === null ? "unknown_token" : "bad_message")
         return
       }
-      socket.serializeAttachment({ playerId: player.id })
+      // D63: a repeated hello keeps this page's visibility; a new session starts away.
+      socket.serializeAttachment({ playerId: player.id, visible: session?.visible ?? false })
       const members = this.store.members()
       if (!members.some((member) => member.id === player.id)) {
         const seats = members.filter((member) => member.role === "seat").length
