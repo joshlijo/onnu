@@ -1,6 +1,7 @@
 import type { GameState } from "./state"
 
 export type RuleErrorCode =
+  | "invalid_move"
   | "game_over"
   | "unknown_player"
   | "not_your_turn"
