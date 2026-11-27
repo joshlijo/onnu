@@ -1,6 +1,7 @@
 import { hasExactKeys, isRecord } from "@onnu/rules"
 import type {
   ErrorCode,
+  LinkCode,
   Me,
   PlayerCreated,
   PushKey,
@@ -41,6 +42,13 @@ function readMeBody(value: unknown): Me | null {
 function readRoomCreated(value: unknown): RoomCreated | null {
   const roomId = shaped(value, ["roomId"])?.roomId
   return typeof roomId === "string" ? { roomId } : null
+}
+
+function readLinkCodeBody(value: unknown): LinkCode | null {
+  const body = shaped(value, ["code", "expiresAt"])
+  if (body === null) return null
+  const { code, expiresAt } = body
+  return typeof code === "string" && typeof expiresAt === "number" ? { code, expiresAt } : null
 }
 
 function readPushKeyBody(value: unknown): PushKey | null {
@@ -138,4 +146,26 @@ export function deletePush(token: string, fetchFn: Fetch = browserFetch): Promis
     NOTHING,
     fetchFn
   )
+}
+
+// D76: a one-time code for linking another device to this player.
+export function createLinkCode(
+  token: string,
+  fetchFn: Fetch = browserFetch
+): Promise<ApiResult<LinkCode>> {
+  const request = new Request("/api/link-codes", { method: "POST", headers: bearer(token) })
+  return call(request, readLinkCodeBody, fetchFn)
+}
+
+// D76, D77: the new device swaps the code for a token of its own.
+export function redeemLinkCode(
+  code: string,
+  fetchFn: Fetch = browserFetch
+): Promise<ApiResult<PlayerCreated>> {
+  const request = new Request("/api/devices", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ code }),
+  })
+  return call(request, readPlayerCreated, fetchFn)
 }

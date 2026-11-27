@@ -14,6 +14,7 @@ export type ServerErrorCode =
   | "not_enough_players"
   | "game_already_open"
   | "try_again"
+  | "invalid_code"
 
 // Every code a client can receive, in an error frame or an HTTP body (D49).
 export type ErrorCode = RuleErrorCode | SetupErrorCode | ServerErrorCode

@@ -9,6 +9,8 @@ export type {
   HttpError,
   PushKey,
   PushSubscriptionBody,
+  LinkCode,
+  DeviceBody,
 } from "./http"
 export type { PingKind, PingPayload } from "./ping"
 export type {

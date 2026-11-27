@@ -1,0 +1,96 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { describe, expect, it } from "vitest"
+import { App } from "../src/app"
+import { readToken, saveToken } from "../src/device-token"
+import { ERROR_TEXT } from "../src/room/error-text"
+import { LinkDeviceScreen } from "../src/screens/link-device-screen"
+import { QrCode } from "../src/ui/qr-code"
+import { fakeFetch, jsonResponse } from "./fake-fetch"
+import { fakePlatform } from "./fake-push"
+
+const CODE = "K7QD92XM"
+const LINKED = { playerId: "a", token: "second-device-token" }
+const ME = { id: "a", name: "Player A", avatar: "cat" }
+
+function codeResponse(code = CODE): Response {
+  return jsonResponse(201, { code, expiresAt: 1_800_000_000_000 })
+}
+
+function renderApp(fetchFn: typeof fetch) {
+  return render(<App fetchFn={fetchFn} storage={window.localStorage} platform={fakePlatform()} />)
+}
+
+describe("D76 linking a device", () => {
+  it("D76 Link a device shows a QR of the link and the code in two fours", async () => {
+    const fetchFn = fakeFetch(codeResponse())
+    const { container } = render(
+      <LinkDeviceScreen token="t" fetchFn={fetchFn} onBack={() => undefined} />
+    )
+    expect(await screen.findByText("K7QD-92XM")).not.toBeNull()
+    expect(fetchFn.requests[0]?.headers.get("authorization")).toBe("Bearer t")
+    const shown = container.querySelector("[data-testid='qr-code']")?.outerHTML
+    const { container: expected } = render(
+      <QrCode text={`${window.location.origin}/link#${CODE}`} size={220} />
+    )
+    expect(shown).toBe(expected.querySelector("[data-testid='qr-code']")?.outerHTML)
+  })
+
+  it("New code asks for a fresh one", async () => {
+    const fetchFn = fakeFetch(codeResponse(), codeResponse("ABCDEFGH"))
+    render(<LinkDeviceScreen token="t" fetchFn={fetchFn} onBack={() => undefined} />)
+    fireEvent.click(await screen.findByTestId("new-code"))
+    expect(await screen.findByText("ABCD-EFGH")).not.toBeNull()
+    expect(fetchFn.requests).toHaveLength(2)
+  })
+
+  it("I have a code redeems it and opens Home", async () => {
+    const fetchFn = fakeFetch(jsonResponse(201, LINKED), jsonResponse(200, ME))
+    renderApp(fetchFn)
+    fireEvent.click(screen.getByTestId("have-code"))
+    fireEvent.change(screen.getByTestId("code-input"), { target: { value: "k7qd-92xm" } })
+    fireEvent.click(screen.getByTestId("code-submit"))
+    await screen.findByTestId("home")
+    expect(readToken(window.localStorage)).toBe(LINKED.token)
+    expect(await fetchFn.requests[0]?.json()).toEqual({ code: "k7qd-92xm" })
+  })
+
+  it("a /link fragment is cleared from the address bar before the request is sent", async () => {
+    window.history.replaceState(null, "", `/link#${CODE}`)
+    const seenAt: string[] = []
+    const answers = [jsonResponse(201, LINKED), jsonResponse(200, ME)]
+    const fetchFn: typeof fetch = (input, init) => {
+      seenAt.push(window.location.href)
+      const request = new Request(input, init)
+      if (request.url.endsWith("/api/devices"))
+        void request.json().then((body) => seenAt.push(JSON.stringify(body)))
+      return Promise.resolve(answers.shift() ?? jsonResponse(500, {}))
+    }
+    renderApp(fetchFn)
+    await screen.findByTestId("home")
+    expect(seenAt[0]).not.toContain(CODE)
+    expect(seenAt).toContain(JSON.stringify({ code: CODE }))
+    expect(window.location.pathname).toBe("/")
+    expect(window.location.hash).toBe("")
+  })
+
+  it("a device that already has a token ignores a link", async () => {
+    saveToken(window.localStorage, "first-device-token")
+    window.history.replaceState(null, "", `/link#${CODE}`)
+    const fetchFn = fakeFetch(jsonResponse(200, ME))
+    renderApp(fetchFn)
+    await screen.findByTestId("home")
+    expect(fetchFn.requests.map((request) => new URL(request.url).pathname)).toEqual(["/api/me"])
+    expect(readToken(window.localStorage)).toBe("first-device-token")
+    expect(window.location.hash).toBe("")
+  })
+
+  it("a wrong code shows the invalid line", async () => {
+    window.history.replaceState(null, "", "/link#ZZZZZZZZ")
+    renderApp(fakeFetch(jsonResponse(400, { code: "invalid_code" })))
+    await screen.findByTestId("identity")
+    await waitFor(() => {
+      expect(screen.getByRole("alert").textContent).toBe(ERROR_TEXT.invalid_code)
+    })
+    expect(readToken(window.localStorage)).toBeNull()
+  })
+})

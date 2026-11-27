@@ -1,16 +1,19 @@
 import { useSyncExternalStore } from "react"
 
-export type Route = { name: "home" } | { name: "room"; roomId: string }
+export type Route = { name: "home" } | { name: "room"; roomId: string } | { name: "link" }
 
 // A copy of the server's D36 pattern (apps/server/src/constants.ts). D44 keeps
 // @onnu/protocol types-only, so the value cannot be shared from there.
 export const ROOM_ID_PATTERN = /^[A-Za-z0-9_-]{22}$/
 
 const ROOM_PREFIX = "/r/"
+// D76: a second device opens /link#<code>; the fragment never reaches the server.
+export const LINK_PATH = "/link"
 const HOME: Route = { name: "home" }
 
-// D47: two routes; anything else is home.
+// D47, D76: three routes; anything else is home.
 export function parseRoute(pathname: string): Route {
+  if (pathname === LINK_PATH) return { name: "link" }
   if (!pathname.startsWith(ROOM_PREFIX)) return HOME
   const roomId = pathname.slice(ROOM_PREFIX.length)
   return ROOM_ID_PATTERN.test(roomId) ? { name: "room", roomId } : HOME
@@ -37,6 +40,12 @@ function currentPathname(): string {
 
 export function navigate(path: string): void {
   window.history.pushState(null, "", path)
+  for (const listener of listeners) listener()
+}
+
+// Like navigate, but the current entry is replaced, so Back never returns to it.
+export function replaceRoute(path: string): void {
+  window.history.replaceState(null, "", path)
   for (const listener of listeners) listener()
 }
 

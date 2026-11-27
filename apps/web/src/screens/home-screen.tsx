@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react"
 import type { ErrorCode, Me, RoomCreated } from "@onnu/protocol"
 import type { ApiResult } from "../api"
 import { Avatar } from "../avatars/avatar"
+import { LINKING } from "../content/linking"
 import { apiErrorText } from "../room/error-text"
 
 const AVATAR_SIZE = 72
@@ -11,11 +12,20 @@ type Props = {
   newRoom: () => Promise<ApiResult<RoomCreated>>
   onRoom: (roomId: string) => void
   onUnknownToken: () => void
+  // D76: opens the link screen, to add this player's other device.
+  onLinkDevice?: () => void
   // D72: the pings button, built by App, which knows the token and the platform.
   pings?: ReactNode
 }
 
-export function HomeScreen({ me, newRoom, onRoom, onUnknownToken, pings }: Props): ReactNode {
+export function HomeScreen({
+  me,
+  newRoom,
+  onRoom,
+  onUnknownToken,
+  onLinkDevice,
+  pings,
+}: Props): ReactNode {
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<ErrorCode | "network" | null>(null)
 
@@ -49,6 +59,16 @@ export function HomeScreen({ me, newRoom, onRoom, onUnknownToken, pings }: Props
           New room
         </button>
         {pings}
+        {onLinkDevice === undefined ? null : (
+          <button
+            type="button"
+            className="link-button"
+            onClick={onLinkDevice}
+            data-testid="link-device-open"
+          >
+            {LINKING.linkDevice}
+          </button>
+        )}
       </section>
     </main>
   )

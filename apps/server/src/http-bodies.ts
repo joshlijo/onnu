@@ -1,6 +1,6 @@
 import { hasExactKeys, isRecord } from "@onnu/rules"
 import { AVATAR_PATTERN, NAME_MAX } from "./constants"
-import type { PushSubscriptionBody, ServerErrorCode } from "@onnu/protocol"
+import type { DeviceBody, PushSubscriptionBody, ServerErrorCode } from "@onnu/protocol"
 import { base64urlDecode } from "./crypto"
 import { isPushEndpoint } from "./push/endpoint"
 
@@ -48,4 +48,10 @@ export function parsePushBody(input: unknown): PushSubscriptionBody | null {
   const { p256dh, auth } = keys
   if (!decodesTo(p256dh, P256DH_BYTES) || !decodesTo(auth, AUTH_BYTES)) return null
   return { endpoint, keys: { p256dh, auth } }
+}
+
+// D76: exactly { code: string }. Whether the code is any good is the Directory's call.
+export function parseDeviceBody(input: unknown): DeviceBody | null {
+  if (!isRecord(input) || !hasExactKeys(input, ["code"])) return null
+  return typeof input.code === "string" ? { code: input.code } : null
 }
