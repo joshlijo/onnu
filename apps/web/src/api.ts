@@ -1,5 +1,12 @@
 import { hasExactKeys, isRecord } from "@onnu/rules"
-import type { ErrorCode, Me, PlayerCreated, RoomCreated } from "@onnu/protocol"
+import type {
+  ErrorCode,
+  Me,
+  PlayerCreated,
+  PushKey,
+  PushSubscriptionBody,
+  RoomCreated,
+} from "@onnu/protocol"
 import { isErrorCode } from "./room/error-text"
 
 export type ApiResult<T> = { ok: true; value: T } | { ok: false; code: ErrorCode | "network" }
@@ -36,6 +43,15 @@ function readRoomCreated(value: unknown): RoomCreated | null {
   return typeof roomId === "string" ? { roomId } : null
 }
 
+function readPushKeyBody(value: unknown): PushKey | null {
+  const publicKey = shaped(value, ["publicKey"])?.publicKey
+  return typeof publicKey === "string" ? { publicKey } : null
+}
+
+// A 204 has no body to read; success is all there is to know.
+const HTTP_NO_CONTENT = 204
+const NOTHING = (): true => true
+
 async function call<T>(
   request: Request,
   read: (body: unknown) => T | null,
@@ -46,6 +62,10 @@ async function call<T>(
     response = await fetchFn(request)
   } catch {
     return { ok: false, code: "network" }
+  }
+  if (response.status === HTTP_NO_CONTENT) {
+    const value = read(null)
+    return value === null ? BAD_BODY : { ok: true, value }
   }
   let body: unknown
   try {
@@ -64,7 +84,7 @@ async function call<T>(
 }
 
 // D35: the token travels only in this header, never in a URL.
-function bearer(token: string): HeadersInit {
+function bearer(token: string): Record<string, string> {
   return { authorization: `Bearer ${token}` }
 }
 
@@ -91,4 +111,31 @@ export function createRoom(
 ): Promise<ApiResult<RoomCreated>> {
   const request = new Request("/api/rooms", { method: "POST", headers: bearer(token) })
   return call(request, readRoomCreated, fetchFn)
+}
+
+// D72, A13: the VAPID public key the browser subscribes with.
+export function readPushKey(fetchFn: Fetch = browserFetch): Promise<ApiResult<PushKey>> {
+  return call(new Request("/api/push-key"), readPushKeyBody, fetchFn)
+}
+
+// D70: this device's subscription; a second save replaces the first.
+export function savePush(
+  token: string,
+  body: PushSubscriptionBody,
+  fetchFn: Fetch = browserFetch
+): Promise<ApiResult<true>> {
+  const request = new Request("/api/push", {
+    method: "PUT",
+    headers: { ...bearer(token), "content-type": "application/json" },
+    body: JSON.stringify(body),
+  })
+  return call(request, NOTHING, fetchFn)
+}
+
+export function deletePush(token: string, fetchFn: Fetch = browserFetch): Promise<ApiResult<true>> {
+  return call(
+    new Request("/api/push", { method: "DELETE", headers: bearer(token) }),
+    NOTHING,
+    fetchFn
+  )
 }

@@ -1,11 +1,20 @@
 import { useEffect, useState, type ReactNode } from "react"
 import type { Me } from "@onnu/protocol"
 import { createPlayer, createRoom, readMe } from "./api"
-import { forgetToken, readToken, saveToken } from "./device-token"
+import {
+  forgetToken,
+  readInstallSkipped,
+  readToken,
+  saveInstallSkipped,
+  saveToken,
+} from "./device-token"
+import { browserPlatform, type PushPlatform } from "./platform"
 import { NETWORK_TEXT } from "./room/error-text"
 import { navigate, roomPath, useRoute } from "./route"
 import { HomeScreen } from "./screens/home-screen"
 import { IdentityScreen } from "./screens/identity-screen"
+import { InstallStepsScreen } from "./screens/install-steps-screen"
+import { PingsButton } from "./ui/pings-button"
 import { RoomRoute } from "./screens/room-screen"
 
 type Session =
@@ -14,7 +23,7 @@ type Session =
   | { kind: "unreachable"; token: string }
   | { kind: "ready"; token: string; me: Me }
 
-type Props = { fetchFn?: typeof fetch; storage?: Storage }
+type Props = { fetchFn?: typeof fetch; storage?: Storage; platform?: PushPlatform }
 
 const HOME_PATH = "/"
 
@@ -27,9 +36,20 @@ function startSession(storage: Storage): Session {
 }
 
 // D47: the route is never changed here, so a room link rejoins once a name is chosen.
-export function App({ fetchFn = browserFetch, storage = window.localStorage }: Props): ReactNode {
+export function App({
+  fetchFn = browserFetch,
+  storage = window.localStorage,
+  platform: givenPlatform,
+}: Props): ReactNode {
   const route = useRoute()
   const [session, setSession] = useState<Session>(() => startSession(storage))
+  const [platform] = useState(() => givenPlatform ?? browserPlatform())
+  // D75: on iOS outside the home-screen app, the steps come before the name, once per browser.
+  const [gate, setGate] = useState(
+    () => platform.ios && !platform.standalone && !readInstallSkipped(storage)
+  )
+  // D72: the pings button on iOS opens the same steps, with a way back.
+  const [showSteps, setShowSteps] = useState(false)
 
   // D47: any other path goes to /, in the address bar too.
   useEffect(() => {
@@ -63,8 +83,36 @@ export function App({ fetchFn = browserFetch, storage = window.localStorage }: P
     setSession({ kind: "identity" })
   }
 
+  if (showSteps) {
+    const close = (): void => {
+      setShowSteps(false)
+    }
+    return <InstallStepsScreen onSkip={close} onBack={close} />
+  }
+
+  const pings = (token: string): ReactNode => (
+    <PingsButton
+      token={token}
+      platform={platform}
+      fetchFn={fetchFn}
+      onInstall={() => {
+        setShowSteps(true)
+      }}
+    />
+  )
+
   switch (session.kind) {
     case "identity":
+      if (gate) {
+        return (
+          <InstallStepsScreen
+            onSkip={() => {
+              saveInstallSkipped(storage)
+              setGate(false)
+            }}
+          />
+        )
+      }
       return (
         <IdentityScreen
           create={(name, avatar) => createPlayer(name, avatar, fetchFn)}
@@ -101,6 +149,7 @@ export function App({ fetchFn = browserFetch, storage = window.localStorage }: P
             token={session.token}
             me={session.me}
             onUnknownToken={unknownToken}
+            pings={pings(session.token)}
           />
         )
       }
@@ -112,6 +161,7 @@ export function App({ fetchFn = browserFetch, storage = window.localStorage }: P
             navigate(roomPath(roomId))
           }}
           onUnknownToken={unknownToken}
+          pings={pings(session.token)}
         />
       )
   }

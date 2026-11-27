@@ -11,9 +11,11 @@ type Props = {
   newRoom: () => Promise<ApiResult<RoomCreated>>
   onRoom: (roomId: string) => void
   onUnknownToken: () => void
+  // D72: the pings button, built by App, which knows the token and the platform.
+  pings?: ReactNode
 }
 
-export function HomeScreen({ me, newRoom, onRoom, onUnknownToken }: Props): ReactNode {
+export function HomeScreen({ me, newRoom, onRoom, onUnknownToken, pings }: Props): ReactNode {
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<ErrorCode | "network" | null>(null)
 
@@ -46,6 +48,7 @@ export function HomeScreen({ me, newRoom, onRoom, onUnknownToken }: Props): Reac
         >
           New room
         </button>
+        {pings}
       </section>
     </main>
   )

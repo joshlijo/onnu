@@ -1,0 +1,45 @@
+import { describe, expect, it } from "vitest"
+import type { PingPayload } from "@onnu/protocol"
+import { PING_WORDS } from "../src/content/pings"
+import { notificationFor } from "../src/sw/notification"
+
+const ROOM = "abcdefghijklmnopqrstuv"
+// 09:00 UTC is 14:30 IST.
+const EXPIRES = Date.parse("2026-11-28T09:00:00Z")
+
+function payload(overrides: Partial<PingPayload>): PingPayload {
+  return { kind: "turn", roomId: ROOM, actorName: null, expiresAt: null, ...overrides }
+}
+
+describe("D71 ping words", () => {
+  it("a turn ping names the mover", () => {
+    const shown = notificationFor(payload({ actorName: "Player A" }))
+    expect(shown.title).toBe(PING_WORDS.title)
+    expect(shown.body).toBe(PING_WORDS.turnBy("Player A"))
+    expect(notificationFor(payload({})).body).toBe(PING_WORDS.turn)
+  })
+
+  it("a reminder has no name", () => {
+    expect(notificationFor(payload({ kind: "reminder", actorName: "Player A" })).body).toBe(
+      PING_WORDS.reminder
+    )
+  })
+
+  it("an ending ping shows the expiry time in IST", () => {
+    const shown = notificationFor(payload({ kind: "ending", expiresAt: EXPIRES }))
+    expect(shown.body).toBe(PING_WORDS.ending("14:30"))
+    expect(shown.body).toContain("14:30")
+  })
+
+  it("a held turn ping with a warning shows both", () => {
+    const shown = notificationFor(payload({ actorName: "Player A", expiresAt: EXPIRES }))
+    expect(shown.body).toContain(PING_WORDS.turnBy("Player A"))
+    expect(shown.body).toContain(PING_WORDS.ending("14:30"))
+  })
+
+  it("the tag is the room id and the url its room link", () => {
+    const shown = notificationFor(payload({}))
+    expect(shown.tag).toBe(ROOM)
+    expect(shown.url).toBe(`/r/${ROOM}`)
+  })
+})

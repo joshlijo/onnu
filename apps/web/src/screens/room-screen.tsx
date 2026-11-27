@@ -8,15 +8,21 @@ import { Toast } from "../ui/toast"
 import { LobbyScreen } from "./lobby-screen"
 import { RoomStatusScreen } from "./room-status-screen"
 
-type Props = { model: RoomModel; me: Me; send: (frame: ClientFrame) => void }
+type Props = {
+  model: RoomModel
+  me: Me
+  send: (frame: ClientFrame) => void
+  // D72: the pings button, shown in the lobby.
+  pings?: ReactNode
+}
 
-function RoomBody({ model, me, send }: Props): ReactNode {
+function RoomBody({ model, me, send, pings }: Props): ReactNode {
   const { room, state } = model
   // Nothing can be sent while the socket is down, so nothing should look tappable.
   const locked = model.pending || model.status !== "open"
   if (room === null) return <RoomStatusScreen kind="connecting" />
   if (room.phase === "lobby") {
-    return <LobbyScreen room={room} me={me} send={send} pending={locked} />
+    return <LobbyScreen room={room} me={me} send={send} pending={locked} pings={pings} />
   }
   // The room frame comes just before its state frame, so this lasts a moment at most.
   if (state === null) return <RoomStatusScreen kind="connecting" />
@@ -24,7 +30,7 @@ function RoomBody({ model, me, send }: Props): ReactNode {
 }
 
 // D48, D49: picks the screen from the model. Pure, so it tests without a socket.
-export function RoomScreen({ model, me, send }: Props): ReactNode {
+export function RoomScreen({ model, me, send, pings }: Props): ReactNode {
   if (model.status === "room-not-found") return <RoomStatusScreen kind="not-found" />
   const { error } = model
   return (
@@ -39,7 +45,7 @@ export function RoomScreen({ model, me, send }: Props): ReactNode {
       ) : (
         <Toast error={error} />
       )}
-      <RoomBody model={model} me={me} send={send} />
+      <RoomBody model={model} me={me} send={send} pings={pings} />
     </>
   )
 }
@@ -49,13 +55,14 @@ type RouteProps = {
   token: string
   me: Me
   onUnknownToken: () => void
+  pings?: ReactNode
 }
 
 // D48: close 4401 means the server no longer knows this device (D49).
-export function RoomRoute({ roomId, token, me, onUnknownToken }: RouteProps): ReactNode {
+export function RoomRoute({ roomId, token, me, onUnknownToken, pings }: RouteProps): ReactNode {
   const { model, send } = useRoom(roomId, token)
   useEffect(() => {
     if (model.status === "unknown-token") onUnknownToken()
   }, [model.status, onUnknownToken])
-  return <RoomScreen model={model} me={me} send={send} />
+  return <RoomScreen model={model} me={me} send={send} pings={pings} />
 }

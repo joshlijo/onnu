@@ -152,3 +152,42 @@ h1 {
 .presence-dot[data-here="true"] {
   background: var(--ink);
 }
+
+/* D72: the pings button sits under the main action, so it is white, not the main yellow. */
+.button-quiet {
+  background: #ffffff;
+}
+
+.button-quiet[aria-pressed="true"] {
+  background: var(--paper);
+}
+
+.pings-blocked {
+  margin: 0;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* D75: a quiet text link, for "Play in Safari instead". */
+.link-button {
+  padding: 0.3rem;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--ink);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.install-steps {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding-left: 1.4rem;
+}
+
+.install-other {
+  margin: 0;
+  font-size: 0.85rem;
+}

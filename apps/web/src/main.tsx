@@ -3,6 +3,7 @@ import "@fontsource/fredoka/700.css"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { App } from "./app"
+import { registerServiceWorker } from "./sw/register"
 import "./cards/card-tokens.css"
 import "./styles/base.css"
 import "./styles/room.css"
@@ -19,3 +20,6 @@ if (root !== null) {
     </StrictMode>
   )
 }
+
+// D73: only the built app has /sw.js; the dev server never registers one.
+if (import.meta.env.PROD) registerServiceWorker(navigator.serviceWorker)
