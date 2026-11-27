@@ -1,7 +1,6 @@
 import { DEFAULT_ROOM_RULES, applyMove, buildDeck, type GameState, type Move } from "@onnu/rules"
-import { seededRng } from "@onnu/rules/testing"
 import { describe, expect, it } from "vitest"
-import { stateWith } from "../../../packages/rules/test/state-with"
+import { seededRng, stateWith } from "@onnu/rules/testing"
 import { eventFor } from "../src/game-event"
 
 const DECK_IDS = new Set(buildDeck(DEFAULT_ROOM_RULES).map((card) => card.id))

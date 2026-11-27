@@ -74,7 +74,17 @@ export class RoomStore {
     return true
   }
 
+  // Read-only, so asking about a room that was never created writes nothing.
+  isCreated(): boolean {
+    return (
+      this.sql
+        .exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'room'")
+        .toArray().length > 0
+    )
+  }
+
   readRoom(): RoomRow | null {
+    if (!this.isCreated()) return null
     const [row] = this.sql.exec<StoredRoom>("SELECT * FROM room WHERE id = 1").toArray()
     if (row === undefined) return null
     const rules = parseRoomRules(parseJson(row.rules_json))

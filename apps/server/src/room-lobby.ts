@@ -50,16 +50,18 @@ export function deal(
     const { seatIds, promote, lastResult } = planFor()
     if (seatIds.length < MIN_PLAYERS) return { code: "not_enough_players" }
 
-    // A8: a Directory that fails costs a retry, never the room.
-    const setKey = await setKeyFor(seatIds)
-    const claim = await deps.directory.claimSet(setKey, room.roomId).catch(() => null)
-    if (claim === null) return { code: "try_again" }
-    if (!claim.ok) return { code: "game_already_open", roomId: claim.roomId }
     const firstPlayerId = firstPlayerFor(seatIds, lastResult, deps.rng)
     if (firstPlayerId === null) return { code: "not_enough_players" }
     // D43: the engine trusts this input, so the seats and rules here are already checked.
     const created = createGame({ playerIds: seatIds, firstPlayerId, rules: room.rules }, deps.rng)
     if (!created.ok) return { code: created.error }
+
+    // D36: the claim is the last step that can fail, so a refused deal never holds one.
+    // A8: a Directory that fails costs a retry, never the room.
+    const setKey = await setKeyFor(seatIds)
+    const claim = await deps.directory.claimSet(setKey, room.roomId).catch(() => null)
+    if (claim === null) return { code: "try_again" }
+    if (!claim.ok) return { code: "game_already_open", roomId: claim.roomId }
 
     deps.store.commit({ game: created.state, phase: "playing", promote })
     sendRoom(deps.ctx, deps.store)
