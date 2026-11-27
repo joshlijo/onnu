@@ -125,6 +125,11 @@ describe("D57 table", () => {
     expect(sent).toEqual([{ type: "move", move: { type: "catch" } }])
   })
 
+  it("carries the state's seq, so the end-to-end game can wait for each answer", () => {
+    renderTable(stateFrame(7, myHand))
+    expect(screen.getByTestId("table").getAttribute("data-seq")).toBe("7")
+  })
+
   it("while a move is pending, nothing can be sent", () => {
     const sent = renderTable(stateFrame(1, myHand), true)
     fireEvent.click(handCard(RED_7.id))
