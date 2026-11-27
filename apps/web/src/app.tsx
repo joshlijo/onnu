@@ -16,6 +16,8 @@ type Session =
 
 type Props = { fetchFn?: typeof fetch; storage?: Storage }
 
+const HOME_PATH = "/"
+
 // Bound to the window so the browser does not refuse it as an illegal invocation.
 const browserFetch: typeof fetch = (input, init) => fetch(input, init)
 
@@ -28,6 +30,13 @@ function startSession(storage: Storage): Session {
 export function App({ fetchFn = browserFetch, storage = window.localStorage }: Props): ReactNode {
   const route = useRoute()
   const [session, setSession] = useState<Session>(() => startSession(storage))
+
+  // D47: any other path goes to /, in the address bar too.
+  useEffect(() => {
+    if (route.name === "home" && window.location.pathname !== HOME_PATH) {
+      window.history.replaceState(null, "", HOME_PATH)
+    }
+  }, [route])
 
   useEffect(() => {
     if (session.kind !== "checking") return

@@ -1,4 +1,4 @@
-import type { Scheduler, SocketLike } from "../src/room/room-connection"
+import type { Scheduler, SocketLike } from "../src/room/room-socket"
 
 type Listener = (event: { data?: unknown; code?: number }) => void
 
@@ -46,6 +46,15 @@ export class ManualScheduler {
 
   pending(): Job[] {
     return this.jobs.filter((job) => !job.cancelled)
+  }
+
+  // Runs the oldest live job with this delay, so a test can pick one timer among several.
+  runDelay(ms: number): boolean {
+    const job = this.pending().find((pending) => pending.ms === ms)
+    if (job === undefined) return false
+    job.cancelled = true
+    job.fn()
+    return true
   }
 
   // Runs the oldest live job and returns its delay.

@@ -35,7 +35,8 @@
 .banner {
   position: fixed;
   left: 50%;
-  z-index: 10;
+  /* Above the result wash and card (14, 15) and the colour picker (20). */
+  z-index: 30;
   margin: 0;
   padding: 0.5rem 1rem;
   background: #ffffff;

@@ -5,6 +5,7 @@ import { Avatar } from "../avatars/avatar"
 
 const AVATAR_SIZE = 40
 const CATCH_PENALTIES = [2, 4] as const
+const COPY_LABEL = { idle: "Copy link", copied: "Copied", failed: "Can't copy here" } as const
 
 type Props = {
   room: RoomFrame
@@ -98,12 +99,16 @@ function RulesPanel({
 // D11, D43: seats, the waiting list, the host's rules and Start.
 export function LobbyScreen({ room, me, send, pending }: Props): ReactNode {
   const isHost = room.hostId === me.id
-  const [copied, setCopied] = useState(false)
+  const [copy, setCopy] = useState<"idle" | "copied" | "failed">("idle")
 
-  function copyLink(): void {
-    void navigator.clipboard.writeText(window.location.href).then(() => {
-      setCopied(true)
-    })
+  // The clipboard API is missing on plain http (a phone on the LAN) and may refuse.
+  async function copyLink(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(window.location.href)
+      setCopy("copied")
+    } catch {
+      setCopy("failed")
+    }
   }
 
   return (
@@ -117,8 +122,15 @@ export function LobbyScreen({ room, me, send, pending }: Props): ReactNode {
             <MemberList members={room.waiting} hostId={room.hostId} testId="waiting" />
           </>
         )}
-        <button type="button" className="button" onClick={copyLink} data-testid="copy-link">
-          {copied ? "Copied" : "Copy link"}
+        <button
+          type="button"
+          className="button"
+          onClick={() => {
+            void copyLink()
+          }}
+          data-testid="copy-link"
+        >
+          {COPY_LABEL[copy]}
         </button>
         <RulesPanel
           rules={room.rules}

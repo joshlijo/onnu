@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest"
+import { RoomConnection } from "../src/room/room-connection"
 import {
+  PENDING_TIMEOUT_MS,
   RECONNECT_FIRST_MS,
   RECONNECT_MAX_MS,
-  RoomConnection,
   TRY_AGAIN_MS,
   roomSocketUrl,
-} from "../src/room/room-connection"
+} from "../src/room/room-socket"
 import { FakeSocket, ManualScheduler } from "./fake-socket"
-import { errorFrame, stateFrame } from "./frames"
+import { errorFrame, roomFrame, stateFrame } from "./frames"
 
 const ROOM_ID = "abcdefghijklmnopqrstuv"
 const TOKEN = "test-token"
@@ -147,7 +148,7 @@ describe("D48 RoomConnection", () => {
     connection.send({ type: "start" })
     latest().receive(errorFrame("try_again"))
     expect(connection.getModel().error).toBeNull()
-    expect(scheduler.runNext()).toBe(TRY_AGAIN_MS)
+    expect(scheduler.runDelay(TRY_AGAIN_MS)).toBe(true)
     expect(latest().sent).toEqual([HELLO, { type: "start" }, { type: "start" }])
     latest().receive(errorFrame("try_again"))
     expect(connection.getModel().error).toEqual(errorFrame("try_again"))
@@ -174,6 +175,70 @@ describe("D48 RoomConnection", () => {
     unsubscribe()
     latest().receive(stateFrame(2))
     expect(calls).toBe(2)
+  })
+
+  it("a set-rules answer (a room frame) unlocks the lobby", () => {
+    const { connection, latest } = setUp()
+    latest().emit("open")
+    latest().receive(roomFrame())
+    connection.send({
+      type: "set-rules",
+      rules: { stacking: false, catchPenalty: 4, signatureCards: true },
+    })
+    expect(connection.getModel().pending).toBe(true)
+    latest().receive(
+      roomFrame({ rules: { stacking: false, catchPenalty: 4, signatureCards: true } })
+    )
+    expect(connection.getModel().pending).toBe(false)
+  })
+
+  it("someone else's room frame does not unlock a move", () => {
+    const { connection, latest } = openWithState(5)
+    connection.send(DRAW)
+    latest().receive(roomFrame())
+    expect(connection.getModel().pending).toBe(true)
+  })
+
+  it("a frame left unanswered reconnects and says hello again (D48 dead socket)", () => {
+    const { connection, scheduler, sockets, latest } = openWithState(5)
+    connection.send(DRAW)
+    expect(scheduler.runNext()).toBe(PENDING_TIMEOUT_MS)
+    expect(sockets[0]?.closed).toBe(true)
+    expect(connection.getModel().status).toBe("reconnecting")
+    expect(connection.getModel().pending).toBe(false)
+    scheduler.runNext()
+    latest().emit("open")
+    expect(latest().sent).toEqual([HELLO])
+  })
+
+  it("an answer in time cancels the watchdog", () => {
+    const { connection, scheduler, latest } = openWithState(5)
+    connection.send(DRAW)
+    latest().receive(stateFrame(6))
+    expect(scheduler.pending()).toHaveLength(0)
+  })
+
+  it("waking with a frame waiting reconnects at once; with nothing waiting it does nothing", () => {
+    const idle = openWithState(5)
+    idle.connection.wake()
+    expect(idle.connection.getModel().status).toBe("open")
+    const waiting = openWithState(5)
+    waiting.connection.send(DRAW)
+    waiting.connection.wake()
+    expect(waiting.sockets[0]?.closed).toBe(true)
+    expect(waiting.connection.getModel().status).toBe("reconnecting")
+  })
+
+  it("a second try_again on hello reconnects with backoff instead of waiting for ever", () => {
+    const { connection, scheduler, sockets, latest } = setUp()
+    latest().emit("open")
+    latest().receive(errorFrame("try_again"))
+    scheduler.runNext()
+    latest().receive(errorFrame("try_again"))
+    expect(sockets[0]?.closed).toBe(true)
+    expect(connection.getModel().status).toBe("reconnecting")
+    expect(scheduler.runNext()).toBe(RECONNECT_FIRST_MS)
+    expect(sockets).toHaveLength(2)
   })
 
   it("dispose closes the socket and cancels any retry", () => {

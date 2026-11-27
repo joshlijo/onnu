@@ -48,6 +48,22 @@ describe("D49 room screen", () => {
     expect(screen.queryByTestId("lobby")).toBeNull()
   })
 
+  it("while reconnecting, the lobby's Start is locked", () => {
+    renderModel({ status: "reconnecting", room: roomFrame() })
+    const start = screen.getByTestId("start")
+    expect(start instanceof HTMLButtonElement && start.disabled).toBe(true)
+  })
+
+  it("while reconnecting, the table's controls are locked", () => {
+    renderModel({
+      status: "reconnecting",
+      room: roomFrame({ phase: "playing" }),
+      state: stateFrame(1),
+    })
+    const draw = screen.getByTestId("draw")
+    expect(draw instanceof HTMLButtonElement && draw.disabled).toBe(true)
+  })
+
   it("phase playing shows the table", () => {
     renderModel({ status: "open", room: roomFrame({ phase: "playing" }), state: stateFrame(1) })
     expect(screen.queryByTestId("table")).not.toBeNull()
