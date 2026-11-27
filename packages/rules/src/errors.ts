@@ -1,0 +1,26 @@
+import type { GameState } from "./state"
+
+export type RuleErrorCode =
+  | "game_over"
+  | "unknown_player"
+  | "not_your_turn"
+  | "card_not_in_hand"
+  | "card_not_playable"
+  | "silenced"
+  | "only_drawn_card"
+  | "colour_required"
+  | "colour_not_allowed"
+  | "must_answer_stack"
+  | "no_stack"
+  | "already_drew"
+  | "nothing_to_pass"
+  | "no_onnu_window"
+  | "not_onnu_player"
+  | "onnu_already_called"
+  | "cannot_catch_self"
+
+export type MoveResult = { ok: true; state: GameState } | { ok: false; error: RuleErrorCode }
+
+export type SetupErrorCode = "invalid_player_count" | "duplicate_player" | "first_player_not_seated"
+
+export type CreateGameResult = { ok: true; state: GameState } | { ok: false; error: SetupErrorCode }
