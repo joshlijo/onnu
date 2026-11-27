@@ -1,0 +1,134 @@
+import { fireEvent, render, screen, within } from "@testing-library/react"
+import type { Card } from "@onnu/rules"
+import type { ClientFrame, StateFrame } from "@onnu/protocol"
+import { describe, expect, it } from "vitest"
+import { TableScreen } from "../src/table/table-screen"
+import { PLAYER_A, PLAYER_B, playerView, roomFrame, stateFrame } from "./frames"
+
+const PLAYER_C = { id: "c", name: "Player C", avatar: "fox" }
+const RED_7: Card = { id: "red-7-1", kind: "number", colour: "red", value: 7 }
+const RAINBOW: Card = { id: "rainbow-da-1", kind: "rainbow-da" }
+
+function renderTable(state: StateFrame, pending = false) {
+  const sent: ClientFrame[] = []
+  const room = roomFrame({ phase: "playing", seats: [PLAYER_A, PLAYER_B, PLAYER_C] })
+  render(
+    <TableScreen
+      room={room}
+      state={state}
+      me={PLAYER_A}
+      send={(frame) => sent.push(frame)}
+      pending={pending}
+    />
+  )
+  return sent
+}
+
+function handCard(cardId: string): HTMLElement {
+  const card = within(screen.getByTestId("hand"))
+    .getAllByRole("button")
+    .find((button) => button.getAttribute("data-card-id") === cardId)
+  if (card === undefined) throw new Error(`no card ${cardId}`)
+  return card
+}
+
+const myHand = playerView({
+  hand: [RED_7, RAINBOW],
+  playableCardIds: [RED_7.id, RAINBOW.id],
+  players: [
+    { id: "a", cardCount: 2 },
+    { id: "b", cardCount: 3 },
+    { id: "c", cardCount: 4 },
+  ],
+})
+
+describe("D57 table", () => {
+  it("playing a wild opens the colour picker and sends the chosen colour", () => {
+    const sent = renderTable(stateFrame(1, myHand))
+    expect(screen.queryByTestId("colour-picker")).toBeNull()
+    fireEvent.click(handCard(RAINBOW.id))
+    expect(sent).toEqual([])
+    const picker = screen.getByTestId("colour-picker")
+    expect(within(picker).getAllByRole("button")).toHaveLength(5)
+    fireEvent.click(screen.getByTestId("colour-green"))
+    expect(sent).toEqual([
+      { type: "move", move: { type: "play", cardId: RAINBOW.id, colour: "green" } },
+    ])
+    expect(screen.queryByTestId("colour-picker")).toBeNull()
+  })
+
+  it("cancelling the picker sends nothing and lets me play again", () => {
+    const sent = renderTable(stateFrame(1, myHand))
+    fireEvent.click(handCard(RAINBOW.id))
+    fireEvent.click(screen.getByTestId("colour-cancel"))
+    expect(screen.queryByTestId("colour-picker")).toBeNull()
+    fireEvent.click(handCard(RED_7.id))
+    expect(sent).toEqual([{ type: "move", move: { type: "play", cardId: RED_7.id } }])
+  })
+
+  it("playing a coloured card sends no colour", () => {
+    const sent = renderTable(stateFrame(1, myHand))
+    fireEvent.click(handCard(RED_7.id))
+    expect(sent).toEqual([{ type: "move", move: { type: "play", cardId: RED_7.id } }])
+  })
+
+  it("shows each opponent's card count and whose turn it is", () => {
+    renderTable(stateFrame(1, playerView({ ...myHand, turn: "b" })))
+    const opponents = within(screen.getByTestId("opponents")).getAllByRole("listitem")
+    expect(opponents).toHaveLength(2)
+    const [b, c] = opponents
+    expect(b?.textContent).toContain("Player B")
+    expect(b?.querySelector("[data-testid='card-count']")?.textContent).toBe("3")
+    expect(b?.querySelector("[data-testid='turn-marker']")).not.toBeNull()
+    expect(c?.querySelector("[data-testid='card-count']")?.textContent).toBe("4")
+    expect(c?.querySelector("[data-testid='turn-marker']")).toBeNull()
+    expect(screen.queryByTestId("my-turn")).toBeNull()
+  })
+
+  it("marks my turn and shows the active colour by doodle and name", () => {
+    renderTable(stateFrame(1, playerView({ ...myHand, activeColour: "blue" })))
+    expect(screen.queryByTestId("my-turn")).not.toBeNull()
+    const colour = screen.getByTestId("active-colour")
+    expect(colour.textContent).toContain("Blue")
+    expect(colour.querySelector("[data-doodle='blue']")).not.toBeNull()
+  })
+
+  it("Draw sends a draw move, and Take stack replaces it under a stack", () => {
+    const sent = renderTable(stateFrame(1, myHand))
+    fireEvent.click(screen.getByTestId("draw"))
+    expect(sent).toEqual([{ type: "move", move: { type: "draw" } }])
+    expect(screen.queryByTestId("take-stack")).toBeNull()
+  })
+
+  it("shows the stack counter and Take stack when a stack is coming", () => {
+    const stacked = playerView({ ...myHand, stack: { count: 4, from: "b", bounced: false } })
+    const sent = renderTable(stateFrame(1, stacked))
+    expect(screen.getByTestId("stack-count").textContent).toContain("4")
+    expect(screen.queryByTestId("draw")).toBeNull()
+    fireEvent.click(screen.getByTestId("take-stack"))
+    expect(sent).toEqual([{ type: "move", move: { type: "take-stack" } }])
+  })
+
+  it("the last-card and catch buttons send their moves", () => {
+    const mine = renderTable(
+      stateFrame(1, playerView({ ...myHand, onnu: { playerId: "a", called: false } }))
+    )
+    fireEvent.click(screen.getByTestId("call-last-card"))
+    expect(mine).toEqual([{ type: "move", move: { type: "call-onnu" } }])
+  })
+
+  it("the catch button sends a catch", () => {
+    const sent = renderTable(
+      stateFrame(1, playerView({ ...myHand, onnu: { playerId: "b", called: false } }))
+    )
+    fireEvent.click(screen.getByTestId("catch"))
+    expect(sent).toEqual([{ type: "move", move: { type: "catch" } }])
+  })
+
+  it("while a move is pending, nothing can be sent", () => {
+    const sent = renderTable(stateFrame(1, myHand), true)
+    fireEvent.click(handCard(RED_7.id))
+    fireEvent.click(screen.getByTestId("draw"))
+    expect(sent).toEqual([])
+  })
+})

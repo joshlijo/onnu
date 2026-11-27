@@ -46,6 +46,11 @@ describe("D35 api", () => {
     expect(await readMe(TOKEN, fetchFn)).toEqual({ ok: false, code: "network" })
   })
 
+  it("an error page that is not JSON returns network (proxy or server down)", async () => {
+    const fetchFn = fakeFetch(new Response("", { status: 500 }))
+    expect(await createPlayer("Player A", "cat", fetchFn)).toEqual({ ok: false, code: "network" })
+  })
+
   it("a body with extra keys returns bad_message", async () => {
     const fetchFn = fakeFetch(jsonResponse(200, { id: "a", name: "A", avatar: "cat", x: 1 }))
     expect(await readMe(TOKEN, fetchFn)).toEqual({ ok: false, code: "bad_message" })

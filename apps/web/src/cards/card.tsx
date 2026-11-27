@@ -1,0 +1,83 @@
+import type { ReactNode } from "react"
+import { isWild, type Card as CardData } from "@onnu/rules"
+import { CARD_VIEW_BOX, CardFrame, DimWash, OPPOSITE_CORNER } from "./card-frame"
+import { cardLabel, POWER_NAME } from "./card-label"
+import { CornerSymbol } from "./corner-symbol"
+import { AddiVenumaFace } from "./faces/addi-venuma"
+import type { FaceProps } from "./faces/face-parts"
+import { KonjoFace } from "./faces/konjo"
+import { KovamFace } from "./faces/kovam"
+import { NeraiyaFace } from "./faces/neraiya"
+import { PodaFace } from "./faces/poda"
+import { RainbowDaFace } from "./faces/rainbow-da"
+import { VendaFace } from "./faces/venda"
+import { NumberFace } from "./number-face"
+
+export type CardSize = "hand" | "pile" | "small"
+
+type PowerCard = Exclude<CardData, { kind: "number" }>
+
+const FACES: Record<PowerCard["kind"], (props: FaceProps) => ReactNode> = {
+  poda: PodaFace,
+  venda: VendaFace,
+  konjo: KonjoFace,
+  kovam: KovamFace,
+  "rainbow-da": RainbowDaFace,
+  neraiya: NeraiyaFace,
+  "addi-venuma": AddiVenumaFace,
+}
+
+// Wild drawings stay in the table ink, as in the mockup; only their trim is burnt orange.
+const WILD_ART_INK = "#3a2d57"
+const NAME_PILL_FILL = "#ffffff"
+const NAME_CHAR_WIDTH = 6.4
+const NAME_PADDING = 16
+
+function PowerFace({ card }: { card: PowerCard }): ReactNode {
+  const Face = FACES[card.kind]
+  const name = POWER_NAME[card.kind]
+  const pillWidth = name.length * NAME_CHAR_WIDTH + NAME_PADDING
+  return (
+    <>
+      <CornerSymbol kind={card.kind} x={8} y={8} size={18} />
+      <g transform={OPPOSITE_CORNER}>
+        <CornerSymbol kind={card.kind} x={8} y={8} size={18} />
+      </g>
+      <svg x="12" y="20" width="76" height="76" viewBox="0 0 100 100" aria-hidden="true">
+        <Face ink={isWild(card) ? WILD_ART_INK : "var(--cink)"} tint="var(--tint)" />
+      </svg>
+      <rect
+        x={50 - pillWidth / 2}
+        y="104"
+        width={pillWidth}
+        height="20"
+        rx="10"
+        fill={NAME_PILL_FILL}
+        stroke="var(--cink)"
+        strokeWidth="2.5"
+      />
+      <text x="50" y="118" textAnchor="middle" fontSize="12" fill="var(--cink)">
+        {name}
+      </text>
+    </>
+  )
+}
+
+// D50: every card is one SVG. Its colour class sets --tint and --cink (card-tokens.css).
+type Props = { card: CardData; size: CardSize; dimmed?: boolean }
+
+export function Card({ card, size, dimmed = false }: Props): ReactNode {
+  const tone = isWild(card) ? "wild" : card.colour
+  return (
+    <svg
+      viewBox={CARD_VIEW_BOX}
+      className={`card card-${size} k-${tone}`}
+      role="img"
+      aria-label={cardLabel(card)}
+    >
+      <CardFrame fill="var(--tint)" stroke="var(--cink)" />
+      {card.kind === "number" ? <NumberFace card={card} /> : <PowerFace card={card} />}
+      {dimmed ? <DimWash /> : null}
+    </svg>
+  )
+}

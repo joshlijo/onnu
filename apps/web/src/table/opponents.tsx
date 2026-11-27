@@ -1,0 +1,48 @@
+import type { ReactNode } from "react"
+import type { SpectatorView } from "@onnu/rules"
+import type { MemberSummary } from "@onnu/protocol"
+import { Avatar } from "../avatars/avatar"
+import { CardBack } from "../cards/card-back"
+
+const AVATAR_SIZE = 44
+// Enough backs to read as a hand; the number beside them is exact.
+const MAX_BACKS = 7
+const UNKNOWN_NAME = "Player"
+
+type Props = { view: SpectatorView; seats: MemberSummary[]; me: string | null }
+
+// D23: everyone else in a row on top, in seat order, with a marker on whose turn it is.
+export function Opponents({ view, seats, me }: Props): ReactNode {
+  const others = view.players.filter((player) => player.id !== me)
+  return (
+    <ul className="opponents" data-testid="opponents">
+      {others.map((player) => {
+        const member = seats.find((seat) => seat.id === player.id)
+        const isTurn = view.status === "playing" && view.turn === player.id
+        return (
+          <li key={player.id} className={isTurn ? "opponent turn" : "opponent"}>
+            <Avatar id={member?.avatar ?? ""} size={AVATAR_SIZE} />
+            <span className="opponent-name">
+              {member?.name ?? UNKNOWN_NAME}
+              {isTurn ? (
+                <span className="turn-marker" data-testid="turn-marker" aria-label="Their turn">
+                  ▶
+                </span>
+              ) : null}
+            </span>
+            <span className="opponent-cards">
+              <span className="backs" aria-hidden="true">
+                {Array.from({ length: Math.min(player.cardCount, MAX_BACKS) }, (_, index) => (
+                  <CardBack key={index} size="small" />
+                ))}
+              </span>
+              <span className="count" data-testid="card-count">
+                {player.cardCount}
+              </span>
+            </span>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}

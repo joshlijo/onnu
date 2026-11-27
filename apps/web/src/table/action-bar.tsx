@@ -1,0 +1,82 @@
+import type { ReactNode } from "react"
+import type { MoveIntent } from "@onnu/protocol"
+import { WORDS } from "../content/words"
+import type { TableActions } from "./table-actions"
+
+type Props = {
+  actions: TableActions
+  stackCount: number | null
+  locked: boolean
+  onMove: (move: MoveIntent) => void
+}
+
+// D1, D5, D7: Draw or Take stack, Pass, and the last-card and catch calls while the window is
+// open. Labels for the calls come only from content/words.ts (D51).
+export function ActionBar({ actions, stackCount, locked, onMove }: Props): ReactNode {
+  return (
+    <div className="action-bar">
+      {stackCount === null ? (
+        <button
+          type="button"
+          className="button"
+          disabled={locked || !actions.canDraw}
+          onClick={() => {
+            onMove({ type: "draw" })
+          }}
+          data-testid="draw"
+        >
+          Draw
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="button"
+          disabled={locked || !actions.canTakeStack}
+          onClick={() => {
+            onMove({ type: "take-stack" })
+          }}
+          data-testid="take-stack"
+        >
+          Take {stackCount}
+        </button>
+      )}
+      <button
+        type="button"
+        className="button"
+        disabled={locked || !actions.canPass}
+        onClick={() => {
+          onMove({ type: "pass" })
+        }}
+        data-testid="pass"
+      >
+        Pass
+      </button>
+      {actions.showCallLastCard ? (
+        <button
+          type="button"
+          className="button call"
+          disabled={locked}
+          onClick={() => {
+            onMove({ type: "call-onnu" })
+          }}
+          data-testid="call-last-card"
+        >
+          {WORDS.callLastCard}
+        </button>
+      ) : null}
+      {actions.showCatch ? (
+        <button
+          type="button"
+          className="button call"
+          disabled={locked}
+          onClick={() => {
+            onMove({ type: "catch" })
+          }}
+          data-testid="catch"
+        >
+          {WORDS.catch}
+        </button>
+      ) : null}
+    </div>
+  )
+}

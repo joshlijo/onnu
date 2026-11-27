@@ -51,7 +51,9 @@ async function call<T>(
   try {
     body = await response.json()
   } catch {
-    return BAD_BODY
+    // A failed response that is not our JSON came from a proxy or an edge error page: the
+    // server itself was not reached.
+    return response.ok ? BAD_BODY : { ok: false, code: "network" }
   }
   if (!response.ok) {
     const code = isRecord(body) ? body.code : undefined
