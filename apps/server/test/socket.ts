@@ -132,7 +132,12 @@ export function roomStub(roomId: string) {
 
 // A Directory whose every call fails, as an overloaded or unreachable one would.
 const unreachable = (): Promise<never> => Promise.reject(new Error("directory unreachable"))
-const failingDirectory = { findPlayer: unreachable, claimSet: unreachable, releaseSet: unreachable }
+const failingDirectory = {
+  findPlayer: unreachable,
+  claimSet: unreachable,
+  releaseSet: unreachable,
+  ping: unreachable,
+}
 
 // Swaps the Room's Directory for one that fails, or back to the real one.
 export async function breakDirectory(roomId: string, broken: boolean): Promise<void> {

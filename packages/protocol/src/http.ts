@@ -11,3 +11,9 @@ export type RoomCreated = { roomId: string }
 
 // Every HTTP failure body.
 export type HttpError = { code: ServerErrorCode }
+
+// GET /api/push-key (D72, A13): the VAPID public key, base64url of its raw point.
+export type PushKey = { publicKey: string }
+
+// PUT /api/push (D70): the browser's PushSubscription.toJSON(), without expirationTime.
+export type PushSubscriptionBody = { endpoint: string; keys: { p256dh: string; auth: string } }

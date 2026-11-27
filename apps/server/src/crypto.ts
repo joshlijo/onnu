@@ -8,14 +8,25 @@ export const cryptoRng: Rng = () => {
   return value / UINT32_RANGE
 }
 
-function base64url(bytes: Uint8Array): string {
+const BASE64URL_PATTERN = /^[A-Za-z0-9_-]*$/
+// A base64 length that leaves one character over cannot come from whole bytes.
+const BASE64_IMPOSSIBLE_REMAINDER = 1
+
+export function base64urlEncode(bytes: Uint8Array): string {
   let binary = ""
   for (const byte of bytes) binary += String.fromCharCode(byte)
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
 }
 
+// Unpadded base64url only, as push keys and JWTs use it. Null for anything else.
+export function base64urlDecode(text: string): Uint8Array | null {
+  if (!BASE64URL_PATTERN.test(text) || text.length % 4 === BASE64_IMPOSSIBLE_REMAINDER) return null
+  const binary = atob(text.replace(/-/g, "+").replace(/_/g, "/"))
+  return Uint8Array.from(binary, (char) => char.charCodeAt(0))
+}
+
 export function randomId(bytes: number): string {
-  return base64url(crypto.getRandomValues(new Uint8Array(bytes)))
+  return base64urlEncode(crypto.getRandomValues(new Uint8Array(bytes)))
 }
 
 export async function sha256Hex(text: string): Promise<string> {

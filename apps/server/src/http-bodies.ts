@@ -1,9 +1,16 @@
 import { hasExactKeys, isRecord } from "@onnu/rules"
 import { AVATAR_PATTERN, NAME_MAX } from "./constants"
-import type { ServerErrorCode } from "@onnu/protocol"
+import type { PushSubscriptionBody, ServerErrorCode } from "@onnu/protocol"
+import { base64urlDecode } from "./crypto"
+import { isPushEndpoint } from "./push/endpoint"
 
 const PLAYER_KEYS: readonly string[] = ["name", "avatar"]
 const BEARER_PREFIX = "Bearer "
+const PUSH_KEYS: readonly string[] = ["endpoint", "keys"]
+const SUBSCRIPTION_KEYS: readonly string[] = ["p256dh", "auth"]
+// RFC 8291: an uncompressed P-256 point and a 16-byte auth secret.
+const P256DH_BYTES = 65
+const AUTH_BYTES = 16
 
 // D43: exact keys; the name is trimmed to 1-NAME_MAX characters.
 export function parsePlayerBody(
@@ -26,4 +33,19 @@ export function bearerToken(request: Request): string | null {
   if (header === null || !header.startsWith(BEARER_PREFIX)) return null
   const token = header.slice(BEARER_PREFIX.length)
   return token.length > 0 ? token : null
+}
+
+function decodesTo(text: unknown, length: number): text is string {
+  return typeof text === "string" && base64urlDecode(text)?.length === length
+}
+
+// D70: exact keys, a known push service, and keys of the right size; else null.
+export function parsePushBody(input: unknown): PushSubscriptionBody | null {
+  if (!isRecord(input) || !hasExactKeys(input, PUSH_KEYS)) return null
+  const { endpoint, keys } = input
+  if (typeof endpoint !== "string" || !isPushEndpoint(endpoint)) return null
+  if (!isRecord(keys) || !hasExactKeys(keys, SUBSCRIPTION_KEYS)) return null
+  const { p256dh, auth } = keys
+  if (!decodesTo(p256dh, P256DH_BYTES) || !decodesTo(auth, AUTH_BYTES)) return null
+  return { endpoint, keys: { p256dh, auth } }
 }
