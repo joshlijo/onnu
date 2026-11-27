@@ -11,6 +11,7 @@ Status: approved by Joshua, 27 Nov 2026 · decisions made in a brainstorming ses
 | A3 | 27 Nov 2026 | D1: you may draw even when you hold a playable card. D8: after a bounced stack is taken, the player after the taker plays next. D10: a winning Addi venuma still bounces or smacks. Plan 1 Tasks 7–9 pin each with a test | The spec was silent or literal-only; raised while writing Plan 1. Joshua chose the recommended option each time |
 | A4 | 27 Nov 2026 | D21: spike passed on the free plan on 27 Nov 2026: WebSocket echo, alarm while connected, alarm while nobody connected. D21's status changes from provisional-until-spike to evidence (Plan 1 Task 4) | `spikes/do-websocket-alarm` deployed by Joshua to a free account; `check-deployed.mjs` printed 5/5 PASS |
 | A5 | 27 Nov 2026 | D21: a 5-minute alarm fired on the free plan after 330 s with nobody connected (`check-deployed.mjs --long`, 7/7 PASS), and a local test shows a pending alarm survives the object being unloaded (`evictDurableObject`). Spike alarm cap raised from 60 s to 600 s for this | The 20 s check in A4 did not show an alarm waking an idle object, which D13's 72-hour expiry needs. Cloudflare does not report whether the object was unloaded during the wait, so the unload case rests on the local test |
+| A6 | 27 Nov 2026 | New D34–D43 (the game server, Plan 2). D10: a dead game ends, fewest cards wins (D40). D12: "one open game per set" is enforced at Start (D36). D14: moves into Phase 1, server side (D39). D15: "the loser" is the player with the most cards (D38). D21: a Directory Durable Object joins the per-room objects (D34). Q4 and Q5 answered. Conflicts C4 and C5 added | Plan 2 brainstorm, 27 Nov 2026. The handoff's six decisions; Joshua chose the recommended option each time and accepted Claude's calls in D43 |
 
 ## Bottom line
 
@@ -30,6 +31,8 @@ Onnu is a private web card game for Joshua and Kanmani (and up to four friends) 
 | C1 | Joshua first picked Colyseus on Node (D20). Free hosting rules out a long-running Node server. | Joshua chose Cloudflare (D21) knowing it replaces Colyseus. D20 is marked revised. |
 | C2 | "Web only" (Joshua) vs "home-screen app" (Joshua). | No conflict: the home-screen app is the same web app installed as a PWA. No app store. |
 | C3 | Kovam rule "facing a stack, they must take it" (D9) can never happen, because Kovam cannot be played on a stack. | Clause dropped as redundant (Claude's call). Behaviour is unchanged. |
+| C4 | Q5's game key (sorted player ids, hashed) only exists once everyone has joined, and changes when a D14 spectator is dealt in; a room link must exist before anyone joins. (Found 27 Nov 2026, A6) | The link carries a random room id; the hashed key is only an index for D12 (D36). |
+| C5 | D21 puts everything in "one Durable Object per game", but a D16 token and the D12 "one open game" check span games. (Found 27 Nov 2026, A6) | A single Directory Durable Object holds players, tokens and the D12 claims (D34, Joshua). |
 
 ## Goals, non-goals, anti-goals
 
@@ -96,19 +99,19 @@ Status legend: **provisional** unless evidence is cited.
 
 **D9. Kovam (signature card, silent treatment).** Coloured, one per colour. After Kovam, the next player can play number cards only on their next turn (no Poda, Venda, Konjo, Kovam or any wild). If they have no number to play, they draw one as usual and may play it only if it is a number. Kovam cannot be played on a stack. · Why: the sulk, a set-up card that suits two players. · Options: everyone draws 1; +2 with no stacking; growing kovam. · Provisional. (Joshua; C3 removed a redundant clause)
 
-**D10. Winning.** The first player to empty their hand wins. If the last card is Konjo or Neraiya, the next player still draws. If the last card is Addi venuma, it still bounces (the target draws the stack) or smacks (the next player draws 1). **Clarified by A3 (27 Nov 2026).** When the draw pile runs out, the discard pile (except its top card) is shuffled into a new draw pile. · Provisional. (Claude's call)
+**D10. Winning.** The first player to empty their hand wins. If the last card is Konjo or Neraiya, the next player still draws. If the last card is Addi venuma, it still bounces (the target draws the stack) or smacks (the next player draws 1). **Clarified by A3 (27 Nov 2026).** When the draw pile runs out, the discard pile (except its top card) is shuffled into a new draw pile. If both piles are empty and the game can no longer move, it ends: see D40. **Revised by A6 (27 Nov 2026):** the dead game was left open by Plan 1's review. · Provisional. (Claude's call)
 
 **D11. Room rule toggles.** The host can switch stacking on or off, set the catch penalty to 2 or 4, and switch the signature cards (Addi venuma, Kovam) on or off. Defaults are as above. · Why: friends can play "normal" rules. · Provisional. (Joshua)
 
 ### Play and sessions
 
-**D12. One game per group of players, live or turn-by-turn automatically.** Only one open game per set of players. If everyone is on the page it plays live; if someone leaves it continues turn-by-turn; when they return it is live again. · Why: work-break games and evening games are the same game. · Options: pick a mode at the start; several games at once. · Provisional. (Joshua)
+**D12. One game per group of players, live or turn-by-turn automatically.** Only one open game per set of players. If everyone is on the page it plays live; if someone leaves it continues turn-by-turn; when they return it is live again. "One open game" is enforced when the host taps Start (D36). **Revised by A6 (27 Nov 2026).** · Why: work-break games and evening games are the same game. · Options: pick a mode at the start; several games at once. · Provisional. (Joshua)
 
 **D13. Expiry and reminders.** A turn-by-turn game expires 72 hours after the last move, with no winner. Pings: "Banni! Your turn" when your turn starts, one reminder after 4 hours, and "This game ends tonight" 12 hours before expiry. · Provisional. (Joshua)
 
-**D14. Join mid-game.** Someone who opens the link mid-game watches, then is dealt in at the next rematch (up to 6 players). · Provisional. (Joshua)
+**D14. Join mid-game.** Someone who opens the link mid-game watches, then is dealt in at the next rematch (up to 6 players). The server side is built in Phase 1 (Plan 2, D39). **Revised by A6 (27 Nov 2026).** · Provisional. (Joshua)
 
-**D15. Rematch.** One tap, "Innoru game?", same people and seats. The loser goes first. · Provisional. (Joshua for the label; Claude's call for "loser goes first")
+**D15. Rematch.** One tap, "Innoru game?", same people and seats. The loser goes first: the player with the most cards when the game ended (D38). **Revised by A6 (27 Nov 2026):** "loser" was undefined for 3–6 players. · Provisional. (Joshua for the label; Claude's call for "loser goes first"; Joshua for "most cards")
 
 **D16. Identity: name and device.** Pick a name and avatar once and the device remembers you through a secret token. A second device is linked by scanning a QR code from the first. No passwords, no email. · Options: Google sign-in; name and PIN. · Provisional. (Joshua)
 
@@ -168,7 +171,7 @@ The corner symbol stays on every power card, so the rule is readable at a glance
 
 **D20. Stack: TypeScript, React + Vite, rules engine as its own package.** **Revised (27 Nov 2026):** Colyseus is replaced by Cloudflare Durable Objects; see D21. The rest stands. · Provisional. (Joshua)
 
-**D21. Hosting: all on Cloudflare, ₹0.** The front end is served as Worker static assets on a free `*.workers.dev` address. A Worker routes requests to one Durable Object per game. That Durable Object holds the game state, hands and scoreboard in its SQLite storage, holds players' WebSocket connections, and keeps one alarm for the next due timer (reminder, warning or expiry). · Evidence: the free plan supports SQLite-backed Durable Objects, 5 GB in total, 100,000 requests a day, alarms count as requests, and there is one alarm per object at a time (sources below); and a spike passed on the free plan on 27 Nov 2026: WebSocket echo, alarm while connected, alarm while nobody connected (`spikes/do-websocket-alarm`, SQLite-backed Durable Object, 5/5 checks PASS); and a 5-minute alarm that fired after 330 s idle with nobody connected (7/7 PASS), plus a local test that a pending alarm survives the object being unloaded (A5). · Options: Fly, Vercel, Oracle (see Approaches). · **Revised (27 Nov 2026)** by A4: was "provisional until a spike shows WebSockets and alarms working on a free account"; evidence extended by A5. (Joshua)
+**D21. Hosting: all on Cloudflare, ₹0.** The front end is served as Worker static assets on a free `*.workers.dev` address. A Worker routes requests to one Durable Object per game. That Durable Object holds the game state, hands and scoreboard in its SQLite storage, holds players' WebSocket connections, and keeps one alarm for the next due timer (reminder, warning or expiry). · Evidence: the free plan supports SQLite-backed Durable Objects, 5 GB in total, 100,000 requests a day, alarms count as requests, and there is one alarm per object at a time (sources below); and a spike passed on the free plan on 27 Nov 2026: WebSocket echo, alarm while connected, alarm while nobody connected (`spikes/do-websocket-alarm`, SQLite-backed Durable Object, 5/5 checks PASS); and a 5-minute alarm that fired after 330 s idle with nobody connected (7/7 PASS), plus a local test that a pending alarm survives the object being unloaded (A5). · Options: Fly, Vercel, Oracle (see Approaches). · **Revised (27 Nov 2026)** by A4: was "provisional until a spike shows WebSockets and alarms working on a free account"; evidence extended by A5. **Revised by A6 (27 Nov 2026):** a second Durable Object class, the Directory, holds what spans games (D34); "per game" means per room (D36). (Joshua)
 
 **D28. Home-screen app and pings.** An installable PWA with Web Push. Her iPhone gets pings only once the app is added to the home screen (iOS 16.4 or later); Joshua's Android gets them in the browser or the app. Push services cost nothing. · Provisional. (Joshua: iPhone + Android)
 
@@ -189,6 +192,55 @@ The corner symbol stays on every power card, so the rule is readable at a glance
 | Reveal | She gets the link | Kanmani |
 
 · Provisional. (Joshua: "rules first, phone stuff second", reveal after polish)
+
+### Game server (Plan 2, A6)
+
+**D34. Two Durable Object classes.** A single **Directory** object (`idFromName("directory")`) holds what spans games: players, hashed device tokens and the D36 claims. One **Room** object per room link (`idFromName(roomId)`) holds that room's members, game and results. The Worker only routes. · Why: D16 tokens and the D12 rule span games, and one product keeps one test setup and the free plan. · Options: Cloudflare D1 (a second product and test setup); signed tokens with no store (no revocation, a secret to keep, and D12 still needs a store). · Provisional. (Joshua)
+
+**D35. Device token (D16).** `POST /api/players {name, avatar}` creates a random 128-bit player id and a random 256-bit token (base64url) and returns both once. The Directory stores only `SHA-256(token)`, because a random token needs no slow hash. The device keeps the token in `localStorage`. HTTP calls send it as `Authorization: Bearer`. A WebSocket proves it in its first frame, `{type:"hello", token}`: the Room hashes it, asks the Directory for the player, and keeps the player id on the socket (hibernation attachment). Any other first frame closes the socket. No hello timeout: an idle unauthenticated socket costs nothing while hibernated, and a timeout would need the alarm. QR linking of a second device is a later plan. · Why: the token never sits in a URL or a log. · Options: one-time ticket in the query string (two round trips, a ticket table); token in the query string (leaks into logs and history). · Provisional. (Joshua for the first frame; Claude's call for sizes, SHA-256 and no timeout)
+
+**D36. Room link and one open game per set (Q5, D12).** `POST /api/rooms` (with a token) creates a room with a random 128-bit id (base64url) and makes the caller its host. The link carries that id. A Room never created this way refuses every socket with `room_not_found`, so a guessed link cannot start one. The set key is `SHA-256(sorted seated player ids joined by ",")` in hex. Every deal (Start, or a rematch) asks the Directory to claim the key for the seats about to play. If another open room holds it, the deal fails with `game_already_open` and that room's id, so the web app can link to it. A claim by the room that already holds it succeeds, so a retried claim is harmless. The claim is released when the game finishes (and, from Phase 2, when it expires); a release of a claim that is gone is a no-op. · Why: one open game per set without blocking a link before anyone joins. · Options: Start closes the older game (a tap can wipe a game in progress); not enforced until later. · Provisional. (Joshua)
+
+**D37. Results, and a scoreboard per set of players (Q4).** Each finished game adds one row to the Room's `results` table: game number, set key, seat ids, winner (or none), cards left per seat, reason (`won` or `dead`), finish time. The scoreboard screen and stats (D27) are Phase 3 and are computed from these rows, per set key. · Why: recording now means no migration later. · Provisional. (Claude's recommendation on Q4; Joshua)
+
+**D38. Who goes first (D15).** The first game of a room: a seated player picked by the server's crypto rng (D29). A rematch: the player with the most cards when the last game ended; a tie is broken by the crypto rng among the tied. · Why: "loser" as people say it; with two players it is simply the other player. · Options: the seat after the winner; a random non-winner. · Provisional. (Joshua)
+
+**D39. Spectators (D14) on the server.** A pure `toSpectatorView(state)` in `packages/rules` shows card counts, the top card, colour, turn, direction, stack, Kovam, the Onnu! window, rules and result, and no card id except the top card's. Someone who joins after Start, or a seventh person, is a `waiting` member and gets that view. At the next rematch, waiting members are seated in join order while seats remain (up to 6). · Why: cheap now, and it shapes the members table and rematch. · Options: refuse mid-game joins until a later plan; watch only, no deal-in. · Provisional. (Joshua)
+
+**D40. A dead game ends (D10).** A move that should draw a card but gets none, because both piles are empty, counts as an empty draw (a `draw`, or a `take-stack` that draws nothing). Any card played or drawn resets the count. When the count reaches the number of seated players, the game finishes: the player with the fewest cards wins, and a tie means no winner. This is a rule in `packages/rules` (a new `GameState` field `emptyDraws` and an `endReason` of `won` or `dead`). · Why: without it a live game can loop for ever once nearly all 116 cards are in hands. · Options: end with no winner; leave it to D13 expiry (a live game hangs). · Provisional. (Joshua)
+
+**D41. Messages.** JSON text frames only. Every client frame passes a strict validator (unknown fields and wrong types rejected) before anything else; moves then pass `parseMove`.
+
+| Client to server | Who | Meaning |
+|---|---|---|
+| `{type:"hello", token}` | anyone, first frame only | prove identity (D35) and join the room |
+| `{type:"move", move}` | seated | a `Move` without `playerId`; the server adds it from the socket, so nobody can act for someone else |
+| `{type:"set-rules", rules}` | host, in the lobby | D11 toggles |
+| `{type:"start"}` | host, in the lobby | deal the first game (D36, D38) |
+| `{type:"rematch"}` | seated, after a finish | deal the next game (D15, D39) |
+
+| Server to client | Meaning |
+|---|---|
+| `{type:"room", hostId, seats, waiting, rules, phase}` | names, avatars and seating; sent on join and on any change |
+| `{type:"state", seq, view, event}` | the receiver's own `PlayerView` or a `SpectatorView`; `seq` rises by one per change; `event` is a safe summary of what just happened |
+| `{type:"error", code, roomId?}` | a `RuleErrorCode` or a `ServerErrorCode`; `roomId` only with `game_already_open` |
+
+`event` never holds a hidden card id: `played` carries the card (it is public on the pile), `drew` and `took-stack` carry counts only, `caught` names the catcher and target. · Why: the web app can animate a play, a "Paavam" take or a catch without guessing, and a reconnect just gets the view. · Options: full view only (the client guesses); deltas only (one missed frame desyncs the table). · Provisional. (Joshua for the event; Claude's call for the rest)
+
+**D42. Storage schema.** Created with `CREATE TABLE IF NOT EXISTS`, versioned with `PRAGMA user_version`.
+
+| Object | Table | Columns |
+|---|---|---|
+| Directory | `players` | `id` PK, `name`, `avatar`, `token_hash` UNIQUE, `created_at` |
+| Directory | `open_games` | `set_key` PK, `room_id`, `claimed_at` |
+| Room | `room` (one row) | `room_id`, `host_id`, `rules_json`, `phase` (lobby, playing, finished), `seq`, `game_number` |
+| Room | `members` | `player_id` PK, `role` (seat, waiting), `seat_index`, `name`, `avatar`, `joined_at` |
+| Room | `game` (one row) | `state_json`: the whole `GameState` |
+| Room | `results` | as in D37 |
+
+The game state is one JSON row, written in the same storage transaction as `seq`, and checked by a validator on read (no `as` cast). It is at most about 20 KB, far below the row limit. · Options: normalised card tables (many rows per move, hand-written mapping); the key-value storage API (split from the SQL tables). · Provisional. (Joshua for one JSON row; Claude's call for the tables)
+
+**D43. Room lifecycle.** A player becomes a member with their first `hello`; name and avatar come from the Directory. Members who join in the lobby take seats in join order, up to 6; later joiners wait (D39). Nobody leaves or is removed in Plan 2. Names are 1–20 characters after trimming, and an avatar is a short id (`^[a-z0-9-]{1,32}$`) whose set the web app owns. The Worker serves the web app from the same origin (D21), so the API needs no CORS. Only the host changes the rules, and only in the lobby. The server checks the `createGame` input itself (2–6 unique seated ids, a seated first player, valid rules), because the engine does not. "Innoru game?" from any seated player deals the next game at once, with no vote. Plan 2 sets no alarms: expiry, reminders and pings (D13, D28) and live versus turn-by-turn presence (D12) are Phase 2. Until then an abandoned game keeps its D36 claim, and the clash message links back to it. · Provisional. (Claude's call, accepted by Joshua)
 
 ## Welcome note (Joshua's text, 27 Nov)
 
@@ -211,8 +263,8 @@ The corner symbol stays on every power card, so the rule is readable at a glance
 | Q1 | ~~What does Addi venuma do when no stack is coming at you?~~ | Joshua | **Answered 27 Nov:** small smack, next player draws 1 (D8) |
 | Q2 | ~~Is there a reveal date to plan backwards from?~~ | Joshua | **Answered 27 Nov:** no date; reveal when polished |
 | Q3 | Are other looks (Lounge, Gallery) wanted later as card themes? | Joshua, after reveal | **Deferred 27 Nov:** decide after reveal |
-| Q4 | Does a group of 3 or more get its own scoreboard, separate from the pair's? | Builder | Yes: scoreboard per set of players |
-| Q5 | How is the "one game per set of players" key made (sorted player IDs)? | Builder | Sorted player IDs, hashed |
+| Q4 | ~~Does a group of 3 or more get its own scoreboard, separate from the pair's?~~ | Builder | **Answered 27 Nov (A6):** yes, per set of players (D37) |
+| Q5 | ~~How is the "one game per set of players" key made (sorted player IDs)?~~ | Builder | **Answered 27 Nov (A6):** sorted ids, SHA-256, as an index only; the link carries a random room id (D36, C4) |
 
 ## What's left to the builder
 
