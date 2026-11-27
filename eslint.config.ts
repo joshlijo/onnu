@@ -4,6 +4,7 @@ import tseslint from "typescript-eslint"
 
 const purityMessage =
   "D29: the rules package is pure. Inject randomness and time through arguments."
+const serverRandomMessage = "D29: the server shuffles with cryptoRng (crypto.getRandomValues) only."
 
 export default defineConfig(
   {
@@ -45,6 +46,15 @@ export default defineConfig(
       "no-restricted-properties": [
         "error",
         { object: "Math", property: "random", message: purityMessage },
+      ],
+    },
+  },
+  {
+    files: ["apps/server/src/**"],
+    rules: {
+      "no-restricted-properties": [
+        "error",
+        { object: "Math", property: "random", message: serverRandomMessage },
       ],
     },
   },

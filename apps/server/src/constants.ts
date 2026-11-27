@@ -1,0 +1,19 @@
+// Sizes from D35 and D36: a 128-bit id and a 256-bit token, both base64url.
+export const ID_BYTES = 16
+export const TOKEN_BYTES = 32
+export const ROOM_ID_PATTERN = /^[A-Za-z0-9_-]{22}$/
+
+// D43: names are 1-20 characters after trimming; the web app owns the avatar set.
+export const NAME_MAX = 20
+export const AVATAR_PATTERN = /^[a-z0-9-]{1,32}$/
+
+// D41: anything bigger is not a message this server sends or expects.
+export const MAX_BODY_BYTES = 1024
+export const MAX_FRAME_BYTES = 4096
+
+// D34: the one Directory object.
+export const DIRECTORY_NAME = "directory"
+
+// WebSocket close codes in the application range (4000-4999).
+export const CLOSE_UNAUTHENTICATED = 4401
+export const CLOSE_ROOM_NOT_FOUND = 4404

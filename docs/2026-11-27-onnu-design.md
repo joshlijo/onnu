@@ -12,6 +12,7 @@ Status: approved by Joshua, 27 Nov 2026 · decisions made in a brainstorming ses
 | A4 | 27 Nov 2026 | D21: spike passed on the free plan on 27 Nov 2026: WebSocket echo, alarm while connected, alarm while nobody connected. D21's status changes from provisional-until-spike to evidence (Plan 1 Task 4) | `spikes/do-websocket-alarm` deployed by Joshua to a free account; `check-deployed.mjs` printed 5/5 PASS |
 | A5 | 27 Nov 2026 | D21: a 5-minute alarm fired on the free plan after 330 s with nobody connected (`check-deployed.mjs --long`, 7/7 PASS), and a local test shows a pending alarm survives the object being unloaded (`evictDurableObject`). Spike alarm cap raised from 60 s to 600 s for this | The 20 s check in A4 did not show an alarm waking an idle object, which D13's 72-hour expiry needs. Cloudflare does not report whether the object was unloaded during the wait, so the unload case rests on the local test |
 | A6 | 27 Nov 2026 | New D34–D43 (the game server, Plan 2). D10: a dead game ends, fewest cards wins (D40). D12: "one open game per set" is enforced at Start (D36). D14: moves into Phase 1, server side (D39). D15: "the loser" is the player with the most cards (D38). D21: a Directory Durable Object joins the per-room objects (D34). Q4 and Q5 answered. Conflicts C4 and C5 added | Plan 2 brainstorm, 27 Nov 2026. The handoff's six decisions; Joshua chose the recommended option each time and accepted Claude's calls in D43 |
+| A7 | 27 Nov 2026 | D42: the schema version lives in a one-row `schema_meta` table, not `PRAGMA user_version`. Plan 2 Tasks 5 and 7 (`migrateDirectory`, `migrateRoom`) follow it | Durable Object SQLite refuses `PRAGMA user_version` with `SQLITE_AUTH`, read or write (Plan 2 Task 5: every Directory call failed with it, 27/27 tests passed without it). Joshua chose the table over a storage KV key or no version |
 
 ## Bottom line
 
@@ -227,7 +228,7 @@ The corner symbol stays on every power card, so the rule is readable at a glance
 
 `event` never holds a hidden card id: `played` carries the card (it is public on the pile), `drew` and `took-stack` carry counts only, `caught` names the catcher and target. · Why: the web app can animate a play, a "Paavam" take or a catch without guessing, and a reconnect just gets the view. · Options: full view only (the client guesses); deltas only (one missed frame desyncs the table). · Provisional. (Joshua for the event; Claude's call for the rest)
 
-**D42. Storage schema.** Created with `CREATE TABLE IF NOT EXISTS`, versioned with `PRAGMA user_version`.
+**D42. Storage schema.** Created with `CREATE TABLE IF NOT EXISTS`, versioned by a one-row `schema_meta (id, version)` table. **Revised by A7 (27 Nov 2026):** was `PRAGMA user_version`, which Durable Object SQLite refuses.
 
 | Object | Table | Columns |
 |---|---|---|
