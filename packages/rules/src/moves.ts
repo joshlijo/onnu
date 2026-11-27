@@ -1,4 +1,5 @@
 import { isColour, type CardId, type Colour } from "./cards"
+import { hasOnlyKeys, isRecord } from "./json-shape"
 import type { PlayerId } from "./state"
 
 // For "catch", playerId is the catcher.
@@ -10,17 +11,12 @@ export type Move =
   | { type: "call-onnu"; playerId: PlayerId }
   | { type: "catch"; playerId: PlayerId }
 
+// A move that only the player whose turn it is may make.
+export type TurnMove = Exclude<Move, { type: "call-onnu" | "catch" }>
+
 const PLAY_KEYS: readonly string[] = ["type", "playerId", "cardId", "colour"]
 const OTHER_KEYS: readonly string[] = ["type", "playerId"]
 const OTHER_TYPES: readonly unknown[] = ["draw", "pass", "take-stack", "call-onnu", "catch"]
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-}
-
-function hasOnlyKeys(value: Record<string, unknown>, allowed: readonly string[]): boolean {
-  return Object.keys(value).every((key) => allowed.includes(key))
-}
 
 // Structure only (D29: moves arrive as untrusted JSON). A colour's value is a rule
 // question, answered by applyMove with colour_required or colour_not_allowed.

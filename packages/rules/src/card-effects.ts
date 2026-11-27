@@ -74,6 +74,7 @@ function finishGame(draft: GameState, playerId: PlayerId, rng: Rng): void {
   draft.drawnCardId = null
   draft.status = "finished"
   draft.winner = playerId
+  draft.endReason = "won"
 }
 
 // Mutates the draft after `card` has gone on the discard pile.

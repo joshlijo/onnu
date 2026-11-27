@@ -19,6 +19,7 @@ export type StateSpec = {
   silenced?: PlayerId
   drawnCardId?: CardId
   onnu?: OnnuWindow
+  emptyDraws?: number
   rules?: Partial<RoomRules>
 }
 
@@ -57,8 +58,10 @@ export function stateWith(spec: StateSpec): GameState {
     silenced: spec.silenced ?? null,
     drawnCardId: spec.drawnCardId ?? null,
     onnu: spec.onnu ?? null,
+    emptyDraws: spec.emptyDraws ?? 0,
     status: "playing",
     winner: null,
+    endReason: null,
   }
 }
 
