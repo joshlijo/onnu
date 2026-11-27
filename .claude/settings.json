@@ -30,6 +30,11 @@
       "Bash(git push * --force*)",
       "Bash(git push * -f*)",
       "Bash(git push *+*)",
+      "Bash(git push *--delete*)",
+      "Bash(git push * -d *)",
+      "Bash(git push *--mirror*)",
+      "Bash(git push * :**)",
+      "Bash(git -C * push*)",
       "Bash(*wrangler login*)"
     ]
   },
