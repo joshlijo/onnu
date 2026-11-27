@@ -49,6 +49,15 @@ export default defineConfig(
   },
   {
     files: ["**/scripts/*.mjs"],
+    languageOptions: {
+      globals: {
+        process: "readonly",
+        console: "readonly",
+        setTimeout: "readonly",
+        clearTimeout: "readonly",
+        WebSocket: "readonly",
+      },
+    },
     rules: {
       "no-console": "off",
     },
