@@ -1,5 +1,5 @@
 import type { MoveResult, RuleErrorCode } from "./errors"
-import type { Move } from "./moves"
+import { hasMoveShape, type Move } from "./moves"
 import { drawCard } from "./moves/draw-card"
 import { callOnnu, catchOnnu } from "./moves/onnu-calls"
 import { passTurn } from "./moves/pass-turn"
@@ -37,6 +37,8 @@ function runMove(state: GameState, move: Move, rng: Rng): MoveResult {
 
 // Never throws for an illegal move and never mutates `state`: it works on a clone.
 export function applyMove(state: GameState, move: Move, rng: Rng): MoveResult {
+  // The type says Move, but the server hands over parsed JSON (D29).
+  if (!hasMoveShape(move)) return { ok: false, error: "invalid_move" }
   if (state.status === "finished") return { ok: false, error: "game_over" }
   if (!state.players.some((player) => player.id === move.playerId)) {
     return { ok: false, error: "unknown_player" }

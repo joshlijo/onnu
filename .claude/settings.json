@@ -23,6 +23,8 @@
       "Edit(./pnpm-lock.yaml)",
       "Edit(./node_modules/**)",
       "Read(~/Downloads/**)",
+      "Read(~/.wrangler/**)",
+      "Read(~/Library/Preferences/.wrangler/**)",
       "Bash(git push --force*)",
       "Bash(git push -f*)",
       "Bash(*wrangler login*)"
