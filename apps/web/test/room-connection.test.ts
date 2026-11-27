@@ -5,6 +5,7 @@ import {
   RECONNECT_FIRST_MS,
   RECONNECT_MAX_MS,
   TRY_AGAIN_MS,
+  HEARTBEAT_MS,
   roomSocketUrl,
 } from "../src/room/room-socket"
 import { FakeSocket, ManualScheduler } from "./fake-socket"
@@ -317,5 +318,29 @@ describe("D63 presence", () => {
     latest().receive(errorFrame("try_again"))
     scheduler.runDelay(TRY_AGAIN_MS)
     expect(latest().sent.at(-1)).toEqual({ type: "start" })
+  })
+})
+
+describe("A15 heartbeat", () => {
+  const PING = { type: "ping" }
+
+  it("a visible page sends a heartbeat every 30 seconds", () => {
+    const { scheduler, latest } = setUp()
+    latest().emit("open")
+    latest().receive(roomFrame())
+    expect(scheduler.runDelay(HEARTBEAT_MS)).toBe(true)
+    expect(scheduler.runDelay(HEARTBEAT_MS)).toBe(true)
+    expect(latest().sent).toEqual([HELLO, { type: "presence", visible: true }, PING, PING])
+  })
+
+  it("a hidden page sends none, and a closed socket stops them", () => {
+    const { connection, scheduler, latest } = setUp()
+    latest().emit("open")
+    latest().receive(roomFrame())
+    connection.setVisible(false)
+    expect(scheduler.runDelay(HEARTBEAT_MS)).toBe(false)
+    connection.setVisible(true)
+    latest().emit("close", { code: 1006 })
+    expect(scheduler.runDelay(HEARTBEAT_MS)).toBe(false)
   })
 })

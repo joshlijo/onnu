@@ -59,11 +59,17 @@ export async function pingPlayer(
     .toArray()
   const outcomes = await Promise.all(
     subscriptions.map(async (subscription) => ({
-      tokenHash: subscription.token_hash,
+      subscription,
       outcome: await sendPush(subscription, payload, deps),
     }))
   )
-  for (const { tokenHash, outcome } of outcomes) {
-    if (outcome === "gone") deletePush(sql, tokenHash)
+  // Only the endpoint that is gone: the device may have saved a new one meanwhile.
+  for (const { subscription, outcome } of outcomes) {
+    if (outcome !== "gone") continue
+    sql.exec(
+      "DELETE FROM push_subscriptions WHERE token_hash = ? AND endpoint = ?",
+      subscription.token_hash,
+      subscription.endpoint
+    )
   }
 }

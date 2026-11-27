@@ -4,6 +4,7 @@ export const LINKING = {
   title: "Link another device",
   scan: "Scan this with the other device's camera, or type the code there.",
   valid: "This code works once, for 5 minutes.",
+  expired: "That code has expired. Make a new one.",
   newCode: "New code",
   back: "Back",
   haveCode: "I have a code",

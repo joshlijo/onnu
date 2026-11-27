@@ -17,3 +17,9 @@ export const DIRECTORY_NAME = "directory"
 // WebSocket close codes in the application range (4000-4999).
 export const CLOSE_UNAUTHENTICATED = 4401
 export const CLOSE_ROOM_NOT_FOUND = 4404
+
+// A15: the browser's heartbeat while its page is visible. The runtime answers it without
+// waking the Room, and a visible socket with no sign of life for LIVE_WITHIN_MS is away.
+export const HEARTBEAT_REQUEST = '{"type":"ping"}'
+export const HEARTBEAT_RESPONSE = '{"type":"pong"}'
+export const LIVE_WITHIN_MS = 90_000

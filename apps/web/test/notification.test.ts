@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { PingPayload } from "@onnu/protocol"
 import { PING_WORDS } from "../src/content/pings"
-import { notificationFor } from "../src/sw/notification"
+import { notificationFor, notificationOptions } from "../src/sw/notification"
 
 const ROOM = "abcdefghijklmnopqrstuv"
 // 09:00 UTC is 14:30 IST.
@@ -41,5 +41,17 @@ describe("D71 ping words", () => {
     const shown = notificationFor(payload({}))
     expect(shown.tag).toBe(ROOM)
     expect(shown.url).toBe(`/r/${ROOM}`)
+  })
+})
+
+describe("D67 a newer ping replaces an older one out loud", () => {
+  it("the options renotify, so a reminder replacing an unread turn ping still buzzes", () => {
+    const shown = notificationFor(payload({ kind: "reminder" }))
+    expect(notificationOptions(shown)).toEqual({
+      body: shown.body,
+      tag: ROOM,
+      renotify: true,
+      data: { url: `/r/${ROOM}` },
+    })
   })
 })

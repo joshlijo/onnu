@@ -1,6 +1,7 @@
 // D72, D75: what the browser can do for pings, narrowed to the calls the app makes, so tests
 // can stand in for it (like SocketLike for the WebSocket).
 export type PushSubscriptionLike = {
+  options: { applicationServerKey: ArrayBuffer | null }
   toJSON(): PushSubscriptionJSON
   unsubscribe(): Promise<boolean>
 }
@@ -20,6 +21,31 @@ export type PushPlatform = {
   registration: () => Promise<PushRegistrationLike | undefined>
   permission: () => NotificationPermission
   requestPermission: () => Promise<NotificationPermission>
+}
+
+// The parts of navigator.serviceWorker used here.
+type WorkerContainerLike = {
+  ready: Promise<PushRegistrationLike>
+  getRegistration(): Promise<PushRegistrationLike | undefined>
+}
+
+// How long a first visit waits for the worker main.tsx just registered.
+const READY_WAIT_MS = 3000
+
+// D72: `ready` resolves once a worker is active, which a first visit needs before it can
+// subscribe; it never resolves where no worker is registered (the dev server), so after a
+// short wait the plain lookup answers instead.
+export function registrationOf(
+  container: WorkerContainerLike,
+  wait: () => Promise<void>
+): Promise<PushRegistrationLike | undefined> {
+  return Promise.race([container.ready, wait().then(() => container.getRegistration())])
+}
+
+function waitBriefly(): Promise<void> {
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, READY_WAIT_MS)
+  })
 }
 
 const IOS_DEVICE = /iPhone|iPod|iPad/
@@ -47,7 +73,7 @@ export function browserPlatform(): PushPlatform {
     hasPushManager: "PushManager" in window,
     registration: () =>
       "serviceWorker" in navigator
-        ? navigator.serviceWorker.getRegistration()
+        ? registrationOf(navigator.serviceWorker, waitBriefly)
         : Promise.resolve(undefined),
     permission: () => (hasNotification ? Notification.permission : "default"),
     requestPermission: () =>

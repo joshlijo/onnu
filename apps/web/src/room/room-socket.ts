@@ -17,6 +17,11 @@ export const TRY_AGAIN_MS = 1000
 // A locking frame with no answer by then means the socket is dead (a closed laptop lid, a
 // changed network) even though the browser has not fired close yet.
 export const PENDING_TIMEOUT_MS = 5000
+// A15: while the page is visible, a heartbeat the server's runtime answers without waking the
+// Room. Copies of apps/server/src/constants.ts (D44 keeps @onnu/protocol types-only); the
+// server treats 90 s of silence as away, so 30 s leaves room for two lost beats.
+export const HEARTBEAT_MS = 30_000
+export const HEARTBEAT_FRAME = '{"type":"ping"}'
 export const CLOSE_UNAUTHENTICATED = 4401
 export const CLOSE_ROOM_NOT_FOUND = 4404
 

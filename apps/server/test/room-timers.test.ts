@@ -6,7 +6,7 @@ import { stateWith } from "@onnu/rules/testing"
 import { directoryCalls } from "../src/directory"
 import { migrateRoom } from "../src/room-schema"
 import { RoomStore } from "../src/room-store"
-import { HOUR_MS } from "../src/schedule/timer-facts"
+import { HOUR_MS, OWED_RECHECK_MS } from "../src/schedule/timer-facts"
 import { ist } from "./ist"
 import {
   createPlayer,
@@ -106,6 +106,22 @@ describe("D65 D67 timers on the Room", () => {
     ])
   })
 
+  it("D63 a socket that closes makes its player away, and the next turn pings them", async () => {
+    const game = await dealtGame(["a", "b"])
+    const { seats, sent, turn, other, ids } = game
+    await runInDurableObject(roomStub(game.roomId), (_room, state) => {
+      const hands = { [ids[turn]]: ["red-1-1", "red-2-1"], [ids[other]]: ["green-1-1", "blue-2-1"] }
+      new RoomStore(state.storage).commit({
+        game: stateWith({ hands, top: "red-7-1", turn: ids[turn] }),
+      })
+    })
+    seats[other].close()
+    await seats[turn].next("room")
+    seats[turn].send({ type: "move", move: { type: "play", cardId: "red-1-1" } })
+    await seats[turn].next("state")
+    expect(sent.map((ping) => [ping.playerId, ping.payload.kind])).toEqual([[ids[other], "turn"]])
+  })
+
   it("nobody is pinged while both are here", async () => {
     const { seats, states, sent, turn } = await dealtGame(["a", "b"])
     seats[turn].send({ type: "move", move: moveFrom(field(states[turn], "view")) })
@@ -128,14 +144,37 @@ describe("D65 D67 timers on the Room", () => {
 
   it("going away with a reminder owed sends it", async () => {
     const { roomId, seats, sent, turn, ids } = await dealtGame(["a", "b"])
+    // A15: a heartbeat a second before the reminder keeps the player here.
+    await setClock(roomId, DEAL + 4 * HOUR_MS - 1000)
+    seats[turn].send({ type: "presence", visible: true })
+    await seats[turn].next("room")
     await setClock(roomId, DEAL + 4 * HOUR_MS)
     await runDurableObjectAlarm(roomStub(roomId))
     expect(sent).toEqual([])
-    await setClock(roomId, DEAL + 5 * HOUR_MS)
+    await setClock(roomId, DEAL + 4 * HOUR_MS + 30_000)
     seats[turn].send({ type: "presence", visible: false })
     await seats[turn].next("room")
     // The owed ping goes inside blockConcurrencyWhile, which this call waits behind.
     await alarmAt(roomId)
+    expect(sent).toEqual([
+      {
+        playerId: ids[turn],
+        payload: { kind: "reminder", roomId, actorName: null, expiresAt: null },
+      },
+    ])
+  })
+
+  it("A15 an owed reminder goes once the page falls silent", async () => {
+    const { roomId, seats, sent, turn, ids } = await dealtGame(["a", "b"])
+    await setClock(roomId, DEAL + 4 * HOUR_MS - 1000)
+    seats[turn].send({ type: "presence", visible: true })
+    await seats[turn].next("room")
+    await setClock(roomId, DEAL + 4 * HOUR_MS)
+    await runDurableObjectAlarm(roomStub(roomId))
+    expect(sent).toEqual([])
+    expect(await alarmAt(roomId)).toBe(DEAL + 4 * HOUR_MS + OWED_RECHECK_MS)
+    await setClock(roomId, DEAL + 4 * HOUR_MS + OWED_RECHECK_MS)
+    await runDurableObjectAlarm(roomStub(roomId))
     expect(sent).toEqual([
       {
         playerId: ids[turn],

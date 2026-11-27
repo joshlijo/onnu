@@ -1,5 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { StrictMode } from "react"
 import { describe, expect, it } from "vitest"
+import { LINKING } from "../src/content/linking"
 import { App } from "../src/app"
 import { readToken, saveToken } from "../src/device-token"
 import { ERROR_TEXT } from "../src/room/error-text"
@@ -33,6 +35,26 @@ describe("D76 linking a device", () => {
       <QrCode text={`${window.location.origin}/link#${CODE}`} size={220} />
     )
     expect(shown).toBe(expected.querySelector("[data-testid='qr-code']")?.outerHTML)
+  })
+
+  it("opening the screen makes one code, even under StrictMode", async () => {
+    const fetchFn = fakeFetch(codeResponse(), codeResponse("ABCDEFGH"))
+    render(
+      <StrictMode>
+        <LinkDeviceScreen token="t" fetchFn={fetchFn} onBack={() => undefined} />
+      </StrictMode>
+    )
+    expect(await screen.findByText("K7QD-92XM")).not.toBeNull()
+    expect(fetchFn.requests).toHaveLength(1)
+  })
+
+  it("a code past its 5 minutes says so and hides the QR", async () => {
+    const soon = jsonResponse(201, { code: CODE, expiresAt: Date.now() + 50 })
+    render(<LinkDeviceScreen token="t" fetchFn={fakeFetch(soon)} onBack={() => undefined} />)
+    expect(await screen.findByText("K7QD-92XM")).not.toBeNull()
+    expect(await screen.findByText(LINKING.expired)).not.toBeNull()
+    expect(screen.queryByTestId("qr-code")).toBeNull()
+    expect(screen.queryByText("K7QD-92XM")).toBeNull()
   })
 
   it("New code asks for a fresh one", async () => {

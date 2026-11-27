@@ -7,6 +7,11 @@ export const SUBSCRIPTION = {
   keys: { p256dh: "BCVxsr7N_eNgVRqvHtD0zTZsEc6", auth: "BTBZMqHH6r4Tts7J_aSIgg" },
 }
 
+// The key as the browser keeps it on the subscription: its own copy of the bytes.
+function keyBuffer(key: unknown): ArrayBuffer | null {
+  return key instanceof Uint8Array ? Uint8Array.from(key).buffer : null
+}
+
 // A browser's push machinery, recording what the app asked of it.
 export class FakePushManager {
   subscription: PushSubscriptionLike | null = null
@@ -19,6 +24,7 @@ export class FakePushManager {
       subscribe: (options) => {
         this.subscribedWith.push(options)
         this.subscription = {
+          options: { applicationServerKey: keyBuffer(options.applicationServerKey) },
           toJSON: () => ({ ...SUBSCRIPTION, expirationTime: null }),
           unsubscribe: () => {
             this.unsubscribed++

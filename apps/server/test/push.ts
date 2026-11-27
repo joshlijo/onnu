@@ -8,7 +8,7 @@ import type { VapidKeys } from "../src/push/vapid"
 export const TEST_ORIGIN = "https://onnu.test"
 const AUTH_BYTES = 16
 
-export type SentPush = { url: string; headers: Headers; body: Uint8Array }
+export type SentPush = { url: string; headers: Headers; body: Uint8Array; redirect: string }
 
 export function theDirectory() {
   return env.DIRECTORY.get(env.DIRECTORY.idFromName(DIRECTORY_NAME))
@@ -55,6 +55,7 @@ export async function fakePushService(
       sent.push({
         url: request.url,
         headers: request.headers,
+        redirect: request.redirect,
         body: new Uint8Array(await request.arrayBuffer()),
       })
       const answer = status(request.url)

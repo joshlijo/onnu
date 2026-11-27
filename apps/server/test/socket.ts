@@ -152,3 +152,10 @@ export async function seedRoom(roomId: string, seed: number): Promise<void> {
     room.rng = seededRng(seed)
   })
 }
+
+// D65: tests move the Room's clock; no message or binding can.
+export async function setRoomClock(roomId: string, now: number): Promise<void> {
+  await runInDurableObject(roomStub(roomId), (room) => {
+    room.now = () => now
+  })
+}

@@ -34,7 +34,7 @@ export function setRules(deps: RoomDeps, playerId: PlayerId, rules: RoomRules): 
   if (room.hostId !== playerId) return { code: "not_host" }
   if (room.phase !== "lobby") return { code: "wrong_phase" }
   deps.store.commit({ rules })
-  sendRoom(deps.ctx, deps.store)
+  sendRoom(deps.ctx, deps.store, deps.now())
   return null
 }
 
@@ -67,7 +67,7 @@ export function deal(
     if (!claim.ok) return { code: "game_already_open", roomId: claim.roomId }
 
     deps.store.commit({ game: created.state, phase: "playing", promote })
-    sendRoom(deps.ctx, deps.store)
+    sendRoom(deps.ctx, deps.store, deps.now())
     sendState(deps.ctx, deps.store, { kind: "dealt", firstPlayerId })
     await timersAfterDeal(deps, room.roomId, firstPlayerId)
     return null
