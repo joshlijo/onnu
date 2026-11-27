@@ -1,4 +1,5 @@
 import js from "@eslint/js"
+import reactHooks from "eslint-plugin-react-hooks"
 import { defineConfig } from "eslint/config"
 import tseslint from "typescript-eslint"
 
@@ -8,7 +9,13 @@ const serverRandomMessage = "D29: the server shuffles with cryptoRng (crypto.get
 
 export default defineConfig(
   {
-    ignores: ["**/node_modules/**", "**/.wrangler/**", "**/worker-configuration.d.ts", "docs/**"],
+    ignores: [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/.wrangler/**",
+      "**/worker-configuration.d.ts",
+      "docs/**",
+    ],
   },
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
@@ -57,5 +64,9 @@ export default defineConfig(
         { object: "Math", property: "random", message: serverRandomMessage },
       ],
     },
+  },
+  {
+    files: ["apps/web/**/*.{ts,tsx}"],
+    ...reactHooks.configs.flat.recommended,
   }
 )

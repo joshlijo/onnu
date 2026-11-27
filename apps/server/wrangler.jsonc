@@ -2,6 +2,12 @@
   "name": "onnu",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-20",
+  // D45: pages and files never wake the Worker; only /api/* runs it.
+  "assets": {
+    "directory": "../web/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"],
+  },
   "durable_objects": {
     "bindings": [
       { "name": "DIRECTORY", "class_name": "Directory" },

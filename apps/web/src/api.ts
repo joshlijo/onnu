@@ -1,0 +1,92 @@
+import { hasExactKeys, isRecord } from "@onnu/rules"
+import type { ErrorCode, Me, PlayerCreated, RoomCreated } from "@onnu/protocol"
+import { isErrorCode } from "./room/error-text"
+
+export type ApiResult<T> = { ok: true; value: T } | { ok: false; code: ErrorCode | "network" }
+
+type Fetch = typeof fetch
+
+// Bound to the window so the browser does not refuse it as an illegal invocation.
+const browserFetch: Fetch = (input, init) => fetch(input, init)
+
+const BAD_BODY = { ok: false, code: "bad_message" } as const
+
+// Each body is checked against its exact keys, never cast (D29: the client trusts no shape).
+function shaped(value: unknown, keys: readonly string[]): Record<string, unknown> | null {
+  return isRecord(value) && hasExactKeys(value, keys) ? value : null
+}
+
+function readPlayerCreated(value: unknown): PlayerCreated | null {
+  const body = shaped(value, ["playerId", "token"])
+  if (body === null) return null
+  const { playerId, token } = body
+  return typeof playerId === "string" && typeof token === "string" ? { playerId, token } : null
+}
+
+function readMeBody(value: unknown): Me | null {
+  const body = shaped(value, ["id", "name", "avatar"])
+  if (body === null) return null
+  const { id, name, avatar } = body
+  const valid = typeof id === "string" && typeof name === "string" && typeof avatar === "string"
+  return valid ? { id, name, avatar } : null
+}
+
+function readRoomCreated(value: unknown): RoomCreated | null {
+  const roomId = shaped(value, ["roomId"])?.roomId
+  return typeof roomId === "string" ? { roomId } : null
+}
+
+async function call<T>(
+  request: Request,
+  read: (body: unknown) => T | null,
+  fetchFn: Fetch
+): Promise<ApiResult<T>> {
+  let response: Response
+  try {
+    response = await fetchFn(request)
+  } catch {
+    return { ok: false, code: "network" }
+  }
+  let body: unknown
+  try {
+    body = await response.json()
+  } catch {
+    return BAD_BODY
+  }
+  if (!response.ok) {
+    const code = isRecord(body) ? body.code : undefined
+    return isErrorCode(code) ? { ok: false, code } : BAD_BODY
+  }
+  const value = read(body)
+  return value === null ? BAD_BODY : { ok: true, value }
+}
+
+// D35: the token travels only in this header, never in a URL.
+function bearer(token: string): HeadersInit {
+  return { authorization: `Bearer ${token}` }
+}
+
+export function createPlayer(
+  name: string,
+  avatar: string,
+  fetchFn: Fetch = browserFetch
+): Promise<ApiResult<PlayerCreated>> {
+  const request = new Request("/api/players", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ name, avatar }),
+  })
+  return call(request, readPlayerCreated, fetchFn)
+}
+
+export function readMe(token: string, fetchFn: Fetch = browserFetch): Promise<ApiResult<Me>> {
+  return call(new Request("/api/me", { headers: bearer(token) }), readMeBody, fetchFn)
+}
+
+export function createRoom(
+  token: string,
+  fetchFn: Fetch = browserFetch
+): Promise<ApiResult<RoomCreated>> {
+  const request = new Request("/api/rooms", { method: "POST", headers: bearer(token) })
+  return call(request, readRoomCreated, fetchFn)
+}

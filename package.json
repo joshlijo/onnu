@@ -12,12 +12,14 @@
     "typecheck": "tsc -p tsconfig.json && pnpm -r --if-present typecheck",
     "lint": "eslint --max-warnings 0 .",
     "test": "pnpm -r --if-present test",
-    "check": "pnpm format:check && pnpm typecheck && pnpm lint && pnpm test"
+    "check": "pnpm format:check && pnpm typecheck && pnpm lint && pnpm test",
+    "e2e": "pnpm --filter @onnu/web e2e"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^24.19.4",
     "eslint": "^10.15.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "jiti": "^2.7.0",
     "prettier": "^3.10.1",
     "typescript": "6.0.3",
