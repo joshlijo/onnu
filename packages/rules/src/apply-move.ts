@@ -1,3 +1,4 @@
+import { cloneState } from "./clone-state"
 import type { MoveResult, RuleErrorCode } from "./errors"
 import { hasMoveShape, type Move } from "./moves"
 import { drawCard } from "./moves/draw-card"
@@ -26,7 +27,7 @@ function runTurnMove(draft: GameState, move: TurnMove, rng: Rng): RuleErrorCode 
 }
 
 function runMove(state: GameState, move: Move, rng: Rng): MoveResult {
-  const draft = structuredClone(state)
+  const draft = cloneState(state)
   let error: RuleErrorCode | null
   if (move.type === "call-onnu") error = callOnnu(draft, move.playerId)
   else if (move.type === "catch") error = catchOnnu(draft, move.playerId, rng)
@@ -35,7 +36,7 @@ function runMove(state: GameState, move: Move, rng: Rng): MoveResult {
   return error === null ? { ok: true, state: draft } : { ok: false, error }
 }
 
-// Never throws for an illegal move and never mutates `state`: it works on a clone.
+// Never throws for an illegal move and never mutates `state`: it works on a copy.
 export function applyMove(state: GameState, move: Move, rng: Rng): MoveResult {
   // The type says Move, but the server hands over parsed JSON (D29).
   if (!hasMoveShape(move)) return { ok: false, error: "invalid_move" }

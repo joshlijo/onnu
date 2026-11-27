@@ -36,6 +36,11 @@ export default defineConfig(
         { name: "crypto", message: purityMessage },
         { name: "setTimeout", message: purityMessage },
         { name: "setInterval", message: purityMessage },
+        { name: "setImmediate", message: purityMessage },
+        { name: "queueMicrotask", message: purityMessage },
+        { name: "performance", message: purityMessage },
+        { name: "process", message: purityMessage },
+        { name: "globalThis", message: purityMessage },
       ],
       "no-restricted-properties": [
         "error",

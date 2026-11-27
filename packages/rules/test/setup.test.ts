@@ -87,6 +87,12 @@ describe("D2 D4 setup", () => {
     expect(result.state.drawPile[0]?.id).toBe("red-poda-1")
   })
 
+  it("gives each game its own copy of the default rules", () => {
+    const state = started(2, 4)
+    expect(state.rules).toEqual(DEFAULT_ROOM_RULES)
+    expect(state.rules).not.toBe(DEFAULT_ROOM_RULES)
+  })
+
   it("keeps all 116 cards", () => {
     expect(cardCount(started(6, 9))).toBe(FULL_DECK_SIZE)
   })

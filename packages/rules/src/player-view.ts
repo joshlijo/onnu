@@ -1,4 +1,5 @@
 import type { Card, CardId, Colour, RoomRules } from "./cards"
+import { cloneCards } from "./clone-state"
 import { playableCardIds } from "./playable"
 import type { GameState, OnnuWindow, PlayerId, StackState } from "./state"
 
@@ -29,11 +30,11 @@ export function toPlayerView(state: GameState, playerId: PlayerId): PlayerView |
   if (me === undefined || topCard === undefined) return null
   return {
     me: playerId,
-    hand: structuredClone(me.hand),
+    hand: cloneCards(me.hand),
     playableCardIds: playableCardIds(state, playerId),
     drawnCardId: state.turn === playerId ? state.drawnCardId : null,
     players: state.players.map((player) => ({ id: player.id, cardCount: player.hand.length })),
-    topCard: structuredClone(topCard),
+    topCard: { ...topCard },
     activeColour: state.activeColour,
     drawPileCount: state.drawPile.length,
     turn: state.turn,

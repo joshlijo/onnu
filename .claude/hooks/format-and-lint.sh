@@ -27,7 +27,12 @@ esac
 
 cd "$root" || exit 0
 
-pnpm exec prettier --write --log-level warn "$file" >/dev/null 2>&1
+format_output=$(pnpm exec prettier --write --log-level warn "$file" 2>&1)
+if [ $? -ne 0 ]; then
+  echo "Prettier could not format $file (often a syntax error). Fix it before moving on:" >&2
+  echo "$format_output" >&2
+  exit 2
+fi
 
 case "$file" in
   *.ts|*.mjs) ;;

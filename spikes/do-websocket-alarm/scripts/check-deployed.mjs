@@ -1,14 +1,22 @@
 // Checks the deployed spike over real WebSockets.
-// Usage: node scripts/check-deployed.mjs https://onnu-spike.<subdomain>.workers.dev
+// Usage: node scripts/check-deployed.mjs https://onnu-spike.<subdomain>.workers.dev [--long]
 // Prints one PASS or FAIL line per check and exits 1 on any FAIL.
+// --long adds a check that a 5-minute alarm wakes the object after it has sat idle with
+// nobody connected (long enough that Cloudflare has likely unloaded it). About 6 minutes.
 
 const WAIT_TIMEOUT_MS = 30_000
 const ALARM_DELAY_MS = 5000
 const AWAY_WAIT_MS = 20_000
+const LONG_ALARM_DELAY_MS = 300_000
+const LONG_WAIT_MS = 330_000
 
-const baseUrl = process.argv[2]
+const args = process.argv.slice(2)
+const long = args.includes("--long")
+const baseUrl = args.find((arg) => arg !== "--long")
 if (baseUrl === undefined || !baseUrl.startsWith("https://")) {
-  console.error("usage: node scripts/check-deployed.mjs https://onnu-spike.<subdomain>.workers.dev")
+  console.error(
+    "usage: node scripts/check-deployed.mjs https://onnu-spike.<subdomain>.workers.dev [--long]"
+  )
   process.exit(2)
 }
 const socketBase = baseUrl.replace(/^https:/, "wss:").replace(/\/$/, "")
@@ -99,10 +107,27 @@ async function checkAway() {
   second.socket.close()
 }
 
-for (const [name, check] of [
+async function checkLongAway() {
+  const room = `/long-${Date.now()}`
+  const first = await connect(room)
+  first.socket.send(`alarm:${LONG_ALARM_DELAY_MS}`)
+  await expectMessage("long: 5-minute alarm set", first, "alarm-set")
+  first.socket.close()
+  console.log(`      waiting ${LONG_WAIT_MS / 1000} s with nobody connected`)
+  await sleep(LONG_WAIT_MS)
+  const second = await connect(room)
+  second.socket.send("status")
+  await expectMessage("long: alarm woke the idle object", second, '{"alarms":1}')
+  second.socket.close()
+}
+
+const checks = [
   ["live", checkLive],
   ["away", checkAway],
-]) {
+]
+if (long) checks.push(["long", checkLongAway])
+
+for (const [name, check] of checks) {
   try {
     await check()
   } catch (error) {

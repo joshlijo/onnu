@@ -70,6 +70,8 @@ function finishGame(draft: GameState, playerId: PlayerId, rng: Rng): void {
     drawCards(draft, draft.turn, draft.stack.count, rng)
     draft.stack = null
   }
+  draft.silenced = null
+  draft.drawnCardId = null
   draft.status = "finished"
   draft.winner = playerId
 }

@@ -43,7 +43,8 @@ export function setupGame(orderedDeck: Card[], input: CreateGameInput, rng: Rng)
   const start = flipStartCard(pile, rng)
 
   const state: GameState = {
-    rules: input.rules ?? DEFAULT_ROOM_RULES,
+    // A copy, so changing one game's rules can never change the shared defaults.
+    rules: { ...(input.rules ?? DEFAULT_ROOM_RULES) },
     players,
     drawPile: pile,
     discardPile: [start.card],
