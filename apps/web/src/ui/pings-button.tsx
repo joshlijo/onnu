@@ -18,7 +18,7 @@ export function PingsButton({ token, platform, fetchFn, onInstall }: Props): Rea
 
   useEffect(() => {
     let live = true
-    void pingsState(platform)
+    void pingsState(platform, { token, fetchFn })
       .catch((): PingsState => "unsupported")
       .then((next) => {
         if (live) setState(next)
@@ -26,7 +26,7 @@ export function PingsButton({ token, platform, fetchFn, onInstall }: Props): Rea
     return () => {
       live = false
     }
-  }, [platform])
+  }, [platform, token, fetchFn])
 
   if (state === null || state === "unsupported") return null
 

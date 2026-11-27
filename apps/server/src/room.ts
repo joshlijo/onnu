@@ -2,7 +2,12 @@ import { DurableObject } from "cloudflare:workers"
 import { MAX_PLAYERS, type PlayerId, type Rng } from "@onnu/rules"
 import type { ClientFrame } from "@onnu/protocol"
 import { parseClientFrame } from "./client-frames"
-import { CLOSE_ROOM_NOT_FOUND, CLOSE_UNAUTHENTICATED } from "./constants"
+import {
+  CLOSE_ROOM_NOT_FOUND,
+  CLOSE_UNAUTHENTICATED,
+  HEARTBEAT_REQUEST,
+  HEARTBEAT_RESPONSE,
+} from "./constants"
 import { cryptoRng } from "./crypto"
 import { directoryCalls, playerFor, type DirectoryCalls } from "./directory"
 import { handleMove } from "./room-game"
@@ -31,6 +36,10 @@ export class Room extends DurableObject<Env> {
     this.store = new RoomStore(ctx.storage)
     // Only a created room has tables, so a guessed link stores nothing (D36).
     if (this.store.isCreated()) migrateRoom(ctx.storage.sql)
+    // A15: answered by the runtime, so a heartbeat never wakes or bills this object.
+    ctx.setWebSocketAutoResponse(
+      new WebSocketRequestResponsePair(HEARTBEAT_REQUEST, HEARTBEAT_RESPONSE)
+    )
   }
 
   // Called once by POST /api/rooms. A second call changes nothing.
@@ -70,9 +79,14 @@ export class Room extends DurableObject<Env> {
     }
     // D63: presence only decides pings and the dot; it never reaches the game.
     if (frame.type === "presence") {
-      const before = herePlayers(this.ctx)
-      socket.serializeAttachment({ playerId: session.playerId, visible: frame.visible })
-      await this.presenceChanged(before, herePlayers(this.ctx))
+      const now = this.now()
+      const before = herePlayers(this.ctx, now)
+      socket.serializeAttachment({
+        playerId: session.playerId,
+        visible: frame.visible,
+        seenAt: now,
+      })
+      await this.presenceChanged(before, herePlayers(this.ctx, now))
       return
     }
     const error = await this.act(frame, session.playerId)
@@ -83,10 +97,16 @@ export class Room extends DurableObject<Env> {
   // The runtime may already have dropped the socket from getWebSockets, so whether it was
   // here comes from its own attachment.
   override async webSocketClose(socket: WebSocket): Promise<void> {
-    const before = herePlayers(this.ctx)
+    const now = this.now()
+    const before = herePlayers(this.ctx, now)
     const closing = sessionOf(socket)
     if (closing?.visible === true) before.add(closing.playerId)
-    await this.presenceChanged(before, herePlayers(this.ctx, socket), socket)
+    await this.presenceChanged(before, herePlayers(this.ctx, now, socket), socket)
+  }
+
+  // A broken socket is as gone as a closed one; the runtime may report either.
+  override async webSocketError(socket: WebSocket): Promise<void> {
+    await this.webSocketClose(socket)
   }
 
   override async alarm(): Promise<void> {
@@ -101,7 +121,7 @@ export class Room extends DurableObject<Env> {
     closing?: WebSocket
   ): Promise<void> {
     if (samePlayers(before, after)) return
-    sendRoom(this.ctx, this.store, closing)
+    sendRoom(this.ctx, this.store, this.now(), closing)
     await timersAfterPresence(this.deps(), closing)
   }
 
@@ -155,7 +175,11 @@ export class Room extends DurableObject<Env> {
         return
       }
       // D63: a repeated hello keeps this page's visibility; a new session starts away.
-      socket.serializeAttachment({ playerId: player.id, visible: session?.visible ?? false })
+      socket.serializeAttachment({
+        playerId: player.id,
+        visible: session?.visible ?? false,
+        seenAt: this.now(),
+      })
       const members = this.store.members()
       if (!members.some((member) => member.id === player.id)) {
         const seats = members.filter((member) => member.role === "seat").length
@@ -165,7 +189,7 @@ export class Room extends DurableObject<Env> {
         const seated = room.phase === "lobby" && free > 0
         this.store.addMember(player, seated ? "seat" : "waiting", this.now())
       }
-      sendRoom(this.ctx, this.store)
+      sendRoom(this.ctx, this.store, this.now())
       const game = this.store.readGame()
       const state = game === null ? null : stateFrameFor(game, room.seq, player.id, null)
       if (state !== null) send(socket, state)

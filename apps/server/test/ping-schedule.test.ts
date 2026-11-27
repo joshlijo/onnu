@@ -9,6 +9,7 @@ import {
 import {
   EXPIRE_AFTER_MS,
   HOUR_MS,
+  OWED_RECHECK_MS,
   parseTimerFacts,
   serialiseTimerFacts,
   type Seen,
@@ -88,7 +89,8 @@ describe("D67 which pings go when", () => {
   it("the warning goes 12 hours before expiry to every away seat, with the expiry time", () => {
     const facts = atAlarm(dealt(), seen(DEAL + 4 * HOUR_MS, ["a"])).facts
     const warningAt = DEAL + 60 * HOUR_MS
-    expect(nextDue(facts, DEAL + 4 * HOUR_MS)).toBe(warningAt)
+    // A15: an owed reminder brings the next look forward; without it, the warning is next.
+    expect(nextDue({ ...facts, reminder: "done" }, DEAL + 4 * HOUR_MS)).toBe(warningAt)
     const step = atAlarm(facts, seen(warningAt, ["a"]))
     expect(step.pings).toEqual([
       { playerId: "b", kind: "ending", actorName: null, expiresAt: DEAL + EXPIRE_AFTER_MS },
@@ -112,6 +114,27 @@ describe("D67 which pings go when", () => {
   })
 })
 
+describe("A15 owed pings and silence", () => {
+  it("an alarm sends what is owed to a player now away", () => {
+    const owed = atAlarm(dealt(), seen(DEAL + 4 * HOUR_MS, ["a"]))
+    expect(owed.facts.reminder).toBe("owed")
+    expect(atAlarm(owed.facts, seen(DEAL + 4 * HOUR_MS + OWED_RECHECK_MS)).pings).toEqual([
+      { playerId: "a", kind: "reminder", actorName: null, expiresAt: null },
+    ])
+  })
+
+  it("nextDue looks again soon while something is owed", () => {
+    const owed = atAlarm(dealt(), seen(DEAL + 4 * HOUR_MS, ["a"])).facts
+    const now = DEAL + 4 * HOUR_MS
+    expect(nextDue(owed, now, SEATS)).toBe(now + OWED_RECHECK_MS)
+    const warned = atAlarm({ ...owed, reminder: "done" }, seen(DEAL + 60 * HOUR_MS, ["a", "b"]))
+    expect(nextDue(warned.facts, DEAL + 60 * HOUR_MS, SEATS)).toBe(
+      DEAL + 60 * HOUR_MS + OWED_RECHECK_MS
+    )
+    expect(nextDue({ ...owed, reminder: "done" }, now, SEATS)).toBe(DEAL + 60 * HOUR_MS)
+  })
+})
+
 describe("D68 quiet hours", () => {
   it("a ping at 05:00 is held until 08:00", () => {
     const late = afterMove(dealt(), "b", "Player A", seen(ist("2026-11-28 05:00"), ["a"]))
@@ -132,6 +155,28 @@ describe("D68 quiet hours", () => {
     expect(atAlarm(reminded.facts, seen(ist("2026-11-28 08:00"))).pings).toEqual([
       { playerId: "b", kind: "reminder", actorName: null, expiresAt: null },
     ])
+  })
+
+  it("an alarm that fires late after quiet hours still buzzes once", () => {
+    const late = afterMove(dealt(), "b", "Player A", seen(ist("2026-11-28 02:00"), ["a"]))
+    // The 06:00 reminder alarm never ran; the next one comes at 09:00.
+    const morning = atAlarm(late.facts, seen(ist("2026-11-28 09:00"), ["a"]))
+    expect(morning.pings).toEqual([
+      { playerId: "b", kind: "reminder", actorName: null, expiresAt: null },
+    ])
+  })
+
+  it("an event due before quiet hours that runs inside them is held", () => {
+    // B's turn began at 18:30, so the reminder fell due at 22:30; the alarm runs at 23:30.
+    const facts = afterMove(
+      dealt(),
+      "b",
+      "Player A",
+      seen(ist("2026-11-27 18:30"), ["a", "b"])
+    ).facts
+    const late = atAlarm(facts, seen(ist("2026-11-27 23:30"), ["a"]))
+    expect(late.pings).toEqual([])
+    expect(late.facts.held.b).toEqual({ kind: "reminder", actorName: null, withEnding: false })
   })
 
   it("a later held ping replaces an earlier one, and a held warning rides along", () => {

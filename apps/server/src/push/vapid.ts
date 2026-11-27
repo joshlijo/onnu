@@ -33,7 +33,17 @@ export function vapidKeysFrom(vars: VapidVars): VapidKeys | null {
   const point = base64urlDecode(VAPID_PUBLIC_KEY)
   if (point?.length !== P256_POINT_BYTES || point[0] !== UNCOMPRESSED_POINT) return null
   const privateJwk = parsePrivateJwk(VAPID_PRIVATE_KEY)
-  return privateJwk === null ? null : { privateJwk, publicKey: VAPID_PUBLIC_KEY }
+  if (privateJwk === null || !isPublicPointOf(privateJwk, point)) return null
+  return { privateJwk, publicKey: VAPID_PUBLIC_KEY }
+}
+
+// The public point must be the private key's own x and y, or every push would get a 403.
+function isPublicPointOf(privateJwk: JsonWebKey, point: Uint8Array): boolean {
+  const x = base64urlDecode(privateJwk.x ?? "")
+  const y = base64urlDecode(privateJwk.y ?? "")
+  if (x === null || y === null) return false
+  const expected = [UNCOMPRESSED_POINT, ...x, ...y]
+  return expected.length === point.length && expected.every((byte, index) => point[index] === byte)
 }
 
 function encodeJson(value: unknown): string {

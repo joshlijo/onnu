@@ -1,6 +1,6 @@
 // D73: push and notificationclick only. No fetch handler and no cache, so a deploy is never
 // hidden behind a stale copy. Built by vite.sw.config.ts as one classic script, /sw.js.
-import { notificationFor } from "./notification"
+import { notificationFor, notificationOptions } from "./notification"
 import { readPing } from "./read-ping"
 import { PING_WORDS } from "../content/pings"
 
@@ -21,8 +21,8 @@ self.addEventListener("push", (event) => {
     ping === null
       ? self.registration.showNotification(PING_WORDS.title)
       : (() => {
-          const { title, body, tag, url } = notificationFor(ping)
-          return self.registration.showNotification(title, { body, tag, data: { url } })
+          const shown = notificationFor(ping)
+          return self.registration.showNotification(shown.title, notificationOptions(shown))
         })()
   event.waitUntil(shown)
 })

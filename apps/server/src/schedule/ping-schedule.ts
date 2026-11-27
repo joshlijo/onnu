@@ -3,6 +3,7 @@ import { isQuiet, quietEndsAt } from "./quiet-hours"
 import {
   ENDING_BEFORE_MS,
   EXPIRE_AFTER_MS,
+  OWED_RECHECK_MS,
   REMINDER_AFTER_MS,
   type Ping,
   type Seen,
@@ -36,9 +37,11 @@ function ping(
 }
 
 // D68: outside quiet hours a ping goes now. Inside, it replaces that player's held ping,
-// and an ending held before rides along on the one that replaces it.
-function deliver(draft: Draft, seen: Seen, next: Ping): void {
-  if (!isQuiet(seen.now)) {
+// and an ending held before rides along on the one that replaces it. An event that fell due
+// inside quiet hours is held even when a late alarm runs it after 08:00, so the release
+// that follows sends one ping, not two.
+function deliver(draft: Draft, seen: Seen, next: Ping, dueAt = seen.now): void {
+  if (!isQuiet(seen.now) && !isQuiet(dueAt)) {
     draft.pings.push(next)
     return
   }
@@ -50,22 +53,22 @@ function deliver(draft: Draft, seen: Seen, next: Ping): void {
   }
 }
 
-function remind(draft: Draft, seen: Seen): void {
+function remind(draft: Draft, seen: Seen, dueAt = seen.now): void {
   const { facts } = draft
   if (seen.here.has(facts.turnPlayer)) {
     facts.reminder = "owed"
     return
   }
-  deliver(draft, seen, ping(facts.turnPlayer, "reminder", null, null))
+  deliver(draft, seen, ping(facts.turnPlayer, "reminder", null, null), dueAt)
   facts.reminder = "done"
 }
 
 // D67: once per game, to every away seat; a seat that is here is owed it.
-function sendEndings(draft: Draft, seen: Seen): void {
+function sendEndings(draft: Draft, seen: Seen, dueAt = seen.now): void {
   const { facts } = draft
   for (const seat of seen.seats) {
     if (seen.here.has(seat) || facts.endingSentTo.includes(seat)) continue
-    deliver(draft, seen, ping(seat, "ending", null, expiresAtOf(facts)))
+    deliver(draft, seen, ping(seat, "ending", null, expiresAtOf(facts)), dueAt)
     facts.endingSentTo.push(seat)
   }
 }
@@ -152,7 +155,7 @@ export function atAlarm(facts: TimerFacts, seen: Seen): Step {
     due.push({
       at: reminderAt(facts),
       run: () => {
-        remind(draft, seen)
+        remind(draft, seen, reminderAt(facts))
       },
     })
   }
@@ -161,18 +164,26 @@ export function atAlarm(facts: TimerFacts, seen: Seen): Step {
       at: endingAt(facts),
       run: () => {
         draft.facts.endingDue = true
-        sendEndings(draft, seen)
+        sendEndings(draft, seen, endingAt(facts))
       },
     })
   }
   for (const event of due.sort((first, second) => first.at - second.at)) event.run()
+  // A15: whoever fell silent since the last look is away now, and gets what is owed.
+  sendOwed(draft, seen)
   if (!isQuiet(seen.now)) release(draft, seen)
   return step(draft)
 }
 
+function somethingOwed(facts: TimerFacts, seats: readonly PlayerId[]): boolean {
+  const endingOwed = facts.endingDue && seats.some((seat) => !facts.endingSentTo.includes(seat))
+  return facts.reminder === "owed" || endingOwed
+}
+
 // D65: the earliest due event. Expiry is always one, so there is always a time.
-export function nextDue(facts: TimerFacts, now: number): number {
+export function nextDue(facts: TimerFacts, now: number, seats: readonly PlayerId[] = []): number {
   const times = [expiresAtOf(facts)]
+  if (somethingOwed(facts, seats)) times.push(now + OWED_RECHECK_MS)
   if (facts.reminder === "waiting") times.push(reminderAt(facts))
   if (!facts.endingDue) times.push(endingAt(facts))
   if (Object.keys(facts.held).length > 0) times.push(isQuiet(now) ? quietEndsAt(now) : now)

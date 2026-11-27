@@ -9,7 +9,7 @@ import type { Ping, Seen, Step } from "./schedule/timer-facts"
 // D65: what the schedule sees now. The seats are the game's, in seat order.
 export function seenNow(deps: RoomDeps, closing?: WebSocket): Seen {
   const seats = deps.store.readGame()?.players.map((player) => player.id) ?? []
-  return { seats, here: herePlayers(deps.ctx, closing), now: deps.now() }
+  return { seats, here: herePlayers(deps.ctx, deps.now(), closing), now: deps.now() }
 }
 
 // D69: best effort. A Directory or push failure, thrown or rejected, never reaches the move.
@@ -30,7 +30,8 @@ export async function applyStep(deps: RoomDeps, roomId: string, step: Step): Pro
     return
   }
   deps.store.saveTimers(step.facts)
-  await deps.ctx.storage.setAlarm(nextDue(step.facts, deps.now()))
+  const seats = deps.store.readGame()?.players.map((player) => player.id) ?? []
+  await deps.ctx.storage.setAlarm(nextDue(step.facts, deps.now(), seats))
   for (const ping of step.pings) sendPing(deps, roomId, ping)
 }
 
@@ -78,7 +79,7 @@ export async function expireRoomGame(deps: RoomDeps): Promise<void> {
   const result = await resultOf(expired, deps.now())
   deps.store.commit({ game: expired, phase: "finished", result })
   await stopTimers(deps)
-  sendRoom(deps.ctx, deps.store)
+  sendRoom(deps.ctx, deps.store, deps.now())
   sendState(deps.ctx, deps.store, null)
   await deps.directory.releaseSet(result.setKey, room.roomId).catch(() => undefined)
 }

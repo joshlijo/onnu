@@ -15,10 +15,15 @@ export function sendError(socket: WebSocket, code: ErrorFrame["code"], roomId?: 
   send(socket, roomId === undefined ? { type: "error", code } : { type: "error", code, roomId })
 }
 
-export function sendRoom(ctx: DurableObjectState, store: RoomStore, closing?: WebSocket): void {
+export function sendRoom(
+  ctx: DurableObjectState,
+  store: RoomStore,
+  now: number,
+  closing?: WebSocket
+): void {
   const room = store.readRoom()
   if (room === null) return
-  const here = herePlayers(ctx, closing)
+  const here = herePlayers(ctx, now, closing)
   const summary = (role: string): MemberSummary[] =>
     store
       .members()

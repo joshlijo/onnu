@@ -98,6 +98,38 @@ describe("D69 D70 sending pings", () => {
     expect(await subscriptionCount()).toBe(before - 1)
   })
 
+  it("a 410 for an old endpoint keeps the device's newer subscription", async () => {
+    await fakePushService(() => 410)
+    const directory = theDirectory()
+    const { playerId, token } = await directory.createPlayer("Player A", "cat")
+    const tokenHash = await sha256Hex(token)
+    await directory.savePush(tokenHash, await testSubscription(`${FCM}old`))
+    const renewed = await testSubscription(`${FCM}new`)
+    // The device turns pings off and on while the old endpoint's push is in flight.
+    await runInDurableObject(directory, (instance) => {
+      instance.pushFetch = () => {
+        instance.savePush(tokenHash, renewed)
+        return Promise.resolve(new Response(null, { status: 410 }))
+      }
+    })
+    await directory.ping(playerId, TURN)
+    const endpoints = await runInDurableObject(directory, (_instance, state) =>
+      state.storage.sql
+        .exec("SELECT endpoint FROM push_subscriptions WHERE token_hash = ?", tokenHash)
+        .toArray()
+    )
+    expect(endpoints).toEqual([{ endpoint: `${FCM}new` }])
+  })
+
+  it("a redirect is never followed, and the subscription stays", async () => {
+    const sent = await fakePushService(() => 302)
+    const { playerId } = await subscribedPlayer(1)
+    const before = await subscriptionCount()
+    await theDirectory().ping(playerId, TURN)
+    expect(sent.map((push) => push.redirect)).toEqual(["manual"])
+    expect(await subscriptionCount()).toBe(before)
+  })
+
   it("a 404 deletes the subscription", async () => {
     await fakePushService(() => 404)
     const { playerId } = await subscribedPlayer(1)

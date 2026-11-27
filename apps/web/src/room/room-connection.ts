@@ -3,6 +3,7 @@ import { applyFrame } from "./apply-frame"
 import { readServerFrame } from "./read-frame"
 import { INITIAL_MODEL, type RoomModel } from "./room-model"
 import { FINAL_CLOSES, LOCKING_FRAMES, reconnectDelay } from "./connection-policy"
+import { Heartbeat } from "./heartbeat"
 import { PENDING_TIMEOUT_MS, TRY_AGAIN_MS, type Scheduler, type SocketLike } from "./room-socket"
 
 type Options = {
@@ -30,8 +31,13 @@ export class RoomConnection {
   private disposed = false
   // D63: the visibility this socket last reported, or null until its hello is answered.
   private reported: boolean | null = null
+  private readonly heartbeat: Heartbeat
 
-  constructor(private readonly options: Options) {}
+  constructor(private readonly options: Options) {
+    this.heartbeat = new Heartbeat(options.schedule, (frame) => {
+      this.socket?.send(frame)
+    })
+  }
 
   readonly subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener)
@@ -77,6 +83,7 @@ export class RoomConnection {
 
   dispose(): void {
     this.disposed = true
+    this.heartbeat.stop()
     this.clearTimer()
     this.clearWatchdog()
     this.open = false
@@ -107,6 +114,9 @@ export class RoomConnection {
   private reportPresence(visible: boolean): void {
     this.reported = visible
     this.socket?.send(JSON.stringify({ type: "presence", visible }))
+    // A15: only a visible page beats.
+    if (visible) this.heartbeat.start()
+    else this.heartbeat.stop()
   }
 
   private write(frame: ClientFrame): void {
@@ -169,6 +179,7 @@ export class RoomConnection {
     this.open = false
     this.socket = null
     this.reported = null
+    this.heartbeat.stop()
     this.clearTimer()
     this.settle()
     const final = code === undefined ? undefined : FINAL_CLOSES.get(code)

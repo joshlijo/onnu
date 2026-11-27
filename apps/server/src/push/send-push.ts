@@ -31,6 +31,8 @@ export async function sendPush(
     })
     const response = await deps.fetchFn(subscription.endpoint, {
       method: "POST",
+      // D70: only allowlisted hosts are posted to, so a redirect is never followed elsewhere.
+      redirect: "manual",
       headers: {
         authorization: await vapidAuthorization(
           subscription.endpoint,

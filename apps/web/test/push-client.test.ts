@@ -4,6 +4,16 @@ import { fakeFetch, jsonResponse } from "./fake-fetch"
 import { fakePlatform, PUBLIC_KEY, SUBSCRIPTION } from "./fake-push"
 
 const TOKEN = "device-token"
+const OTHER_KEY =
+  "BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4"
+
+function keyResponse(publicKey = PUBLIC_KEY): Response {
+  return jsonResponse(200, { publicKey })
+}
+
+function noContent(): Response {
+  return new Response(null, { status: 204 })
+}
 
 describe("D72 pings state", () => {
   it("D72 iOS outside the app means install, even with no PushManager", async () => {
@@ -22,6 +32,22 @@ describe("D72 pings state", () => {
     const platform = fakePlatform()
     await platform.push.registration.pushManager.subscribe({ userVisibleOnly: true })
     expect(await pingsState(platform)).toBe("on")
+  })
+
+  it("an existing subscription is saved again on load, so the server agrees", async () => {
+    const platform = fakePlatform()
+    await turnOnPings(TOKEN, platform, fakeFetch(keyResponse(), noContent()))
+    const fetchFn = fakeFetch(keyResponse(), noContent())
+    expect(await pingsState(platform, { token: TOKEN, fetchFn })).toBe("on")
+    expect(fetchFn.requests.map((request) => request.method)).toEqual(["GET", "PUT"])
+  })
+
+  it("a subscription made with an old server key is dropped and reads as off", async () => {
+    const platform = fakePlatform()
+    await turnOnPings(TOKEN, platform, fakeFetch(keyResponse(OTHER_KEY), noContent()))
+    const fetchFn = fakeFetch(keyResponse(), noContent())
+    expect(await pingsState(platform, { token: TOKEN, fetchFn })).toBe("off")
+    expect(platform.push.unsubscribed).toBe(1)
   })
 })
 

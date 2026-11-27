@@ -36,3 +36,11 @@ export function notificationFor(payload: PingPayload): ShownPing {
     url: `/r/${payload.roomId}`,
   }
 }
+
+// Chrome replaces a same-tag notification silently unless renotify is set, and the DOM types
+// no longer list renotify, so it is added through an intersection, not a cast.
+type PingOptions = NotificationOptions & { renotify: boolean; data: { url: string } }
+
+export function notificationOptions(shown: ShownPing): PingOptions {
+  return { body: shown.body, tag: shown.tag, renotify: true, data: { url: shown.url } }
+}

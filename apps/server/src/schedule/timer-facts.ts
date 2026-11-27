@@ -7,6 +7,9 @@ export const REMINDER_AFTER_MS = 4 * HOUR_MS
 export const ENDING_BEFORE_MS = 12 * HOUR_MS
 // D66: 72 hours after the last move (or the deal).
 export const EXPIRE_AFTER_MS = 72 * HOUR_MS
+// A15: a player can fall silent without any event, so while a ping is owed the Room looks
+// again this often. Longer than LIVE_WITHIN_MS, so one look is enough.
+export const OWED_RECHECK_MS = 5 * 60 * 1000
 
 // D68: a ping held through quiet hours. withEnding: an ending was held for this player too.
 export type HeldPing = { kind: PingKind; actorName: string | null; withEnding: boolean }

@@ -4,15 +4,43 @@ import type { PushPlatform, PushSubscriptionLike } from "../platform"
 
 export type PingsState = "unsupported" | "install" | "off" | "on" | "blocked"
 
+// What pingsState needs to check a subscription against the server.
+type Sync = { token: string; fetchFn: typeof fetch }
+
+function sameBytes(first: ArrayBuffer | null, second: Uint8Array): boolean {
+  if (first === null) return false
+  const bytes = new Uint8Array(first)
+  return bytes.length === second.length && bytes.every((byte, index) => second[index] === byte)
+}
+
+// A subscription made with an old server key can never be pushed to, and the browser refuses
+// a new one until it is gone. One that still matches is saved again, so the server agrees.
+async function checkWithServer(
+  subscription: PushSubscriptionLike,
+  sync: Sync
+): Promise<PingsState> {
+  const key = await readPushKey(sync.fetchFn)
+  if (!key.ok) return "on"
+  if (!sameBytes(subscription.options.applicationServerKey, base64urlBytes(key.value.publicKey))) {
+    await subscription.unsubscribe().catch(() => false)
+    return "off"
+  }
+  const body = bodyOf(subscription)
+  if (body !== null) await savePush(sync.token, body, sync.fetchFn)
+  return "on"
+}
+
 // D72: the iOS check comes first, because Safari outside the home-screen app has no
 // PushManager yet must still lead to the install steps.
-export async function pingsState(platform: PushPlatform): Promise<PingsState> {
+export async function pingsState(platform: PushPlatform, sync?: Sync): Promise<PingsState> {
   if (platform.ios && !platform.standalone) return "install"
   if (!platform.hasPushManager) return "unsupported"
   const registration = await platform.registration()
   if (registration === undefined) return "unsupported"
   if (platform.permission() === "denied") return "blocked"
-  return (await registration.pushManager.getSubscription()) === null ? "off" : "on"
+  const subscription = await registration.pushManager.getSubscription()
+  if (subscription === null) return "off"
+  return sync === undefined ? "on" : checkWithServer(subscription, sync)
 }
 
 function base64urlBytes(text: string): Uint8Array<ArrayBuffer> {

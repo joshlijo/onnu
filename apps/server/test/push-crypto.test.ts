@@ -109,6 +109,16 @@ describe("D69 push crypto", () => {
     expect(header).not.toContain("mailto")
   })
 
+  it("a public key from another pair gives null, so a paste error shows at once", async () => {
+    const first = await testVapidKeys()
+    const second = await testVapidKeys()
+    const vars = {
+      VAPID_PRIVATE_KEY: JSON.stringify(first.keys.privateJwk),
+      VAPID_PUBLIC_KEY: second.keys.publicKey,
+    }
+    expect(vapidKeysFrom(vars)).toBeNull()
+  })
+
   it("missing keys give null", async () => {
     const { keys } = await testVapidKeys()
     const privateText = JSON.stringify(keys.privateJwk)

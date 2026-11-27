@@ -38,7 +38,7 @@ export function handleMove(
     const resultRow = await resultOf(after, deps.now())
     deps.store.commit({ game: after, phase: "finished", result: resultRow })
     await stopTimers(deps)
-    sendRoom(deps.ctx, deps.store)
+    sendRoom(deps.ctx, deps.store, deps.now())
     sendState(deps.ctx, deps.store, event)
     // A8: a release that fails leaves the claim held, which D43 already tolerates.
     await deps.directory.releaseSet(resultRow.setKey, room.roomId).catch(() => undefined)
