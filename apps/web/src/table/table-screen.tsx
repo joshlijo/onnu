@@ -80,7 +80,7 @@ export function TableScreen({ room, state, me, send, pending }: Props): ReactNod
   const viewer = seat === null ? null : me.id
   const finished = state.view.status === "finished"
   return (
-    <main className={`table table-${mode}`} data-testid="table">
+    <main className={`table table-${mode}`} data-testid="table" data-seq={state.seq}>
       <TableScene mode={mode} />
       <Opponents view={state.view} seats={room.seats} me={viewer} />
       <div className="table-centre">
