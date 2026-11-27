@@ -1,0 +1,55 @@
+import type { PushPlatform, PushRegistrationLike, PushSubscriptionLike } from "../src/platform"
+
+export const PUBLIC_KEY =
+  "BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8"
+export const SUBSCRIPTION = {
+  endpoint: "https://fcm.googleapis.com/fcm/send/device-1",
+  keys: { p256dh: "BCVxsr7N_eNgVRqvHtD0zTZsEc6", auth: "BTBZMqHH6r4Tts7J_aSIgg" },
+}
+
+// A browser's push machinery, recording what the app asked of it.
+export class FakePushManager {
+  subscription: PushSubscriptionLike | null = null
+  subscribedWith: unknown[] = []
+  unsubscribed = 0
+
+  readonly registration: PushRegistrationLike = {
+    pushManager: {
+      getSubscription: () => Promise.resolve(this.subscription),
+      subscribe: (options) => {
+        this.subscribedWith.push(options)
+        this.subscription = {
+          toJSON: () => ({ ...SUBSCRIPTION, expirationTime: null }),
+          unsubscribe: () => {
+            this.unsubscribed++
+            this.subscription = null
+            return Promise.resolve(true)
+          },
+        }
+        return Promise.resolve(this.subscription)
+      },
+    },
+  }
+}
+
+export function fakePlatform(overrides: Partial<PushPlatform> = {}): PushPlatform & {
+  push: FakePushManager
+  asked: number
+} {
+  const push = new FakePushManager()
+  const platform = {
+    push,
+    asked: 0,
+    ios: false,
+    standalone: false,
+    hasPushManager: true,
+    registration: () => Promise.resolve(push.registration),
+    permission: (): NotificationPermission => "default",
+    requestPermission: (): Promise<NotificationPermission> => {
+      platform.asked++
+      return Promise.resolve("granted")
+    },
+    ...overrides,
+  }
+  return platform
+}

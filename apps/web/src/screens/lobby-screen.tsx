@@ -13,6 +13,8 @@ type Props = {
   me: Me
   send: (frame: ClientFrame) => void
   pending: boolean
+  // D72: the pings button, built by App.
+  pings?: ReactNode
 }
 
 function MemberList({
@@ -101,7 +103,7 @@ function RulesPanel({
 }
 
 // D11, D43: seats, the waiting list, the host's rules and Start.
-export function LobbyScreen({ room, me, send, pending }: Props): ReactNode {
+export function LobbyScreen({ room, me, send, pending, pings }: Props): ReactNode {
   const isHost = room.hostId === me.id
   const [copy, setCopy] = useState<"idle" | "copied" | "failed">("idle")
 
@@ -156,6 +158,7 @@ export function LobbyScreen({ room, me, send, pending }: Props): ReactNode {
             Start
           </button>
         ) : null}
+        {pings}
       </section>
     </main>
   )

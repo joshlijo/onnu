@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- D74: the Onnu card back, flat (D18), on a full-bleed paper square. The card fits
+       inside the maskable safe zone, a circle of radius 205 at the centre. Drawn in the
+       card's own 100 by 148 space (card-frame.tsx, card-back.tsx), scaled by 2. -->
+  <rect width="512" height="512" fill="#fff3f6" />
+  <g transform="translate(156 108) scale(2)">
+    <rect x="2.5" y="6.5" width="95" height="139" rx="17" fill="#3a2d57" />
+    <rect x="2.5" y="2.5" width="95" height="139" rx="17" fill="#ffffff" stroke="#3a2d57" stroke-width="5" />
+    <rect x="11" y="15" width="78" height="113" rx="12" fill="none" stroke="#3a2d57" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="4 4" />
+    <text x="50" y="82" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="28" fill="#3a2d57">Onnu</text>
+  </g>
+</svg>
