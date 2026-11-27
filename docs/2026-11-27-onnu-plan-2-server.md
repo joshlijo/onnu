@@ -117,7 +117,7 @@
 
 **Interfaces:**
 - `errors.ts`: `type ServerErrorCode = "bad_message" | "not_found" | "unknown_token" | "invalid_name" | "invalid_avatar" | "room_not_found" | "not_seated" | "not_host" | "wrong_phase" | "not_enough_players" | "game_already_open"`.
-- `directory-schema.ts`: `migrateDirectory(sql: SqlStorage): void`, which creates `players` and `open_games` exactly as in D42 and sets `PRAGMA user_version = 1`.
+- `directory-schema.ts`: `migrateDirectory(sql: SqlStorage): void`, which creates `players` and `open_games` exactly as in D42 and records schema version 1 in `schema_meta` (A7: Durable Object SQLite refuses `PRAGMA user_version`).
 - `Directory extends DurableObject<Env>`, with RPC methods returning plain objects:
   - `createPlayer(name: string, avatar: string): Promise<{ playerId: string; token: string }>`. Callers have already validated the input.
   - `findPlayer(tokenHash: string): Promise<Player | null>`, where `type Player = { id: string; name: string; avatar: string }` (exported from `directory.ts`).
@@ -162,7 +162,7 @@
 - Test: `apps/server/test/socket.ts` (helper), `test/first-player.test.ts`, `test/room-lobby.test.ts`
 
 **Interfaces:**
-- `room-schema.ts`: `migrateRoom(sql: SqlStorage): void`, exactly the D42 Room tables, `user_version = 1`.
+- `room-schema.ts`: `migrateRoom(sql: SqlStorage): void`, exactly the D42 Room tables, schema version 1 in `schema_meta` (A7).
 - `room-store.ts`: `RoomStore`, constructed with `ctx.storage`: `readRoom(): RoomRow | null`, `members(): MemberRow[]`, `addMember(player: Player, role: "seat" | "waiting"): void`, `readGame(): GameState | null` (through `parseGameState`), and `commit(change: { game?: GameState; phase?: Phase; rules?: RoomRules; result?: ResultRow; promote?: PlayerId[] }): number`. `commit` runs in `transactionSync`, adds 1 to `seq` and returns the new value.
 - `set-key.ts`: `setKeyFor(playerIds: PlayerId[]): Promise<string>`, which is `sha256Hex` of the sorted ids joined by `","`.
 - `first-player.ts`: `firstPlayerFor(seatIds: PlayerId[], lastResult: { cardsLeft: Record<PlayerId, number> } | null, rng: Rng): PlayerId`. With no last result, or nobody from it still seated, it picks a random seat. Otherwise it picks the most cards among the seats that played, with ties broken by `rng` (D38).

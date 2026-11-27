@@ -207,6 +207,22 @@ importers:
         specifier: ^8.74.0
         version: 8.74.0(eslint@10.15.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
 
+  apps/server:
+    dependencies:
+      '@onnu/rules':
+        specifier: workspace:*
+        version: link:../../packages/rules
+    devDependencies:
+      '@cloudflare/vitest-plugin':
+        specifier: ^1.9.2
+        version: 1.9.2(@types/node@24.19.4)(vitest@5.1.2(@types/node@24.19.4)(vite@8.3.8(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)))
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.4)(vite@8.3.8(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0))
+      wrangler:
+        specifier: ^4.168.0
+        version: 4.168.0(@types/node@24.19.4)(vitest@5.1.2(@types/node@24.19.4)(vite@8.3.8(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)))
+
   packages/rules:
     devDependencies:
       vitest:
