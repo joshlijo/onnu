@@ -1,0 +1,55 @@
+import { DEFAULT_ROOM_RULES, type Card } from "@onnu/rules"
+import type { ErrorCode, ErrorFrame, RoomFrame, StateFrame } from "@onnu/protocol"
+import type { PlayerView } from "@onnu/rules"
+
+// Test fixtures: plain frames as the server sends them. Names and ids are neutral (tests.md).
+export const PLAYER_A = { id: "a", name: "Player A", avatar: "cat" }
+export const PLAYER_B = { id: "b", name: "Player B", avatar: "dog" }
+
+export const RED_5: Card = { id: "red-5-1", kind: "number", colour: "red", value: 5 }
+
+export function roomFrame(overrides: Partial<RoomFrame> = {}): RoomFrame {
+  return {
+    type: "room",
+    hostId: "a",
+    seats: [PLAYER_A, PLAYER_B],
+    waiting: [],
+    rules: { ...DEFAULT_ROOM_RULES },
+    phase: "lobby",
+    ...overrides,
+  }
+}
+
+export function playerView(overrides: Partial<PlayerView> = {}): PlayerView {
+  return {
+    me: "a",
+    hand: [],
+    playableCardIds: [],
+    drawnCardId: null,
+    players: [
+      { id: "a", cardCount: 7 },
+      { id: "b", cardCount: 7 },
+    ],
+    topCard: RED_5,
+    activeColour: "red",
+    drawPileCount: 100,
+    turn: "a",
+    direction: 1,
+    stack: null,
+    silenced: null,
+    onnu: null,
+    rules: { ...DEFAULT_ROOM_RULES },
+    status: "playing",
+    winner: null,
+    endReason: null,
+    ...overrides,
+  }
+}
+
+export function stateFrame(seq: number, view: PlayerView = playerView()): StateFrame {
+  return { type: "state", seq, event: null, role: "seat", view }
+}
+
+export function errorFrame(code: ErrorCode): ErrorFrame {
+  return { type: "error", code }
+}

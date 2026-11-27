@@ -1,0 +1,59 @@
+import { useEffect, type ReactNode } from "react"
+import type { ClientFrame, MemberSummary } from "@onnu/protocol"
+import type { RoomModel } from "../room/room-model"
+import { useRoom } from "../room/use-room"
+import { TableScreen } from "../table/table-screen"
+import { AlreadyOpenBanner } from "../ui/already-open-banner"
+import { Toast } from "../ui/toast"
+import { LobbyScreen } from "./lobby-screen"
+import { RoomStatusScreen } from "./room-status-screen"
+
+type Props = { model: RoomModel; me: MemberSummary; send: (frame: ClientFrame) => void }
+
+function RoomBody({ model, me, send }: Props): ReactNode {
+  const { room, state } = model
+  if (room === null) return <RoomStatusScreen kind="connecting" />
+  if (room.phase === "lobby") {
+    return <LobbyScreen room={room} me={me} send={send} pending={model.pending} />
+  }
+  // The room frame comes just before its state frame, so this lasts a moment at most.
+  if (state === null) return <RoomStatusScreen kind="connecting" />
+  return <TableScreen />
+}
+
+// D48, D49: picks the screen from the model. Pure, so it tests without a socket.
+export function RoomScreen({ model, me, send }: Props): ReactNode {
+  if (model.status === "room-not-found") return <RoomStatusScreen kind="not-found" />
+  const { error } = model
+  return (
+    <>
+      {model.status === "reconnecting" ? (
+        <p className="pill" role="status" data-testid="reconnecting">
+          Reconnecting…
+        </p>
+      ) : null}
+      {error?.code === "game_already_open" && error.roomId !== undefined ? (
+        <AlreadyOpenBanner roomId={error.roomId} />
+      ) : (
+        <Toast error={error} />
+      )}
+      <RoomBody model={model} me={me} send={send} />
+    </>
+  )
+}
+
+type RouteProps = {
+  roomId: string
+  token: string
+  me: MemberSummary
+  onUnknownToken: () => void
+}
+
+// D48: close 4401 means the server no longer knows this device (D49).
+export function RoomRoute({ roomId, token, me, onUnknownToken }: RouteProps): ReactNode {
+  const { model, send } = useRoom(roomId, token)
+  useEffect(() => {
+    if (model.status === "unknown-token") onUnknownToken()
+  }, [model.status, onUnknownToken])
+  return <RoomScreen model={model} me={me} send={send} />
+}

@@ -1,0 +1,72 @@
+import { useEffect, useMemo, useSyncExternalStore } from "react"
+import type { ClientFrame } from "@onnu/protocol"
+import { RoomConnection, roomSocketUrl, type Scheduler, type SocketLike } from "./room-connection"
+import type { RoomModel } from "./room-model"
+
+// Narrows the browser WebSocket to the three events RoomConnection listens for.
+function browserSocket(url: string): SocketLike {
+  const socket = new WebSocket(url)
+  return {
+    send: (data) => {
+      socket.send(data)
+    },
+    close: () => {
+      socket.close()
+    },
+    addEventListener: (type, fn) => {
+      if (type === "message") {
+        socket.addEventListener("message", (event) => {
+          const data: unknown = event.data
+          fn({ data })
+        })
+      } else if (type === "close") {
+        socket.addEventListener("close", (event) => {
+          fn({ code: event.code })
+        })
+      } else {
+        socket.addEventListener("open", () => {
+          fn({})
+        })
+      }
+    },
+  }
+}
+
+const browserSchedule: Scheduler = (fn, ms) => {
+  const id = window.setTimeout(fn, ms)
+  return () => {
+    window.clearTimeout(id)
+  }
+}
+
+// D48: the connection lives outside React; the effect connects it and disposes it on cleanup,
+// so StrictMode's second mount gets a fresh socket rather than a leaked one.
+export function useRoom(
+  roomId: string,
+  token: string
+): { model: RoomModel; send: (frame: ClientFrame) => void } {
+  const connection = useMemo(
+    () =>
+      new RoomConnection({
+        roomId,
+        token,
+        openSocket: browserSocket,
+        schedule: browserSchedule,
+        url: roomSocketUrl(window.location, roomId),
+      }),
+    [roomId, token]
+  )
+  useEffect(() => {
+    connection.connect()
+    return () => {
+      connection.dispose()
+    }
+  }, [connection])
+  const model = useSyncExternalStore(connection.subscribe, connection.getModel)
+  return {
+    model,
+    send: (frame) => {
+      connection.send(frame)
+    },
+  }
+}

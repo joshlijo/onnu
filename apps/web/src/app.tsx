@@ -6,6 +6,7 @@ import { NETWORK_TEXT } from "./room/error-text"
 import { navigate, roomPath, useRoute } from "./route"
 import { HomeScreen } from "./screens/home-screen"
 import { IdentityScreen } from "./screens/identity-screen"
+import { RoomRoute } from "./screens/room-screen"
 
 type Session =
   | { kind: "identity" }
@@ -84,7 +85,16 @@ export function App({ fetchFn = browserFetch, storage = window.localStorage }: P
         </main>
       )
     case "ready":
-      if (route.name === "room") return <main data-testid="room">Room {route.roomId}</main>
+      if (route.name === "room") {
+        return (
+          <RoomRoute
+            roomId={route.roomId}
+            token={session.token}
+            me={session.me}
+            onUnknownToken={unknownToken}
+          />
+        )
+      }
       return (
         <HomeScreen
           me={session.me}
