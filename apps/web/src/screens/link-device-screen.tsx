@@ -57,8 +57,8 @@ export function LinkDeviceScreen({ token, fetchFn, onBack }: Props): ReactNode {
             <p className="link-code" data-testid="link-code">
               {formatLinkCode(link.code)}
             </p>
-            <p>{LINKING.scan}</p>
-            <p className="link-valid">{LINKING.valid}</p>
+            <p className="link-note">{LINKING.scan}</p>
+            <p className="link-note">{LINKING.valid}</p>
           </>
         )}
         {error === null ? null : (

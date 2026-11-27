@@ -200,7 +200,9 @@ h1 {
   letter-spacing: 0.15em;
 }
 
-.link-valid {
+/* Both lines under the code are centred, so a wrapped line lines up with a short one. */
+.link-note {
   margin: 0;
   font-size: 0.9rem;
+  text-align: center;
 }
