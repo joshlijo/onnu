@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Blocks a commit unless the workspace passes pnpm check (format check,
+# typecheck, lint, tests).
+# Turn on once per clone: git config core.hooksPath .githooks
+# Skip in an emergency only: git commit --no-verify (and say why in the commit).
+
+set -euo pipefail
+
+echo "pre-commit: running pnpm check (format, typecheck, lint, tests)"
+pnpm check
