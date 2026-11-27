@@ -1,6 +1,6 @@
 import { hasExactKeys, isRecord } from "@onnu/rules"
 import { AVATAR_PATTERN, NAME_MAX } from "./constants"
-import type { ServerErrorCode } from "./errors"
+import type { ServerErrorCode } from "@onnu/protocol"
 
 const PLAYER_KEYS: readonly string[] = ["name", "avatar"]
 const BEARER_PREFIX = "Bearer "

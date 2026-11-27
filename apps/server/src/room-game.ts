@@ -1,5 +1,6 @@
 import { applyMove, type GameState, type PlayerId } from "@onnu/rules"
-import { toMove, type MoveIntent } from "./client-frames"
+import type { MoveIntent } from "@onnu/protocol"
+import { toMove } from "./client-frames"
 import { eventFor } from "./game-event"
 import type { ActionError, RoomDeps } from "./room-lobby"
 import { sendRoom, sendState } from "./room-send"

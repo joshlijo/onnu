@@ -1,12 +1,5 @@
-import type {
-  PlayerId,
-  PlayerView,
-  RoomRules,
-  RuleErrorCode,
-  SetupErrorCode,
-  SpectatorView,
-} from "@onnu/rules"
-import type { ServerErrorCode } from "./errors"
+import type { PlayerId, PlayerView, RoomRules, SpectatorView } from "@onnu/rules"
+import type { ErrorCode } from "./errors"
 import type { GameEvent } from "./game-event"
 
 export type Phase = "lobby" | "playing" | "finished"
@@ -14,7 +7,7 @@ export type Phase = "lobby" | "playing" | "finished"
 export type MemberSummary = { id: PlayerId; name: string; avatar: string }
 
 // D41: names, avatars and seating; sent on join and on any change.
-type RoomFrame = {
+export type RoomFrame = {
   type: "room"
   hostId: PlayerId
   seats: MemberSummary[]
@@ -31,7 +24,7 @@ export type StateFrame = { type: "state"; seq: number; event: GameEvent | null }
 // roomId only with game_already_open (D36).
 export type ErrorFrame = {
   type: "error"
-  code: RuleErrorCode | ServerErrorCode | SetupErrorCode
+  code: ErrorCode
   roomId?: string
 }
 

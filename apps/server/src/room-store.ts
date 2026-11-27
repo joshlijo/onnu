@@ -9,7 +9,7 @@ import {
 import type { Player } from "./directory"
 import type { LastResult } from "./first-player"
 import { insertResult, readLastResult, type ResultRow } from "./room-results"
-import type { Phase } from "./server-frames"
+import type { Phase } from "@onnu/protocol"
 
 type RoomRow = {
   roomId: string

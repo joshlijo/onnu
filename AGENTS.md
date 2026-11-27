@@ -10,14 +10,19 @@ Onnu is a private web card game for two to six players in the "match colour or n
 .
 ├── docs/                      spec, handoff and plans
 ├── packages/
-│   └── rules/                 pure rules engine (no I/O, randomness injected)
-│       ├── src/
-│       └── test/
+│   ├── rules/                 pure rules engine (no I/O, randomness injected)
+│   │   ├── src/
+│   │   └── test/
+│   └── protocol/              frame and HTTP body types shared by server and web (D44)
+│       └── src/
 ├── apps/
 │   ├── server/                the game Worker: Directory and Room Durable Objects
 │   │   ├── src/
 │   │   └── test/
-│   └── web/                   later plans: the React + Vite front end
+│   └── web/                   the React + Vite front end, served by the Worker (D45)
+│       ├── src/
+│       ├── test/              Vitest on happy-dom
+│       └── e2e/               the Playwright two-browser game (D30, D53)
 ├── .claude/                   rules, hooks and settings for agents
 └── .github/workflows/ci.yml   runs pnpm check on every pull request
 ```
@@ -31,6 +36,8 @@ Onnu is a private web card game for two to six players in the "match colour or n
 | Rules tests | `pnpm --filter @onnu/rules test` |
 | One test file | `pnpm --filter @onnu/rules exec vitest run test/stacking.test.ts` |
 | Server tests | `pnpm --filter @onnu/server test` |
+| Web tests | `pnpm --filter @onnu/web test` |
+| The two-browser game (not in `pnpm check`) | `pnpm e2e` |
 | Server binding types | `pnpm --filter @onnu/server types` (after any `wrangler.jsonc` change) |
 
 ## Where to look
@@ -41,6 +48,9 @@ Onnu is a private web card game for two to six players in the "match colour or n
 | Rule tests | `packages/rules/test` |
 | Server logic | `apps/server/src` |
 | Server tests | `apps/server/test` |
+| Frame and HTTP types | `packages/protocol/src` |
+| Web app | `apps/web/src` (personal words only in `apps/web/src/content/`) |
+| Web tests | `apps/web/test`, `apps/web/e2e` |
 | Spec and plans | `docs/` |
 
 ## Code style
@@ -48,7 +58,7 @@ Onnu is a private web card game for two to six players in the "match colour or n
 - Prettier: no semicolons, double quotes, 2-space indent, trailing commas (es5), 100 columns. Markdown and `docs/` are not formatted.
 - Kebab-case file names, PascalCase types, camelCase functions, no emojis in code or comments.
 - No `any`, no `as` casts (`as const` is fine), no `@ts-ignore`, no non-null `!`.
-- No default exports except where a tool requires one (`eslint.config.ts`, `vitest.config.ts`, the Worker entry).
+- No default exports except where a tool requires one (`eslint.config.ts`, `vitest.config.ts`, `vite.config.ts`, `playwright.config.ts`, the Worker entry).
 - Files stay under ~200 lines.
 - `packages/rules/src` is pure (D29): no `Math.random`, `Date`, `fetch`, `crypto`, timers or `console`. ESLint enforces this. State is plain JSON-serialisable data.
 
