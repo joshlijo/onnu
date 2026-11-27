@@ -8,8 +8,9 @@ export type StackState = { count: number; from: PlayerId; bounced: boolean }
 // D7: open after a play leaves `playerId` on one card, until the next move.
 export type OnnuWindow = { playerId: PlayerId; called: boolean }
 
-// D40: "dead" when every seat in a row drew nothing from two empty piles.
-export type EndReason = "won" | "dead"
+// D40: "dead" when every seat in a row drew nothing from two empty piles. D66: "expired"
+// when nobody moved for 72 hours.
+export type EndReason = "won" | "dead" | "expired"
 
 export type GameState = {
   rules: RoomRules

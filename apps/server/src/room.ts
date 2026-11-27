@@ -11,6 +11,7 @@ import { migrateRoom } from "./room-schema"
 import { herePlayers, samePlayers, sessionOf } from "./room-presence"
 import { send, sendError, sendRoom, stateFrameFor } from "./room-send"
 import { RoomStore } from "./room-store"
+import { runAlarm, timersAfterPresence } from "./room-timers"
 
 const SWITCHING_PROTOCOLS = 101
 
@@ -21,6 +22,8 @@ export class Room extends DurableObject<Env> {
   rng: Rng = cryptoRng
   // The real Directory; tests swap in one that fails, the same way (A8).
   directory: (env: Env) => DirectoryCalls = directoryCalls
+  // D65: the clock, swapped the same way so tests move time.
+  now: () => number = () => Date.now()
   private readonly store: RoomStore
 
   constructor(ctx: DurableObjectState, env: Env) {
@@ -69,7 +72,7 @@ export class Room extends DurableObject<Env> {
     if (frame.type === "presence") {
       const before = herePlayers(this.ctx)
       socket.serializeAttachment({ playerId: session.playerId, visible: frame.visible })
-      this.presenceChanged(before, herePlayers(this.ctx))
+      await this.presenceChanged(before, herePlayers(this.ctx))
       return
     }
     const error = await this.act(frame, session.playerId)
@@ -79,20 +82,37 @@ export class Room extends DurableObject<Env> {
   // D63: a closed socket is away, even when its page never said it was hidden.
   // The runtime may already have dropped the socket from getWebSockets, so whether it was
   // here comes from its own attachment.
-  override webSocketClose(socket: WebSocket): void {
+  override async webSocketClose(socket: WebSocket): Promise<void> {
     const before = herePlayers(this.ctx)
     const closing = sessionOf(socket)
     if (closing?.visible === true) before.add(closing.playerId)
-    this.presenceChanged(before, herePlayers(this.ctx, socket), socket)
+    await this.presenceChanged(before, herePlayers(this.ctx, socket), socket)
   }
 
-  // The room frame carries here, so it is re-sent only when someone arrived or left.
-  private presenceChanged(before: Set<PlayerId>, after: Set<PlayerId>, closing?: WebSocket) {
-    if (!samePlayers(before, after)) sendRoom(this.ctx, this.store, closing)
+  override async alarm(): Promise<void> {
+    await runAlarm(this.deps())
+  }
+
+  // The room frame carries here, so it is re-sent only when someone arrived or left; then
+  // anything owed goes to whoever is now away (D67).
+  private async presenceChanged(
+    before: Set<PlayerId>,
+    after: Set<PlayerId>,
+    closing?: WebSocket
+  ): Promise<void> {
+    if (samePlayers(before, after)) return
+    sendRoom(this.ctx, this.store, closing)
+    await timersAfterPresence(this.deps(), closing)
   }
 
   private deps(): RoomDeps {
-    return { ctx: this.ctx, directory: this.directory(this.env), store: this.store, rng: this.rng }
+    return {
+      ctx: this.ctx,
+      directory: this.directory(this.env),
+      store: this.store,
+      rng: this.rng,
+      now: this.now,
+    }
   }
 
   private act(frame: Exclude<ClientFrame, { type: "hello" | "presence" }>, playerId: PlayerId) {
@@ -143,7 +163,7 @@ export class Room extends DurableObject<Env> {
         const hostAway = player.id !== room.hostId && !members.some((m) => m.id === room.hostId)
         const free = MAX_PLAYERS - seats - (hostAway ? 1 : 0)
         const seated = room.phase === "lobby" && free > 0
-        this.store.addMember(player, seated ? "seat" : "waiting")
+        this.store.addMember(player, seated ? "seat" : "waiting", this.now())
       }
       sendRoom(this.ctx, this.store)
       const game = this.store.readGame()

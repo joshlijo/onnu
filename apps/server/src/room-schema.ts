@@ -1,6 +1,6 @@
 import { recordSchemaVersion } from "./schema-meta"
 
-const SCHEMA_VERSION = 1
+const SCHEMA_VERSION = 2
 
 // D42: the Room's tables. Idempotent, so it runs on every start of the object.
 export function migrateRoom(sql: SqlStorage): void {
@@ -33,6 +33,12 @@ export function migrateRoom(sql: SqlStorage): void {
     cards_left_json TEXT NOT NULL,
     end_reason TEXT NOT NULL,
     finished_at INTEGER NOT NULL
+  )`)
+  // Version 2, D65: one row of timer facts for the open game. Additive, so the same
+  // idempotent create upgrades a version 1 room.
+  sql.exec(`CREATE TABLE IF NOT EXISTS timers (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    facts_json TEXT NOT NULL
   )`)
   recordSchemaVersion(sql, SCHEMA_VERSION)
 }

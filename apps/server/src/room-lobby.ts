@@ -12,12 +12,15 @@ import { sendRoom, sendState } from "./room-send"
 import type { RoomStore } from "./room-store"
 import type { ErrorFrame, Phase } from "@onnu/protocol"
 import { setKeyFor } from "./set-key"
+import { timersAfterDeal } from "./room-timers"
 
 export type RoomDeps = {
   ctx: DurableObjectState
   directory: DirectoryCalls
   store: RoomStore
   rng: Rng
+  // D65: injected like rng, so tests move time.
+  now: () => number
 }
 
 export type ActionError = { code: ErrorFrame["code"]; roomId?: string }
@@ -66,6 +69,7 @@ export function deal(
     deps.store.commit({ game: created.state, phase: "playing", promote })
     sendRoom(deps.ctx, deps.store)
     sendState(deps.ctx, deps.store, { kind: "dealt", firstPlayerId })
+    await timersAfterDeal(deps, room.roomId, firstPlayerId)
     return null
   })
 }

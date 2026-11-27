@@ -130,6 +130,23 @@ describe("D60 result", () => {
   })
 })
 
+describe("D66 expiry", () => {
+  it("an expired game shows the expired line and Play again", () => {
+    const expired = playerView({ status: "finished", winner: null, endReason: "expired" })
+    render(
+      <ResultOverlay
+        view={expired}
+        room={FINISHED_ROOM}
+        viewer="a"
+        canRematch
+        onRematch={() => undefined}
+      />
+    )
+    expect(screen.getByTestId("end-reason").textContent).toBe(WORDS.expired)
+    expect(screen.getByTestId("rematch").textContent).toBe(WORDS.rematch)
+  })
+})
+
 describe("D22 D50 table scene", () => {
   it("the night table draws its dots without a gradient", () => {
     const { container } = render(<TableScene mode="night" />)
