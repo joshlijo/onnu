@@ -3,13 +3,14 @@ import { randomId, sha256Hex } from "./crypto"
 import { directory, directoryCalls, playerFor, type Player } from "./directory"
 import type {
   HttpError,
+  LinkCode,
   Me,
   PlayerCreated,
   PushKey,
   RoomCreated,
   ServerErrorCode,
 } from "@onnu/protocol"
-import { bearerToken, parsePlayerBody, parsePushBody } from "./http-bodies"
+import { bearerToken, parseDeviceBody, parsePlayerBody, parsePushBody } from "./http-bodies"
 
 const HTTP_OK = 200
 const HTTP_CREATED = 201
@@ -102,6 +103,24 @@ async function createRoom(request: Request, env: Env): Promise<Response> {
   return json(HTTP_CREATED, { roomId } satisfies RoomCreated)
 }
 
+// D76: a link code for a second device of the caller.
+async function createLinkCode(request: Request, env: Env): Promise<Response> {
+  const player = await caller(request, env)
+  if (player === null) return fail(HTTP_UNAUTHORIZED, "unknown_token")
+  const code = await directory(env).createLinkCode(player.id)
+  return json(HTTP_CREATED, code satisfies LinkCode)
+}
+
+// D76, D77: the new device swaps a code for its own token. No bearer: it has none yet.
+async function linkDevice(request: Request, env: Env): Promise<Response> {
+  const body = await readJson(request)
+  const parsed = body === null ? null : parseDeviceBody(body.value)
+  if (parsed === null) return fail(HTTP_BAD_REQUEST, "bad_message")
+  const linked = await directory(env).redeemLinkCode(parsed.code)
+  if (linked === null) return fail(HTTP_BAD_REQUEST, "invalid_code")
+  return json(HTTP_CREATED, linked satisfies PlayerCreated)
+}
+
 // D72, A13: the VAPID public key, from the Directory that holds the push config.
 async function readPushKey(env: Env): Promise<Response> {
   const key = await directory(env).pushKey()
@@ -147,6 +166,8 @@ export function handleApi(request: Request, env: Env): Promise<Response> | Respo
   if (route === "GET /api/me") return readMe(request, env)
   if (route === "POST /api/rooms") return createRoom(request, env)
   if (route === "GET /api/push-key") return readPushKey(env)
+  if (route === "POST /api/link-codes") return createLinkCode(request, env)
+  if (route === "POST /api/devices") return linkDevice(request, env)
   if (route === "PUT /api/push") return savePush(request, env)
   if (route === "DELETE /api/push") return deletePush(request, env)
   const socketRoom = request.method === "GET" ? ROOM_SOCKET_PATH.exec(pathname)?.[1] : undefined

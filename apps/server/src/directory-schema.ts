@@ -1,6 +1,6 @@
 import { readSchemaVersion, recordSchemaVersion } from "./schema-meta"
 
-const SCHEMA_VERSION = 2
+const SCHEMA_VERSION = 3
 
 // D42: version 1, as Plan 2 made it. A fresh Directory still starts here, so every
 // Directory takes the same path to the current version.
@@ -49,6 +49,15 @@ function upgradeToVersionTwo(sql: SqlStorage): void {
   )`)
 }
 
+// D76: one-time link codes, stored only as their SHA-256.
+function upgradeToVersionThree(sql: SqlStorage): void {
+  sql.exec(`CREATE TABLE link_codes (
+    code_hash TEXT PRIMARY KEY,
+    player_id TEXT NOT NULL,
+    expires_at INTEGER NOT NULL
+  )`)
+}
+
 // D42: runs on every start of the object. Each step runs once, in one transaction with
 // its version, so a failure leaves the Directory on the version before it.
 export function migrateDirectory(storage: DurableObjectStorage): void {
@@ -58,8 +67,12 @@ export function migrateDirectory(storage: DurableObjectStorage): void {
       createVersionOne(sql)
       recordSchemaVersion(sql, 1)
     }
-    if (readSchemaVersion(sql) < SCHEMA_VERSION) {
+    if (readSchemaVersion(sql) < 2) {
       upgradeToVersionTwo(sql)
+      recordSchemaVersion(sql, 2)
+    }
+    if (readSchemaVersion(sql) < SCHEMA_VERSION) {
+      upgradeToVersionThree(sql)
       recordSchemaVersion(sql, SCHEMA_VERSION)
     }
   })

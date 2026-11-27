@@ -3,7 +3,8 @@ import { DIRECTORY_NAME, ID_BYTES, TOKEN_BYTES } from "./constants"
 import { randomId, sha256Hex } from "./crypto"
 import { migrateDirectory } from "./directory-schema"
 import { deletePush, pingPlayer, pushConfigFrom, savePush, type PushConfig } from "./directory-push"
-import type { PingPayload, PushKey, PushSubscriptionBody } from "@onnu/protocol"
+import type { LinkCode, PingPayload, PushKey, PushSubscriptionBody } from "@onnu/protocol"
+import { createLinkCode, takeLinkCode } from "./directory-link"
 
 export type Player = { id: string; name: string; avatar: string }
 
@@ -53,19 +54,30 @@ export class Directory extends DurableObject<Env> {
   // D35: the token is returned once and only its SHA-256 is stored. Callers validate input.
   async createPlayer(name: string, avatar: string): Promise<{ playerId: string; token: string }> {
     const playerId = randomId(ID_BYTES)
+    const token = await this.addDevice(playerId, { name, avatar })
+    return { playerId, token }
+  }
+
+  // D77: a new device for a player, with its own 256-bit token. With `newPlayer`, the player
+  // row is written in the same transaction as their first device.
+  private async addDevice(
+    playerId: string,
+    newPlayer?: { name: string; avatar: string }
+  ): Promise<string> {
     const token = randomId(TOKEN_BYTES)
     const tokenHash = await sha256Hex(token)
     const sql = this.ctx.storage.sql
     const createdAt = this.now()
     this.ctx.storage.transactionSync(() => {
-      sql.exec(
-        "INSERT INTO players (id, name, avatar, created_at) VALUES (?, ?, ?, ?)",
-        playerId,
-        name,
-        avatar,
-        createdAt
-      )
-      // D77: the first device is the one that made the player.
+      if (newPlayer !== undefined) {
+        sql.exec(
+          "INSERT INTO players (id, name, avatar, created_at) VALUES (?, ?, ?, ?)",
+          playerId,
+          newPlayer.name,
+          newPlayer.avatar,
+          createdAt
+        )
+      }
       sql.exec(
         "INSERT INTO devices (token_hash, player_id, created_at) VALUES (?, ?, ?)",
         tokenHash,
@@ -73,7 +85,18 @@ export class Directory extends DurableObject<Env> {
         createdAt
       )
     })
-    return { playerId, token }
+    return token
+  }
+
+  // D76: a five-minute, single-use code for linking another device to this player.
+  createLinkCode(playerId: string): Promise<LinkCode> {
+    return createLinkCode(this.ctx.storage.sql, playerId, this.now())
+  }
+
+  // D76: a used, expired or unknown code gives null; a good one gives the new device's token.
+  async redeemLinkCode(code: string): Promise<{ playerId: string; token: string } | null> {
+    const playerId = await takeLinkCode(this.ctx.storage.sql, code, this.now())
+    return playerId === null ? null : { playerId, token: await this.addDevice(playerId) }
   }
 
   findPlayer(tokenHash: string): Player | null {

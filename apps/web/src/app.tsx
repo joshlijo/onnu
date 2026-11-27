@@ -1,27 +1,17 @@
 import { useEffect, useState, type ReactNode } from "react"
-import type { Me } from "@onnu/protocol"
-import { createPlayer, createRoom, readMe } from "./api"
-import {
-  forgetToken,
-  readInstallSkipped,
-  readToken,
-  saveInstallSkipped,
-  saveToken,
-} from "./device-token"
+import { createPlayer, createRoom, redeemLinkCode } from "./api"
+import { forgetToken, readInstallSkipped, saveInstallSkipped, saveToken } from "./device-token"
 import { browserPlatform, type PushPlatform } from "./platform"
-import { NETWORK_TEXT } from "./room/error-text"
 import { navigate, roomPath, useRoute } from "./route"
 import { HomeScreen } from "./screens/home-screen"
 import { IdentityScreen } from "./screens/identity-screen"
 import { InstallStepsScreen } from "./screens/install-steps-screen"
-import { PingsButton } from "./ui/pings-button"
+import { LinkDeviceScreen } from "./screens/link-device-screen"
+import { MeRetryScreen } from "./screens/me-retry-screen"
 import { RoomRoute } from "./screens/room-screen"
-
-type Session =
-  | { kind: "identity" }
-  | { kind: "checking"; token: string }
-  | { kind: "unreachable"; token: string }
-  | { kind: "ready"; token: string; me: Me }
+import { PingsButton } from "./ui/pings-button"
+import { useLinkArrival } from "./use-link-arrival"
+import { NEW_IDENTITY, useSession } from "./use-session"
 
 type Props = { fetchFn?: typeof fetch; storage?: Storage; platform?: PushPlatform }
 
@@ -30,11 +20,6 @@ const HOME_PATH = "/"
 // Bound to the window so the browser does not refuse it as an illegal invocation.
 const browserFetch: typeof fetch = (input, init) => fetch(input, init)
 
-function startSession(storage: Storage): Session {
-  const token = readToken(storage)
-  return token === null ? { kind: "identity" } : { kind: "checking", token }
-}
-
 // D47: the route is never changed here, so a room link rejoins once a name is chosen.
 export function App({
   fetchFn = browserFetch,
@@ -42,7 +27,7 @@ export function App({
   platform: givenPlatform,
 }: Props): ReactNode {
   const route = useRoute()
-  const [session, setSession] = useState<Session>(() => startSession(storage))
+  const [session, setSession] = useSession(storage, fetchFn)
   const [platform] = useState(() => givenPlatform ?? browserPlatform())
   // D75: on iOS outside the home-screen app, the steps come before the name, once per browser.
   const [gate, setGate] = useState(
@@ -50,6 +35,9 @@ export function App({
   )
   // D72: the pings button on iOS opens the same steps, with a way back.
   const [showSteps, setShowSteps] = useState(false)
+  // D76: Home's "Link a device".
+  const [showLink, setShowLink] = useState(false)
+  useLinkArrival(route, session, setSession, storage, fetchFn)
 
   // D47: any other path goes to /, in the address bar too.
   useEffect(() => {
@@ -58,29 +46,9 @@ export function App({
     }
   }, [route])
 
-  useEffect(() => {
-    if (session.kind !== "checking") return
-    let live = true
-    const { token } = session
-    void readMe(token, fetchFn).then((result) => {
-      if (!live) return
-      if (result.ok) {
-        setSession({ kind: "ready", token, me: result.value })
-      } else if (result.code === "unknown_token") {
-        forgetToken(storage)
-        setSession({ kind: "identity" })
-      } else {
-        setSession({ kind: "unreachable", token })
-      }
-    })
-    return () => {
-      live = false
-    }
-  }, [session, fetchFn, storage])
-
   function unknownToken(): void {
     forgetToken(storage)
-    setSession({ kind: "identity" })
+    setSession(NEW_IDENTITY)
   }
 
   if (showSteps) {
@@ -103,7 +71,8 @@ export function App({
 
   switch (session.kind) {
     case "identity":
-      if (gate) {
+      // A failed link shows its reason on the name screen, not the steps (D76).
+      if (gate && session.error === null) {
         return (
           <InstallStepsScreen
             onSkip={() => {
@@ -120,26 +89,24 @@ export function App({
             saveToken(storage, token)
             setSession({ kind: "ready", token, me })
           }}
+          redeem={(code) => redeemLinkCode(code, fetchFn)}
+          onLinked={(token) => {
+            saveToken(storage, token)
+            setSession({ kind: "checking", token })
+          }}
+          initialError={session.error}
         />
       )
+    case "linking":
     case "checking":
       return <main className="screen" data-testid="checking" />
     case "unreachable":
       return (
-        <main className="screen" data-testid="me-retry">
-          <section className="panel">
-            <p role="alert">{NETWORK_TEXT}</p>
-            <button
-              type="button"
-              className="button"
-              onClick={() => {
-                setSession({ kind: "checking", token: session.token })
-              }}
-            >
-              Try again
-            </button>
-          </section>
-        </main>
+        <MeRetryScreen
+          onRetry={() => {
+            setSession({ kind: "checking", token: session.token })
+          }}
+        />
       )
     case "ready":
       if (route.name === "room") {
@@ -153,6 +120,17 @@ export function App({
           />
         )
       }
+      if (showLink) {
+        return (
+          <LinkDeviceScreen
+            token={session.token}
+            fetchFn={fetchFn}
+            onBack={() => {
+              setShowLink(false)
+            }}
+          />
+        )
+      }
       return (
         <HomeScreen
           me={session.me}
@@ -161,6 +139,9 @@ export function App({
             navigate(roomPath(roomId))
           }}
           onUnknownToken={unknownToken}
+          onLinkDevice={() => {
+            setShowLink(true)
+          }}
           pings={pings(session.token)}
         />
       )

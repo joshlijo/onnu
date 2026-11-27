@@ -18,9 +18,14 @@ Onnu is a private web card game for two to six players in the "match colour or n
 ├── apps/
 │   ├── server/                the game Worker: Directory and Room Durable Objects
 │   │   ├── src/
+│   │   │   ├── push/          Web Push on WebCrypto: encryption, VAPID, sending (D69)
+│   │   │   └── schedule/      pure ping and expiry schedule: quiet hours, timer facts (D65-D68)
+│   │   ├── scripts/           vapid.ts, the VAPID key maker (D79)
 │   │   └── test/
 │   └── web/                   the React + Vite front end, served by the Worker (D45)
 │       ├── src/
+│       │   └── sw/            the push-only service worker, built to /sw.js (D73)
+│       ├── scripts/           render-icons.ts, the app icon PNGs (D74)
 │       ├── test/              Vitest on happy-dom
 │       └── e2e/               the Playwright two-browser game (D30, D53)
 ├── .claude/                   rules, hooks and settings for agents
@@ -40,6 +45,8 @@ Onnu is a private web card game for two to six players in the "match colour or n
 | The two-browser game (not in `pnpm check`) | `pnpm e2e` |
 | Server binding types | `pnpm --filter @onnu/server types` (after any `wrangler.jsonc` change) |
 | VAPID keys (Joshua runs it; `--dev` for local) | `pnpm --filter @onnu/server vapid` |
+| App icon PNGs (after changing `apps/web/src/icons/app-icon.svg`) | `pnpm --filter @onnu/web icons` |
+| Web build (the app, then `sw.js`) | `pnpm --filter @onnu/web build` |
 
 ## Where to look
 

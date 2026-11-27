@@ -21,7 +21,7 @@ const V1_PLAYERS = `CREATE TABLE players (
 async function seedVersionOne(name: string, tokenHash: string): Promise<void> {
   await runInDurableObject(scratchDirectory(name), (_instance, state) => {
     const sql = state.storage.sql
-    for (const table of ["players", "devices", "push_subscriptions"]) {
+    for (const table of ["players", "devices", "push_subscriptions", "link_codes"]) {
       sql.exec(`DROP TABLE IF EXISTS ${table}`)
     }
     sql.exec(V1_PLAYERS)
@@ -70,7 +70,7 @@ describe("D77 devices", () => {
         players: sql.exec("SELECT * FROM players").toArray().length,
       }
     })
-    expect(devices).toEqual({ version: 2, rows: 1, players: 1 })
+    expect(devices).toEqual({ version: 3, rows: 1, players: 1 })
   })
 
   it("players has no token_hash after the migration", async () => {

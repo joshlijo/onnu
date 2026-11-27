@@ -23,6 +23,11 @@ describe("D47 routes", () => {
     expect(parseRoute(`/r/${ROOM_ID}/extra`)).toEqual({ name: "home" })
   })
 
+  it("/link is the link route", () => {
+    expect(parseRoute("/link")).toEqual({ name: "link" })
+    expect(parseRoute("/link/extra")).toEqual({ name: "home" })
+  })
+
   it("roomPath builds /r/<id>", () => {
     expect(roomPath(ROOM_ID)).toBe(`/r/${ROOM_ID}`)
   })

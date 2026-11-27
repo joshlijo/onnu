@@ -29,6 +29,7 @@ export const ERROR_TEXT: Record<ErrorCode, string> = {
   unknown_token: "This device isn't known any more. Pick a name again",
   invalid_name: "A name needs 1 to 20 characters",
   invalid_avatar: "Pick one of the avatars",
+  invalid_code: "That code didn't work. Make a new one on your other device",
   room_not_found: "Room not found",
   not_seated: "You're watching this game",
   not_host: "Only the host can do that",
