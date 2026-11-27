@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test"
+import { WORDS } from "../src/content/words"
 import { playTurn, type TurnResult } from "./play-turn"
 
 // D54: a random deal always ends (a win or the D40 dead game); 800 moves is far above a
@@ -83,11 +84,11 @@ test.describe("D30 two-player game", () => {
       .getByTestId("winner")
       .textContent()
       .catch(() => null)
-    // Each page says "You win" for itself, so the two lines must mirror each other.
+    // Each page names itself as the winner in its own words, so the two lines mirror.
     const agreed =
       (winnerA === null && winnerB === null) ||
-      (winnerA === "You win" && winnerB === "Player A wins") ||
-      (winnerB === "You win" && winnerA === "Player B wins")
+      (winnerA === WORDS.youWin && winnerB === `Player A ${WORDS.wins}`) ||
+      (winnerB === WORDS.youWin && winnerA === `Player B ${WORDS.wins}`)
     expect(agreed, `A: ${String(winnerA)}; B: ${String(winnerB)}`).toBe(true)
 
     await pageA.getByTestId("rematch").click()

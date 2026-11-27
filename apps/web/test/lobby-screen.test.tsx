@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import type { ClientFrame, RoomFrame } from "@onnu/protocol"
 import { describe, expect, it } from "vitest"
 import { LobbyScreen } from "../src/screens/lobby-screen"
@@ -78,5 +78,19 @@ describe("D43 lobby", () => {
     renderLobby(roomFrame(), "b")
     const hostSeat = within(screen.getByTestId("seats")).getAllByRole("listitem")[0]
     expect(hostSeat?.querySelector("[data-testid='host-mark']")).not.toBeNull()
+  })
+
+  it("Copy link says it cannot copy where the clipboard is missing (plain http)", async () => {
+    const original = Object.getOwnPropertyDescriptor(window.navigator, "clipboard")
+    Object.defineProperty(window.navigator, "clipboard", { value: undefined, configurable: true })
+    try {
+      renderLobby(roomFrame(), "a")
+      fireEvent.click(screen.getByTestId("copy-link"))
+      await waitFor(() => {
+        expect(screen.getByTestId("copy-link").textContent).toBe("Can't copy here")
+      })
+    } finally {
+      if (original !== undefined) Object.defineProperty(window.navigator, "clipboard", original)
+    }
   })
 })

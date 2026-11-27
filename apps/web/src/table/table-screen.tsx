@@ -54,7 +54,7 @@ function SeatControls({ view, send, pending }: SeatProps): ReactNode {
       <ActionBar
         actions={actions}
         stackCount={view.stack?.count ?? null}
-        locked={pending}
+        locked={pending || choosingFor !== null}
         onMove={move}
       />
       {choosingFor === null ? null : (

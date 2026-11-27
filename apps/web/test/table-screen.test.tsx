@@ -57,6 +57,13 @@ describe("D57 table", () => {
     expect(screen.queryByTestId("colour-picker")).toBeNull()
   })
 
+  it("the action bar is locked while the colour picker is open", () => {
+    const sent = renderTable(stateFrame(1, myHand))
+    fireEvent.click(handCard(RAINBOW.id))
+    fireEvent.click(screen.getByTestId("draw"))
+    expect(sent).toEqual([])
+  })
+
   it("cancelling the picker sends nothing and lets me play again", () => {
     const sent = renderTable(stateFrame(1, myHand))
     fireEvent.click(handCard(RAINBOW.id))

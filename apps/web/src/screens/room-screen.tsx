@@ -12,13 +12,15 @@ type Props = { model: RoomModel; me: MemberSummary; send: (frame: ClientFrame) =
 
 function RoomBody({ model, me, send }: Props): ReactNode {
   const { room, state } = model
+  // Nothing can be sent while the socket is down, so nothing should look tappable.
+  const locked = model.pending || model.status !== "open"
   if (room === null) return <RoomStatusScreen kind="connecting" />
   if (room.phase === "lobby") {
-    return <LobbyScreen room={room} me={me} send={send} pending={model.pending} />
+    return <LobbyScreen room={room} me={me} send={send} pending={locked} />
   }
   // The room frame comes just before its state frame, so this lasts a moment at most.
   if (state === null) return <RoomStatusScreen kind="connecting" />
-  return <TableScreen room={room} state={state} me={me} send={send} pending={model.pending} />
+  return <TableScreen room={room} state={state} me={me} send={send} pending={locked} />
 }
 
 // D48, D49: picks the screen from the model. Pure, so it tests without a socket.

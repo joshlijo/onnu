@@ -22,6 +22,12 @@ describe("D47 app", () => {
     expect(window.location.pathname).toBe(ROOM_PATH)
   })
 
+  it("a malformed room link is rewritten to /", () => {
+    window.history.replaceState(null, "", "/r/abc")
+    render(<App fetchFn={fakeFetch()} storage={window.localStorage} />)
+    expect(window.location.pathname).toBe("/")
+  })
+
   it("a known token shows home with the player's name", async () => {
     saveToken(window.localStorage, "good-token")
     const fetchFn = fakeFetch(jsonResponse(200, { id: "a", name: "Player A", avatar: "cat" }))

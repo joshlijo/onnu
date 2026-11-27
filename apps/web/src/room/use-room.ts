@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useSyncExternalStore } from "react"
 import type { ClientFrame } from "@onnu/protocol"
-import { RoomConnection, roomSocketUrl, type Scheduler, type SocketLike } from "./room-connection"
+import { RoomConnection } from "./room-connection"
+import { roomSocketUrl, type Scheduler, type SocketLike } from "./room-socket"
 import type { RoomModel } from "./room-model"
 
 // Narrows the browser WebSocket to the three events RoomConnection listens for.
@@ -60,6 +61,18 @@ export function useRoom(
     connection.connect()
     return () => {
       connection.dispose()
+    }
+  }, [connection])
+  // A woken laptop or a restored network: a frame still waiting is presumed lost.
+  useEffect(() => {
+    function wake(): void {
+      if (document.visibilityState === "visible") connection.wake()
+    }
+    document.addEventListener("visibilitychange", wake)
+    window.addEventListener("online", wake)
+    return () => {
+      document.removeEventListener("visibilitychange", wake)
+      window.removeEventListener("online", wake)
     }
   }, [connection])
   const model = useSyncExternalStore(connection.subscribe, connection.getModel)

@@ -2,24 +2,16 @@ import type { ClientFrame } from "@onnu/protocol"
 import { applyFrame } from "./apply-frame"
 import { readServerFrame } from "./read-frame"
 import { INITIAL_MODEL, type ConnectionStatus, type RoomModel } from "./room-model"
-
-export type SocketLike = {
-  send(data: string): void
-  close(): void
-  addEventListener(
-    type: "open" | "message" | "close",
-    fn: (event: { data?: unknown; code?: number }) => void
-  ): void
-}
-
-// Runs fn after ms and returns a cancel function. Injected so tests need no real timers.
-export type Scheduler = (fn: () => void, ms: number) => () => void
-
-export const RECONNECT_FIRST_MS = 500
-export const RECONNECT_MAX_MS = 8000
-export const TRY_AGAIN_MS = 1000
-export const CLOSE_UNAUTHENTICATED = 4401
-export const CLOSE_ROOM_NOT_FOUND = 4404
+import {
+  CLOSE_ROOM_NOT_FOUND,
+  CLOSE_UNAUTHENTICATED,
+  PENDING_TIMEOUT_MS,
+  RECONNECT_FIRST_MS,
+  RECONNECT_MAX_MS,
+  TRY_AGAIN_MS,
+  type Scheduler,
+  type SocketLike,
+} from "./room-socket"
 
 // Frames that change the game or the room, so a second tap must wait for the answer.
 const LOCKING_FRAMES: ReadonlySet<ClientFrame["type"]> = new Set([
@@ -42,14 +34,6 @@ type Options = {
   url: string
 }
 
-export function roomSocketUrl(
-  location: { protocol: string; host: string },
-  roomId: string
-): string {
-  const scheme = location.protocol === "https:" ? "wss:" : "ws:"
-  return `${scheme}//${location.host}/api/rooms/${roomId}/ws`
-}
-
 // D48: owns the socket outside React. Every open sends hello, and that hello is the resync.
 export class RoomConnection {
   private model: RoomModel = INITIAL_MODEL
@@ -58,6 +42,8 @@ export class RoomConnection {
   private open = false
   private attempt = 0
   private cancelTimer: (() => void) | null = null
+  private cancelWatchdog: (() => void) | null = null
+  private inFlight: ClientFrame["type"] | null = null
   private lastSent: ClientFrame | null = null
   private retried = false
   private disposed = false
@@ -85,12 +71,24 @@ export class RoomConnection {
     const locks = LOCKING_FRAMES.has(frame.type)
     if (!this.open || (locks && this.model.pending)) return
     this.write(frame)
-    if (locks) this.update({ ...this.model, pending: true })
+    if (!locks) return
+    this.inFlight = frame.type
+    this.update({ ...this.model, pending: true })
+    this.cancelWatchdog = this.options.schedule(() => {
+      this.cancelWatchdog = null
+      this.dropSocket()
+    }, PENDING_TIMEOUT_MS)
+  }
+
+  // The page became visible or went back online: a frame still waiting is presumed lost.
+  wake(): void {
+    if (this.open && this.model.pending) this.dropSocket()
   }
 
   dispose(): void {
     this.disposed = true
     this.clearTimer()
+    this.clearWatchdog()
     this.open = false
     this.socket?.close()
     this.socket = null
@@ -123,11 +121,35 @@ export class RoomConnection {
   private receive(data: unknown): void {
     const frame = readServerFrame(data)
     if (frame === null) return
-    if (frame.type === "error" && frame.code === "try_again" && !this.retried) {
-      this.retryLastSent()
-      return
+    if (frame.type === "error" && frame.code === "try_again") {
+      if (!this.retried) {
+        this.retryLastSent()
+        return
+      }
+      // A hello that failed twice has no room to show; start over with the normal backoff.
+      if (this.lastSent?.type === "hello") {
+        this.dropSocket()
+        return
+      }
     }
-    this.update(applyFrame(this.model, frame))
+    // D11: the server answers set-rules with a room frame alone, so that frame is its answer.
+    const answersRules = frame.type === "room" && this.inFlight === "set-rules"
+    const next = applyFrame(this.model, frame)
+    this.update(answersRules ? { ...next, pending: false } : next)
+    if (!this.model.pending) this.settle()
+  }
+
+  private settle(): void {
+    this.inFlight = null
+    this.clearWatchdog()
+  }
+
+  // Treats the socket as closed now; its own close event, if it ever comes, is ignored.
+  private dropSocket(): void {
+    const socket = this.socket
+    this.socket = null
+    socket?.close()
+    this.closed(undefined)
   }
 
   // D49: the server could not reach the Directory; the same frame goes once more.
@@ -148,6 +170,7 @@ export class RoomConnection {
     this.open = false
     this.socket = null
     this.clearTimer()
+    this.settle()
     const final = code === undefined ? undefined : FINAL_CLOSES.get(code)
     if (final !== undefined) {
       this.update({ ...this.model, status: final, pending: false })
@@ -165,6 +188,11 @@ export class RoomConnection {
   private clearTimer(): void {
     this.cancelTimer?.()
     this.cancelTimer = null
+  }
+
+  private clearWatchdog(): void {
+    this.cancelWatchdog?.()
+    this.cancelWatchdog = null
   }
 
   private update(model: RoomModel): void {
