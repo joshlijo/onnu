@@ -1,5 +1,6 @@
-import { isRecord, type EndReason, type PlayerId } from "@onnu/rules"
+import { isRecord, type EndReason, type GameState, type PlayerId } from "@onnu/rules"
 import type { LastResult } from "./first-player"
+import { setKeyFor } from "./set-key"
 
 // D37: one row per finished game.
 export type ResultRow = {
@@ -51,4 +52,17 @@ export function readLastResult(sql: SqlStorage): LastResult | null {
     .toArray()
   const cardsLeft = row === undefined ? null : parseCardsLeft(row.cards_left_json)
   return cardsLeft === null ? null : { cardsLeft }
+}
+
+// D37: the results row for a game that just finished, however it ended.
+export async function resultOf(game: GameState, finishedAt: number): Promise<ResultRow> {
+  const seatIds = game.players.map((player) => player.id)
+  return {
+    setKey: await setKeyFor(seatIds),
+    seatIds,
+    winner: game.winner,
+    cardsLeft: Object.fromEntries(game.players.map((player) => [player.id, player.hand.length])),
+    endReason: game.endReason ?? "won",
+    finishedAt,
+  }
 }

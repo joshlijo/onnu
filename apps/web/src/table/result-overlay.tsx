@@ -29,7 +29,8 @@ export function ResultOverlay({ view, room, viewer, canRematch, onRematch }: Pro
         {view.winner === null ? (
           <>
             <h2>No winner</h2>
-            {view.endReason === "dead" ? <p>Out of cards</p> : null}
+            {view.endReason === "dead" ? <p data-testid="end-reason">Out of cards</p> : null}
+            {view.endReason === "expired" ? <p data-testid="end-reason">{WORDS.expired}</p> : null}
           </>
         ) : (
           <>

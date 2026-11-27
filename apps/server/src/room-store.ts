@@ -10,6 +10,7 @@ import type { Player } from "./directory"
 import type { LastResult } from "./first-player"
 import { insertResult, readLastResult, type ResultRow } from "./room-results"
 import type { Phase } from "@onnu/protocol"
+import { parseTimerFacts, serialiseTimerFacts, type TimerFacts } from "./schedule/timer-facts"
 
 type RoomRow = {
   roomId: string
@@ -100,7 +101,7 @@ export class RoomStore {
     }
   }
 
-  // Seats in seat order, then waiting members in join order (rowid, since Date.now() does
+  // Seats in seat order, then waiting members in join order (rowid, since the clock does
   // not move within one request).
   members(): MemberRow[] {
     return this.sql
@@ -117,7 +118,7 @@ export class RoomStore {
       }))
   }
 
-  addMember(player: Player, role: Role): void {
+  addMember(player: Player, role: Role, joinedAt: number): void {
     const seatIndex = role === "seat" ? this.seatCount() : null
     this.sql.exec(
       `INSERT INTO members (player_id, role, seat_index, name, avatar, joined_at)
@@ -127,7 +128,7 @@ export class RoomStore {
       seatIndex,
       player.name,
       player.avatar,
-      Date.now()
+      joinedAt
     )
   }
 
@@ -140,6 +141,27 @@ export class RoomStore {
       .exec<{ state_json: string }>("SELECT state_json FROM game WHERE id = 1")
       .toArray()
     return row === undefined ? null : parseGameState(parseJson(row.state_json))
+  }
+
+  // D65: the open game's timer facts, or null when there are none (or the row is bad).
+  readTimers(): TimerFacts | null {
+    const [row] = this.sql
+      .exec<{ facts_json: string }>("SELECT facts_json FROM timers WHERE id = 1")
+      .toArray()
+    return row === undefined ? null : parseTimerFacts(row.facts_json)
+  }
+
+  // Timers are not game state, so saving them does not move seq. Null deletes the row.
+  saveTimers(facts: TimerFacts | null): void {
+    if (facts === null) {
+      this.sql.exec("DELETE FROM timers")
+      return
+    }
+    this.sql.exec(
+      `INSERT INTO timers (id, facts_json) VALUES (1, ?)
+       ON CONFLICT (id) DO UPDATE SET facts_json = excluded.facts_json`,
+      serialiseTimerFacts(facts)
+    )
   }
 
   // D42: every change and its seq land in one transaction. Moving into "playing" is a new

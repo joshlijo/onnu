@@ -1,23 +1,11 @@
-import { applyMove, type GameState, type PlayerId } from "@onnu/rules"
+import { applyMove, type PlayerId } from "@onnu/rules"
 import type { MoveIntent } from "@onnu/protocol"
 import { toMove } from "./client-frames"
 import { eventFor } from "./game-event"
 import type { ActionError, RoomDeps } from "./room-lobby"
 import { sendRoom, sendState } from "./room-send"
-import type { ResultRow } from "./room-results"
-import { setKeyFor } from "./set-key"
-
-async function resultOf(game: GameState): Promise<ResultRow> {
-  const seatIds = game.players.map((player) => player.id)
-  return {
-    setKey: await setKeyFor(seatIds),
-    seatIds,
-    winner: game.winner,
-    cardsLeft: Object.fromEntries(game.players.map((player) => [player.id, player.hand.length])),
-    endReason: game.endReason ?? "won",
-    finishedAt: Date.now(),
-  }
-}
+import { resultOf } from "./room-results"
+import { stopTimers, timersAfterMove } from "./room-timers"
 
 // D29: every move is checked by the engine; an illegal one reaches only its sender and stores
 // nothing. Inside blockConcurrencyWhile, because a finish awaits a hash and the Directory,
@@ -43,11 +31,13 @@ export function handleMove(
     if (after.status !== "finished") {
       deps.store.commit({ game: after })
       sendState(deps.ctx, deps.store, event)
+      await timersAfterMove(deps, room.roomId, after.turn, playerId)
       return null
     }
     // D37: the game, its phase and its result row land in one commit.
-    const resultRow = await resultOf(after)
+    const resultRow = await resultOf(after, deps.now())
     deps.store.commit({ game: after, phase: "finished", result: resultRow })
+    await stopTimers(deps)
     sendRoom(deps.ctx, deps.store)
     sendState(deps.ctx, deps.store, event)
     // A8: a release that fails leaves the claim held, which D43 already tolerates.
