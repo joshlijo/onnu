@@ -1,0 +1,60 @@
+/* Lobby, toasts and banners. Flat only (D18): hard lip shadows, no blur. */
+.members {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.tag {
+  padding: 0.1rem 0.5rem;
+  font-size: 0.8rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.5rem;
+}
+
+.rules {
+  display: grid;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.75rem;
+  border: 3px solid var(--ink);
+  border-radius: 0.9rem;
+}
+
+.toast,
+.pill,
+.banner {
+  position: fixed;
+  left: 50%;
+  z-index: 10;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  background: #ffffff;
+  border: 3px solid var(--ink);
+  border-radius: 0.9rem;
+  box-shadow: var(--lip);
+  transform: translateX(-50%);
+}
+
+.toast {
+  bottom: 1rem;
+}
+
+.pill {
+  top: 1rem;
+  background: #fff0cc;
+}
+
+.banner {
+  top: 1rem;
+  background: #ffe1e1;
+}

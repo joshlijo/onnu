@@ -1,0 +1,82 @@
+import { fireEvent, render, screen, within } from "@testing-library/react"
+import type { ClientFrame, RoomFrame } from "@onnu/protocol"
+import { describe, expect, it } from "vitest"
+import { LobbyScreen } from "../src/screens/lobby-screen"
+import { PLAYER_A, PLAYER_B, roomFrame } from "./frames"
+
+const PLAYER_C = { id: "c", name: "Player C", avatar: "fox" }
+
+function renderLobby(room: RoomFrame, meId: string) {
+  const sent: ClientFrame[] = []
+  const me = [...room.seats, ...room.waiting].find((member) => member.id === meId) ?? PLAYER_A
+  render(<LobbyScreen room={room} me={me} send={(frame) => sent.push(frame)} pending={false} />)
+  return sent
+}
+
+function isDisabled(testId: string): boolean {
+  const element = screen.getByTestId(testId)
+  return (
+    (element instanceof HTMLButtonElement || element instanceof HTMLInputElement) &&
+    element.disabled
+  )
+}
+
+describe("D43 lobby", () => {
+  it("only the host sees Start", () => {
+    renderLobby(roomFrame(), "a")
+    expect(screen.queryByTestId("start")).not.toBeNull()
+  })
+
+  it("a guest does not see Start", () => {
+    renderLobby(roomFrame(), "b")
+    expect(screen.queryByTestId("start")).toBeNull()
+  })
+
+  it("Start is disabled with one seat", () => {
+    renderLobby(roomFrame({ seats: [PLAYER_A] }), "a")
+    expect(isDisabled("start")).toBe(true)
+  })
+
+  it("Start sends {type: start}", () => {
+    const sent = renderLobby(roomFrame(), "a")
+    fireEvent.click(screen.getByTestId("start"))
+    expect(sent).toEqual([{ type: "start" }])
+  })
+
+  it("a rules change sends set-rules with all three rules", () => {
+    const sent = renderLobby(roomFrame(), "a")
+    fireEvent.click(screen.getByTestId("rule-stacking"))
+    fireEvent.click(screen.getByTestId("rule-catch-2"))
+    fireEvent.click(screen.getByTestId("rule-signature"))
+    expect(sent).toEqual([
+      { type: "set-rules", rules: { stacking: false, catchPenalty: 4, signatureCards: true } },
+      { type: "set-rules", rules: { stacking: true, catchPenalty: 2, signatureCards: true } },
+      { type: "set-rules", rules: { stacking: true, catchPenalty: 4, signatureCards: false } },
+    ])
+  })
+
+  it("a guest sees the rules but cannot change them", () => {
+    const sent = renderLobby(roomFrame(), "b")
+    for (const id of ["rule-stacking", "rule-catch-2", "rule-catch-4", "rule-signature"]) {
+      expect(isDisabled(id)).toBe(true)
+    }
+    fireEvent.click(screen.getByTestId("rule-stacking"))
+    expect(sent).toEqual([])
+  })
+
+  it("lists waiting members apart from seats", () => {
+    renderLobby(roomFrame({ seats: [PLAYER_A, PLAYER_B], waiting: [PLAYER_C] }), "a")
+    const seats = screen.getByTestId("seats")
+    const waiting = screen.getByTestId("waiting")
+    expect(within(seats).getAllByRole("listitem")).toHaveLength(2)
+    expect(within(waiting).getAllByRole("listitem")).toHaveLength(1)
+    expect(waiting.textContent).toContain("Player C")
+    expect(seats.textContent).not.toContain("Player C")
+  })
+
+  it("marks the host's seat", () => {
+    renderLobby(roomFrame(), "b")
+    const hostSeat = within(screen.getByTestId("seats")).getAllByRole("listitem")[0]
+    expect(hostSeat?.querySelector("[data-testid='host-mark']")).not.toBeNull()
+  })
+})
