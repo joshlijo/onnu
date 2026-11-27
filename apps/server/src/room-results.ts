@@ -1,0 +1,54 @@
+import { isRecord, type EndReason, type PlayerId } from "@onnu/rules"
+import type { LastResult } from "./first-player"
+
+// D37: one row per finished game.
+export type ResultRow = {
+  setKey: string
+  seatIds: PlayerId[]
+  winner: PlayerId | null
+  cardsLeft: Record<PlayerId, number>
+  endReason: EndReason
+  finishedAt: number
+}
+
+// The game number comes from the room row, so it is the game that just finished.
+export function insertResult(sql: SqlStorage, result: ResultRow): void {
+  sql.exec(
+    `INSERT INTO results (game_number, set_key, seat_ids_json, winner, cards_left_json,
+       end_reason, finished_at)
+     SELECT game_number, ?, ?, ?, ?, ?, ? FROM room WHERE id = 1`,
+    result.setKey,
+    JSON.stringify(result.seatIds),
+    result.winner,
+    JSON.stringify(result.cardsLeft),
+    result.endReason,
+    result.finishedAt
+  )
+}
+
+function parseCardsLeft(text: string): Record<PlayerId, number> | null {
+  let value: unknown
+  try {
+    value = JSON.parse(text)
+  } catch {
+    return null
+  }
+  if (!isRecord(value)) return null
+  const counts: Record<PlayerId, number> = {}
+  for (const [id, cards] of Object.entries(value)) {
+    if (typeof cards !== "number" || !Number.isInteger(cards) || cards < 0) return null
+    counts[id] = cards
+  }
+  return counts
+}
+
+// D38: the hands at the end of the latest game. A bad row reads as no result.
+export function readLastResult(sql: SqlStorage): LastResult | null {
+  const [row] = sql
+    .exec<{
+      cards_left_json: string
+    }>("SELECT cards_left_json FROM results ORDER BY game_number DESC LIMIT 1")
+    .toArray()
+  const cardsLeft = row === undefined ? null : parseCardsLeft(row.cards_left_json)
+  return cardsLeft === null ? null : { cardsLeft }
+}

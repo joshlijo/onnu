@@ -1,0 +1,56 @@
+import { DEFAULT_ROOM_RULES, parseMove } from "@onnu/rules"
+import { describe, expect, it } from "vitest"
+import { MAX_FRAME_BYTES } from "../src/constants"
+import { parseClientFrame, toMove } from "../src/client-frames"
+
+function frame(value: unknown): string {
+  return JSON.stringify(value)
+}
+
+describe("D41 client frames", () => {
+  it.each([
+    [{ type: "hello", token: "t0ken" }],
+    [{ type: "move", move: { type: "play", cardId: "red-1-1" } }],
+    [{ type: "move", move: { type: "play", cardId: "neraiya-1", colour: "blue" } }],
+    [{ type: "move", move: { type: "draw" } }],
+    [{ type: "move", move: { type: "catch" } }],
+    [{ type: "set-rules", rules: DEFAULT_ROOM_RULES }],
+    [{ type: "start" }],
+    [{ type: "rematch" }],
+  ])("accepts %j", (value) => {
+    expect(parseClientFrame(frame(value))).toEqual(value)
+  })
+
+  it("rejects a move that names a playerId", () => {
+    const value = { type: "move", move: { type: "draw", playerId: "b" } }
+    expect(parseClientFrame(frame(value))).toBeNull()
+  })
+
+  it.each([
+    ["a binary frame", new ArrayBuffer(8)],
+    ["a 5 KB frame", frame({ type: "hello", token: "x".repeat(MAX_FRAME_BYTES + 1000) })],
+    ["text that is not JSON", "{"],
+    ["an extra key", frame({ type: "start", x: 1 })],
+    ["a hello without a token", frame({ type: "hello" })],
+    ["a hello with an empty token", frame({ type: "hello", token: "" })],
+    ["an unknown move", frame({ type: "move", move: { type: "fly" } })],
+    [
+      "a move with an unknown colour",
+      frame({ type: "move", move: { type: "play", cardId: "neraiya-1", colour: "pink" } }),
+    ],
+    [
+      "invalid rules",
+      frame({ type: "set-rules", rules: { ...DEFAULT_ROOM_RULES, catchPenalty: 3 } }),
+    ],
+    ["an unknown type", frame({ type: "leave" })],
+    ["an array", frame([{ type: "start" }])],
+  ])("rejects %s", (_label, raw) => {
+    expect(parseClientFrame(raw)).toBeNull()
+  })
+
+  it("toMove adds the socket's player id and gives parseMove's result", () => {
+    const intent = { type: "play", cardId: "red-1-1" } as const
+    expect(toMove(intent, "a")).toEqual(parseMove({ ...intent, playerId: "a" }))
+    expect(toMove(intent, "a")).toEqual({ type: "play", cardId: "red-1-1", playerId: "a" })
+  })
+})

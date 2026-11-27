@@ -1,11 +1,37 @@
 import { DurableObject } from "cloudflare:workers"
-import { ID_BYTES, TOKEN_BYTES } from "./constants"
+import { DIRECTORY_NAME, ID_BYTES, TOKEN_BYTES } from "./constants"
 import { randomId, sha256Hex } from "./crypto"
 import { migrateDirectory } from "./directory-schema"
 
 export type Player = { id: string; name: string; avatar: string }
 
-export type ClaimResult = { ok: true } | { ok: false; roomId: string }
+type ClaimResult = { ok: true } | { ok: false; roomId: string }
+
+// What a Room asks of the Directory. A field on Room holds it, so tests can swap in one
+// that fails (A8).
+export type DirectoryCalls = {
+  findPlayer(tokenHash: string): Promise<Player | null>
+  claimSet(setKey: string, roomId: string): Promise<ClaimResult>
+  releaseSet(setKey: string, roomId: string): Promise<void>
+}
+
+export function directory(env: Env) {
+  return env.DIRECTORY.get(env.DIRECTORY.idFromName(DIRECTORY_NAME))
+}
+
+export function directoryCalls(env: Env): DirectoryCalls {
+  const stub = directory(env)
+  return {
+    findPlayer: (tokenHash) => stub.findPlayer(tokenHash),
+    claimSet: (setKey, roomId) => stub.claimSet(setKey, roomId),
+    releaseSet: (setKey, roomId) => stub.releaseSet(setKey, roomId),
+  }
+}
+
+// D35: a token is looked up only by its hash.
+export async function playerFor(token: string, calls: DirectoryCalls): Promise<Player | null> {
+  return calls.findPlayer(await sha256Hex(token))
+}
 
 // D34: the one object for what spans rooms: players, hashed tokens and D36 claims.
 export class Directory extends DurableObject<Env> {

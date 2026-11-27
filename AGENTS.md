@@ -2,7 +2,7 @@
 
 ## Overview
 
-Onnu is a private web card game for two to six players in the "match colour or number" family, with its own name, card art and signature cards. It runs on Cloudflare for free: a Worker routes each game to one Durable Object, which holds the state, the players' WebSockets and an alarm for timers. The rules live in a pure TypeScript package that the server uses as the single authority. The design is in `docs/2026-11-27-onnu-design.md`.
+Onnu is a private web card game for two to six players in the "match colour or number" family, with its own name, card art and signature cards. It runs on Cloudflare for free: a Worker routes each room to one Room Durable Object, which holds the members, the game and the players' WebSockets, and a single Directory Durable Object holds players, hashed device tokens and the one-open-game claims (D34). The rules live in a pure TypeScript package that the server uses as the single authority. The design is in `docs/2026-11-27-onnu-design.md`.
 
 ## Layout
 
@@ -13,10 +13,10 @@ Onnu is a private web card game for two to six players in the "match colour or n
 │   └── rules/                 pure rules engine (no I/O, randomness injected)
 │       ├── src/
 │       └── test/
-├── spikes/
-│   └── do-websocket-alarm/    throwaway Worker proving WebSocket + alarm on the free plan
 ├── apps/
-│   ├── server/                later plans: the game Worker and Durable Object
+│   ├── server/                the game Worker: Directory and Room Durable Objects
+│   │   ├── src/
+│   │   └── test/
 │   └── web/                   later plans: the React + Vite front end
 ├── .claude/                   rules, hooks and settings for agents
 └── .github/workflows/ci.yml   runs pnpm check on every pull request
@@ -30,6 +30,8 @@ Onnu is a private web card game for two to six players in the "match colour or n
 | Everything (definition of done) | `pnpm check` |
 | Rules tests | `pnpm --filter @onnu/rules test` |
 | One test file | `pnpm --filter @onnu/rules exec vitest run test/stacking.test.ts` |
+| Server tests | `pnpm --filter @onnu/server test` |
+| Server binding types | `pnpm --filter @onnu/server types` (after any `wrangler.jsonc` change) |
 
 ## Where to look
 
@@ -37,7 +39,8 @@ Onnu is a private web card game for two to six players in the "match colour or n
 |---|---|
 | Rule logic | `packages/rules/src` |
 | Rule tests | `packages/rules/test` |
-| Cloudflare spike | `spikes/do-websocket-alarm` |
+| Server logic | `apps/server/src` |
+| Server tests | `apps/server/test` |
 | Spec and plans | `docs/` |
 
 ## Code style

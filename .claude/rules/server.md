@@ -1,7 +1,6 @@
 ---
 paths:
   - "apps/server/**"
-  - "spikes/**"
 ---
 
 # Server (Cloudflare Worker and Durable Objects)
