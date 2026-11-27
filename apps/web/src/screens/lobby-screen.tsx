@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from "react"
 import { MIN_PLAYERS, type RoomRules } from "@onnu/rules"
-import type { ClientFrame, MemberSummary, RoomFrame } from "@onnu/protocol"
+import type { ClientFrame, Me, MemberSummary, RoomFrame } from "@onnu/protocol"
 import { Avatar } from "../avatars/avatar"
+import { PresenceDot } from "../ui/presence-dot"
 
 const AVATAR_SIZE = 40
 const CATCH_PENALTIES = [2, 4] as const
@@ -9,7 +10,7 @@ const COPY_LABEL = { idle: "Copy link", copied: "Copied", failed: "Can't copy he
 
 type Props = {
   room: RoomFrame
-  me: MemberSummary
+  me: Me
   send: (frame: ClientFrame) => void
   pending: boolean
 }
@@ -27,7 +28,10 @@ function MemberList({
     <ul className="members" data-testid={testId}>
       {members.map((member) => (
         <li key={member.id} className="member">
-          <Avatar id={member.avatar} size={AVATAR_SIZE} />
+          <span className="avatar-spot">
+            <Avatar id={member.avatar} size={AVATAR_SIZE} />
+            <PresenceDot here={member.here} />
+          </span>
           <span>{member.name}</span>
           {member.id === hostId ? (
             <span className="tag" data-testid="host-mark">

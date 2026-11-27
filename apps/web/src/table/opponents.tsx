@@ -3,6 +3,7 @@ import type { SpectatorView } from "@onnu/rules"
 import type { MemberSummary } from "@onnu/protocol"
 import { Avatar } from "../avatars/avatar"
 import { CardBack } from "../cards/card-back"
+import { PresenceDot } from "../ui/presence-dot"
 
 const AVATAR_SIZE = 44
 // Enough backs to read as a hand; the number beside them is exact.
@@ -21,7 +22,10 @@ export function Opponents({ view, seats, me }: Props): ReactNode {
         const isTurn = view.status === "playing" && view.turn === player.id
         return (
           <li key={player.id} className={isTurn ? "opponent turn" : "opponent"}>
-            <Avatar id={member?.avatar ?? ""} size={AVATAR_SIZE} />
+            <span className="avatar-spot">
+              <Avatar id={member?.avatar ?? ""} size={AVATAR_SIZE} />
+              <PresenceDot here={member?.here ?? false} />
+            </span>
             <span className="opponent-name">
               {member?.name ?? UNKNOWN_NAME}
               {isTurn ? (

@@ -1,14 +1,7 @@
-import { isRecord, toPlayerView, toSpectatorView, type GameState, type PlayerId } from "@onnu/rules"
+import { toPlayerView, toSpectatorView, type GameState, type PlayerId } from "@onnu/rules"
+import { herePlayers, sessions } from "./room-presence"
 import type { RoomStore } from "./room-store"
 import type { ErrorFrame, GameEvent, MemberSummary, ServerFrame, StateFrame } from "@onnu/protocol"
-
-// The hibernation attachment: who proved their token on this socket (D35).
-type Session = { playerId: PlayerId }
-
-export function sessionOf(socket: WebSocket): Session | null {
-  const value: unknown = socket.deserializeAttachment()
-  return isRecord(value) && typeof value.playerId === "string" ? { playerId: value.playerId } : null
-}
 
 export function send(socket: WebSocket, frame: ServerFrame): void {
   try {
@@ -22,22 +15,15 @@ export function sendError(socket: WebSocket, code: ErrorFrame["code"], roomId?: 
   send(socket, roomId === undefined ? { type: "error", code } : { type: "error", code, roomId })
 }
 
-// Only sockets that proved a token hear anything about the room.
-function sessions(ctx: DurableObjectState): { socket: WebSocket; session: Session }[] {
-  return ctx.getWebSockets().flatMap((socket) => {
-    const session = sessionOf(socket)
-    return session === null ? [] : [{ socket, session }]
-  })
-}
-
-export function sendRoom(ctx: DurableObjectState, store: RoomStore): void {
+export function sendRoom(ctx: DurableObjectState, store: RoomStore, closing?: WebSocket): void {
   const room = store.readRoom()
   if (room === null) return
+  const here = herePlayers(ctx, closing)
   const summary = (role: string): MemberSummary[] =>
     store
       .members()
       .filter((member) => member.role === role)
-      .map(({ id, name, avatar }) => ({ id, name, avatar }))
+      .map(({ id, name, avatar }) => ({ id, name, avatar, here: here.has(id) }))
   const frame: ServerFrame = {
     type: "room",
     hostId: room.hostId,
@@ -46,7 +32,7 @@ export function sendRoom(ctx: DurableObjectState, store: RoomStore): void {
     rules: room.rules,
     phase: room.phase,
   }
-  for (const { socket } of sessions(ctx)) send(socket, frame)
+  for (const { socket } of sessions(ctx, closing)) send(socket, frame)
 }
 
 // D29, D39: a seat gets its own PlayerView, anyone else the SpectatorView. Never GameState.

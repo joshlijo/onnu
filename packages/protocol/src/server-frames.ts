@@ -4,7 +4,8 @@ import type { GameEvent } from "./game-event"
 
 export type Phase = "lobby" | "playing" | "finished"
 
-export type MemberSummary = { id: PlayerId; name: string; avatar: string }
+// D63: here is true while at least one of the member's sockets has a visible page.
+export type MemberSummary = { id: PlayerId; name: string; avatar: string; here: boolean }
 
 // D41: names, avatars and seating; sent on join and on any change.
 export type RoomFrame = {

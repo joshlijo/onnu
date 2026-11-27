@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react"
 import { isWild, MAX_PLAYERS, type Card, type PlayerView } from "@onnu/rules"
-import type { ClientFrame, MemberSummary, MoveIntent, RoomFrame, StateFrame } from "@onnu/protocol"
+import type { ClientFrame, Me, MoveIntent, RoomFrame, StateFrame } from "@onnu/protocol"
 import { TableScene } from "../scene/table-scene"
 import { useTimeOfDay } from "../scene/use-time-of-day"
 import { ActionBar } from "./action-bar"
@@ -16,7 +16,7 @@ import { tableActions } from "./table-actions"
 type Props = {
   room: RoomFrame
   state: StateFrame
-  me: MemberSummary
+  me: Me
   send: (frame: ClientFrame) => void
   pending: boolean
 }

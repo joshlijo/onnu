@@ -3,8 +3,8 @@ import type { ErrorCode, ErrorFrame, RoomFrame, StateFrame } from "@onnu/protoco
 import type { PlayerView, SpectatorView } from "@onnu/rules"
 
 // Test fixtures: plain frames as the server sends them. Names and ids are neutral (tests.md).
-export const PLAYER_A = { id: "a", name: "Player A", avatar: "cat" }
-export const PLAYER_B = { id: "b", name: "Player B", avatar: "dog" }
+export const PLAYER_A = { id: "a", name: "Player A", avatar: "cat", here: false }
+export const PLAYER_B = { id: "b", name: "Player B", avatar: "dog", here: false }
 
 export const RED_5: Card = { id: "red-5-1", kind: "number", colour: "red", value: 5 }
 

@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from "react"
-import type { ClientFrame, MemberSummary } from "@onnu/protocol"
+import type { ClientFrame, Me } from "@onnu/protocol"
 import type { RoomModel } from "../room/room-model"
 import { useRoom } from "../room/use-room"
 import { TableScreen } from "../table/table-screen"
@@ -8,7 +8,7 @@ import { Toast } from "../ui/toast"
 import { LobbyScreen } from "./lobby-screen"
 import { RoomStatusScreen } from "./room-status-screen"
 
-type Props = { model: RoomModel; me: MemberSummary; send: (frame: ClientFrame) => void }
+type Props = { model: RoomModel; me: Me; send: (frame: ClientFrame) => void }
 
 function RoomBody({ model, me, send }: Props): ReactNode {
   const { room, state } = model
@@ -47,7 +47,7 @@ export function RoomScreen({ model, me, send }: Props): ReactNode {
 type RouteProps = {
   roomId: string
   token: string
-  me: MemberSummary
+  me: Me
   onUnknownToken: () => void
 }
 

@@ -12,3 +12,5 @@ export type ClientFrame =
   | { type: "set-rules"; rules: RoomRules }
   | { type: "start" }
   | { type: "rematch" }
+  // D63: sent after every hello and on every visibilitychange.
+  | { type: "presence"; visible: boolean }

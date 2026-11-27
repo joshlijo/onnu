@@ -1,30 +1,9 @@
 import type { ClientFrame } from "@onnu/protocol"
 import { applyFrame } from "./apply-frame"
 import { readServerFrame } from "./read-frame"
-import { INITIAL_MODEL, type ConnectionStatus, type RoomModel } from "./room-model"
-import {
-  CLOSE_ROOM_NOT_FOUND,
-  CLOSE_UNAUTHENTICATED,
-  PENDING_TIMEOUT_MS,
-  RECONNECT_FIRST_MS,
-  RECONNECT_MAX_MS,
-  TRY_AGAIN_MS,
-  type Scheduler,
-  type SocketLike,
-} from "./room-socket"
-
-// Frames that change the game or the room, so a second tap must wait for the answer.
-const LOCKING_FRAMES: ReadonlySet<ClientFrame["type"]> = new Set([
-  "move",
-  "start",
-  "set-rules",
-  "rematch",
-])
-
-const FINAL_CLOSES = new Map<number, ConnectionStatus>([
-  [CLOSE_UNAUTHENTICATED, "unknown-token"],
-  [CLOSE_ROOM_NOT_FOUND, "room-not-found"],
-])
+import { INITIAL_MODEL, type RoomModel } from "./room-model"
+import { FINAL_CLOSES, LOCKING_FRAMES, reconnectDelay } from "./connection-policy"
+import { PENDING_TIMEOUT_MS, TRY_AGAIN_MS, type Scheduler, type SocketLike } from "./room-socket"
 
 type Options = {
   roomId: string
@@ -32,6 +11,8 @@ type Options = {
   openSocket: (url: string) => SocketLike
   schedule: Scheduler
   url: string
+  // D63: whether the page is visible right now.
+  visible: () => boolean
 }
 
 // D48: owns the socket outside React. Every open sends hello, and that hello is the resync.
@@ -47,6 +28,8 @@ export class RoomConnection {
   private lastSent: ClientFrame | null = null
   private retried = false
   private disposed = false
+  // D63: the visibility this socket last reported, or null until its hello is answered.
+  private reported: boolean | null = null
 
   constructor(private readonly options: Options) {}
 
@@ -80,6 +63,13 @@ export class RoomConnection {
     }, PENDING_TIMEOUT_MS)
   }
 
+  // D63: presence never locks and is never queued; a socket whose hello is not yet answered
+  // reports the current visibility once it is.
+  setVisible(visible: boolean): void {
+    if (!this.open || this.reported === null || this.reported === visible) return
+    this.reportPresence(visible)
+  }
+
   // The page became visible or went back online: a frame still waiting is presumed lost.
   wake(): void {
     if (this.open && this.model.pending) this.dropSocket()
@@ -100,6 +90,7 @@ export class RoomConnection {
     socket.addEventListener("open", () => {
       if (socket !== this.socket) return
       this.open = true
+      this.reported = null
       this.attempt = 0
       this.update({ ...this.model, status: "open" })
       this.write({ type: "hello", token: this.options.token })
@@ -110,6 +101,12 @@ export class RoomConnection {
     socket.addEventListener("close", (event) => {
       if (socket === this.socket && !this.disposed) this.closed(event.code)
     })
+  }
+
+  // Sent past write(), so a try_again never re-sends a presence frame.
+  private reportPresence(visible: boolean): void {
+    this.reported = visible
+    this.socket?.send(JSON.stringify({ type: "presence", visible }))
   }
 
   private write(frame: ClientFrame): void {
@@ -132,6 +129,8 @@ export class RoomConnection {
         return
       }
     }
+    // D63: a room frame proves the hello landed, so the session can take a presence frame.
+    if (frame.type === "room" && this.reported === null) this.reportPresence(this.options.visible())
     // D11: the server answers set-rules with a room frame alone, so that frame is its answer.
     const answersRules = frame.type === "room" && this.inFlight === "set-rules"
     const next = applyFrame(this.model, frame)
@@ -169,6 +168,7 @@ export class RoomConnection {
   private closed(code: number | undefined): void {
     this.open = false
     this.socket = null
+    this.reported = null
     this.clearTimer()
     this.settle()
     const final = code === undefined ? undefined : FINAL_CLOSES.get(code)
@@ -177,7 +177,7 @@ export class RoomConnection {
       return
     }
     this.update({ ...this.model, status: "reconnecting", pending: false })
-    const delay = Math.min(RECONNECT_FIRST_MS * 2 ** this.attempt, RECONNECT_MAX_MS)
+    const delay = reconnectDelay(this.attempt)
     this.attempt++
     this.cancelTimer = this.options.schedule(() => {
       this.cancelTimer = null

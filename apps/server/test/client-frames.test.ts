@@ -54,3 +54,14 @@ describe("D41 client frames", () => {
     expect(toMove(intent, "a")).toEqual({ type: "play", cardId: "red-1-1", playerId: "a" })
   })
 })
+
+describe("D63 presence frames", () => {
+  it("a presence frame needs a boolean visible", () => {
+    expect(parseClientFrame(frame({ type: "presence", visible: true }))).toEqual({
+      type: "presence",
+      visible: true,
+    })
+    expect(parseClientFrame(frame({ type: "presence", visible: "yes" }))).toBeNull()
+    expect(parseClientFrame(frame({ type: "presence", visible: false, x: 1 }))).toBeNull()
+  })
+})

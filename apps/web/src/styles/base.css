@@ -120,3 +120,35 @@ h1 {
   margin: 0;
   color: #c23434;
 }
+
+/* Read by screen readers, never drawn. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* D64: a flat dot on the avatar's corner: filled ink when here, an ink ring when away. */
+.avatar-spot {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.presence-dot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 0.7rem;
+  height: 0.7rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+.presence-dot[data-here="true"] {
+  background: var(--ink);
+}

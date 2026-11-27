@@ -33,6 +33,10 @@ function browserSocket(url: string): SocketLike {
   }
 }
 
+function pageVisible(): boolean {
+  return document.visibilityState === "visible"
+}
+
 const browserSchedule: Scheduler = (fn, ms) => {
   const id = window.setTimeout(fn, ms)
   return () => {
@@ -54,6 +58,7 @@ export function useRoom(
         openSocket: browserSocket,
         schedule: browserSchedule,
         url: roomSocketUrl(window.location, roomId),
+        visible: pageVisible,
       }),
     [roomId, token]
   )
@@ -63,15 +68,20 @@ export function useRoom(
       connection.dispose()
     }
   }, [connection])
-  // A woken laptop or a restored network: a frame still waiting is presumed lost.
+  // A woken laptop or a restored network: a frame still waiting is presumed lost. D63: every
+  // visibility change is also reported as presence.
   useEffect(() => {
     function wake(): void {
       if (document.visibilityState === "visible") connection.wake()
     }
-    document.addEventListener("visibilitychange", wake)
+    function report(): void {
+      connection.setVisible(pageVisible())
+      wake()
+    }
+    document.addEventListener("visibilitychange", report)
     window.addEventListener("online", wake)
     return () => {
-      document.removeEventListener("visibilitychange", wake)
+      document.removeEventListener("visibilitychange", report)
       window.removeEventListener("online", wake)
     }
   }, [connection])

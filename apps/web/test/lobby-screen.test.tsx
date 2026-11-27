@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest"
 import { LobbyScreen } from "../src/screens/lobby-screen"
 import { PLAYER_A, PLAYER_B, roomFrame } from "./frames"
 
-const PLAYER_C = { id: "c", name: "Player C", avatar: "fox" }
+const PLAYER_C = { id: "c", name: "Player C", avatar: "fox", here: false }
 
 function renderLobby(room: RoomFrame, meId: string) {
   const sent: ClientFrame[] = []
@@ -92,5 +92,11 @@ describe("D43 lobby", () => {
     } finally {
       if (original !== undefined) Object.defineProperty(window.navigator, "clipboard", original)
     }
+  })
+
+  it("each seat shows its presence dot", () => {
+    renderLobby(roomFrame({ seats: [{ ...PLAYER_A, here: true }, PLAYER_B] }), "a")
+    const dots = within(screen.getByTestId("seats")).getAllByTestId("presence-dot")
+    expect(dots.map((dot) => dot.dataset.here)).toEqual(["true", "false"])
   })
 })
