@@ -1,6 +1,6 @@
 import { DEFAULT_ROOM_RULES, type Card } from "@onnu/rules"
 import type { ErrorCode, ErrorFrame, RoomFrame, StateFrame } from "@onnu/protocol"
-import type { PlayerView } from "@onnu/rules"
+import type { PlayerView, SpectatorView } from "@onnu/rules"
 
 // Test fixtures: plain frames as the server sends them. Names and ids are neutral (tests.md).
 export const PLAYER_A = { id: "a", name: "Player A", avatar: "cat" }
@@ -52,4 +52,28 @@ export function stateFrame(seq: number, view: PlayerView = playerView()): StateF
 
 export function errorFrame(code: ErrorCode): ErrorFrame {
   return { type: "error", code }
+}
+
+export function spectatorView(overrides: Partial<SpectatorView> = {}): SpectatorView {
+  const seat = playerView()
+  return {
+    players: seat.players,
+    topCard: seat.topCard,
+    activeColour: seat.activeColour,
+    drawPileCount: seat.drawPileCount,
+    turn: seat.turn,
+    direction: seat.direction,
+    stack: seat.stack,
+    silenced: seat.silenced,
+    onnu: seat.onnu,
+    rules: seat.rules,
+    status: seat.status,
+    winner: seat.winner,
+    endReason: seat.endReason,
+    ...overrides,
+  }
+}
+
+export function spectatorFrame(seq: number, view: SpectatorView = spectatorView()): StateFrame {
+  return { type: "state", seq, event: null, role: "spectator", view }
 }

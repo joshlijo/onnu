@@ -1,0 +1,49 @@
+import type { PlayerId, PlayerView, SpectatorView } from "@onnu/rules"
+import type { GameEvent } from "@onnu/protocol"
+import { cardLabel, COLOUR_NAME } from "../cards/card-label"
+import { WORDS } from "../content/words"
+
+const YOU = "You"
+
+type NameOf = (id: PlayerId) => string
+
+// D61: one plain line for the last state frame's event. "You" is the viewer (null: watching).
+export function eventText(event: GameEvent, viewer: PlayerId | null, nameOf: NameOf): string {
+  const who = (id: PlayerId) => (id === viewer ? YOU : nameOf(id))
+  switch (event.kind) {
+    case "dealt":
+      return event.firstPlayerId === viewer
+        ? `${YOU} go first`
+        : `${who(event.firstPlayerId)} goes first`
+    case "played": {
+      const picked = event.colour === null ? "" : ` and picked ${COLOUR_NAME[event.colour]}`
+      return `${who(event.by)} played ${cardLabel(event.card)}${picked}`
+    }
+    case "drew":
+      if (event.count === 0) return `${who(event.by)} drew nothing`
+      if (event.count === 1) return `${who(event.by)} drew a card`
+      return `${who(event.by)} drew ${String(event.count)} cards`
+    case "passed":
+      return `${who(event.by)} passed`
+    case "took-stack":
+      return `${who(event.by)} took ${String(event.count)}`
+    case "called-onnu":
+      return `${who(event.by)} called ${WORDS.callLastCard}`
+    case "caught":
+      return `${who(event.by)} caught ${who(event.target)}: +${String(event.count)}`
+  }
+}
+
+// D61: state the view already holds but the table does not otherwise show.
+export function statusChips(
+  view: PlayerView | SpectatorView,
+  viewer: PlayerId | null,
+  nameOf: NameOf
+): string[] {
+  const chips: string[] = []
+  if (view.silenced !== null) {
+    chips.push(`${view.silenced === viewer ? YOU : nameOf(view.silenced)}: numbers only`)
+  }
+  if (view.stack?.bounced === true) chips.push("Bounced back")
+  return chips
+}

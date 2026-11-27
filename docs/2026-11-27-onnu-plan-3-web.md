@@ -8,7 +8,7 @@
 
 **Tech Stack:** React 19.3.1, Vite 8.3.8 (A10), @vitejs/plugin-react 6.3.0, Vitest 5.1.2 with happy-dom 21.0.4 and @testing-library/react 16.3.3, @playwright/test 1.65.1, @fontsource/fredoka 5.3.0. Existing: TypeScript 6.0.3, wrangler 4.168, pnpm 12.23.0, Node >=24.
 
-**Spec:** `docs/2026-11-27-onnu-design.md`, amendments A9 (D44–D60) and A10 (vite 8.3.8), plus D7, D11, D14–D16, D18, D19, D22, D23, D29, D35, D36, D39, D41 and D43. Read `docs/2026-11-27-handoff-plan-3.md` too.
+**Spec:** `docs/2026-11-27-onnu-design.md`, amendments A9 (D44–D60), A10 (vite 8.3.8) and A11 (D56 wash, D49 proxy errors, D61 last move), plus D7, D11, D14–D16, D18, D19, D22, D23, D29, D35, D36, D39, D41 and D43. Read `docs/2026-11-27-handoff-plan-3.md` too.
 
 ## Global Constraints
 
@@ -196,6 +196,7 @@
 - Produces: `<ResultOverlay view={PlayerView | SpectatorView} room={RoomFrame} canRematch={boolean} onRematch={() => void} />` (D60): the winner's avatar and name, or "No winner" with "Out of cards" when `endReason === "dead"` and `winner === null`; cards left per seat; the `WORDS.rematch` button only when `canRematch` (role `seat`).
 - Produces: `<SpectatorPill full={boolean} />`: "Watching. You're in the next game", or "Watching. The table is full" when six are seated (D39, D60). With role `spectator` the table renders no hand and no action bar.
 
+- [ ] **Step 0 (A11, added 27 Nov 2026):** also build D61 (`src/table/event-text.ts` with `describe("D61 last move")` tests, and the Kovam and bounced chips), contain the table as in the mockup, and fan the hand slightly (Joshua's visual check).
 - [ ] **Step 1: Write the failing tests:**
   - `describe("D22 D59 time of day")`: `it("06:00 to 17:59 is day")`, `it("18:00 to 05:59 is night")` (hours 5, 6, 17, 18, 0).
   - `describe("D60 result")`: `it("names the winner")`; `it("a dead game with a tie shows No winner")`; `it("only seats get the rematch button, and it sends {type: rematch}")`.

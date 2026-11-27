@@ -4,4 +4,6 @@ export const WORDS = {
   callLastCard: "Last card!",
   catch: "Catch!",
   rematch: "Play again",
+  wins: "wins",
+  youWin: "You win",
 } as const
