@@ -1,0 +1,125 @@
+import { env } from "cloudflare:workers"
+import { runInDurableObject } from "cloudflare:test"
+import { describe, expect, it } from "vitest"
+import { sha256Hex } from "../src/crypto"
+import { migrateDirectory } from "../src/directory-schema"
+
+// Its own object, so rebuilding its tables touches no other test's Directory.
+function scratchDirectory(name: string) {
+  return env.DIRECTORY.get(env.DIRECTORY.idFromName(name))
+}
+
+const V1_PLAYERS = `CREATE TABLE players (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  avatar TEXT NOT NULL,
+  token_hash TEXT NOT NULL UNIQUE,
+  created_at INTEGER NOT NULL
+)`
+
+// A Directory exactly as Plan 2 left it: schema version 1, a token hash on each player.
+async function seedVersionOne(name: string, tokenHash: string): Promise<void> {
+  await runInDurableObject(scratchDirectory(name), (_instance, state) => {
+    const sql = state.storage.sql
+    for (const table of ["players", "devices", "push_subscriptions"]) {
+      sql.exec(`DROP TABLE IF EXISTS ${table}`)
+    }
+    sql.exec(V1_PLAYERS)
+    sql.exec(
+      "INSERT INTO players (id, name, avatar, token_hash, created_at) VALUES (?, ?, ?, ?, ?)",
+      "a",
+      "Player A",
+      "cat",
+      tokenHash,
+      1
+    )
+    sql.exec("UPDATE schema_meta SET version = 1")
+  })
+}
+
+function columnsOf(sql: SqlStorage, table: string): string[] {
+  return sql
+    .exec<{ name: string }>(`SELECT name FROM pragma_table_info('${table}')`)
+    .toArray()
+    .map((column) => column.name)
+}
+
+describe("D77 devices", () => {
+  it("a v1 Directory migrates to v2 and the old token still finds its player", async () => {
+    const tokenHash = await sha256Hex("old-token")
+    await seedVersionOne("migrate-1", tokenHash)
+    await runInDurableObject(scratchDirectory("migrate-1"), (_instance, state) => {
+      migrateDirectory(state.storage)
+    })
+    expect(await scratchDirectory("migrate-1").findPlayer(tokenHash)).toEqual({
+      id: "a",
+      name: "Player A",
+      avatar: "cat",
+    })
+  })
+
+  it("the migration runs once", async () => {
+    await seedVersionOne("migrate-2", await sha256Hex("old-token"))
+    const devices = await runInDurableObject(scratchDirectory("migrate-2"), (_instance, state) => {
+      migrateDirectory(state.storage)
+      migrateDirectory(state.storage)
+      const sql = state.storage.sql
+      return {
+        version: sql.exec<{ version: number }>("SELECT version FROM schema_meta").one().version,
+        rows: sql.exec("SELECT * FROM devices").toArray().length,
+        players: sql.exec("SELECT * FROM players").toArray().length,
+      }
+    })
+    expect(devices).toEqual({ version: 2, rows: 1, players: 1 })
+  })
+
+  it("players has no token_hash after the migration", async () => {
+    await seedVersionOne("migrate-3", await sha256Hex("old-token"))
+    const columns = await runInDurableObject(scratchDirectory("migrate-3"), (_instance, state) => {
+      migrateDirectory(state.storage)
+      return columnsOf(state.storage.sql, "players")
+    })
+    expect(columns).toEqual(["id", "name", "avatar", "created_at"])
+  })
+
+  it("a second device token finds the same player", async () => {
+    const directory = scratchDirectory("devices-1")
+    const { playerId } = await directory.createPlayer("Player A", "cat")
+    const secondHash = await sha256Hex("second-device-token")
+    await runInDurableObject(directory, (_instance, state) => {
+      state.storage.sql.exec(
+        "INSERT INTO devices (token_hash, player_id, created_at) VALUES (?, ?, ?)",
+        secondHash,
+        playerId,
+        1
+      )
+    })
+    expect(await directory.findPlayer(secondHash)).toEqual({
+      id: playerId,
+      name: "Player A",
+      avatar: "cat",
+    })
+  })
+
+  it("a new player gets one device", async () => {
+    const directory = scratchDirectory("devices-2")
+    const { playerId, token } = await directory.createPlayer("Player B", "dog")
+    const rows = await runInDurableObject(directory, (_instance, state) =>
+      state.storage.sql.exec("SELECT token_hash, player_id FROM devices").toArray()
+    )
+    expect(rows).toEqual([{ token_hash: await sha256Hex(token), player_id: playerId }])
+  })
+
+  it("a new player is stamped with the Directory's clock", async () => {
+    const directory = scratchDirectory("devices-3")
+    await runInDurableObject(directory, (instance) => {
+      instance.now = () => 42
+    })
+    await directory.createPlayer("Player C", "fox")
+    const stamps = await runInDurableObject(directory, (_instance, state) => [
+      ...state.storage.sql.exec("SELECT created_at FROM players").toArray(),
+      ...state.storage.sql.exec("SELECT created_at FROM devices").toArray(),
+    ])
+    expect(stamps).toEqual([{ created_at: 42 }, { created_at: 42 }])
+  })
+})

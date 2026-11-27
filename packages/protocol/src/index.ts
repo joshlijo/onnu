@@ -2,7 +2,15 @@
 export type { ClientFrame, MoveIntent } from "./client-frames"
 export type { ErrorCode, ServerErrorCode } from "./errors"
 export type { GameEvent } from "./game-event"
-export type { PlayerCreated, Me, RoomCreated, HttpError } from "./http"
+export type {
+  PlayerCreated,
+  Me,
+  RoomCreated,
+  HttpError,
+  PushKey,
+  PushSubscriptionBody,
+} from "./http"
+export type { PingKind, PingPayload } from "./ping"
 export type {
   ErrorFrame,
   MemberSummary,

@@ -2,6 +2,8 @@ import { DurableObject } from "cloudflare:workers"
 import { DIRECTORY_NAME, ID_BYTES, TOKEN_BYTES } from "./constants"
 import { randomId, sha256Hex } from "./crypto"
 import { migrateDirectory } from "./directory-schema"
+import { deletePush, pingPlayer, pushConfigFrom, savePush, type PushConfig } from "./directory-push"
+import type { PingPayload, PushKey, PushSubscriptionBody } from "@onnu/protocol"
 
 export type Player = { id: string; name: string; avatar: string }
 
@@ -13,6 +15,7 @@ export type DirectoryCalls = {
   findPlayer(tokenHash: string): Promise<Player | null>
   claimSet(setKey: string, roomId: string): Promise<ClaimResult>
   releaseSet(setKey: string, roomId: string): Promise<void>
+  ping(playerId: string, payload: PingPayload): Promise<void>
 }
 
 export function directory(env: Env) {
@@ -25,6 +28,7 @@ export function directoryCalls(env: Env): DirectoryCalls {
     findPlayer: (tokenHash) => stub.findPlayer(tokenHash),
     claimSet: (setKey, roomId) => stub.claimSet(setKey, roomId),
     releaseSet: (setKey, roomId) => stub.releaseSet(setKey, roomId),
+    ping: (playerId, payload) => stub.ping(playerId, payload),
   }
 }
 
@@ -35,9 +39,15 @@ export async function playerFor(token: string, calls: DirectoryCalls): Promise<P
 
 // D34: the one object for what spans rooms: players, hashed tokens and D36 claims.
 export class Directory extends DurableObject<Env> {
+  // D65: the clock is injected like the Room's rng; tests swap it through runInDurableObject.
+  now: () => number = () => Date.now()
+  // D69: tests swap in their own keys and a fetch that records, so no real push goes out.
+  push: () => PushConfig | null = () => pushConfigFrom(this.env)
+  pushFetch: typeof fetch = (input, init) => fetch(input, init)
+
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env)
-    migrateDirectory(ctx.storage.sql)
+    migrateDirectory(ctx.storage)
   }
 
   // D35: the token is returned once and only its SHA-256 is stored. Callers validate input.
@@ -45,20 +55,34 @@ export class Directory extends DurableObject<Env> {
     const playerId = randomId(ID_BYTES)
     const token = randomId(TOKEN_BYTES)
     const tokenHash = await sha256Hex(token)
-    this.ctx.storage.sql.exec(
-      "INSERT INTO players (id, name, avatar, token_hash, created_at) VALUES (?, ?, ?, ?, ?)",
-      playerId,
-      name,
-      avatar,
-      tokenHash,
-      Date.now()
-    )
+    const sql = this.ctx.storage.sql
+    const createdAt = this.now()
+    this.ctx.storage.transactionSync(() => {
+      sql.exec(
+        "INSERT INTO players (id, name, avatar, created_at) VALUES (?, ?, ?, ?)",
+        playerId,
+        name,
+        avatar,
+        createdAt
+      )
+      // D77: the first device is the one that made the player.
+      sql.exec(
+        "INSERT INTO devices (token_hash, player_id, created_at) VALUES (?, ?, ?)",
+        tokenHash,
+        playerId,
+        createdAt
+      )
+    })
     return { playerId, token }
   }
 
   findPlayer(tokenHash: string): Player | null {
     const [row] = this.ctx.storage.sql
-      .exec<Player>("SELECT id, name, avatar FROM players WHERE token_hash = ?", tokenHash)
+      .exec<Player>(
+        `SELECT players.id, players.name, players.avatar FROM devices
+          JOIN players ON players.id = devices.player_id WHERE devices.token_hash = ?`,
+        tokenHash
+      )
       .toArray()
     return row ?? null
   }
@@ -77,7 +101,7 @@ export class Directory extends DurableObject<Env> {
       "INSERT INTO open_games (set_key, room_id, claimed_at) VALUES (?, ?, ?)",
       setKey,
       roomId,
-      Date.now()
+      this.now()
     )
     return { ok: true }
   }
@@ -89,5 +113,31 @@ export class Directory extends DurableObject<Env> {
       setKey,
       roomId
     )
+  }
+
+  // D72, A13: what the browser subscribes with; null while pings are not set up.
+  pushKey(): PushKey | null {
+    const config = this.push()
+    return config === null ? null : { publicKey: config.keys.publicKey }
+  }
+
+  // D70: the body was checked by the HTTP layer; the token hash names this device.
+  savePush(tokenHash: string, body: PushSubscriptionBody): void {
+    savePush(this.ctx.storage.sql, tokenHash, body, this.now())
+  }
+
+  deletePush(tokenHash: string): void {
+    deletePush(this.ctx.storage.sql, tokenHash)
+  }
+
+  // D69: best effort. A Room never waits on a push service's failure.
+  async ping(playerId: string, payload: PingPayload): Promise<void> {
+    const config = this.push()
+    if (config === null) return
+    await pingPlayer(this.ctx.storage.sql, playerId, payload, {
+      ...config,
+      now: this.now(),
+      fetchFn: this.pushFetch,
+    })
   }
 }

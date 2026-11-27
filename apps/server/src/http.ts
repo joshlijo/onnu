@@ -1,11 +1,19 @@
 import { ID_BYTES, MAX_BODY_BYTES, ROOM_ID_PATTERN } from "./constants"
-import { randomId } from "./crypto"
+import { randomId, sha256Hex } from "./crypto"
 import { directory, directoryCalls, playerFor, type Player } from "./directory"
-import type { HttpError, Me, PlayerCreated, RoomCreated, ServerErrorCode } from "@onnu/protocol"
-import { bearerToken, parsePlayerBody } from "./http-bodies"
+import type {
+  HttpError,
+  Me,
+  PlayerCreated,
+  PushKey,
+  RoomCreated,
+  ServerErrorCode,
+} from "@onnu/protocol"
+import { bearerToken, parsePlayerBody, parsePushBody } from "./http-bodies"
 
 const HTTP_OK = 200
 const HTTP_CREATED = 201
+const HTTP_NO_CONTENT = 204
 const HTTP_BAD_REQUEST = 400
 const HTTP_UNAUTHORIZED = 401
 const HTTP_NOT_FOUND = 404
@@ -94,6 +102,37 @@ async function createRoom(request: Request, env: Env): Promise<Response> {
   return json(HTTP_CREATED, { roomId } satisfies RoomCreated)
 }
 
+// D72, A13: the VAPID public key, from the Directory that holds the push config.
+async function readPushKey(env: Env): Promise<Response> {
+  const key = await directory(env).pushKey()
+  return key === null ? fail(HTTP_NOT_FOUND, "not_found") : json(HTTP_OK, key satisfies PushKey)
+}
+
+// D70, D77: the caller's device, by its token's hash, once the token is known to be real.
+async function callerDevice(request: Request, env: Env): Promise<string | null> {
+  const token = bearerToken(request)
+  if (token === null) return null
+  const tokenHash = await sha256Hex(token)
+  return (await directory(env).findPlayer(tokenHash)) === null ? null : tokenHash
+}
+
+async function savePush(request: Request, env: Env): Promise<Response> {
+  const tokenHash = await callerDevice(request, env)
+  if (tokenHash === null) return fail(HTTP_UNAUTHORIZED, "unknown_token")
+  const body = await readJson(request)
+  const subscription = body === null ? null : parsePushBody(body.value)
+  if (subscription === null) return fail(HTTP_BAD_REQUEST, "bad_message")
+  await directory(env).savePush(tokenHash, subscription)
+  return new Response(null, { status: HTTP_NO_CONTENT })
+}
+
+async function deletePush(request: Request, env: Env): Promise<Response> {
+  const tokenHash = await callerDevice(request, env)
+  if (tokenHash === null) return fail(HTTP_UNAUTHORIZED, "unknown_token")
+  await directory(env).deletePush(tokenHash)
+  return new Response(null, { status: HTTP_NO_CONTENT })
+}
+
 function openRoomSocket(request: Request, env: Env, roomId: string): Promise<Response> | Response {
   const isUpgrade = request.headers.get("upgrade")?.toLowerCase() === "websocket"
   if (!isUpgrade || !ROOM_ID_PATTERN.test(roomId)) return fail(HTTP_NOT_FOUND, "not_found")
@@ -107,6 +146,9 @@ export function handleApi(request: Request, env: Env): Promise<Response> | Respo
   if (route === "POST /api/players") return createPlayer(request, env)
   if (route === "GET /api/me") return readMe(request, env)
   if (route === "POST /api/rooms") return createRoom(request, env)
+  if (route === "GET /api/push-key") return readPushKey(env)
+  if (route === "PUT /api/push") return savePush(request, env)
+  if (route === "DELETE /api/push") return deletePush(request, env)
   const socketRoom = request.method === "GET" ? ROOM_SOCKET_PATH.exec(pathname)?.[1] : undefined
   if (socketRoom !== undefined) return openRoomSocket(request, env, socketRoom)
   return fail(HTTP_NOT_FOUND, "not_found")

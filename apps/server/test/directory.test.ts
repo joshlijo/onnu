@@ -9,21 +9,23 @@ function directory() {
 }
 
 describe("D42 Directory schema", () => {
-  it("records schema version 1", async () => {
+  it("records schema version 2", async () => {
     await directory().findPlayer("warm-up")
     const version = await runInDurableObject(directory(), (_instance, state) =>
       state.storage.sql.exec<{ version: number }>("SELECT version FROM schema_meta").one()
     )
-    expect(version).toEqual({ version: 1 })
+    expect(version).toEqual({ version: 2 })
   })
 })
 
 describe("D35 device token", () => {
   it("stores only the token's hash", async () => {
     const { token } = await directory().createPlayer("Player A", "cat")
-    const rows = await runInDurableObject(directory(), (_instance, state) =>
-      state.storage.sql.exec("SELECT * FROM players").toArray()
-    )
+    // D77: the hash moved from players to devices; neither table may hold the token.
+    const rows = await runInDurableObject(directory(), (_instance, state) => [
+      ...state.storage.sql.exec("SELECT * FROM players").toArray(),
+      ...state.storage.sql.exec("SELECT * FROM devices").toArray(),
+    ])
     expect(rows.length).toBeGreaterThan(0)
     const values = rows.flatMap((row) => Object.values(row))
     expect(values).not.toContain(token)
