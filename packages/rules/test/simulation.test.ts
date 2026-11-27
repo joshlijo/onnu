@@ -77,22 +77,25 @@ function playGame(seed: number): number | null {
   return null
 }
 
-describe("whole games", () => {
-  const finishedByPlayerCount = new Map<number, number>()
+// Each game is played once, on first use, so the tests below pass in any order or alone.
+const outcomes = new Map<number, number | null>()
+function finishedIn(seed: number): number | null {
+  if (!outcomes.has(seed)) outcomes.set(seed, playGame(seed))
+  return outcomes.get(seed) ?? null
+}
 
+describe("whole games", () => {
   for (let seed = 1; seed <= SEEDS; seed += 1) {
     it(`plays seed ${String(seed)} with every listed move accepted`, () => {
-      const moves = playGame(seed)
-      const count = 2 + (seed % 5)
-      if (moves !== null) {
-        finishedByPlayerCount.set(count, (finishedByPlayerCount.get(count) ?? 0) + 1)
-      }
+      finishedIn(seed)
     })
   }
 
   it("finishes at least one game for every player count from 2 to 6", () => {
-    for (let count = 2; count <= 6; count += 1) {
-      expect(finishedByPlayerCount.get(count) ?? 0).toBeGreaterThan(0)
+    const finished = new Set<number>()
+    for (let seed = 1; seed <= SEEDS; seed += 1) {
+      if (finishedIn(seed) !== null) finished.add(2 + (seed % 5))
     }
+    expect([...finished].sort()).toEqual([2, 3, 4, 5, 6])
   })
 })

@@ -63,6 +63,14 @@ describe("D10 winning", () => {
     expect(handOf(won, "b")).toHaveLength(OTHERS.b.length + 1)
   })
 
+  it("leaves no one silenced when a Kovam wins", () => {
+    const state = stateWith({ hands: { a: ["red-kovam-1"], ...OTHERS }, top: "red-7-1" })
+    const won = ok(play(state, "a", "red-kovam-1"))
+    expect(won.winner).toBe("a")
+    expect(won.silenced).toBeNull()
+    expect(won.drawnCardId).toBeNull()
+  })
+
   it("opens no Onnu window when you win", () => {
     const won = ok(
       play(stateWith({ hands: { a: ["red-1-1"], ...OTHERS }, top: "red-7-1" }), "a", "red-1-1")

@@ -1,0 +1,21 @@
+import type { Card } from "./cards"
+import type { GameState } from "./state"
+
+// Cards are flat objects, so a spread copies one fully.
+export function cloneCards(cards: readonly Card[]): Card[] {
+  return cards.map((card) => ({ ...card }))
+}
+
+// A deep copy by hand: structuredClone is a host API, not part of the language, and the
+// engine must not depend on its host (D29). Add any new nested field to GameState here too.
+export function cloneState(state: GameState): GameState {
+  return {
+    ...state,
+    rules: { ...state.rules },
+    players: state.players.map((player) => ({ id: player.id, hand: cloneCards(player.hand) })),
+    drawPile: cloneCards(state.drawPile),
+    discardPile: cloneCards(state.discardPile),
+    stack: state.stack === null ? null : { ...state.stack },
+    onnu: state.onnu === null ? null : { ...state.onnu },
+  }
+}

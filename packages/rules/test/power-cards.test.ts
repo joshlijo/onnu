@@ -5,7 +5,7 @@ import { stateWith } from "./state-with"
 const THREE = { a: ["red-poda-1", "red-venda-1", "red-1-1"], b: ["green-1-1"], c: ["blue-1-1"] }
 const TWO = { a: ["red-poda-1", "red-venda-1", "red-1-1"], b: ["green-1-1"] }
 
-describe("Poda", () => {
+describe("D3 Poda (skip)", () => {
   it("skips the next player", () => {
     expect(ok(play(stateWith({ hands: THREE, top: "red-7-1" }), "a", "red-poda-1")).turn).toBe("c")
   })
@@ -15,7 +15,7 @@ describe("Poda", () => {
   })
 })
 
-describe("Venda", () => {
+describe("D3 Venda (reverse)", () => {
   it("reverses the direction with three players", () => {
     const next = ok(play(stateWith({ hands: THREE, top: "red-7-1" }), "a", "red-venda-1"))
     expect(next.turn).toBe("c")

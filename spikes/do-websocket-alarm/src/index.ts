@@ -2,7 +2,7 @@ import { DurableObject } from "cloudflare:workers"
 
 const ALARM_PREFIX = "alarm:"
 const MIN_ALARM_DELAY_MS = 1000
-const MAX_ALARM_DELAY_MS = 60000
+const MAX_ALARM_DELAY_MS = 600_000
 const UPGRADE_REQUIRED = 426
 const SWITCHING_PROTOCOLS = 101
 

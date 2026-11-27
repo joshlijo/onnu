@@ -1,5 +1,5 @@
 import { env, exports } from "cloudflare:workers"
-import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test"
+import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from "cloudflare:test"
 import { describe, expect, it } from "vitest"
 
 async function connect(room: string): Promise<WebSocket> {
@@ -48,10 +48,17 @@ describe("D21 spike: Durable Object WebSocket and alarm", () => {
     expect(response.status).toBe(426)
   })
 
-  it("rejects an alarm delay outside 1 to 60 seconds", async () => {
+  it("rejects an alarm delay outside 1 to 600 seconds", async () => {
     const socket = await connect("room-c")
     expect(await sendAndReceive(socket, "alarm:10")).toBe("echo:alarm:10")
+    expect(await sendAndReceive(socket, "alarm:600001")).toBe("echo:alarm:600001")
     expect(await runDurableObjectAlarm(stubFor("room-c"))).toBe(false)
+    socket.close()
+  })
+
+  it("accepts a five-minute alarm", async () => {
+    const socket = await connect("room-f")
+    expect(await sendAndReceive(socket, "alarm:300000")).toBe("alarm-set")
     socket.close()
   })
 
@@ -69,5 +76,18 @@ describe("D21 spike: Durable Object WebSocket and alarm", () => {
     })
     expect(count).toBe(1)
     socket.close()
+  })
+
+  it("keeps a pending alarm when the object is evicted with nobody connected", async () => {
+    const socket = await connect("room-e")
+    expect(await sendAndReceive(socket, "alarm:60000")).toBe("alarm-set")
+    socket.close()
+    await evictDurableObject(stubFor("room-e"), { webSockets: "close" })
+
+    expect(await runDurableObjectAlarm(stubFor("room-e"))).toBe(true)
+    const count = await runInDurableObject(stubFor("room-e"), (_instance, state) => {
+      return state.storage.sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM alarm_log").one().n
+    })
+    expect(count).toBe(1)
   })
 })
