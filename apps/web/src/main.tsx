@@ -3,8 +3,10 @@ import "@fontsource/fredoka/700.css"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { App } from "./app"
+import "./cards/card-tokens.css"
 import "./styles/base.css"
 import "./styles/room.css"
+import "./table/table.css"
 
 const root = document.getElementById("root")
 if (root !== null) {

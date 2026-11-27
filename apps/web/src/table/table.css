@@ -1,0 +1,218 @@
+/* D23: laptop first, phone first-class. Flat only (D18): lifts and hard lips, no glow. */
+.table {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  gap: 1rem;
+  justify-items: center;
+  min-height: 100dvh;
+  padding: 1.25rem 1rem 1.5rem;
+}
+
+.opponents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.opponent {
+  display: grid;
+  gap: 0.3rem;
+  justify-items: center;
+  padding: 0.5rem 0.75rem;
+  background: #ffffff;
+  border: 3px solid transparent;
+  border-radius: 1rem;
+}
+
+.opponent.turn {
+  border-color: var(--ink);
+  box-shadow: var(--lip);
+}
+
+.turn-marker {
+  margin-left: 0.3rem;
+}
+
+.opponent-cards {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.backs {
+  display: flex;
+}
+
+.backs .card + .card {
+  margin-left: -1.2rem;
+}
+
+.count {
+  min-width: 1.6rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.piles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.pile {
+  position: relative;
+  display: grid;
+  gap: 0.4rem;
+  justify-items: center;
+}
+
+.badge {
+  position: absolute;
+  top: -0.8rem;
+  right: -1rem;
+  padding: 0.15rem 0.7rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--ink);
+  border-radius: 99px;
+  box-shadow: 0 0.18em 0 #1f1733;
+}
+
+.active-colour {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.3rem 0.8rem;
+  color: var(--cink);
+  background: var(--tint);
+  border: 3px solid var(--cink);
+  border-radius: 99px;
+}
+
+.turn-pill {
+  margin: 0;
+  padding: 0.2rem 0.9rem;
+  background: #ffd98c;
+  border: 3px solid var(--ink);
+  border-radius: 99px;
+  box-shadow: var(--lip);
+}
+
+.hand {
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+  padding: 1.2rem 1rem 0.4rem;
+}
+
+.hand-card {
+  padding: 0;
+  background: none;
+  border: 0;
+  transition: transform 0.15s ease;
+}
+
+.hand-card + .hand-card {
+  margin-left: -1.4rem;
+}
+
+/* D56: playable cards sit raised at full colour; the rest lie flat and dimmed. */
+.hand-card.raised {
+  transform: translateY(-0.6rem);
+  cursor: pointer;
+}
+
+.hand-card.raised:not(:disabled):hover,
+.hand-card.raised:focus-visible {
+  z-index: 2;
+  transform: translateY(-1.1rem);
+}
+
+.hand-card:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: 3px;
+}
+
+/* The wash itself is drawn inside the card (DimWash), so the card stays solid. */
+.hand-card.dimmed {
+  cursor: default;
+}
+
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+}
+
+.button.call {
+  color: #ffffff;
+  background: var(--ink);
+}
+
+.picker {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 20;
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+  padding: 1rem;
+  background: #ffffff;
+  border: 3px solid var(--ink);
+  border-radius: 1.25rem;
+  box-shadow: 0 0.3rem 0 var(--ink);
+  transform: translate(-50%, -50%);
+}
+
+.picker-colours {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6rem;
+}
+
+.picker-colour {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.6rem 1rem;
+  font-weight: 700;
+  color: var(--cink);
+  background: var(--tint);
+  border: 3px solid var(--cink);
+  border-radius: 0.9rem;
+  box-shadow: 0 0.2rem 0 var(--cink);
+  cursor: pointer;
+}
+
+/* D23: a portrait table on phones; the hand scrolls sideways rather than shrinking. */
+@media (max-width: 700px) {
+  .piles {
+    gap: 1rem;
+  }
+
+  .hand {
+    justify-content: flex-start;
+    overflow-x: auto;
+  }
+
+  .hand-card + .hand-card {
+    margin-left: -1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hand-card {
+    transition: none;
+  }
+}

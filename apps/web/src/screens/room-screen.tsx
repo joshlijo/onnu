@@ -18,7 +18,7 @@ function RoomBody({ model, me, send }: Props): ReactNode {
   }
   // The room frame comes just before its state frame, so this lasts a moment at most.
   if (state === null) return <RoomStatusScreen kind="connecting" />
-  return <TableScreen />
+  return <TableScreen room={room} state={state} me={me} send={send} pending={model.pending} />
 }
 
 // D48, D49: picks the screen from the model. Pure, so it tests without a socket.

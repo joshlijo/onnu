@@ -1,0 +1,54 @@
+/* D18, D50: a tint and an ink per colour, burnt orange trim for wilds. From the mockup. */
+:root {
+  --ink: #3a2d57;
+  --card-ratio: 5 / 7.4;
+}
+
+.card {
+  --tint: #ffffff;
+  --cink: var(--ink);
+  display: block;
+  flex: none;
+  aspect-ratio: var(--card-ratio);
+  height: auto;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-weight: 700;
+  user-select: none;
+}
+
+.k-red {
+  --tint: #ffe1e1;
+  --cink: #c23434;
+}
+
+.k-yellow {
+  --tint: #fff0cc;
+  --cink: #a86d00;
+}
+
+.k-green {
+  --tint: #d6f4e7;
+  --cink: #17845a;
+}
+
+.k-blue {
+  --tint: #e1e7ff;
+  --cink: #3755cc;
+}
+
+.k-wild {
+  --tint: #ffffff;
+  --cink: #c4622d;
+}
+
+.card-hand {
+  width: clamp(3.4rem, 8vw, 5.6rem);
+}
+
+.card-pile {
+  width: clamp(4rem, 10vw, 6.4rem);
+}
+
+.card-small {
+  width: 1.9rem;
+}

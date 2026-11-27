@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest"
+import { tableActions } from "../src/table/table-actions"
+import { playerView } from "./frames"
+
+const STACK = { count: 2, from: "b", bounced: false }
+
+describe("D1 D5 D7 tableActions", () => {
+  it("it is my turn only while playing and the turn is mine", () => {
+    expect(tableActions(playerView()).myTurn).toBe(true)
+    expect(tableActions(playerView({ turn: "b" })).myTurn).toBe(false)
+    expect(tableActions(playerView({ status: "finished" })).myTurn).toBe(false)
+  })
+
+  it("offers Draw on my turn with no stack and nothing drawn", () => {
+    expect(tableActions(playerView()).canDraw).toBe(true)
+    expect(tableActions(playerView({ turn: "b" })).canDraw).toBe(false)
+  })
+
+  it("offers Take stack, not Draw, when a stack is coming at me", () => {
+    const actions = tableActions(playerView({ stack: STACK }))
+    expect(actions.canTakeStack).toBe(true)
+    expect(actions.canDraw).toBe(false)
+    expect(tableActions(playerView()).canTakeStack).toBe(false)
+    expect(tableActions(playerView({ stack: STACK, turn: "b" })).canTakeStack).toBe(false)
+  })
+
+  it("offers Pass only after a playable draw", () => {
+    const drawn = tableActions(playerView({ drawnCardId: "red-5-1" }))
+    expect(drawn.canPass).toBe(true)
+    expect(drawn.canDraw).toBe(false)
+    expect(tableActions(playerView()).canPass).toBe(false)
+  })
+
+  it("shows the last-card button to me while my window is open and uncalled", () => {
+    expect(
+      tableActions(playerView({ onnu: { playerId: "a", called: false } })).showCallLastCard
+    ).toBe(true)
+    expect(
+      tableActions(playerView({ onnu: { playerId: "a", called: true } })).showCallLastCard
+    ).toBe(false)
+    expect(
+      tableActions(playerView({ onnu: { playerId: "b", called: false } })).showCallLastCard
+    ).toBe(false)
+    expect(tableActions(playerView()).showCallLastCard).toBe(false)
+  })
+
+  it("shows the catch button to others while the window is open and uncalled", () => {
+    expect(tableActions(playerView({ onnu: { playerId: "b", called: false } })).showCatch).toBe(
+      true
+    )
+    expect(tableActions(playerView({ onnu: { playerId: "b", called: true } })).showCatch).toBe(
+      false
+    )
+    expect(tableActions(playerView({ onnu: { playerId: "a", called: false } })).showCatch).toBe(
+      false
+    )
+    expect(tableActions(playerView()).showCatch).toBe(false)
+  })
+})
