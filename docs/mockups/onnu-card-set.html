@@ -1,0 +1,416 @@
+<title>Onnu Card Set</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Tamil:wght@600&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: a card gallery (every card with its rule) above two full-width tables, day (paper hills) and night (play mat). Flat shapes only. */
+:root {
+  --bg: #f6f5f8; --fg: #231f2e; --muted: #625d6e; --line: #dedbe5; --panel: #ffffff;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, sans-serif;
+  --game: "Fredoka", "Nunito", system-ui, sans-serif;
+  --ink: #3a2d57;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #16151a; --fg: #eceaf0; --muted: #a6a1b0; --line: #2d2b33; --panel: #1e1d23; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #16151a; --fg: #eceaf0; --muted: #a6a1b0; --line: #2d2b33; --panel: #1e1d23; color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--body); line-height: 1.5; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 40px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 56px; }
+header h1 { font-family: var(--display); font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 0 0 8px; text-wrap: balance; letter-spacing: -0.01em; }
+header p { margin: 0; color: var(--muted); max-width: 66ch; }
+h2 { font-family: var(--display); font-size: 1.4rem; margin: 0; }
+.sub { color: var(--muted); margin: 4px 0 0; max-width: 70ch; }
+section { display: grid; gap: 18px; }
+
+/* ---------- Cards ---------- */
+.card { --tint: #fff; --cink: var(--ink); aspect-ratio: 5 / 7.4; border-radius: .34em; position: relative; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center; font-family: var(--game); font-weight: 700; flex: none; user-select: none; background: var(--tint); color: var(--cink); border: .05em solid var(--cink); box-shadow: 0 .08em 0 var(--cink); overflow: hidden; }
+.k-red { --tint: #ffe1e1; --cink: #c23434; }
+.k-yellow { --tint: #fff0cc; --cink: #a86d00; }
+.k-green { --tint: #d6f4e7; --cink: #17845a; }
+.k-blue { --tint: #e1e7ff; --cink: #3755cc; }
+.k-wild { --tint: #ffffff; --cink: #c4622d; }
+.card .corner { position: absolute; display: grid; justify-items: center; gap: .03em; font-size: .26em; line-height: 1; z-index: 1; }
+.card .corner svg { width: .9em; height: .9em; }
+.card .corner.tl { top: 6%; left: 8%; }
+.card .corner.br { bottom: 6%; right: 8%; transform: rotate(180deg); }
+.card .num { grid-row: 1 / span 2; display: grid; justify-items: center; gap: .04em; }
+.card .num b { font-size: 1.1em; line-height: 1; }
+.card .num svg { width: .38em; height: .38em; }
+.card .art { width: 80%; margin-top: 14%; }
+.card .art svg { display: block; width: 100%; height: auto; }
+.card .name { font-size: .19em; letter-spacing: .02em; margin-bottom: 11%; padding: .1em .6em; border-radius: 99px; background: #fff; border: .1em solid var(--cink); white-space: nowrap; }
+.card.back { --tint: #fff; --cink: var(--ink); grid-template-rows: 1fr; }
+.card.back .brand { display: grid; justify-items: center; gap: .05em; border: .04em dashed rgba(58,45,87,.45); border-radius: .25em; inset: 9%; position: absolute; align-content: center; }
+.card.back .brand b { font-size: .42em; letter-spacing: .02em; }
+.card.back .brand i { font-style: normal; font-family: "Noto Sans Tamil", system-ui, sans-serif; font-size: .17em; opacity: .7; }
+
+/* ---------- Gallery ---------- */
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px 18px; }
+.g-item { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.g-item .card { font-size: clamp(56px, 9vw, 74px); width: 100%; max-width: 150px; justify-self: center; }
+.g-item h3 { font-family: var(--game); font-size: 1.05rem; margin: 0; }
+.g-item h3 small { font-family: var(--body); font-weight: 500; color: var(--muted); font-size: .8rem; margin-left: 4px; }
+.g-item p { margin: 0; font-size: .86rem; color: var(--muted); }
+.g-item .sig { display: inline-block; font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--fg); border: 1px solid var(--line); border-radius: 99px; padding: 1px 8px; margin-bottom: 2px; }
+.numbers { display: flex; flex-wrap: wrap; gap: 14px; }
+.numbers .card { font-size: 46px; width: 92px; }
+
+/* ---------- Tables ---------- */
+.scene { container-type: inline-size; border-radius: 22px; overflow: hidden; }
+.table { position: relative; isolation: isolate; aspect-ratio: 16 / 10; max-width: 100%; display: grid; grid-template-rows: auto 1fr auto; padding: 3.2cqw 3.5cqw 2.6cqw; color: var(--ink); font-family: var(--game); background-color: var(--table); }
+@container (max-width: 560px) { .table { aspect-ratio: 4 / 5; } }
+.opp { display: flex; align-items: center; justify-content: center; gap: 2cqw; }
+.pill { font-size: max(11px, 1.5cqw); font-weight: 600; background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: 99px; padding: .1em .8em; white-space: nowrap; }
+.opp .backs { display: flex; }
+.opp .card { font-size: max(16px, 2.6cqw); width: max(30px, 5cqw); margin-left: calc(max(30px, 5cqw) * -0.55); }
+.opp .card:first-child { margin-left: 0; }
+.opp .card .brand b, .opp .card .brand i { display: none; }
+.centre { display: flex; align-items: center; justify-content: center; gap: 4cqw; }
+.pile { position: relative; }
+.pile .card { font-size: max(34px, 5.6cqw); width: max(60px, 10cqw); }
+.discard .under { position: absolute; inset: 0; transform: rotate(-9deg) translate(-6%, 2%); }
+.discard .top { position: relative; transform: rotate(4deg); }
+.badge { position: absolute; top: -16%; left: 70%; background: var(--ink); color: #fff; font-weight: 700; font-size: max(12px, 1.9cqw); padding: .2em .75em; border-radius: 99px; box-shadow: 0 .18em 0 #1f1733; white-space: nowrap; }
+.me { position: relative; display: grid; gap: 1.3cqw; justify-items: center; }
+.hand { display: flex; justify-content: center; padding-top: 2cqw; }
+.hand .card { font-size: max(28px, 4.6cqw); width: max(50px, 8.4cqw); margin-left: calc(max(50px, 8.4cqw) * -0.26); transform: translateY(calc(var(--lift, 0) * 1px)) rotate(calc(var(--r) * 1deg)); transform-origin: 50% 120%; transition: transform .18s cubic-bezier(.3,1.6,.5,1); cursor: pointer; }
+.hand .card:first-child { margin-left: 0; }
+.hand .card:hover, .hand .card:focus-visible { --lift: -14; z-index: 2; }
+.hand .card:focus-visible { outline: 3px solid #7a5cff; outline-offset: 3px; }
+.bar { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.btn { font: inherit; font-weight: 600; font-size: max(12px, 1.55cqw); padding: .5em 1.2em; border-radius: 14px; border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; box-shadow: 0 .2em 0 var(--ink); transition: transform .08s, box-shadow .08s; }
+.btn:active { transform: translateY(.15em); box-shadow: 0 .05em 0 var(--ink); }
+.btn.primary { background: var(--ink); color: #fff; }
+.btn:focus-visible { outline: 3px solid #7a5cff; outline-offset: 3px; }
+.pop { position: absolute; top: -10%; left: 50%; transform: translateX(-50%); background: #fff; border: 2px solid var(--ink); color: var(--ink); border-radius: 16px; padding: .2em .9em; font-size: max(14px, 2.4cqw); font-weight: 700; box-shadow: 0 .15em 0 var(--ink); animation: pop 1.6s ease forwards; pointer-events: none; z-index: 5; }
+@keyframes pop { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.8); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.05); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -14px); } }
+
+/* Day: paper hills */
+.day .table { --table: #fff3f6; background-repeat: no-repeat; background-position: 88% 8%, bottom center; background-size: 13cqw 13cqw, 100% 46%; }
+/* Night: play mat on a dark dotted desk */
+.night .table { --table: #2a2244; background-image: radial-gradient(rgba(255,255,255,.10) 1.6px, transparent 2px); background-size: 18px 18px; }
+.night .table::before { content: ""; position: absolute; inset: 19% 6% 23%; border-radius: 999px; background: #3b3062; box-shadow: 0 0 0 10px #332957, 0 0 0 12px #ece6ff; z-index: -1; }
+.night .table::after { content: ""; position: absolute; inset: calc(19% + 10px) calc(6% + 10px) calc(23% + 10px); border-radius: 999px; border: 2px dashed rgba(236,230,255,.35); z-index: -1; }
+.night .moon { position: absolute; top: 5%; right: 6%; width: 9cqw; z-index: -1; }
+
+.variants { display: grid; gap: 30px; }
+.v-row { display: grid; gap: 12px; }
+.v-row h3 { font-family: var(--game); font-size: 1.15rem; margin: 0; }
+.v-row h3 small { font-family: var(--body); font-weight: 500; color: var(--muted); font-size: .85rem; margin-left: 6px; }
+.v-cards { display: flex; flex-wrap: wrap; gap: 20px; }
+.v-card { display: grid; gap: 8px; justify-items: center; width: 150px; text-align: center; }
+.v-card .card { font-size: 74px; width: 150px; }
+.v-card b { font-size: .95rem; }
+.v-card span.d { font-size: .82rem; color: var(--muted); line-height: 1.35; }
+footer { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); padding-top: 20px; }
+@media (prefers-reduced-motion: reduce) { .hand .card, .btn { transition: none; } .pop { animation: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Onnu, the card set</h1>
+    <p>Every power card is a small flat character named after a word from your chats, and the wild cards are trimmed in burnt orange. Number cards get a doodle for each colour (heart, star, leaf, drop), so the colours can be told apart without relying on colour alone. Below the cards are the two tables: paper hills for the day, the play mat for the night.</p>
+  </header>
+
+  <section>
+    <div><h2>Power cards</h2><p class="sub">The symbol stays in the corner, so the rule is always readable at a glance.</p></div>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section>
+    <div><h2>Number cards</h2><p class="sub">0 to 9 in four colours, each colour with its own doodle.</p></div>
+    <div class="numbers" id="numbers"></div>
+  </section>
+
+  <section>
+    <div><h2>Lunch break</h2><p class="sub">The daytime table. Tap a card to play it. Take a stack of 6 or more and see what happens.</p></div>
+    <div class="scene day" data-mode="day"></div>
+  </section>
+
+  <section>
+    <div><h2>Night game</h2><p class="sub">The same moment on the night table.</p></div>
+    <div class="scene night" data-mode="night"></div>
+  </section>
+
+  <footer>Everything here is a draft: the faces, the doodles and the names on the cards can all change.</footer>
+</div>
+
+<script>
+const INK = "#3a2d57"
+const COLOURS = {
+  red: { tint: "#ffe1e1", ink: "#c23434" }, yellow: { tint: "#fff0cc", ink: "#a86d00" },
+  green: { tint: "#d6f4e7", ink: "#17845a" }, blue: { tint: "#e1e7ff", ink: "#3755cc" },
+  wild: { tint: "#ffffff", ink: INK },
+}
+const BLUSH = "#ffb8c6"
+const svg = (body, vb) => '<svg viewBox="' + (vb || "0 0 100 100") + '" aria-hidden="true">' + body + "</svg>"
+
+const SUITS = {
+  red: (c) => svg('<path fill="' + c + '" d="M12 21C4 15 2 11 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 3-2 7-10 13z"/>', "0 0 24 24"),
+  yellow: (c) => svg('<path fill="' + c + '" d="M12 2l3 6.5 7 1-5 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5-5 7-1z"/>', "0 0 24 24"),
+  green: (c) => svg('<path fill="' + c + '" d="M4 20C4 10 10 4 20 4c0 10-6 16-16 16z"/><path d="M5 19l9-9" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>', "0 0 24 24"),
+  blue: (c) => svg('<path fill="' + c + '" d="M12 2s-7 8-7 13a7 7 0 0 0 14 0c0-5-7-13-7-13z"/>', "0 0 24 24"),
+}
+const SKIP_ICON = (c) => svg('<circle cx="12" cy="12" r="8" fill="none" stroke="' + c + '" stroke-width="3"/><path d="M6.5 17.5l11-11" stroke="' + c + '" stroke-width="3" stroke-linecap="round"/>', "0 0 24 24")
+const REV_ICON = (c) => svg('<g fill="none" stroke="' + c + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h12l-3-3M19 15H7l3 3"/></g>', "0 0 24 24")
+const BOUNCE_ICON = (c) => svg('<g fill="none" stroke="' + c + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6L4 11l5 5"/><path d="M4 11h9a6 6 0 0 1 0 12h-2"/></g>', "0 0 24 28")
+const ZIP_ICON = (c) => svg('<g fill="none" stroke="' + c + '" stroke-width="2.6" stroke-linecap="round"><path d="M4 12h16"/><path d="M8 9v6M12 9v6M16 9v6"/></g>', "0 0 24 24")
+const DOTS4 = (r) => '<circle cx="0" cy="0" r="' + r + '" fill="#ff6b6b"/><circle cx="' + r * 2.6 + '" cy="0" r="' + r + '" fill="#ffbf3f"/><circle cx="' + r * 5.2 + '" cy="0" r="' + r + '" fill="#37c28a"/><circle cx="' + r * 7.8 + '" cy="0" r="' + r + '" fill="#6a8bff"/>'
+
+function head(ink, cx, cy, r, fill) {
+  return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + (fill || "#fff") + '" stroke="' + ink + '" stroke-width="4"/>'
+}
+const ART = {
+  poda: (ink) => svg(
+    '<g fill="none" stroke="' + ink + '" stroke-width="4" stroke-linecap="round"><path d="M8 46h13M4 58h15M10 70h10"/></g>' +
+    head(ink, 56, 58, 28) +
+    '<circle cx="62" cy="52" r="3.8" fill="' + ink + '"/><circle cx="77" cy="52" r="3.8" fill="' + ink + '"/>' +
+    '<g fill="none" stroke="' + ink + '" stroke-width="3.4" stroke-linecap="round"><path d="M56 42l10-3M72 40l9 2"/><path d="M62 69q7-3 14 0"/></g>' +
+    '<ellipse cx="46" cy="63" rx="5.5" ry="3.2" fill="' + BLUSH + '"/>'),
+  venda: (ink) => svg(
+    '<g fill="none" stroke="' + ink + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 40A34 34 0 0 1 76 26"/><path d="M68 18l9 8-11 4"/><path d="M82 70A34 34 0 0 1 24 84"/><path d="M32 92l-9-8 11-4"/></g>' +
+    head(ink, 50, 56, 23) +
+    '<g fill="none" stroke="' + ink + '" stroke-width="3.4" stroke-linecap="round"><path d="M38 53q5 4 9 0M53 53q5 4 9 0"/><path d="M43 67q7-6 14 0"/></g>' +
+    '<ellipse cx="36" cy="61" rx="4.5" ry="2.8" fill="' + BLUSH + '"/><ellipse cx="64" cy="61" rx="4.5" ry="2.8" fill="' + BLUSH + '"/>'),
+  konjo: (ink, tint) => svg(
+    '<g transform="rotate(-16 30 40)"><rect x="12" y="12" width="32" height="44" rx="7" fill="' + tint + '" stroke="' + ink + '" stroke-width="3.5"/></g>' +
+    '<g transform="rotate(4 46 36)"><rect x="30" y="10" width="32" height="44" rx="7" fill="' + tint + '" stroke="' + ink + '" stroke-width="3.5"/><text x="46" y="38" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="17" fill="' + ink + '">+2</text></g>' +
+    head(ink, 64, 68, 22) +
+    '<g fill="none" stroke="' + ink + '" stroke-width="3.4" stroke-linecap="round"><path d="M54 64q4-5 8 0M67 64q4-5 8 0"/><path d="M57 74q7 6 14 0"/></g>' +
+    '<ellipse cx="51" cy="72" rx="4" ry="2.6" fill="' + BLUSH + '"/><ellipse cx="77" cy="72" rx="4" ry="2.6" fill="' + BLUSH + '"/>'),
+  neraiya: (ink) => svg(
+    ["#ffe1e1", "#fff0cc", "#d6f4e7", "#e1e7ff"].map((t, i) => '<rect x="' + (28 + (i % 2 ? 6 : -4)) + '" y="' + (4 + i * 9) + '" width="44" height="14" rx="4" fill="' + t + '" stroke="' + ink + '" stroke-width="3.2" transform="rotate(' + (i % 2 ? 4 : -5) + ' 50 ' + (11 + i * 9) + ')"/>').join("") +
+    head(ink, 50, 72, 22) +
+    '<circle cx="42" cy="68" r="6" fill="#fff" stroke="' + ink + '" stroke-width="3"/><circle cx="58" cy="68" r="6" fill="#fff" stroke="' + ink + '" stroke-width="3"/><circle cx="42" cy="69" r="2.6" fill="' + ink + '"/><circle cx="58" cy="69" r="2.6" fill="' + ink + '"/>' +
+    '<ellipse cx="50" cy="82" rx="4" ry="4.6" fill="' + ink + '"/>'),
+  sollu: (ink) => svg(
+    '<path d="M54 10h32a10 10 0 0 1 10 10v12a10 10 0 0 1-10 10H70l-10 9 2-9h-8a10 10 0 0 1-10-10V20a10 10 0 0 1 10-10z" fill="#fff" stroke="' + ink + '" stroke-width="3.5" stroke-linejoin="round"/>' +
+    '<g transform="translate(58 26)">' + DOTS4(3.4) + "</g>" +
+    head(ink, 38, 66, 24) +
+    '<circle cx="30" cy="62" r="3.6" fill="' + ink + '"/><circle cx="46" cy="62" r="3.6" fill="' + ink + '"/>' +
+    '<path d="M29 72q9 10 18 0z" fill="' + ink + '" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/>' +
+    '<ellipse cx="22" cy="70" rx="4.5" ry="2.8" fill="' + BLUSH + '"/><ellipse cx="54" cy="70" rx="4.5" ry="2.8" fill="' + BLUSH + '"/>'),
+  addi: (ink) => svg(
+    '<g fill="none" stroke="' + ink + '" stroke-width="4" stroke-linecap="round"><path d="M80 26l12-5M83 42h12M80 58l12 5"/></g>' +
+    '<g transform="rotate(-18 48 54)">' +
+      '<path d="M30 90C14 82 14 40 34 22 50 8 74 16 76 36c2 20-14 34-20 48-4 8-16 10-26 6z" fill="#ffd9e0" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/>' +
+      '<path d="M32 58Q44 40 52 28Q60 40 70 54" fill="none" stroke="' + ink + '" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M32 58Q44 40 52 28Q60 40 70 54" fill="none" stroke="#6a8bff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<g fill="none" stroke="' + ink + '" stroke-width="3.4" stroke-linecap="round"><path d="M38 68h8M52 66h8"/><path d="M43 78q6 3 12-3"/></g>' +
+    "</g>"),
+  kovam: (ink, tint) => svg(
+    '<g fill="#fff" stroke="' + ink + '" stroke-width="3"><circle cx="12" cy="30" r="6"/><circle cx="20" cy="20" r="4.5"/><circle cx="88" cy="30" r="6"/><circle cx="80" cy="20" r="4.5"/></g>' +
+    head(ink, 50, 58, 28, tint) +
+    '<g fill="none" stroke="' + ink + '" stroke-width="4.4" stroke-linecap="round"><path d="M33 43l13 6M67 43l-13 6"/></g>' +
+    '<circle cx="41" cy="55" r="3.8" fill="' + ink + '"/><circle cx="59" cy="55" r="3.8" fill="' + ink + '"/>' +
+    '<g fill="none" stroke="' + ink + '" stroke-width="3" stroke-linecap="round"><path d="M35 70h28"/><path d="M39 66v8M44 66v8M49 66v8M54 66v8M59 66v8"/></g>' +
+    '<rect x="62" y="66" width="7" height="9" rx="2" fill="' + ink + '"/>'),
+}
+const POWER = {
+  poda:    { name: "Poda",        corner: SKIP_ICON },
+  venda:   { name: "Venda",       corner: REV_ICON },
+  konjo:   { name: "Konjo",       corner: () => "+2", draw: 2 },
+  neraiya: { name: "Neraiya",     corner: () => "+4", draw: 4 },
+  sollu:   { name: "Sollu",       corner: (c) => svg('<g transform="translate(3 12)">' + DOTS4(2.2) + "</g>", "0 0 24 24") },
+  addi:    { name: "Addi venuma", corner: BOUNCE_ICON },
+  kovam:   { name: "Kovam",       corner: ZIP_ICON },
+}
+
+function cardHtml(card, extra) {
+  extra = extra || ""
+  if (card.back) return '<div class="card back ' + extra + '" aria-hidden="true"><div class="brand"><b>Onnu</b><i>&#2962;&#2985;&#3021;&#2993;&#3009;</i></div></div>'
+  const col = COLOURS[card.c]
+  if (card.n !== undefined) {
+    const suit = SUITS[card.c](col.ink)
+    const corner = '<b>' + card.n + "</b>" + suit
+    return '<div class="card k-' + card.c + " " + extra + '" role="img" aria-label="' + card.c + " " + card.n + '"><span class="corner tl">' + corner + '</span><div class="num"><b>' + card.n + "</b>" + suit + '</div><span class="corner br">' + corner + "</span></div>"
+  }
+  const p = POWER[card.p]
+  const cornerContent = p.corner(col.ink)
+  return '<div class="card k-' + card.c + " " + extra + '" role="img" aria-label="' + (card.c === "wild" ? "" : card.c + " ") + p.name + '"><span class="corner tl">' + cornerContent + '</span><div class="art">' + ART[card.p](col.ink, col.tint) + '</div><span class="name">' + p.name + '</span><span class="corner br">' + cornerContent + "</span></div>"
+}
+
+function chappal(ink, face) {
+  return '<path d="M52 12C70 12 78 28 76 46 74 60 68 66 68 80 68 92 60 98 52 98 44 98 36 92 36 80 36 66 30 60 28 46 26 28 34 12 52 12z" fill="' + ink + '" transform="translate(3 4)"/>' +
+    '<path d="M52 12C70 12 78 28 76 46 74 60 68 66 68 80 68 92 60 98 52 98 44 98 36 92 36 80 36 66 30 60 28 46 26 28 34 12 52 12z" fill="#ffd9e0" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/>' +
+    '<path d="M31 54Q42 36 52 26Q62 36 73 54" fill="none" stroke="' + ink + '" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M31 54Q42 36 52 26Q62 36 73 54" fill="none" stroke="#6a8bff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle cx="52" cy="26" r="3.4" fill="' + ink + '"/>' +
+    (face ? '<g fill="none" stroke="' + ink + '" stroke-width="3.4" stroke-linecap="round"><path d="M41 70h8M56 68h8"/><path d="M46 80q7 4 13-3"/></g><ellipse cx="40" cy="76" rx="4" ry="2.4" fill="' + BLUSH + '"/>' : "")
+}
+const STAR = (x, y, r) => '<path transform="translate(' + x + ' ' + y + ') scale(' + r / 12 + ')" d="M0-12l3.5 7.5 8.5 1-6.2 5.8 1.6 8.4L0 6.6l-7.4 4.1 1.6-8.4L-12-3.5l8.5-1z" fill="#ffd98c" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>'
+Object.assign(ART, {
+  poda1: (ink) => svg(
+    head(ink, 46, 56, 28) +
+    '<g fill="none" stroke="' + ink + '" stroke-width="3.4" stroke-linecap="round"><path d="M31 50q5-5 10 0"/><path d="M33 40l9 2M50 40l9-2"/></g><circle cx="56" cy="50" r="3.8" fill="' + ink + '"/>' +
+    '<path d="M35 64q11 12 22 0z" fill="' + ink + '" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/><path d="M42 68q4 13 10 0z" fill="#ff8fa3" stroke="' + ink + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+    '<ellipse cx="28" cy="62" rx="5" ry="3" fill="' + BLUSH + '"/><ellipse cx="64" cy="62" rx="5" ry="3" fill="' + BLUSH + '"/>' +
+    '<g transform="rotate(18 86 40)"><rect x="78" y="30" width="16" height="20" rx="7" fill="#fff" stroke="' + ink + '" stroke-width="3.4"/><path d="M82 30v-6M86 30v-8M90 30v-6" stroke="' + ink + '" stroke-width="3.4" stroke-linecap="round"/></g>' +
+    '<g fill="none" stroke="' + ink + '" stroke-width="3" stroke-linecap="round"><path d="M78 16q8 2 12 9M96 30q3 8 0 14"/></g>'),
+  poda2: (ink, tint) => svg(
+    head(ink, 36, 38, 22) +
+    '<g fill="none" stroke="' + ink + '" stroke-width="3.4" stroke-linecap="round"><path d="M26 34q4-4 8 0M38 34q4-4 8 0"/><path d="M28 46q8 7 16 0"/></g>' +
+    '<g fill="none" stroke="' + ink + '" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 60l-4 26h-7"/><path d="M40 59l14 14 12-2"/></g>' +
+    '<g transform="rotate(28 82 58)"><rect x="72" y="44" width="20" height="28" rx="5" fill="' + tint + '" stroke="' + ink + '" stroke-width="3.4"/></g>' +
+    STAR(88, 28, 9) +
+    '<g fill="none" stroke="' + ink + '" stroke-width="3" stroke-linecap="round"><path d="M62 84h-8M66 92h-12"/></g>'),
+  poda3: (ink, tint) => svg(
+    head(ink, 38, 56, 27) +
+    '<circle cx="30" cy="50" r="3.6" fill="' + ink + '"/><circle cx="46" cy="50" r="3.6" fill="' + ink + '"/>' +
+    '<circle cx="22" cy="62" r="7" fill="' + BLUSH + '"/><circle cx="54" cy="62" r="7" fill="' + BLUSH + '"/>' +
+    '<circle cx="62" cy="62" r="5" fill="#fff" stroke="' + ink + '" stroke-width="3.4"/>' +
+    '<g fill="none" stroke="' + ink + '" stroke-width="3" stroke-linecap="round"><path d="M70 56q8-4 16 0M70 66q9 2 18-2M70 76q6 4 12 2"/></g>' +
+    '<g transform="rotate(32 86 30)"><rect x="78" y="18" width="16" height="23" rx="4" fill="' + tint + '" stroke="' + ink + '" stroke-width="3"/></g>'),
+  neraiya1: (ink) => svg(
+    '<g transform="rotate(-28 50 60)"><rect x="14" y="22" width="22" height="32" rx="5" fill="#ffe1e1" stroke="' + ink + '" stroke-width="3"/></g>' +
+    '<g transform="rotate(-10 50 60)"><rect x="22" y="14" width="22" height="32" rx="5" fill="#fff0cc" stroke="' + ink + '" stroke-width="3"/></g>' +
+    '<g transform="rotate(10 50 60)"><rect x="56" y="14" width="22" height="32" rx="5" fill="#d6f4e7" stroke="' + ink + '" stroke-width="3"/></g>' +
+    '<g transform="rotate(28 50 60)"><rect x="64" y="22" width="22" height="32" rx="5" fill="#e1e7ff" stroke="' + ink + '" stroke-width="3"/></g>' +
+    head(ink, 50, 64, 26) +
+    '<g fill="none" stroke="' + ink + '" stroke-width="3.4" stroke-linecap="round"><path d="M36 52l10 1"/><path d="M54 50l10-4"/><path d="M44 76q9 4 16-5"/></g>' +
+    '<circle cx="39" cy="60" r="3.6" fill="' + ink + '"/><circle cx="55" cy="60" r="3.6" fill="' + ink + '"/>' +
+    '<ellipse cx="34" cy="70" rx="4.5" ry="2.8" fill="' + BLUSH + '"/>'),
+  neraiya2: (ink) => svg(
+    head(ink, 50, 34, 22) +
+    '<circle cx="42" cy="32" r="6" fill="#fff" stroke="' + ink + '" stroke-width="3"/><circle cx="58" cy="32" r="6" fill="#fff" stroke="' + ink + '" stroke-width="3"/><circle cx="39.5" cy="33" r="2.8" fill="' + ink + '"/><circle cx="55.5" cy="33" r="2.8" fill="' + ink + '"/>' +
+    '<path d="M36 22l10 3M64 22l-10 3" stroke="' + ink + '" stroke-width="3.2" stroke-linecap="round"/>' +
+    ["#ffe1e1", "#fff0cc", "#d6f4e7", "#e1e7ff"].map((t, i) => '<rect x="' + (24 + (i % 2 ? 3 : -2)) + '" y="' + (44 + i * 12) + '" width="52" height="14" rx="4" fill="' + t + '" stroke="' + ink + '" stroke-width="3.2"/>').join("") +
+    '<circle cx="26" cy="46" r="5" fill="#fff" stroke="' + ink + '" stroke-width="3"/><circle cx="76" cy="46" r="5" fill="#fff" stroke="' + ink + '" stroke-width="3"/>'),
+  neraiya3: (ink) => svg(
+    head(ink, 50, 30, 21) +
+    '<g fill="none" stroke="' + ink + '" stroke-width="3.2" stroke-linecap="round"><path d="M38 28h9M53 28h9"/><path d="M39 28q4 4 8 0M54 28q4 4 8 0"/><path d="M44 38q6 5 12 0"/></g>' +
+    '<ellipse cx="36" cy="35" rx="4" ry="2.4" fill="' + BLUSH + '"/><ellipse cx="64" cy="35" rx="4" ry="2.4" fill="' + BLUSH + '"/>' +
+    '<rect x="24" y="54" width="52" height="38" rx="6" fill="#fff0cc" stroke="' + ink + '" stroke-width="3.4"/>' +
+    '<rect x="46" y="54" width="8" height="38" fill="#ff8fa3" stroke="' + ink + '" stroke-width="3"/>' +
+    '<path d="M50 54c-10-12-20-4-12 0zM50 54c10-12 20-4 12 0z" fill="#ff8fa3" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/>' +
+    '<g transform="rotate(-12 80 76)"><rect x="70" y="68" width="22" height="14" rx="3" fill="#fff" stroke="' + ink + '" stroke-width="2.6"/><text x="81" y="79" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="10" fill="' + ink + '">+4</text></g>'),
+  addi1: (ink) => svg(
+    '<g fill="none" stroke="' + ink + '" stroke-width="3.4" stroke-linecap="round"><path d="M10 84q-2-30 18-52" stroke-dasharray="2 8"/><path d="M14 66h-8M20 54h-10"/></g>' +
+    '<g transform="translate(8 -4) rotate(28 52 55) scale(.86)">' + chappal(ink, false) + "</g>" +
+    STAR(86, 18, 10)),
+  addi2: (ink) => svg(
+    '<g fill="none" stroke="' + ink + '" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M88 70A40 40 0 0 0 76 14" stroke-dasharray="5 7"/><path d="M70 12l8 1-2 8"/></g>' +
+    '<g transform="translate(-4 0) rotate(-14 52 55) scale(.88)">' + chappal(ink, true) + "</g>"),
+  addi3: (ink) => svg(
+    ["#ffe1e1", "#fff0cc", "#d6f4e7"].map((t, i) => '<rect x="' + (8 + i * 2) + '" y="' + (78 - i * 6) + '" width="26" height="10" rx="3" fill="' + t + '" stroke="' + ink + '" stroke-width="2.6"/>').join("") +
+    '<g fill="none" stroke="' + ink + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 62C20 30 50 8 78 20 96 30 90 62 62 70" stroke-dasharray="4 7"/><path d="M48 66l-10 4 6 9"/></g>' +
+    '<g transform="translate(44 6) rotate(52 52 55) scale(.5)">' + chappal(ink, true) + "</g>"),
+})
+Object.assign(POWER, {
+  poda1: POWER.poda, poda2: POWER.poda, poda3: POWER.poda,
+  neraiya1: POWER.neraiya, neraiya2: POWER.neraiya, neraiya3: POWER.neraiya,
+  addi1: POWER.addi, addi2: POWER.addi, addi3: POWER.addi,
+})
+ART.rainbow = (ink) => {
+  const arcs = [[38, "#ff6b6b"], [30, "#ffbf3f"], [22, "#37c28a"], [14, "#6a8bff"]].map(([r, c]) =>
+    '<path d="M' + (50 - r) + ' 66A' + r + ' ' + r + ' 0 0 1 ' + (50 + r) + ' 66" fill="none" stroke="' + ink + '" stroke-width="10"/>' +
+    '<path d="M' + (50 - r) + ' 66A' + r + ' ' + r + ' 0 0 1 ' + (50 + r) + ' 66" fill="none" stroke="' + c + '" stroke-width="5"/>').join("")
+  const cloud = (x, y, face) => '<g fill="#fff" stroke="' + ink + '" stroke-width="3.2"><circle cx="' + (x - 8) + '" cy="' + (y + 2) + '" r="8"/><circle cx="' + (x + 8) + '" cy="' + (y + 2) + '" r="8"/><circle cx="' + x + '" cy="' + (y - 5) + '" r="10"/></g><rect x="' + (x - 14) + '" y="' + (y - 2) + '" width="28" height="10" fill="#fff"/>' +
+    (face ? '<circle cx="' + (x - 4) + '" cy="' + (y - 1) + '" r="1.9" fill="' + ink + '"/><circle cx="' + (x + 4) + '" cy="' + (y - 1) + '" r="1.9" fill="' + ink + '"/><path d="M' + (x - 3) + ' ' + (y + 3) + 'q3 3 6 0" fill="none" stroke="' + ink + '" stroke-width="2" stroke-linecap="round"/>' : "")
+  return svg(arcs + cloud(14, 70, true) + cloud(86, 70, false))
+}
+ART.poda = ART.poda3
+ART.neraiya = ART.neraiya3
+ART.addi = ART.addi2
+ART.sollu = ART.rainbow
+POWER.sollu = { name: "Rainbow da", corner: POWER.sollu.corner }
+const VARIANTS = [
+  { title: "Poda", note: "more playful", items: [
+    [{ c: "green", p: "poda1" }, "A · Raspberry", "Wink, tongue out, waving bye-bye."],
+    [{ c: "green", p: "poda2" }, "B · Kick", "Happily punts your card off the table."],
+    [{ c: "green", p: "poda3" }, "C · Blow away", "Puffed cheeks, blows your turn away."],
+  ] },
+  { title: "Neraiya", note: "sneakier", items: [
+    [{ c: "wild", p: "neraiya1" }, "A · Behind the back", "Side-eye and smirk, four cards hidden behind its head."],
+    [{ c: "wild", p: "neraiya2" }, "B · Peeking", "Shifty eyes peeking over a stack of four."],
+    [{ c: "wild", p: "neraiya3" }, "C · Gift", "Innocent smile, a present with a +4 tag."],
+  ] },
+  { title: "Addi venuma", note: "better drawn", items: [
+    [{ c: "wild", p: "addi1" }, "A · Mid-swing", "A proper chappal with a sole edge, swinging, with an impact star."],
+    [{ c: "wild", p: "addi2" }, "B · Smirking", "The same chappal with a cheeky face and a bounce-back arrow."],
+    [{ c: "wild", p: "addi3" }, "C · Boomerang", "The chappal flies back along a dashed path to the stack."],
+  ] },
+]
+if (document.getElementById("variants")) document.getElementById("variants").innerHTML = VARIANTS.map((row) =>
+  '<div class="v-row"><h3>' + row.title + "<small>" + row.note + '</small></h3><div class="v-cards">' +
+  row.items.map(([card, label, desc]) => '<div class="v-card">' + cardHtml(card) + "<b>" + label + '</b><span class="d">' + desc + "</span></div>").join("") +
+  "</div></div>"
+).join("")
+
+const GALLERY = [
+  { card: { c: "green", p: "poda" }, title: "Poda", plain: "Skip", rule: "The next player misses their turn. Go away." },
+  { card: { c: "blue", p: "venda" }, title: "Venda", plain: "Reverse", rule: "Play order flips. With two players it works like Poda." },
+  { card: { c: "red", p: "konjo" }, title: "Konjo", plain: "+2", rule: "Next player draws 2, or stacks a Konjo or Neraiya on it, or bounces it with Addi venuma." },
+  { card: { c: "wild", p: "neraiya" }, title: "Neraiya", plain: "Wild +4", rule: "You pick the colour. Next player draws 4, or stacks another Neraiya, or bounces it. Can go on a Konjo, never the other way round." },
+  { card: { c: "wild", p: "sollu" }, title: "Rainbow da", plain: "Wild", rule: "Every colour at once: you pick the next colour." },
+  { card: { c: "wild", p: "addi" }, title: "Addi venuma", plain: "Bounce", sig: true, rule: "Facing a stack? The whole stack flies back to whoever played the last +2 or +4. They can only answer with their own Addi venuma." },
+  { card: { c: "yellow", p: "kovam" }, title: "Kovam", plain: "Silent treatment", sig: true, rule: "On their next turn, the next player can play number cards only. Facing a stack, they must take it. Can't be played on a stack." },
+]
+document.getElementById("gallery").innerHTML = GALLERY.map((g) =>
+  '<div class="g-item">' + cardHtml(g.card) + '<div>' + (g.sig ? '<span class="sig">Signature</span>' : "") + '<h3>' + g.title + "<small>" + g.plain + "</small></h3><p>" + g.rule + "</p></div></div>"
+).join("") + '<div class="g-item">' + cardHtml({ back: true }) + '<div><h3>Card back<small>Every card</small></h3><p>The name in English and Tamil, inside a stitched border.</p></div></div>'
+
+document.getElementById("numbers").innerHTML = [["red", 7], ["yellow", 3], ["green", 0], ["blue", 9], ["red", 5], ["yellow", 8], ["green", 2], ["blue", 4]].map(([c, n]) => cardHtml({ c, n })).join("")
+
+const MOON_SVG = svg('<path d="M62 8a40 40 0 1 0 30 58A34 34 0 1 1 62 8z" fill="#fff1c9"/><g fill="#fff1c9"><circle cx="16" cy="18" r="2.4"/><circle cx="30" cy="40" r="1.6"/><circle cx="8" cy="54" r="1.8"/></g>')
+const SUN_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="#ffd98c"/><circle cx="50" cy="50" r="44" fill="none" stroke="#ffd98c" stroke-width="4" stroke-dasharray="6 10" stroke-linecap="round"/></svg>'
+const HILLS_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 400" preserveAspectRatio="none"><path d="M0 150C200 70 400 70 600 140S1000 220 1200 130S1500 80 1600 120V400H0Z" fill="#f9d2de"/><path d="M0 250C250 180 450 190 700 240S1150 300 1350 230S1550 210 1600 230V400H0Z" fill="#d3efe2"/><path d="M0 320C300 280 600 290 900 320S1400 350 1600 310V400H0Z" fill="#dfe5ff"/></svg>'
+const svgUrl = (s) => 'url("data:image/svg+xml,' + encodeURIComponent(s) + '")'
+
+const START_HAND = [
+  { c: "red", n: 7 }, { c: "green", p: "poda" }, { c: "yellow", n: 3 }, { c: "red", p: "konjo" },
+  { c: "wild", p: "addi" }, { c: "yellow", p: "kovam" }, { c: "wild", p: "neraiya" }, { c: "blue", n: 9 },
+]
+const START = () => ({ hand: START_HAND.slice(), top: { c: "red", p: "konjo" }, under: { c: "green", p: "konjo" }, stack: 4, note: "" })
+
+function mountScene(el) {
+  const night = el.dataset.mode === "night"
+  let s = START()
+  function render(popText) {
+    const n = s.hand.length
+    const handHtml = s.hand.map((card, i) => {
+      const r = n > 1 ? ((i - (n - 1) / 2) * 3).toFixed(1) : 0
+      return cardHtml(card).replace('class="card', 'tabindex="0" data-i="' + i + '" style="--r:' + r + '" class="card')
+    }).join("")
+    const badge = s.note || (s.stack ? "+" + s.stack + " coming at you" : "")
+    el.innerHTML =
+      '<div class="table">' + (night ? '<div class="moon">' + MOON_SVG + "</div>" : "") +
+        '<div class="opp"><span class="pill">Kanmani · 5</span><div class="backs">' + Array(5).fill(cardHtml({ back: true })).join("") + "</div></div>" +
+        '<div class="centre"><div class="pile">' + cardHtml({ back: true }) + '</div><div class="pile discard">' + cardHtml(s.under, "under") + cardHtml(s.top, "top") +
+          (badge ? '<span class="badge">' + badge + "</span>" : "") + "</div></div>" +
+        '<div class="me">' + (popText ? '<span class="pop">' + popText + "</span>" : "") + '<span class="pill">Kanna · your turn</span><div class="hand">' + handHtml + "</div>" +
+          '<div class="bar"><button class="btn" type="button" data-act="take">' + (s.stack ? "Take " + s.stack : "Draw") + '</button><button class="btn primary" type="button" data-act="last">Last card!</button><button class="btn" type="button" data-act="reset">Reset</button></div>' +
+        "</div>" +
+      "</div>"
+    if (!night) el.querySelector(".table").style.backgroundImage = svgUrl(SUN_SVG) + ", " + svgUrl(HILLS_SVG)
+  }
+  function play(i) {
+    const card = s.hand[i]
+    if (!card) return
+    s.hand.splice(i, 1)
+    s.under = s.top
+    s.top = card
+    const p = card.p && POWER[card.p]
+    if (p && p.draw) { s.stack += p.draw; s.note = "" }
+    else if (card.p === "addi" && s.stack) { s.note = "Bounced +" + s.stack + " back to Kanmani"; s.stack = 0 }
+    else if (card.p === "kovam") { s.note = "Kanmani gets the silent treatment"; s.stack = 0 }
+    else { s.stack = 0; s.note = "" }
+    render()
+  }
+  el.addEventListener("click", (e) => {
+    const c = e.target.closest(".hand .card")
+    if (c) return play(Number(c.dataset.i))
+    const b = e.target.closest("[data-act]")
+    if (!b) return
+    if (b.dataset.act === "reset") { s = START(); render() }
+    if (b.dataset.act === "take") { const big = s.stack >= 6; s.stack = 0; s.note = ""; render(big ? "Paavam &#128557;" : "") }
+    if (b.dataset.act === "last") { b.textContent = "Called!" }
+  })
+  el.addEventListener("keydown", (e) => {
+    const c = e.target.closest(".hand .card")
+    if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); play(Number(c.dataset.i)) }
+  })
+  render()
+}
+document.querySelectorAll(".scene").forEach(mountScene)
+</script>

@@ -1,0 +1,228 @@
+# Onnu: design spec
+
+Status: approved by Joshua, 27 Nov 2026 · decisions made in a brainstorming session on 26–27 Nov 2026
+
+## Amendments
+
+| # | Date | Changes | Why |
+|---|---|---|---|
+| A1 | 27 Nov 2026 | D8: the smacked player still takes their turn after drawing 1 | The spec was silent; Joshua chose "a smack, not a skip" so Addi venuma stays weaker than Poda |
+| A2 | 27 Nov 2026 | D31: pnpm instead of npm, Prettier, Node >=24 (CI on 24 LTS), plans directly in `docs/` | Joshua chose pnpm for strict dependencies (catches undeclared imports) |
+| A3 | 27 Nov 2026 | D1: you may draw even when you hold a playable card. D8: after a bounced stack is taken, the player after the taker plays next. D10: a winning Addi venuma still bounces or smacks. Plan 1 Tasks 7–9 pin each with a test | The spec was silent or literal-only; raised while writing Plan 1. Joshua chose the recommended option each time |
+
+## Bottom line
+
+Onnu is a private web card game for Joshua and Kanmani (and up to four friends) in the "match colour or number" family, with its own name, art and signature cards built from words in their chats. It replaces a Discord card game they loved that has gone. It is a surprise: she sees it only once it is polished. It runs for ₹0 on Cloudflare (one Durable Object per game), works live or turn-by-turn on phones and laptops, and is built with the same guardrails as fragrance-medusa (CLAUDE.md, AGENTS.md, rules, specs, plans, `npm run check`).
+
+## Context
+
+- New project. Nothing exists yet. Planned location: `~/code/onnu`, a private repo on Joshua's personal GitHub (not the finesseink org).
+- Visual reference: the mockup artifact "Onnu Card Set" (claude.ai/artifact/4WNK8eSWwHEBEHEwNq9CMm, private). Its card drawings, colours and tables are the approved direction; exact pixels are not.
+- Personal words come from the couple's WhatsApp chat (Aug–Nov 2026). That chat is never copied into the repo; only the chosen words and the welcome note are.
+- Trade dress: the game is an original design in a public genre. It must not use another card game's name, logo, card art or layout. "Onnu" means "one" in spoken Tamil and Malayalam.
+
+### Conflicts found before writing
+
+| # | Conflict | Resolution |
+|---|---|---|
+| C1 | Joshua first picked Colyseus on Node (D20). Free hosting rules out a long-running Node server. | Joshua chose Cloudflare (D21) knowing it replaces Colyseus. D20 is marked revised. |
+| C2 | "Web only" (Joshua) vs "home-screen app" (Joshua). | No conflict: the home-screen app is the same web app installed as a PWA. No app store. |
+| C3 | Kovam rule "facing a stack, they must take it" (D9) can never happen, because Kovam cannot be played on a stack. | Clause dropped as redundant (Claude's call). Behaviour is unchanged. |
+
+## Goals, non-goals, anti-goals
+
+**Goals**
+1. She opens it and feels it was made for her: the name, the cards, the words are theirs.
+2. Fast turns on a phone during a 10-minute work break, and long evening games on laptops.
+3. The rules are exactly right, and tested: stacking, bouncing, the Onnu! call and the catch.
+4. ₹0 a month to run.
+5. A codebase Joshua can defend line by line, built with the same guardrails as fragrance-medusa.
+
+**Non-goals**
+- Public launch, accounts, monetisation, app stores, Discord integration.
+- More than 6 players, AI opponents, chat.
+
+**Anti-goals** (failure even if it works)
+- It looks AI-generated: gradients, soft glows, generic templates. Everything is flat.
+- It looks like, or names itself after, the original game.
+- It leaks the surprise before reveal day (no asking her rules questions; no notifications to her device before reveal).
+- Someone can see another player's hand.
+
+## Approaches considered
+
+| Approach | Trade-off | Outcome |
+|---|---|---|
+| A. React + Node + Colyseus on Fly.io | Simplest model; ~₹340/month at about ₹88 to $1 (Fly 512 MB) | Rejected by Joshua for cost |
+| B. All on Vercel | Free front end, but WebSockets close after about 5 minutes and land on different instances, so Colyseus cannot run; most custom code | Rejected |
+| C. All on Cloudflare: Worker + one Durable Object per game, SQLite inside, alarms for timers | ₹0; fits "one game per pair"; Cloudflare-specific runtime and test tooling; drops Colyseus | **Chosen (Joshua)** |
+| D. Oracle always-free VM + Colyseus | ₹0 and keeps Colyseus, but self-managed and the free allowance was reportedly halved on 15 Jun 2026 | Rejected |
+
+Sources for these numbers are listed in the Sources section at the end.
+
+## Decisions
+
+Status legend: **provisional** unless evidence is cited.
+
+### Rules
+
+**D1. Genre and core turn.** Players match the top card's colour, number or symbol, or play a wild. If you cannot play, you draw one card; if that card is playable you may play it straight away, otherwise your turn ends. You may also draw when you hold a playable card (keeping cards back is allowed); the "playable" glow is a hint, not a rule. **Clarified by A3 (27 Nov 2026).** · Why: the familiar shape, which they already know. · Options: draw until playable (rejected by Joshua); draw only when stuck (rejected by Joshua, A3). · Provisional. (Joshua)
+
+**D2. Players.** 2 to 6. · Why: built for two, still works when friends join. · Options: just 2; up to 10. · Provisional. (Joshua)
+
+**D3. Deck (116 cards).** Per colour (red, yellow, green, blue): one 0, two each of 1–9, two Poda, two Venda, two Konjo, one Kovam. Plus 4 Rainbow da, 4 Neraiya, 4 Addi venuma. · Why: classic odds plus the signature cards. · Options: more power cards; fewer numbers (~78). · Provisional. (Joshua; the count is Claude's arithmetic)
+
+| Card | Plain meaning | Kind | Count |
+|---|---|---|---|
+| 0–9 | Number | Coloured | 76 |
+| Poda | Skip | Coloured | 8 |
+| Venda | Reverse (acts as Poda with two players) | Coloured | 8 |
+| Konjo | +2 | Coloured | 8 |
+| Kovam | Silent treatment (D9) | Coloured | 4 |
+| Rainbow da | Wild: choose colour | Wild | 4 |
+| Neraiya | Wild +4: choose colour | Wild | 4 |
+| Addi venuma | Bounce a stack; with no stack, next player draws 1 (D8) | Wild | 4 |
+
+**D4. Deal and start.** 7 cards each. Flip the top card to start; if it is not a number card, put it back and flip again. · Why: no first player starts on a penalty. · Provisional. (Claude's call)
+
+**D5. Stacking.** Facing a Konjo, you may add a Konjo or a Neraiya. Facing a Neraiya, you may add only a Neraiya. A Konjo can never go on a Neraiya. If you cannot or will not stack, you draw the whole stack and lose your turn. · Why: Joshua's favourite rule; escalation without de-escalation. · Options: same-type only; anything on anything. · Provisional. (Joshua)
+
+**D6. No +4 challenge.** Neraiya can be played at any time. · Why: stacking already gives it drama; the challenge rule is fiddly. · Provisional. (Claude's call, accepted)
+
+**D7. Onnu! call and Deiiii! catch.** When a play leaves you with one card, an "Onnu!" button appears for you and a "Deiiii!" button for everyone else. If you tap Onnu! first, you are safe. If anyone taps Deiiii! first, you draw 4. The window closes when the next player makes a move (play or draw). In turn-by-turn play, the window stays open until that next move, so call before you leave. · Why: Joshua's call-out moment, with his penalty of 4. · Options: penalty 2; must declare before playing. · Provisional. (Joshua; "Deiiii!" name chosen 27 Nov)
+
+**D8. Addi venuma (signature card, bounce).** When a stack is coming at you, play Addi venuma: the whole stack goes back to the player who played the last Konjo or Neraiya, and you choose the colour. That player may only answer with their own Addi venuma (it bounces back again) or take the whole stack. They cannot add Konjo or Neraiya to a bounced stack. Each bounce sends the stack back to whoever sent it to you. Whoever takes a stack loses their turn, and the player after them (in the current direction) plays next, so with seats A→B→C, if C bounces to B and B takes it, C plays next. **Clarified by A3 (27 Nov 2026).** With no stack coming at you, Addi venuma is a small smack: the next player draws 1 (this cannot be stacked on or bounced) and then still takes their turn as normal, and you choose the colour. **Clarified by A1 (27 Nov 2026).** · Why: pairs with stacking; the "Addi venuma?" joke; the small smack keeps its personality but is weak enough that you would rather save it for a bounce. · Options: stack on it or take it; must take it. With no stack: plain wild, acts as Venda, acts as Poda, guard card, playable only on a stack. · Provisional. (Joshua; no-stack rule decided 27 Nov)
+
+**D9. Kovam (signature card, silent treatment).** Coloured, one per colour. After Kovam, the next player can play number cards only on their next turn (no Poda, Venda, Konjo, Kovam or any wild). If they have no number to play, they draw one as usual and may play it only if it is a number. Kovam cannot be played on a stack. · Why: the sulk, a set-up card that suits two players. · Options: everyone draws 1; +2 with no stacking; growing kovam. · Provisional. (Joshua; C3 removed a redundant clause)
+
+**D10. Winning.** The first player to empty their hand wins. If the last card is Konjo or Neraiya, the next player still draws. If the last card is Addi venuma, it still bounces (the target draws the stack) or smacks (the next player draws 1). **Clarified by A3 (27 Nov 2026).** When the draw pile runs out, the discard pile (except its top card) is shuffled into a new draw pile. · Provisional. (Claude's call)
+
+**D11. Room rule toggles.** The host can switch stacking on or off, set the catch penalty to 2 or 4, and switch the signature cards (Addi venuma, Kovam) on or off. Defaults are as above. · Why: friends can play "normal" rules. · Provisional. (Joshua)
+
+### Play and sessions
+
+**D12. One game per group of players, live or turn-by-turn automatically.** Only one open game per set of players. If everyone is on the page it plays live; if someone leaves it continues turn-by-turn; when they return it is live again. · Why: work-break games and evening games are the same game. · Options: pick a mode at the start; several games at once. · Provisional. (Joshua)
+
+**D13. Expiry and reminders.** A turn-by-turn game expires 72 hours after the last move, with no winner. Pings: "Banni! Your turn" when your turn starts, one reminder after 4 hours, and "This game ends tonight" 12 hours before expiry. · Provisional. (Joshua)
+
+**D14. Join mid-game.** Someone who opens the link mid-game watches, then is dealt in at the next rematch (up to 6 players). · Provisional. (Joshua)
+
+**D15. Rematch.** One tap, "Innoru game?", same people and seats. The loser goes first. · Provisional. (Joshua for the label; Claude's call for "loser goes first")
+
+**D16. Identity: name and device.** Pick a name and avatar once and the device remembers you through a secret token. A second device is linked by scanning a QR code from the first. No passwords, no email. · Options: Google sign-in; name and PIN. · Provisional. (Joshua)
+
+**D17. Seat titles.** You see a title for each person instead of their name. Joshua pre-sets the titles for reveal day (she sees "Kanna"; he sees "Kanmani"), and either of them can change their own later. Friends see plain names. · Provisional. (Joshua)
+
+### Look and feel
+
+**D18. Visual direction: Pastel ink, flat only.** Pale pastel cards with a deep outline and numbers in the same colour, Fredoka-style rounded type, hard flat "lip" shadows, no gradients and no blurred shadows. Number cards carry a doodle per colour (red heart, yellow star, green leaf, blue drop), so colour is never the only cue. Wild cards are trimmed in burnt orange (her favourite colour). The card back says "Onnu" with ஒன்று. · Why: "very, very cute" without looking AI-generated (Joshua's words). · Options: dark luxe, minimal light, glossy candy (all rejected). · Provisional. (Joshua)
+
+**D19. Card characters (approved drawings in the mockup).**
+
+| Card | Drawing |
+|---|---|
+| Poda | Puffed cheeks, blowing a little card away |
+| Venda | Eyes shut, arrows circling round |
+| Konjo | Smug face holding two small cards |
+| Neraiya | Innocent smile, holding a gift with a +4 tag |
+| Rainbow da | Flat four-colour rainbow between two clouds |
+| Addi venuma | Smirking chappal with a blue strap and a bounce-back arrow |
+| Kovam | Red-faced, steam puffs, zipped mouth |
+
+The corner symbol stays on every power card, so the rule is readable at a glance. · Provisional. (Joshua)
+
+**D22. Tables: day and night.** Paper hills with a sun from 06:00 to 18:00, and the stitched play mat on a dark dotted desk with a moon at night, by the device's local time. Both of them are in Bangalore (IST). · Provisional. (Joshua; the 06:00/18:00 boundaries are Claude's call)
+
+**D23. Layout: laptop first, phone first-class.** A wide table with hover on laptops, and a portrait layout for phones. Playable cards glow, the rest dim, and the hand auto-sorts by colour then number. · Provisional. (Joshua)
+
+### Personal touches
+
+**D24. In-game words.**
+
+| Moment | What it says |
+|---|---|
+| Last card | "Onnu!" |
+| Catch | "Deiiii!" |
+| Taking a stack of 6 or more | "Paavam 😭" pops over the seat |
+| Winner | "Hehehehe 😏" with "Kanmani wins 👑" / "Kanna wins 👑" underneath (seat title, D17) |
+| Loser | A short rain of 💔💔💔 |
+| Rematch | "Innoru game?" |
+| Turn ping | "Banni! Your turn" |
+| Game started 12:00–15:00 | A small "Did you eat?" card |
+| After 23:30, between rounds | "Go sleep da" (never blocks play) |
+
+· Provisional. (Joshua)
+
+**D25. Reactions.** A tray of 😭 🫂 💔 😏 😂 😘 (their most-used emoji). The 🫂 flies across the table to the other seat. · Provisional. (Joshua)
+
+**D26. Welcome note.** Shown once on her first open, before the lobby. Joshua wrote the text (below); it is used exactly as written and lives in a content file, not in code. It does not explain the name. On iPhone only, tapping "Banni" then shows a separate short screen with three steps to add Onnu to the home screen, because pings need that (D28). · Provisional. (Joshua, revised 27 Nov: his text replaces Claude's draft; iPhone steps moved to their own screen)
+
+**D33. First-time card intros.** The first time a named card (Poda, Venda, Konjo, Neraiya, Rainbow da, Addi venuma, Kovam) reaches a player's hand, a small flip-over shows its drawing, its name and what it does. Each card shows once per player, then never again. This pays off the welcome note's "you will see what I mean very soon 👀". Phase 3. · Options: a card gallery in the lobby; no payoff. · Provisional. (Joshua)
+
+### Extras (polish phase)
+
+**D27. Extras list.** Scoreboard (wins this week, this month and all time, plus current streak), fun stats (biggest stack dealt, most drawn in one hit, times caught), emoji reactions (D25), sound effects with a mute toggle, nudge (shakes the other player's screen), big-moment effects (a live stack counter, banners on Poda and Venda, a win screen), and avatars with seat colours. · Provisional. (Joshua)
+
+### Platform and engineering
+
+**D20. Stack: TypeScript, React + Vite, rules engine as its own package.** **Revised (27 Nov 2026):** Colyseus is replaced by Cloudflare Durable Objects; see D21. The rest stands. · Provisional. (Joshua)
+
+**D21. Hosting: all on Cloudflare, ₹0.** The front end is served as Worker static assets on a free `*.workers.dev` address. A Worker routes requests to one Durable Object per game. That Durable Object holds the game state, hands and scoreboard in its SQLite storage, holds players' WebSocket connections, and keeps one alarm for the next due timer (reminder, warning or expiry). · Evidence: the free plan supports SQLite-backed Durable Objects, 5 GB in total, 100,000 requests a day, alarms count as requests, and there is one alarm per object at a time (sources below). · Options: Fly, Vercel, Oracle (see Approaches). · Provisional until a spike shows WebSockets and alarms working on a free account. (Joshua)
+
+**D28. Home-screen app and pings.** An installable PWA with Web Push. Her iPhone gets pings only once the app is added to the home screen (iOS 16.4 or later); Joshua's Android gets them in the browser or the app. Push services cost nothing. · Provisional. (Joshua: iPhone + Android)
+
+**D29. Server is the authority.** The server shuffles with a cryptographic random source, keeps all hands, checks every move against the rules package, and sends each player only their own hand plus everyone's card counts. · Why: anti-goal, no peeking. · Provisional. (Claude's call)
+
+**D30. Testing.** Unit tests for every rule in the rules package (stacking, bounce, Kovam, the Onnu!/Deiiii! window, reshuffle); server tests for joining, reconnecting, the live/turn-by-turn switch and alarms; one Playwright test that plays a full two-player game in two browsers. GitHub Actions runs all of it on every pull request. · Provisional. (Joshua)
+
+**D31. Repo and guardrails.** `~/code/onnu`, a private repo on Joshua's GitHub. It gets the same setup as fragrance-medusa: CLAUDE.md that imports AGENTS.md, `.claude/rules/` (quality and security always loaded; topic rules for rules-engine, server and UI), specs and plans in `docs/`, feature branches, one commit per plan part, no co-author trailers, and `pnpm check` (format check, typecheck, lint, unit tests) as the definition of done. pnpm workspaces: `packages/rules`, `apps/server`, `apps/web`. Prettier enforces format (no semicolons, double quotes, 2-space indent). Node >=24 required; CI runs Node 24 LTS. Specs and plans live directly in `docs/`. **Revised by A2 (27 Nov 2026):** was npm workspaces and `npm run check`. Personal content (titles, welcome note, words) lives in `apps/web/src/content/`. · Provisional. (Joshua for the repo; the folder layout is Claude's call)
+
+**D32. Phases.**
+
+| Phase | Contents | Who sees it |
+|---|---|---|
+| 0 Guardrails | Repo, CLAUDE.md/AGENTS.md, rules, CI, this spec, a Cloudflare spike (WebSocket + alarm on the free plan) | Joshua |
+| 1 MVP | Every card and rule (D1–D11), 2–6 players live, room link, identity, rematch, playable highlight + auto-sort, final card art and tables | Joshua, testing alone in two browsers |
+| 2 Phone | Turn-by-turn (D12–D13), Web Push, PWA install, the iPhone path | Joshua (his phone, plus a test iPhone if one is available) |
+| 3 Polish | Extras (D27), personal touches (D24–D25), welcome note and iPhone steps (D26), card intros (D33), sounds | Joshua |
+| Reveal | She gets the link | Kanmani |
+
+· Provisional. (Joshua: "rules first, phone stuff second", reveal after polish)
+
+## Welcome note (Joshua's text, 27 Nov)
+
+> Hi kanmani ❤️
+>
+> Our beloved Uno game on discord disappeared 💔 so I made us our own 😉
+>
+> I get the feeling that you and I are going to have a lot of fun playing this hehehehe 😏
+>
+> I decided to have some fun with it and you will see what I mean by that very soon 👀
+>
+> Hope you like it 🥰
+>
+> Kanna ❤️
+
+## Open questions
+
+| # | Question | Who answers | Claude's recommendation |
+|---|---|---|---|
+| Q1 | ~~What does Addi venuma do when no stack is coming at you?~~ | Joshua | **Answered 27 Nov:** small smack, next player draws 1 (D8) |
+| Q2 | ~~Is there a reveal date to plan backwards from?~~ | Joshua | **Answered 27 Nov:** no date; reveal when polished |
+| Q3 | Are other looks (Lounge, Gallery) wanted later as card themes? | Joshua, after reveal | **Deferred 27 Nov:** decide after reveal |
+| Q4 | Does a group of 3 or more get its own scoreboard, separate from the pair's? | Builder | Yes: scoreboard per set of players |
+| Q5 | How is the "one game per set of players" key made (sorted player IDs)? | Builder | Sorted player IDs, hashed |
+
+## What's left to the builder
+
+Message formats, the database schema inside the Durable Object, animation timings, the exact avatar set, sound sources (must be licence-free), push key setup (VAPID), and the test fixtures. All of these sit within the decisions above.
+
+## Sources
+
+- Fly.io 2026 pricing update (shared-cpu-1x 256 MB, $2.19/month from 1 Oct 2026): https://fly.io/pricing-update/
+- Fly.io volumes ($0.15/GB per month, secondary): https://www.activepieces.com/blog/fly-io-pricing-in-2026-for-machines-volumes-and-ips
+- Render free tier (spins down after 15 minutes): https://render.com/docs/free
+- Vercel WebSockets (public beta 22 Jun 2026, instance and duration limits): https://vercel.com/docs/functions/websockets , https://dev.classmethod.jp/en/articles/vercel-functions-websocket-public-beta-verification/
+- Durable Objects on the free plan (SQLite only, 5 GB): https://developers.cloudflare.com/durable-objects/platform/limits/ and https://developers.cloudflare.com/changelog/2025-04-07-durable-objects-free-tier
+- Workers pricing (free: 100,000 requests a day): https://developers.cloudflare.com/workers/platform/pricing/
+- Durable Object alarms (one per object, billed as a write): https://developers.cloudflare.com/durable-objects/api/alarms/
+- Oracle free tier reportedly halved (15 Jun 2026): https://infoq.com/news/2026/07/oracle-cloud-free-tier-limits/
