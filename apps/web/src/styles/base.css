@@ -1,0 +1,121 @@
+/* D18: flat only. No gradients, glows or blurred shadows anywhere in the app. */
+:root {
+  --ink: #3a2d57;
+  --paper: #fff3f6;
+  --lip: 0 0.08em 0 var(--ink);
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+h1 {
+  margin: 0;
+  font-weight: 700;
+}
+
+.screen {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 1rem;
+}
+
+.panel {
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  width: min(26rem, 100%);
+  padding: 1.5rem;
+  background: #ffffff;
+  border: 3px solid var(--ink);
+  border-radius: 1.25rem;
+  box-shadow: 0 0.3rem 0 var(--ink);
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+  width: 100%;
+}
+
+.field input {
+  font: inherit;
+  padding: 0.6rem 0.8rem;
+  border: 3px solid var(--ink);
+  border-radius: 0.75rem;
+  color: var(--ink);
+}
+
+.avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.avatar-grid legend {
+  margin-bottom: 0.5rem;
+}
+
+.avatar-choice {
+  display: grid;
+  place-items: center;
+  padding: 0.25rem;
+  border: 3px solid transparent;
+  border-radius: 1rem;
+  cursor: pointer;
+}
+
+.avatar-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The chosen avatar gets an outline and a lip, so the choice is not shown by colour alone. */
+.avatar-choice:has(input:checked) {
+  border-color: var(--ink);
+  box-shadow: 0 0.2rem 0 var(--ink);
+}
+
+.avatar-choice:has(input:focus-visible) {
+  outline: 3px dashed var(--ink);
+  outline-offset: 2px;
+}
+
+.button {
+  padding: 0.6rem 1.4rem;
+  font-weight: 700;
+  background: #ffd98c;
+  border: 3px solid var(--ink);
+  border-radius: 0.9rem;
+  box-shadow: var(--lip);
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.alert {
+  margin: 0;
+  color: #c23434;
+}
