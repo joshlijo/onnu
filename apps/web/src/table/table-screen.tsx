@@ -1,11 +1,16 @@
 import { useState, type ReactNode } from "react"
-import { isWild, type Card, type PlayerView } from "@onnu/rules"
+import { isWild, MAX_PLAYERS, type Card, type PlayerView } from "@onnu/rules"
 import type { ClientFrame, MemberSummary, MoveIntent, RoomFrame, StateFrame } from "@onnu/protocol"
+import { TableScene } from "../scene/table-scene"
+import { useTimeOfDay } from "../scene/use-time-of-day"
 import { ActionBar } from "./action-bar"
 import { ColourPicker } from "./colour-picker"
 import { Hand } from "./hand"
+import { LastMove } from "./last-move"
 import { Opponents } from "./opponents"
 import { Piles } from "./piles"
+import { ResultOverlay } from "./result-overlay"
+import { SpectatorPill } from "./spectator-pill"
 import { tableActions } from "./table-actions"
 
 type Props = {
@@ -67,16 +72,37 @@ function SeatControls({ view, send, pending }: SeatProps): ReactNode {
   )
 }
 
-// D23: opponents on top, the piles in the middle, then the hand and the action bar.
+// D23: opponents on top, the piles in the middle, then the hand and the action bar, on the day
+// or night scene (D22). A finished game keeps its last board under the result (D60).
 export function TableScreen({ room, state, me, send, pending }: Props): ReactNode {
+  const mode = useTimeOfDay()
   const seat = state.role === "seat" ? state.view : null
+  const viewer = seat === null ? null : me.id
+  const finished = state.view.status === "finished"
   return (
-    <main className="table" data-testid="table">
-      <Opponents view={state.view} seats={room.seats} me={seat === null ? null : me.id} />
-      <Piles view={state.view} />
-      {seat === null ? null : (
+    <main className={`table table-${mode}`} data-testid="table">
+      <TableScene mode={mode} />
+      <Opponents view={state.view} seats={room.seats} me={viewer} />
+      <div className="table-centre">
+        <Piles view={state.view} />
+        <LastMove state={state} room={room} viewer={viewer} />
+      </div>
+      {seat === null ? (
+        <SpectatorPill full={room.seats.length >= MAX_PLAYERS} />
+      ) : (
         <SeatControls room={room} view={seat} me={me} send={send} pending={pending} />
       )}
+      {finished ? (
+        <ResultOverlay
+          view={state.view}
+          room={room}
+          viewer={viewer}
+          canRematch={seat !== null && room.phase === "finished" && !pending}
+          onRematch={() => {
+            send({ type: "rematch" })
+          }}
+        />
+      ) : null}
     </main>
   )
 }

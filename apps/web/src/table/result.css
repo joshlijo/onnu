@@ -1,0 +1,65 @@
+/* D60 result card and D61 last-move line. Flat only (D18). */
+.last-move {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  min-height: 2rem;
+}
+
+.last-move-line,
+.chip,
+.pile-count {
+  margin: 0;
+  padding: 0.15rem 0.8rem;
+  background: #ffffff;
+  border: 2px solid var(--ink);
+  border-radius: 99px;
+}
+
+.chip {
+  background: #fff0cc;
+}
+
+.result {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 15;
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+  width: min(22rem, 100% - 2rem);
+  padding: 1.25rem;
+  background: #ffffff;
+  border: 3px solid var(--ink);
+  border-radius: 1.25rem;
+  box-shadow: 0 0.3rem 0 var(--ink);
+  transform: translate(-50%, -50%);
+}
+
+.result h2,
+.result p {
+  margin: 0;
+}
+
+.cards-left {
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cards-left li {
+  display: flex;
+  justify-content: space-between;
+}
+
+.result-wash {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  background: rgba(255, 243, 246, 0.72);
+}

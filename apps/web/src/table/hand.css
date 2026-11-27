@@ -1,0 +1,100 @@
+/* D56 hand and D57 colour picker. Flat only (D18). */
+.hand {
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+  padding: 1.2rem 1rem 0.4rem;
+}
+
+.hand-card {
+  rotate: var(--fan, 0deg);
+  transform-origin: 50% 120%;
+  padding: 0;
+  background: none;
+  border: 0;
+  transition: transform 0.15s ease;
+}
+
+.hand-card + .hand-card {
+  margin-left: -1.4rem;
+}
+
+/* D56: playable cards sit raised at full colour; the rest lie flat and dimmed. */
+.hand-card.raised {
+  transform: translateY(-0.6rem);
+  cursor: pointer;
+}
+
+.hand-card.raised:not(:disabled):hover,
+.hand-card.raised:focus-visible {
+  z-index: 2;
+  transform: translateY(-1.1rem);
+}
+
+.hand-card:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: 3px;
+}
+
+/* The wash itself is drawn inside the card (DimWash), so the card stays solid. */
+.hand-card.dimmed {
+  cursor: default;
+}
+
+.picker {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 20;
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+  padding: 1rem;
+  background: #ffffff;
+  border: 3px solid var(--ink);
+  border-radius: 1.25rem;
+  box-shadow: 0 0.3rem 0 var(--ink);
+  transform: translate(-50%, -50%);
+}
+
+.picker-colours {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6rem;
+}
+
+.picker-colour {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.6rem 1rem;
+  font-weight: 700;
+  color: var(--cink);
+  background: var(--tint);
+  border: 3px solid var(--cink);
+  border-radius: 0.9rem;
+  box-shadow: 0 0.2rem 0 var(--cink);
+  cursor: pointer;
+}
+
+/* D23: on phones the hand scrolls sideways in a straight row rather than shrinking. */
+@media (max-width: 700px) {
+  .hand {
+    justify-content: flex-start;
+    overflow-x: auto;
+  }
+
+  .hand-card {
+    rotate: 0deg;
+  }
+
+  .hand-card + .hand-card {
+    margin-left: -1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hand-card {
+    transition: none;
+  }
+}

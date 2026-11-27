@@ -1,0 +1,28 @@
+/* D22, D50: day and night tables, drawn flat in SVG behind the table. */
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #fff3f6;
+}
+
+.scene-sun {
+  position: absolute;
+  top: 4%;
+  right: 5%;
+  width: 11%;
+}
+
+.scene-hills {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 46%;
+}
+
+.scene-night {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

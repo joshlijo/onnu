@@ -1,7 +1,17 @@
-import { useEffect, useRef, type ReactNode } from "react"
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react"
 import type { Card as CardData } from "@onnu/rules"
 import { Card } from "../cards/card"
 import { sortHand } from "./sort-hand"
+
+// The mockup's slight fan: a few degrees per card, less as the hand grows.
+const FAN_STEP_DEG = 3
+const FAN_SPREAD_DEG = 24
+
+function fanStyle(index: number, count: number): CSSProperties & Record<"--fan", string> {
+  const step = Math.min(FAN_STEP_DEG, FAN_SPREAD_DEG / Math.max(count, 1))
+  const degrees = (index - (count - 1) / 2) * step
+  return { "--fan": `${degrees.toFixed(1)}deg` }
+}
 
 type Props = {
   cards: CardData[]
@@ -27,7 +37,7 @@ export function Hand({ cards, playable, locked, onPlay }: Props): ReactNode {
 
   return (
     <div className="hand" data-testid="hand">
-      {sortHand(cards).map((card) => {
+      {sortHand(cards).map((card, index) => {
         const canPlay = playable.has(card.id)
         return (
           <button
@@ -39,6 +49,7 @@ export function Hand({ cards, playable, locked, onPlay }: Props): ReactNode {
               tap(card)
             }}
             data-card-id={card.id}
+            style={fanStyle(index, cards.length)}
           >
             <Card card={card} size="hand" dimmed={!canPlay} />
           </button>
