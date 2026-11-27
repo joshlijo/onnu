@@ -1,22 +1,8 @@
-import {
-  isWild,
-  type Card,
-  type Colour,
-  type GameState,
-  type Move,
-  type PlayerId,
-} from "@onnu/rules"
+import { isWild, type GameState, type Move, type PlayerId } from "@onnu/rules"
+import type { GameEvent } from "@onnu/protocol"
 
-// D41: a safe summary of what just happened. Only `played` names a card, and that card is
-// public on the pile; draws carry counts only.
-export type GameEvent =
-  | { kind: "dealt"; firstPlayerId: PlayerId }
-  | { kind: "played"; by: PlayerId; card: Card; colour: Colour | null }
-  | { kind: "drew"; by: PlayerId; count: number }
-  | { kind: "passed"; by: PlayerId }
-  | { kind: "took-stack"; by: PlayerId; count: number }
-  | { kind: "called-onnu"; by: PlayerId }
-  | { kind: "caught"; by: PlayerId; target: PlayerId; count: number }
+// D41: `GameEvent` (in @onnu/protocol) is a safe summary of what just happened. Only `played`
+// names a card, and that card is public on the pile; draws carry counts only.
 
 function handSize(state: GameState, playerId: PlayerId): number {
   return state.players.find((player) => player.id === playerId)?.hand.length ?? 0

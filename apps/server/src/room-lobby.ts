@@ -10,7 +10,7 @@ import type { DirectoryCalls } from "./directory"
 import { firstPlayerFor, type LastResult } from "./first-player"
 import { sendRoom, sendState } from "./room-send"
 import type { RoomStore } from "./room-store"
-import type { ErrorFrame, Phase } from "./server-frames"
+import type { ErrorFrame, Phase } from "@onnu/protocol"
 import { setKeyFor } from "./set-key"
 
 export type RoomDeps = {

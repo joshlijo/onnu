@@ -1,6 +1,7 @@
 import { DurableObject } from "cloudflare:workers"
 import { MAX_PLAYERS, type PlayerId, type Rng } from "@onnu/rules"
-import { parseClientFrame, type ClientFrame } from "./client-frames"
+import type { ClientFrame } from "@onnu/protocol"
+import { parseClientFrame } from "./client-frames"
 import { CLOSE_ROOM_NOT_FOUND, CLOSE_UNAUTHENTICATED } from "./constants"
 import { cryptoRng } from "./crypto"
 import { directoryCalls, playerFor, type DirectoryCalls } from "./directory"

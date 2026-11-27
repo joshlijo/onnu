@@ -1,7 +1,6 @@
 import { isRecord, toPlayerView, toSpectatorView, type GameState, type PlayerId } from "@onnu/rules"
-import type { GameEvent } from "./game-event"
 import type { RoomStore } from "./room-store"
-import type { ErrorFrame, MemberSummary, ServerFrame, StateFrame } from "./server-frames"
+import type { ErrorFrame, GameEvent, MemberSummary, ServerFrame, StateFrame } from "@onnu/protocol"
 
 // The hibernation attachment: who proved their token on this socket (D35).
 type Session = { playerId: PlayerId }

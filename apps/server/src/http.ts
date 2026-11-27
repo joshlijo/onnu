@@ -1,7 +1,7 @@
 import { ID_BYTES, MAX_BODY_BYTES, ROOM_ID_PATTERN } from "./constants"
 import { randomId } from "./crypto"
 import { directory, directoryCalls, playerFor, type Player } from "./directory"
-import type { ServerErrorCode } from "./errors"
+import type { HttpError, Me, PlayerCreated, RoomCreated, ServerErrorCode } from "@onnu/protocol"
 import { bearerToken, parsePlayerBody } from "./http-bodies"
 
 const HTTP_OK = 200
@@ -17,7 +17,7 @@ function json(status: number, body: unknown): Response {
 }
 
 function fail(status: number, code: ServerErrorCode): Response {
-  return json(status, { code })
+  return json(status, { code } satisfies HttpError)
 }
 
 // The body's bytes, or null past MAX_BODY_BYTES. Stops reading there, so a large body is
@@ -74,12 +74,15 @@ async function createPlayer(request: Request, env: Env): Promise<Response> {
   if (body === null) return fail(HTTP_BAD_REQUEST, "bad_message")
   const parsed = parsePlayerBody(body.value)
   if (typeof parsed === "string") return fail(HTTP_BAD_REQUEST, parsed)
-  return json(HTTP_CREATED, await directory(env).createPlayer(parsed.name, parsed.avatar))
+  const created = await directory(env).createPlayer(parsed.name, parsed.avatar)
+  return json(HTTP_CREATED, created satisfies PlayerCreated)
 }
 
 async function readMe(request: Request, env: Env): Promise<Response> {
   const player = await caller(request, env)
-  return player === null ? fail(HTTP_UNAUTHORIZED, "unknown_token") : json(HTTP_OK, player)
+  return player === null
+    ? fail(HTTP_UNAUTHORIZED, "unknown_token")
+    : json(HTTP_OK, player satisfies Me)
 }
 
 // D36: a random room id the caller hosts. Only a room made here accepts sockets.
@@ -88,7 +91,7 @@ async function createRoom(request: Request, env: Env): Promise<Response> {
   if (player === null) return fail(HTTP_UNAUTHORIZED, "unknown_token")
   const roomId = randomId(ID_BYTES)
   await env.ROOM.get(env.ROOM.idFromName(roomId)).create(roomId, player.id)
-  return json(HTTP_CREATED, { roomId })
+  return json(HTTP_CREATED, { roomId } satisfies RoomCreated)
 }
 
 function openRoomSocket(request: Request, env: Env, roomId: string): Promise<Response> | Response {

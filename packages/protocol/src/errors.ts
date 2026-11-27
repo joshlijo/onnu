@@ -1,3 +1,5 @@
+import type { RuleErrorCode, SetupErrorCode } from "@onnu/rules"
+
 // Codes the server adds to the engine's RuleErrorCode and SetupErrorCode (D41).
 export type ServerErrorCode =
   | "bad_message"
@@ -12,3 +14,6 @@ export type ServerErrorCode =
   | "not_enough_players"
   | "game_already_open"
   | "try_again"
+
+// Every code a client can receive, in an error frame or an HTTP body (D49).
+export type ErrorCode = RuleErrorCode | SetupErrorCode | ServerErrorCode
