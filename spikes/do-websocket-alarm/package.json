@@ -1,0 +1,17 @@
+{
+  "name": "@onnu/spike-do-websocket-alarm",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "types": "wrangler types",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "deploy": "wrangler deploy",
+    "check:deployed": "node scripts/check-deployed.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.9.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.168.0"
+  }
+}
