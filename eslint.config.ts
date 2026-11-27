@@ -57,24 +57,5 @@ export default defineConfig(
         { object: "Math", property: "random", message: serverRandomMessage },
       ],
     },
-  },
-  {
-    files: ["**/*.mjs"],
-    extends: [tseslint.configs.disableTypeChecked],
-  },
-  {
-    files: ["**/scripts/*.mjs"],
-    languageOptions: {
-      globals: {
-        process: "readonly",
-        console: "readonly",
-        setTimeout: "readonly",
-        clearTimeout: "readonly",
-        WebSocket: "readonly",
-      },
-    },
-    rules: {
-      "no-console": "off",
-    },
   }
 )

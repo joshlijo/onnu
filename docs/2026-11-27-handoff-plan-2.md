@@ -1,6 +1,25 @@
-# Handoff: Plan 1 done, Plan 2 next
+# Handoff: Plan 2 built, Plan 3 next
 
 27 Nov 2026. Plan 1 (Phase 0 guardrails + the rules engine) is merged. The next session brainstorms and writes Plan 2: the game server. This note is its starting point; it replaces `docs/2026-11-27-handoff.md` for anything about current state.
+
+## State at the end of Plan 2 (27 Nov 2026, branch `feat/plan-2-server`)
+
+Plan 2 is built on the branch, not merged or pushed. Nothing is deployed.
+
+| Area | State |
+|---|---|
+| Rules engine | 435 tests. New: D40 dead game (`emptyDraws`, `endReason`), D39 `toSpectatorView`, `parseRoomRules`, `parseGameState` (every stored row is parsed, never cast), `isRecord`/`hasExactKeys`, `SetupErrorCode`, and `@onnu/rules/testing` (`seededRng`) |
+| Server | `apps/server`, 95 tests. Directory DO (players, SHA-256 of tokens, D36 claims), Room DO (lobby, hello, live play, results, rematch, spectators), HTTP `POST /api/players`, `GET /api/me`, `POST /api/rooms`, `GET /api/rooms/<id>/ws` |
+| Spike | Removed; `apps/server` replaces it. Its evidence stays in D21, A4 and A5 |
+| Spec | A7: the schema version lives in a `schema_meta` row, because Durable Object SQLite refuses `PRAGMA user_version` |
+| Spec | A8: `try_again` when the Directory fails mid-hello or mid-deal (no Room reset); the host's lobby seat is kept free until they join |
+| Deferred minors | Deal claims the set before its last checks; a guessed room id leaves empty tables; HTTP bodies read in full before the 1 KB check; server tests import `stateWith` by relative path |
+
+Calls Joshua made during execution: refspec-delete deny pattern is `Bash(git push * :**)` (the plan's `:?*` did not bite); `Room.create(roomId, hostId)` carries its own id; a repeated `hello` on a live socket re-syncs it.
+
+Not done in Plan 2, by design: alarms, expiry, pings and presence (Phase 2); QR device linking; the web app (Plan 3); a deploy.
+
+The rest of this note is the record from before Plan 2.
 
 ## Read first, in this order
 

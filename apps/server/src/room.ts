@@ -1,9 +1,127 @@
 import { DurableObject } from "cloudflare:workers"
+import { MAX_PLAYERS, type PlayerId, type Rng } from "@onnu/rules"
+import { parseClientFrame, type ClientFrame } from "./client-frames"
+import { CLOSE_ROOM_NOT_FOUND, CLOSE_UNAUTHENTICATED } from "./constants"
+import { cryptoRng } from "./crypto"
+import { directoryCalls, playerFor, type DirectoryCalls } from "./directory"
+import { handleMove } from "./room-game"
+import { rematch, setRules, start, type RoomDeps } from "./room-lobby"
+import { migrateRoom } from "./room-schema"
+import { send, sendError, sendRoom, sessionOf, stateFrameFor } from "./room-send"
+import { RoomStore } from "./room-store"
 
-// A stub until Task 7: it only remembers its host.
+const SWITCHING_PROTOCOLS = 101
+
+// D34, D36: one object per room link. It holds the members, the game and the results, and
+// checks every frame before anything reaches the rules engine.
 export class Room extends DurableObject<Env> {
-  async create(hostId: string): Promise<{ ok: boolean }> {
-    await this.ctx.storage.put("host", hostId)
-    return { ok: true }
+  // D29: crypto only. Tests swap in a seeded rng through runInDurableObject; no frame can.
+  rng: Rng = cryptoRng
+  // The real Directory; tests swap in one that fails, the same way (A8).
+  directory: (env: Env) => DirectoryCalls = directoryCalls
+  private readonly store: RoomStore
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env)
+    migrateRoom(ctx.storage.sql)
+    this.store = new RoomStore(ctx.storage)
+  }
+
+  // Called once by POST /api/rooms. A second call changes nothing.
+  create(roomId: string, hostId: PlayerId): { ok: boolean } {
+    return { ok: this.store.createRoom(roomId, hostId) }
+  }
+
+  override fetch(): Response {
+    const pair = new WebSocketPair()
+    // Hibernation API: the runtime keeps the socket, not this instance.
+    this.ctx.acceptWebSocket(pair[1])
+    // D36: a room never created refuses every socket, so a guessed link starts nothing.
+    if (this.store.readRoom() === null) {
+      sendError(pair[1], "room_not_found")
+      pair[1].close(CLOSE_ROOM_NOT_FOUND, "room_not_found")
+    }
+    return new Response(null, { status: SWITCHING_PROTOCOLS, webSocket: pair[0] })
+  }
+
+  override async webSocketMessage(socket: WebSocket, message: string | ArrayBuffer): Promise<void> {
+    const frame = parseClientFrame(message)
+    const session = sessionOf(socket)
+    if (frame?.type === "hello") {
+      await this.hello(socket, frame.token)
+      return
+    }
+    // D35: the first frame must be a hello.
+    if (session === null) {
+      sendError(socket, "bad_message")
+      socket.close(CLOSE_UNAUTHENTICATED, "hello first")
+      return
+    }
+    if (frame === null) {
+      sendError(socket, "bad_message")
+      return
+    }
+    const error = await this.act(frame, session.playerId)
+    if (error !== null) sendError(socket, error.code, error.roomId)
+  }
+
+  private deps(): RoomDeps {
+    return { ctx: this.ctx, directory: this.directory(this.env), store: this.store, rng: this.rng }
+  }
+
+  private act(frame: Exclude<ClientFrame, { type: "hello" }>, playerId: PlayerId) {
+    switch (frame.type) {
+      case "set-rules":
+        return Promise.resolve(setRules(this.deps(), playerId, frame.rules))
+      case "start":
+        return start(this.deps(), playerId)
+      case "move":
+        return handleMove(this.deps(), frame.move, playerId)
+      case "rematch":
+        return rematch(this.deps(), playerId)
+    }
+  }
+
+  // D35, D43: prove the token, join once, then get the room and, if dealt, the state. Inside
+  // blockConcurrencyWhile, so frames sent right after a hello wait until it has landed.
+  private hello(socket: WebSocket, token: string): Promise<void> {
+    return this.ctx.blockConcurrencyWhile(async () => {
+      const room = this.store.readRoom()
+      if (room === null) {
+        socket.close(CLOSE_ROOM_NOT_FOUND, "room_not_found")
+        return
+      }
+      // A8: a Directory that fails costs a retry; the socket stays open.
+      const player = await playerFor(token, this.directory(this.env)).catch(() => undefined)
+      if (player === undefined) {
+        sendError(socket, "try_again")
+        return
+      }
+      const session = sessionOf(socket)
+      if (player === null && session === null) {
+        sendError(socket, "unknown_token")
+        socket.close(CLOSE_UNAUTHENTICATED, "unknown token")
+        return
+      }
+      // A repeated hello re-syncs its own player only.
+      if (player === null || (session !== null && session.playerId !== player.id)) {
+        sendError(socket, player === null ? "unknown_token" : "bad_message")
+        return
+      }
+      socket.serializeAttachment({ playerId: player.id })
+      const members = this.store.members()
+      if (!members.some((member) => member.id === player.id)) {
+        const seats = members.filter((member) => member.role === "seat").length
+        // A8: one seat stays free for the host until they join.
+        const hostAway = player.id !== room.hostId && !members.some((m) => m.id === room.hostId)
+        const free = MAX_PLAYERS - seats - (hostAway ? 1 : 0)
+        const seated = room.phase === "lobby" && free > 0
+        this.store.addMember(player, seated ? "seat" : "waiting")
+      }
+      sendRoom(this.ctx, this.store)
+      const game = this.store.readGame()
+      const state = game === null ? null : stateFrameFor(game, room.seq, player.id, null)
+      if (state !== null) send(socket, state)
+    })
   }
 }

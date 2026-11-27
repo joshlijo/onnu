@@ -1,9 +1,0 @@
-{
-  "name": "onnu-spike",
-  "main": "src/index.ts",
-  "compatibility_date": "2026-11-20",
-  "durable_objects": {
-    "bindings": [{ "name": "SPIKE_ROOM", "class_name": "SpikeRoom" }],
-  },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SpikeRoom"] }],
-}

@@ -11,3 +11,4 @@ export type ServerErrorCode =
   | "wrong_phase"
   | "not_enough_players"
   | "game_already_open"
+  | "try_again"

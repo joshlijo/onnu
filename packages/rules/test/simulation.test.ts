@@ -41,7 +41,8 @@ function checkInvariants(state: GameState): void {
     expect(state.stack.count).toBeGreaterThanOrEqual(2)
     expect(state.stack.count % 2).toBe(0)
   }
-  if (state.status === "finished") {
+  // D40: a dead game's winner may still hold cards.
+  if (state.status === "finished" && state.endReason === "won") {
     const winner = state.players.find((player) => player.id === state.winner)
     expect(winner?.hand).toEqual([])
   }

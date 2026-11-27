@@ -1,6 +1,6 @@
-import { DIRECTORY_NAME, ID_BYTES, MAX_BODY_BYTES, ROOM_ID_PATTERN } from "./constants"
-import { randomId, sha256Hex } from "./crypto"
-import type { Player } from "./directory"
+import { ID_BYTES, MAX_BODY_BYTES, ROOM_ID_PATTERN } from "./constants"
+import { randomId } from "./crypto"
+import { directory, directoryCalls, playerFor, type Player } from "./directory"
 import type { ServerErrorCode } from "./errors"
 import { bearerToken, parsePlayerBody } from "./http-bodies"
 
@@ -32,17 +32,9 @@ async function readJson(request: Request): Promise<{ value: unknown } | null> {
   }
 }
 
-function directory(env: Env) {
-  return env.DIRECTORY.get(env.DIRECTORY.idFromName(DIRECTORY_NAME))
-}
-
-export async function playerFor(token: string, env: Env): Promise<Player | null> {
-  return directory(env).findPlayer(await sha256Hex(token))
-}
-
 async function caller(request: Request, env: Env): Promise<Player | null> {
   const token = bearerToken(request)
-  return token === null ? null : playerFor(token, env)
+  return token === null ? null : playerFor(token, directoryCalls(env))
 }
 
 async function createPlayer(request: Request, env: Env): Promise<Response> {
@@ -63,7 +55,7 @@ async function createRoom(request: Request, env: Env): Promise<Response> {
   const player = await caller(request, env)
   if (player === null) return fail(HTTP_UNAUTHORIZED, "unknown_token")
   const roomId = randomId(ID_BYTES)
-  await env.ROOM.get(env.ROOM.idFromName(roomId)).create(player.id)
+  await env.ROOM.get(env.ROOM.idFromName(roomId)).create(roomId, player.id)
   return json(HTTP_CREATED, { roomId })
 }
 
