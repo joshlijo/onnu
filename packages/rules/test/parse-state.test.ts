@@ -1,0 +1,108 @@
+import { describe, expect, it } from "vitest"
+import { DEFAULT_ROOM_RULES, type RoomRules } from "../src/cards"
+import { applyMove } from "../src/apply-move"
+import { parseGameState } from "../src/parse-state"
+import { createGame } from "../src/setup"
+import type { GameState } from "../src/state"
+import { listLegalMoves } from "./legal-moves"
+import { seededRng } from "./seeded-rng"
+import { stateWith } from "./state-with"
+
+const MOVES = 50
+
+function roundTrip(state: unknown): unknown {
+  return JSON.parse(JSON.stringify(state))
+}
+
+// The states a real game passes through: a deal, then seeded legal moves.
+function statesOfAGame(seed: number, rules: RoomRules): GameState[] {
+  const rng = seededRng(seed)
+  const created = createGame({ playerIds: ["a", "b", "c"], firstPlayerId: "b", rules }, rng)
+  if (!created.ok) throw new Error(created.error)
+  const states = [created.state]
+  for (let step = 0; step < MOVES; step += 1) {
+    const current = states.at(-1)
+    const legal = current === undefined ? [] : listLegalMoves(current)
+    const move = legal[Math.floor(rng() * legal.length)]
+    if (current === undefined || move === undefined) break
+    const result = applyMove(current, move, rng)
+    if (!result.ok) throw new Error(result.error)
+    states.push(result.state)
+  }
+  return states
+}
+
+function sample(): GameState {
+  return stateWith({
+    hands: { a: ["red-3-1", "blue-7-1"], b: ["green-1-1"] },
+    top: "red-7-2",
+    stack: { count: 2, from: "b", bounced: false },
+    onnu: { playerId: "b", called: false },
+  })
+}
+
+describe("D42 stored game state", () => {
+  it("accepts every state the engine produces", () => {
+    const rules = [DEFAULT_ROOM_RULES, { ...DEFAULT_ROOM_RULES, signatureCards: false }]
+    const states = rules.flatMap((ruleSet, index) => statesOfAGame(index + 7, ruleSet))
+    expect(states.length).toBeGreaterThan(MOVES)
+    for (const state of states) expect(parseGameState(roundTrip(state))).toEqual(state)
+  })
+
+  it("accepts a stack, an Onnu window and a finished game", () => {
+    const finished = { ...sample(), status: "finished", winner: "a", endReason: "dead" }
+    expect(parseGameState(roundTrip(sample()))).toEqual(sample())
+    expect(parseGameState(roundTrip(finished))).toEqual(finished)
+  })
+
+  it("rejects a card that is not in the deck", () => {
+    const state = sample()
+    state.drawPile.push({ id: "red-11-1", kind: "number", colour: "red", value: 11 })
+    expect(parseGameState(roundTrip(state))).toBeNull()
+  })
+
+  it("rejects a card whose face does not match its id", () => {
+    const state = sample()
+    state.drawPile.push({ id: "red-9-1", kind: "number", colour: "red", value: 8 })
+    expect(parseGameState(roundTrip(state))).toBeNull()
+  })
+
+  it("rejects a card held twice", () => {
+    const state = sample()
+    const card = state.players[0]?.hand[0]
+    if (card !== undefined) state.drawPile.push({ ...card })
+    expect(parseGameState(roundTrip(state))).toBeNull()
+  })
+
+  it("rejects a signature card when signature cards are off", () => {
+    const state = sample()
+    state.rules = { ...state.rules, signatureCards: false }
+    expect(parseGameState(roundTrip(state))).toBeNull()
+  })
+
+  it("rejects a turn for an unseated player", () => {
+    expect(parseGameState(roundTrip({ ...sample(), turn: "z" }))).toBeNull()
+  })
+
+  it.each([
+    ["a stack from an unseated player", { stack: { count: 2, from: "z", bounced: false } }],
+    ["an Onnu window for an unseated player", { onnu: { playerId: "z", called: false } }],
+    ["an unseated winner", { winner: "z" }],
+    ["an unseated silenced player", { silenced: "z" }],
+    ["a direction of 2", { direction: 2 }],
+    ["an unknown status", { status: "paused" }],
+    ["an unknown end reason", { endReason: "quit" }],
+    ["a negative empty-draw count", { emptyDraws: -1 }],
+    ["an extra field", { note: "x" }],
+  ])("rejects %s", (_label, change) => {
+    expect(parseGameState(roundTrip({ ...sample(), ...change }))).toBeNull()
+  })
+
+  it("rejects a missing field, null and an array", () => {
+    const missing: Partial<GameState> = sample()
+    delete missing.winner
+    expect(parseGameState(roundTrip(missing))).toBeNull()
+    expect(parseGameState(null)).toBeNull()
+    expect(parseGameState([])).toBeNull()
+  })
+})

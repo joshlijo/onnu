@@ -93,6 +93,12 @@ describe("D2 D4 setup", () => {
     expect(state.rules).not.toBe(DEFAULT_ROOM_RULES)
   })
 
+  it("starts with no empty draws and no end reason", () => {
+    const state = started(2, 4)
+    expect(state.emptyDraws).toBe(0)
+    expect(state.endReason).toBeNull()
+  })
+
   it("keeps all 116 cards", () => {
     expect(cardCount(started(6, 9))).toBe(FULL_DECK_SIZE)
   })

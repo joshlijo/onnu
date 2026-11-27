@@ -1,6 +1,7 @@
 import { cloneState } from "./clone-state"
 import type { MoveResult, RuleErrorCode } from "./errors"
-import { hasMoveShape, type Move } from "./moves"
+import { countEmptyDraws } from "./dead-game"
+import { hasMoveShape, type Move, type TurnMove } from "./moves"
 import { drawCard } from "./moves/draw-card"
 import { callOnnu, catchOnnu } from "./moves/onnu-calls"
 import { passTurn } from "./moves/pass-turn"
@@ -8,8 +9,6 @@ import { playCard } from "./moves/play-card"
 import { takeStack } from "./moves/take-stack"
 import type { Rng } from "./rng"
 import type { GameState } from "./state"
-
-type TurnMove = Exclude<Move, { type: "call-onnu" | "catch" }>
 
 function runTurnMove(draft: GameState, move: TurnMove, rng: Rng): RuleErrorCode | null {
   // D7: any turn move closes an open Onnu window; a play may open a new one.
@@ -32,7 +31,10 @@ function runMove(state: GameState, move: Move, rng: Rng): MoveResult {
   if (move.type === "call-onnu") error = callOnnu(draft, move.playerId)
   else if (move.type === "catch") error = catchOnnu(draft, move.playerId, rng)
   else if (state.turn !== move.playerId) error = "not_your_turn"
-  else error = runTurnMove(draft, move, rng)
+  else {
+    error = runTurnMove(draft, move, rng)
+    if (error === null) countEmptyDraws(state, draft, move)
+  }
   return error === null ? { ok: true, state: draft } : { ok: false, error }
 }
 

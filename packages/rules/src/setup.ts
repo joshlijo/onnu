@@ -55,8 +55,10 @@ export function setupGame(orderedDeck: Card[], input: CreateGameInput, rng: Rng)
     silenced: null,
     drawnCardId: null,
     onnu: null,
+    emptyDraws: 0,
     status: "playing",
     winner: null,
+    endReason: null,
   }
   return { ok: true, state }
 }
