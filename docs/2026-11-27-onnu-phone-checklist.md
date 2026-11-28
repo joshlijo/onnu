@@ -10,14 +10,14 @@ All from the repo root unless it says otherwise. The Worker is deployed once wit
 
 | # | Step | Done |
 |---|---|---|
-| 1 | `pnpm --filter @onnu/server exec wrangler login` | [ ] |
-| 2 | `pnpm --filter @onnu/web build` (writes `apps/web/dist`, including `sw.js`) | [ ] |
-| 3 | `cd apps/server && pnpm exec wrangler deploy`. Note the address it prints. Pings are off: both vars are still empty | [ ] |
-| 4 | `pnpm --filter @onnu/server vapid`: pipes the private key into `wrangler secret put VAPID_PRIVATE_KEY` and prints only the public key | [ ] |
-| 5 | In `apps/server/wrangler.jsonc`, set `vars.VAPID_PUBLIC_KEY` to that public key and `vars.PUBLIC_ORIGIN` to the address from step 3 (https, no trailing slash). A public key that is not the secret's pair turns pings off, so a paste error shows as no "Turn on pings" button | [ ] |
-| 6 | `pnpm --filter @onnu/server types`, then `pnpm check` | [ ] |
-| 7 | `cd apps/server && pnpm exec wrangler deploy` again | [ ] |
-| 8 | Open the address on the laptop, make a name (this is **Player A**), and check `/sw.js` loads and Home shows "Turn on pings" | [ ] |
+| 1 | `pnpm --filter @onnu/server exec wrangler login` | [x] 28 Nov 2026 |
+| 2 | `pnpm --filter @onnu/web build` (writes `apps/web/dist`, including `sw.js`) | [x] 28 Nov 2026 |
+| 3 | `cd apps/server && pnpm exec wrangler deploy`. Note the address it prints. Pings are off: both vars are still empty | [x] 28 Nov 2026 (version `042e740d`) |
+| 4 | `pnpm --filter @onnu/server vapid`: pipes the private key into `wrangler secret put VAPID_PRIVATE_KEY` and prints only the public key | [x] 28 Nov 2026 |
+| 5 | In `apps/server/wrangler.jsonc`, set `vars.VAPID_PUBLIC_KEY` to that public key and `vars.PUBLIC_ORIGIN` to the address from step 3 (https, no trailing slash). A public key that is not the secret's pair turns pings off, so a paste error shows as no "Turn on pings" button | [x] 28 Nov 2026, on branch `docs/first-deploy-a16` |
+| 6 | `pnpm --filter @onnu/server types`, then `pnpm check` | [x] 28 Nov 2026, after a test fix (A16) |
+| 7 | `cd apps/server && pnpm exec wrangler deploy` again | [x] 28 Nov 2026 (version `c1b54a3b`); `GET /api/push-key` 200 |
+| 8 | Open the address on the laptop, make a name (this is **Player A**), and check `/sw.js` loads and Home shows "Turn on pings" | [x] 28 Nov 2026, Brave on macOS |
 
 ## 2. Android, Chrome
 
@@ -27,33 +27,35 @@ Start with a phone that has no Onnu site data, so linking comes first.
 
 | # | Check | Pass | Fail | Notes |
 |---|---|---|---|---|
-| A1 | Link the phone by **QR**: on the laptop, Home, Link a device; scan with the phone camera. The phone opens Home as Player A, with no name screen | [ ] | [ ] | |
-| A2 | Link by **typed code**: on a second phone browser (or after clearing site data), "I have a code" on the name screen, type the code shown on the laptop | [ ] | [ ] | |
-| A3 | On the phone, "Turn on pings" asks permission once, then shows "Pings on" | [ ] | [ ] | |
-| A4 | Player A makes a room on the laptop; Player B joins it from the second profile; start the game. Close Player A's laptop tab, put the phone's tab in the background, and make a move as Player B that passes the turn to A: a turn ping arrives naming B | [ ] | [ ] | |
-| A5 | Tap the ping: it opens or focuses that room | [ ] | [ ] | |
-| A6 | Presence dot: with the room open and visible on the phone, Player B sees A's dot filled; with the phone's tab in the background, a ring | [ ] | [ ] | |
-| A7 | Dead socket (A15): with the room visible on the phone, turn on airplane mode, wait 2 minutes, move as B, then turn airplane mode off: the turn ping still arrives | [ ] | [ ] | |
-| A8 | 4-hour reminder: leave A's turn untouched with the phone away (there is no short-timer mode, so watch for it) | [ ] | [ ] | |
-| A9 | Leave the A4 turn ping unread until the reminder replaces it: the reminder still buzzes | [ ] | [ ] | |
-| A10 | Quiet hours: a move by B after 23:00 IST gives A's ping at 08:00, not at night | [ ] | [ ] | |
-| A11 | Install from Chrome's menu while on a room page, then open from the icon: it opens that room. Go Home and reload: still the app, still Player A | [ ] | [ ] | |
-| A12 | "Pings on" turns pings off again; a move by B then sends nothing | [ ] | [ ] | |
+| A1 | Link the phone by **QR**: on the laptop, Home, Link a device; scan with the phone camera. The phone opens Home as Player A, with no name screen | [x] | [ ] | 28 Nov 2026, S23, Chrome |
+| A2 | Link by **typed code**: on a second phone browser (or after clearing site data), "I have a code" on the name screen, type the code shown on the laptop | [x] | [ ] | 28 Nov 2026, Chrome incognito on the S23 |
+| A3 | On the phone, "Turn on pings" asks permission once, then shows "Pings on" | [x] | [ ] | 28 Nov 2026; Chrome asked once |
+| A4 | Player A makes a room on the laptop; Player B joins it from the second profile; start the game. Close Player A's laptop tab, put the phone's tab in the background, and make a move as Player B that passes the turn to A: a turn ping arrives naming B | [x] | [ ] | 28 Nov 2026; arrived at once. A made the room on the phone; B was a Brave private window on the laptop (Brave turns Web Push off by default, so B is not a ping target) |
+| A5 | Tap the ping: it opens or focuses that room | [x] | [ ] | 28 Nov 2026; opened the same room |
+| A6 | Presence dot: with the room open and visible on the phone, Player B sees A's dot filled; with the phone's tab in the background, a ring | [x] | [ ] | 28 Nov 2026; filled while visible, a ring straight away in the background |
+| A7 | Dead socket (A15): with the room visible on the phone, turn on airplane mode, wait 2 minutes, move as B, then turn airplane mode off: the turn ping still arrives | [x] | [ ] | 28 Nov 2026; arrived after airplane mode went off and opened on A's turn. Chrome hid it behind "Possible spam" until Show notification; "Always allow" was then tapped, so later pings on this phone are not a test of that (Q8) |
+| A8 | 4-hour reminder: leave A's turn untouched with the phone away (there is no short-timer mode, so watch for it) | [ ] | [ ] | 28 Nov 2026: inconclusive. No reminder seen after 4+ hours on A's turn; the app was opened and closed at about 2 hours (by design that does not reset the clock). No Worker logs, so the cause is unknown; to rerun |
+| A9 | Leave the A4 turn ping unread until the reminder replaces it: the reminder still buzzes | [ ] | [ ] | Inconclusive with A8 |
+| A10 | Quiet hours: a move by B after 23:00 IST gives A's ping at 08:00, not at night | [ ] | [ ] | Not run |
+| A11 | Install from Chrome's menu while on a room page, then open from the icon: it opens that room. Go Home and reload: still the app, still Player A | [x] | [ ] | 28 Nov 2026; Chrome 158's menu item is "Install and create shortcut", then Install (not Create shortcut). Card-back icon, no address bar, opens the room it was added from, still the app after a reload |
+| A12 | "Pings on" turns pings off again; a move by B then sends nothing | [ ] | [ ] | Not run |
 
 ## 3. iPhone, if a test iPhone is available
 
 | # | Check | Pass | Fail | Notes |
 |---|---|---|---|---|
-| I1 | Opening a room link in Safari with no name shows the add-to-home-screen steps before the name screen | [ ] | [ ] | |
-| I2 | Add to Home Screen from Safari's share sheet; the icon is the Onnu card back | [ ] | [ ] | |
-| I3 | Open from the icon: it opens the same room link | [ ] | [ ] | |
-| I4 | **Q6:** the home-screen app starts with no name (its storage is apart from Safari's). Write the iOS version | [ ] | [ ] | |
-| I5 | Make a name inside the app, or link it to Player A by typed code ("I have a code"); it joins the room | [ ] | [ ] | |
-| I6 | Turn on pings inside the app, on its first launch; with the app closed, a move by the other player gives a turn ping | [ ] | [ ] | |
-| I7 | "Play in Safari instead" in Safari: the name screen shows and the steps do not come back | [ ] | [ ] | |
+| I1 | Opening a room link in Safari with no name shows the add-to-home-screen steps before the name screen | [ ] | [ ] | Not run (no test iPhone yet) |
+| I2 | Add to Home Screen from Safari's share sheet; the icon is the Onnu card back | [ ] | [ ] | Not run (no test iPhone yet) |
+| I3 | Open from the icon: it opens the same room link | [ ] | [ ] | Not run (no test iPhone yet) |
+| I4 | **Q6:** the home-screen app starts with no name (its storage is apart from Safari's). Write the iOS version | [ ] | [ ] | Not run (no test iPhone yet) |
+| I5 | Make a name inside the app, or link it to Player A by typed code ("I have a code"); it joins the room | [ ] | [ ] | Not run (no test iPhone yet) |
+| I6 | Turn on pings inside the app, on its first launch; with the app closed, a move by the other player gives a turn ping | [ ] | [ ] | Not run (no test iPhone yet) |
+| I7 | "Play in Safari instead" in Safari: the name screen shows and the steps do not come back | [ ] | [ ] | Not run (no test iPhone yet) |
 
 ## 4. Results
 
 | Date | Device and OS | Checks passed | Checks failed | Q6 answer |
 |---|---|---|---|---|
-| | | | | |
+| 28 Nov 2026 | MacBook, macOS 27.2.1, Brave 1.100.59 (Chromium 158.0.8127.92) | Section 1, all 8 | None | — |
+| 28 Nov 2026 | Samsung Galaxy S23, Android 17, Chrome 158.0.8127.42 | A1–A7, A11 | None. A8 and A9 inconclusive; A10 and A12 not run; Chrome flagged the A7 ping (Q8) | — |
+| — | iPhone | Not run | — | Open (Q6) |
