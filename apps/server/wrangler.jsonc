@@ -2,11 +2,11 @@
   "name": "onnu",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-20",
-  // D69, D79: empty until the first deploy, which means pings are off. VAPID_PRIVATE_KEY is
-  // a secret (wrangler secret put), never a var.
+  // D69, D79: the deployed address and the public half of the VAPID pair; an empty value
+  // turns pings off. VAPID_PRIVATE_KEY is a secret (wrangler secret put), never a var.
   "vars": {
-    "PUBLIC_ORIGIN": "",
-    "VAPID_PUBLIC_KEY": "",
+    "PUBLIC_ORIGIN": "https://onnu.joshlijo.workers.dev",
+    "VAPID_PUBLIC_KEY": "BPX7XWOJGq32_gsXhu-d5FV23yfA_Cd-1rh5epOp7_jORDFaUgP0Pc2Y1fshm1pe6BqDS1P5mD9D0i61A6vVe5A",
   },
   // D45: pages and files never wake the Worker; only /api/* runs it.
   "assets": {
