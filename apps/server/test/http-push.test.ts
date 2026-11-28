@@ -42,9 +42,10 @@ describe("D70 D72 push routes", () => {
   })
 
   it("GET /api/push-key is not_found while pings are not set up", async () => {
-    // The repo's vars (empty origin and key), not a config an earlier test swapped in.
+    // An empty origin turns pings off whatever keys are set, so this holds both before the
+    // deploy vars are filled in and on a laptop whose local vars file has a dev pair.
     await runInDurableObject(theDirectory(), (directory) => {
-      directory.push = () => pushConfigFrom(env)
+      directory.push = () => pushConfigFrom({ ...env, PUBLIC_ORIGIN: "" })
     })
     const response = await call("GET", "/api/push-key")
     expect(response.status).toBe(404)
