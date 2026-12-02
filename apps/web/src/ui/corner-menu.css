@@ -86,3 +86,8 @@
   color: #ffffff;
   background: #c23434;
 }
+
+.corner-menu-end:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

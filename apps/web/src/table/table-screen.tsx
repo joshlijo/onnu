@@ -85,6 +85,7 @@ export function TableScreen({ room, state, me, send, pending }: Props): ReactNod
       <TableScene mode={mode} />
       <CornerMenu
         canEnd={room.hostId === me.id && room.phase === "playing"}
+        locked={pending}
         onEnd={() => {
           send({ type: "end-game" })
         }}

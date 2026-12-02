@@ -101,6 +101,14 @@ describe("D48 RoomConnection", () => {
     expect(scheduler.pending()).toHaveLength(0)
   })
 
+  it("D87 locks End game until the answer arrives, so a double tap sends it once", () => {
+    const { connection, latest } = openWithState(5)
+    connection.send({ type: "end-game" })
+    connection.send({ type: "end-game" })
+    expect(latest().sent).toEqual([HELLO, { type: "end-game" }])
+    expect(connection.getModel().pending).toBe(true)
+  })
+
   it("locks moves until a newer state or an error arrives", () => {
     const { connection, latest } = openWithState(5)
     connection.send(DRAW)

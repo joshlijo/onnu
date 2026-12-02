@@ -75,7 +75,8 @@ export function timersAfterPresence(deps: RoomDeps, closing?: WebSocket): Promis
 export async function finishWithoutWinner(deps: RoomDeps, reason: NoWinnerReason): Promise<void> {
   const room = deps.store.readRoom()
   const game = deps.store.readGame()
-  if (room === null || game === null) return
+  // Every caller checks the phase first; this keeps a finished game to one results row anyway.
+  if (room?.phase !== "playing" || game === null) return
   const finished = endWithoutWinner(game, reason)
   const result = await resultOf(finished, deps.now())
   deps.store.commit({ game: finished, phase: "finished", result })
