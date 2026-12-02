@@ -12,5 +12,7 @@ export type ClientFrame =
   | { type: "set-rules"; rules: RoomRules }
   | { type: "start" }
   | { type: "rematch" }
+  // D87: the host ends the game for everyone, with no winner.
+  | { type: "end-game" }
   // D63: sent after every hello and on every visibilitychange.
   | { type: "presence"; visible: boolean }

@@ -17,6 +17,7 @@ describe("D41 client frames", () => {
     [{ type: "set-rules", rules: DEFAULT_ROOM_RULES }],
     [{ type: "start" }],
     [{ type: "rematch" }],
+    [{ type: "end-game" }],
   ])("accepts %j", (value) => {
     expect(parseClientFrame(frame(value))).toEqual(value)
   })
@@ -31,6 +32,7 @@ describe("D41 client frames", () => {
     ["a 5 KB frame", frame({ type: "hello", token: "x".repeat(MAX_FRAME_BYTES + 1000) })],
     ["text that is not JSON", "{"],
     ["an extra key", frame({ type: "start", x: 1 })],
+    ["an end-game with an extra key", frame({ type: "end-game", now: true })],
     ["a hello without a token", frame({ type: "hello" })],
     ["a hello with an empty token", frame({ type: "hello", token: "" })],
     ["an unknown move", frame({ type: "move", move: { type: "fly" } })],

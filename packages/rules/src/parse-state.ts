@@ -86,7 +86,14 @@ function parseStatus(input: unknown): Parsed<GameState["status"]> {
 }
 
 function parseEndReason(input: unknown): Parsed<EndReason | null> {
-  if (input === null || input === "won" || input === "dead" || input === "expired") return input
+  if (
+    input === null ||
+    input === "won" ||
+    input === "dead" ||
+    input === "expired" ||
+    input === "ended"
+  )
+    return input
   return INVALID
 }
 

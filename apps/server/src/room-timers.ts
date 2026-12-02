@@ -1,4 +1,4 @@
-import { expireGame, type PlayerId } from "@onnu/rules"
+import { endWithoutWinner, type NoWinnerReason, type PlayerId } from "@onnu/rules"
 import { resultOf } from "./room-results"
 import type { RoomDeps } from "./room-lobby"
 import { herePlayers } from "./room-presence"
@@ -26,7 +26,7 @@ function sendPing(deps: RoomDeps, roomId: string, ping: Ping): void {
 // D65: store the facts, re-arm the one alarm at the earliest due time, then send.
 export async function applyStep(deps: RoomDeps, roomId: string, step: Step): Promise<void> {
   if (step.expire) {
-    await expireRoomGame(deps)
+    await finishWithoutWinner(deps, "expired")
     return
   }
   deps.store.saveTimers(step.facts)
@@ -70,14 +70,15 @@ export function timersAfterPresence(deps: RoomDeps, closing?: WebSocket): Promis
   })
 }
 
-// D66: no winner, a results row, the claim released, and the result card for everyone.
-export async function expireRoomGame(deps: RoomDeps): Promise<void> {
+// D66, D87, D88: no winner, a results row, the claim released, and the result card for
+// everyone. Used by the alarm (expired) and by the host's End game (ended).
+export async function finishWithoutWinner(deps: RoomDeps, reason: NoWinnerReason): Promise<void> {
   const room = deps.store.readRoom()
   const game = deps.store.readGame()
   if (room === null || game === null) return
-  const expired = expireGame(game)
-  const result = await resultOf(expired, deps.now())
-  deps.store.commit({ game: expired, phase: "finished", result })
+  const finished = endWithoutWinner(game, reason)
+  const result = await resultOf(finished, deps.now())
+  deps.store.commit({ game: finished, phase: "finished", result })
   await stopTimers(deps)
   sendRoom(deps.ctx, deps.store, deps.now())
   sendState(deps.ctx, deps.store, null)
