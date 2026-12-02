@@ -147,7 +147,7 @@ describe("D57 table", () => {
 })
 
 // D86, D87: the menu on the table, as the host or not, while playing or after the end.
-function renderMenuTable(phase: RoomFrame["phase"], meId: "a" | "b") {
+function renderMenuTable(phase: RoomFrame["phase"], meId: "a" | "b", pending = false) {
   const sent: ClientFrame[] = []
   const me = meId === "a" ? PLAYER_A : PLAYER_B
   render(
@@ -156,7 +156,7 @@ function renderMenuTable(phase: RoomFrame["phase"], meId: "a" | "b") {
       state={stateFrame(1, myHand)}
       me={me}
       send={(frame) => sent.push(frame)}
-      pending={false}
+      pending={pending}
     />
   )
   fireEvent.click(screen.getByRole("button", { name: WORDS.menu }))
@@ -180,11 +180,37 @@ describe("D86 D87 the table menu", () => {
     expect(screen.queryByRole("button", { name: WORDS.endGame })).toBeNull()
   })
 
+  it("while reconnecting or waiting for an answer, End game cannot be pressed", () => {
+    renderMenuTable("playing", "a", true)
+    const endGame = screen.getByRole("button", { name: WORDS.endGame })
+    expect(endGame instanceof HTMLButtonElement && endGame.disabled).toBe(true)
+  })
+
   it("confirming End game sends {type: end-game}", () => {
     const sent = renderMenuTable("playing", "a")
     fireEvent.click(screen.getByRole("button", { name: WORDS.endGame }))
     const dialog = screen.getByRole("dialog", { name: WORDS.endGameQuestion })
     fireEvent.click(within(dialog).getByRole("button", { name: WORDS.endGame }))
     expect(sent).toEqual([{ type: "end-game" }])
+  })
+
+  it("a confirm panel left open when the game finishes cannot end the next game", () => {
+    const sent: ClientFrame[] = []
+    const table = (phase: RoomFrame["phase"]) => (
+      <TableScreen
+        room={roomFrame({ phase })}
+        state={stateFrame(1, myHand)}
+        me={PLAYER_A}
+        send={(frame) => sent.push(frame)}
+        pending={false}
+      />
+    )
+    const { rerender } = render(table("playing"))
+    fireEvent.click(screen.getByRole("button", { name: WORDS.menu }))
+    fireEvent.click(screen.getByRole("button", { name: WORDS.endGame }))
+    rerender(table("finished"))
+    rerender(table("playing"))
+    expect(screen.queryByRole("dialog", { name: WORDS.endGameQuestion })).toBeNull()
+    expect(sent).toEqual([])
   })
 })

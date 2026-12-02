@@ -26,7 +26,7 @@ describe("D86 the corner menu", () => {
     expect(screen.getByRole("link", { name: WORDS.home }).getAttribute("href")).toBe("/")
   })
 
-  it("End game shows only when canEnd", () => {
+  it("hides End game when canEnd is false", () => {
     renderMenu(false)
     openMenu()
     expect(screen.queryByRole("button", { name: WORDS.endGame })).toBeNull()
@@ -56,5 +56,53 @@ describe("D86 the corner menu", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: WORDS.endGame }))
     expect(ends).toEqual([1])
     expect(screen.queryByText(WORDS.endGameQuestion)).toBeNull()
+  })
+
+  it("the confirm panel closes when End game stops being allowed, and stays closed after", () => {
+    const { rerender } = render(<CornerMenu canEnd onEnd={() => undefined} />)
+    openMenu()
+    fireEvent.click(screen.getByRole("button", { name: WORDS.endGame }))
+    rerender(<CornerMenu canEnd={false} onEnd={() => undefined} />)
+    expect(screen.queryByRole("dialog")).toBeNull()
+    rerender(<CornerMenu canEnd onEnd={() => undefined} />)
+    expect(screen.queryByRole("dialog")).toBeNull()
+  })
+
+  it("without an onEnd, as in the lobby, there is no End game", () => {
+    render(<CornerMenu />)
+    openMenu()
+    expect(screen.queryByRole("button", { name: WORDS.endGame })).toBeNull()
+  })
+})
+
+describe("D86 D87 the corner menu by keyboard", () => {
+  it("opening the confirm panel puts focus on Cancel", () => {
+    renderMenu(true)
+    openMenu()
+    fireEvent.click(screen.getByRole("button", { name: WORDS.endGame }))
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: WORDS.cancel }))
+  })
+
+  it("Escape closes the confirm panel and sends nothing", () => {
+    const ends = renderMenu(true)
+    openMenu()
+    fireEvent.click(screen.getByRole("button", { name: WORDS.endGame }))
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" })
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(ends).toEqual([])
+  })
+
+  it("Escape closes the open menu", () => {
+    renderMenu(true)
+    openMenu()
+    fireEvent.keyDown(screen.getByRole("link", { name: WORDS.home }), { key: "Escape" })
+    expect(screen.queryByRole("link", { name: WORDS.home })).toBeNull()
+  })
+
+  it("the confirm panel is a modal dialog", () => {
+    renderMenu(true)
+    openMenu()
+    fireEvent.click(screen.getByRole("button", { name: WORDS.endGame }))
+    expect(screen.getByRole("dialog").getAttribute("aria-modal")).toBe("true")
   })
 })

@@ -1,5 +1,8 @@
+import { env } from "cloudflare:workers"
 import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test"
 import { describe, expect, it } from "vitest"
+import { RoomStore } from "../src/room-store"
+import { finishWithoutWinner } from "../src/room-timers"
 import { createPlayer, createRoom, field, joinRoom, roomStub, seedRoom } from "./socket"
 
 // D87: a two-seat game dealt by host a, with b seated.
@@ -91,7 +94,10 @@ describe("D87 the host ends a game", () => {
     hostSocket.send({ type: "end-game" })
     await hostSocket.next("state")
     const statesBefore = hostSocket.log.filter((frame) => frame.type === "state").length
-    await runDurableObjectAlarm(roomStub(roomId))
+    // End game deleted the alarm, so set one again: an alarm already due when the host ended
+    // the game still runs once the end has landed.
+    await runInDurableObject(roomStub(roomId), (_room, state) => state.storage.setAlarm(Date.now()))
+    expect(await runDurableObjectAlarm(roomStub(roomId))).toBe(true)
     expect(await endReasons(roomId)).toEqual([{ end_reason: "ended" }])
     expect(hostSocket.log.filter((frame) => frame.type === "state").length).toBe(statesBefore)
   })
@@ -112,5 +118,22 @@ describe("D87 the host ends a game", () => {
     await otherSocket.next("state")
     otherSocket.send({ type: "rematch" })
     expect(field(await otherSocket.next("state"), "view", "status")).toBe("playing")
+  })
+
+  it("finishing a game that is already finished records nothing more", async () => {
+    const { roomId, hostSocket } = await dealtGame()
+    hostSocket.send({ type: "end-game" })
+    await hostSocket.next("state")
+    await runInDurableObject(roomStub(roomId), async (room, state) => {
+      const deps = {
+        ctx: state,
+        directory: room.directory(env),
+        store: new RoomStore(state.storage),
+        rng: room.rng,
+        now: room.now,
+      }
+      await finishWithoutWinner(deps, "expired")
+    })
+    expect(await endReasons(roomId)).toEqual([{ end_reason: "ended" }])
   })
 })

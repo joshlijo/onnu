@@ -120,7 +120,7 @@ export function LobbyScreen({ room, me, send, pending, pings }: Props): ReactNod
 
   return (
     <main className="screen" data-testid="lobby">
-      <CornerMenu canEnd={false} onEnd={() => undefined} />
+      <CornerMenu />
       <section className="panel">
         <h1>Lobby</h1>
         <MemberList members={room.seats} hostId={room.hostId} testId="seats" />

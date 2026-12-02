@@ -13,6 +13,7 @@ export const LOCKING_FRAMES: ReadonlySet<ClientFrame["type"]> = new Set([
   "start",
   "set-rules",
   "rematch",
+  "end-game",
 ])
 
 // Closes that no reconnect can fix.
