@@ -3,6 +3,7 @@ import { isWild, MAX_PLAYERS, type Card, type PlayerView } from "@onnu/rules"
 import type { ClientFrame, Me, MoveIntent, RoomFrame, StateFrame } from "@onnu/protocol"
 import { TableScene } from "../scene/table-scene"
 import { useTimeOfDay } from "../scene/use-time-of-day"
+import { CornerMenu } from "../ui/corner-menu"
 import { ActionBar } from "./action-bar"
 import { ColourPicker } from "./colour-picker"
 import { Hand } from "./hand"
@@ -82,6 +83,12 @@ export function TableScreen({ room, state, me, send, pending }: Props): ReactNod
   return (
     <main className={`table table-${mode}`} data-testid="table" data-seq={state.seq}>
       <TableScene mode={mode} />
+      <CornerMenu
+        canEnd={room.hostId === me.id && room.phase === "playing"}
+        onEnd={() => {
+          send({ type: "end-game" })
+        }}
+      />
       <Opponents view={state.view} seats={room.seats} me={viewer} />
       <div className="table-centre">
         <Piles view={state.view} />

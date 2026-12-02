@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import { createPlayer, createRoom, redeemLinkCode } from "./api"
 import { forgetToken, readInstallSkipped, saveInstallSkipped, saveToken } from "./device-token"
 import { browserPlatform, type PushPlatform } from "./platform"
-import { navigate, roomPath, useRoute } from "./route"
+import { HOME_PATH, navigate, roomPath, useRoute } from "./route"
 import { HomeScreen } from "./screens/home-screen"
 import { IdentityScreen } from "./screens/identity-screen"
 import { InstallStepsScreen } from "./screens/install-steps-screen"
@@ -14,8 +14,6 @@ import { useLinkArrival } from "./use-link-arrival"
 import { NEW_IDENTITY, useSession } from "./use-session"
 
 type Props = { fetchFn?: typeof fetch; storage?: Storage; platform?: PushPlatform }
-
-const HOME_PATH = "/"
 
 // Bound to the window so the browser does not refuse it as an illegal invocation.
 const browserFetch: typeof fetch = (input, init) => fetch(input, init)

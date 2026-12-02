@@ -9,6 +9,7 @@ export const ROOM_ID_PATTERN = /^[A-Za-z0-9_-]{22}$/
 const ROOM_PREFIX = "/r/"
 // D76: a second device opens /link#<code>; the fragment never reaches the server.
 export const LINK_PATH = "/link"
+export const HOME_PATH = "/"
 const HOME: Route = { name: "home" }
 
 // D47, D76: three routes; anything else is home.

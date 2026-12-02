@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react"
 import { MIN_PLAYERS, type RoomRules } from "@onnu/rules"
 import type { ClientFrame, Me, MemberSummary, RoomFrame } from "@onnu/protocol"
 import { Avatar } from "../avatars/avatar"
+import { CornerMenu } from "../ui/corner-menu"
 import { PresenceDot } from "../ui/presence-dot"
 
 const AVATAR_SIZE = 40
@@ -119,6 +120,7 @@ export function LobbyScreen({ room, me, send, pending, pings }: Props): ReactNod
 
   return (
     <main className="screen" data-testid="lobby">
+      <CornerMenu canEnd={false} onEnd={() => undefined} />
       <section className="panel">
         <h1>Lobby</h1>
         <MemberList members={room.seats} hostId={room.hostId} testId="seats" />

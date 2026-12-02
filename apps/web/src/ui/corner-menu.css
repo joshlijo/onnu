@@ -1,0 +1,88 @@
+/* D86 corner menu and D87 confirm panel. Flat only (D18). */
+.corner-menu {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  /* Above the scene, the result wash and card (14, 15); below the toasts (30). */
+  z-index: 25;
+}
+
+.corner-menu-button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--ink);
+  background: #ffffff;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: var(--lip);
+  cursor: pointer;
+}
+
+/* Three flat bars from one element: the middle bar and two hard shadows (no blur). */
+.corner-menu-bars {
+  width: 1.1rem;
+  height: 3px;
+  background: var(--ink);
+  border-radius: 2px;
+  box-shadow:
+    0 -0.35rem 0 var(--ink),
+    0 0.35rem 0 var(--ink);
+}
+
+.corner-menu-list {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.5rem 0 0;
+  padding: 0.5rem;
+  list-style: none;
+  background: #ffffff;
+  border: 3px solid var(--ink);
+  border-radius: 0.9rem;
+  box-shadow: var(--lip);
+}
+
+.corner-menu-list a,
+.corner-menu-end {
+  display: block;
+  padding: 0.4rem 0.75rem;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+
+.corner-menu-end {
+  color: #c23434;
+}
+
+.end-confirm {
+  /* The panel sits inside the fixed menu, so it is placed on the viewport by .picker. */
+  max-width: min(22rem, calc(100vw - 2rem));
+  text-align: center;
+}
+
+.end-confirm-question,
+.end-confirm-note {
+  margin: 0;
+}
+
+.end-confirm-question {
+  font-weight: 700;
+}
+
+.end-confirm-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.end-confirm-end {
+  color: #ffffff;
+  background: #c23434;
+}

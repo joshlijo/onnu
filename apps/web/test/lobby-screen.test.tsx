@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import type { ClientFrame, RoomFrame } from "@onnu/protocol"
 import { describe, expect, it } from "vitest"
+import { WORDS } from "../src/content/words"
 import { LobbyScreen } from "../src/screens/lobby-screen"
 import { PLAYER_A, PLAYER_B, roomFrame } from "./frames"
 
@@ -98,5 +99,14 @@ describe("D43 lobby", () => {
     renderLobby(roomFrame({ seats: [{ ...PLAYER_A, here: true }, PLAYER_B] }), "a")
     const dots = within(screen.getByTestId("seats")).getAllByTestId("presence-dot")
     expect(dots.map((dot) => dot.dataset.here)).toEqual(["true", "false"])
+  })
+})
+
+describe("D86 the lobby menu", () => {
+  it("the menu has Home and no End game, even for the host", () => {
+    renderLobby(roomFrame(), "a")
+    fireEvent.click(screen.getByRole("button", { name: WORDS.menu }))
+    expect(screen.getByRole("link", { name: WORDS.home }).getAttribute("href")).toBe("/")
+    expect(screen.queryByRole("button", { name: WORDS.endGame })).toBeNull()
   })
 })
