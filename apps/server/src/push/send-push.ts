@@ -15,15 +15,20 @@ export type PushDeps = { keys: VapidKeys; subject: string; now: number; fetchFn:
 
 export type PushOutcome = "sent" | "gone" | "failed"
 
+// D83: the status is null when no response came back (bad keys, or the fetch threw).
+type PushResult = { outcome: PushOutcome; status: number | null }
+
+const NO_RESPONSE: PushResult = { outcome: "failed", status: null }
+
 // Best effort (D69): every failure is an outcome, never a throw.
 export async function sendPush(
   subscription: StoredSubscription,
   payload: PingPayload,
   deps: PushDeps
-): Promise<PushOutcome> {
+): Promise<PushResult> {
   const p256dh = base64urlDecode(subscription.p256dh)
   const auth = base64urlDecode(subscription.auth)
-  if (p256dh === null || auth === null) return "failed"
+  if (p256dh === null || auth === null) return NO_RESPONSE
   try {
     const body = await encryptPayload(new TextEncoder().encode(JSON.stringify(payload)), {
       p256dh,
@@ -47,9 +52,10 @@ export async function sendPush(
       },
       body,
     })
-    if (response.ok) return "sent"
-    return GONE_STATUSES.has(response.status) ? "gone" : "failed"
+    const { status } = response
+    if (response.ok) return { outcome: "sent", status }
+    return { outcome: GONE_STATUSES.has(status) ? "gone" : "failed", status }
   } catch {
-    return "failed"
+    return NO_RESPONSE
   }
 }

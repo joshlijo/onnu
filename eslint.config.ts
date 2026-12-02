@@ -35,6 +35,11 @@ export default defineConfig(
     },
   },
   {
+    // C10, D83: the push log line is the one place the server writes to the Workers log.
+    files: ["apps/server/src/push/push-log.ts"],
+    rules: { "no-console": "off" },
+  },
+  {
     files: ["packages/rules/src/**"],
     rules: {
       "no-restricted-globals": [

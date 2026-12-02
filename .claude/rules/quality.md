@@ -12,7 +12,7 @@
 - Errors in the rules engine are returned codes (`RuleErrorCode`), never throws. An illegal move is a normal result, not an exception.
 - Comments explain why, not what. No commented-out code, no TODO without a linked open question in the spec.
 - No new dependency without asking Joshua first and saying why the built-in or existing one is not enough.
-- No dead code, no unused exports, no `console`.
+- No dead code, no unused exports, no `console`. One exception: `apps/server/src/push/push-log.ts` writes the push log line (C10, D83).
 
 ## Finishing a step
 - Run `pnpm check`. Show the output.

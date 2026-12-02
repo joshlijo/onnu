@@ -5,6 +5,7 @@ import { migrateDirectory } from "./directory-schema"
 import { deletePush, pingPlayer, pushConfigFrom, savePush, type PushConfig } from "./directory-push"
 import type { LinkCode, PingPayload, PushKey, PushSubscriptionBody } from "@onnu/protocol"
 import { createLinkCode, takeLinkCode } from "./directory-link"
+import { logPush, pushLogLine } from "./push/push-log"
 
 export type Player = { id: string; name: string; avatar: string }
 
@@ -45,6 +46,8 @@ export class Directory extends DurableObject<Env> {
   // D69: tests swap in their own keys and a fetch that records, so no real push goes out.
   push: () => PushConfig | null = () => pushConfigFrom(this.env)
   pushFetch: typeof fetch = (input, init) => fetch(input, init)
+  // D83: tests swap in a recorder to read each push line.
+  log: (line: string) => void = logPush
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env)
@@ -153,14 +156,18 @@ export class Directory extends DurableObject<Env> {
     deletePush(this.ctx.storage.sql, tokenHash)
   }
 
-  // D69: best effort. A Room never waits on a push service's failure.
+  // D69: best effort. A Room never waits on a push service's failure. D83: one log line.
   async ping(playerId: string, payload: PingPayload): Promise<void> {
     const config = this.push()
-    if (config === null) return
-    await pingPlayer(this.ctx.storage.sql, playerId, payload, {
+    if (config === null) {
+      this.log(pushLogLine(payload.kind, null))
+      return
+    }
+    const sends = await pingPlayer(this.ctx.storage.sql, playerId, payload, {
       ...config,
       now: this.now(),
       fetchFn: this.pushFetch,
     })
+    this.log(pushLogLine(payload.kind, sends))
   }
 }
