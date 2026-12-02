@@ -4,9 +4,15 @@ import type { PingPayload } from "@onnu/protocol"
 import { sha256Hex } from "../src/crypto"
 import { pushConfigFrom } from "../src/directory-push"
 import { PUSH_TTL_S } from "../src/push/send-push"
-import { fakePushService, testSubscription, testVapidKeys, theDirectory } from "./push"
+import {
+  FCM,
+  fakePushService,
+  subscribedPlayer,
+  testSubscription,
+  testVapidKeys,
+  theDirectory,
+} from "./push"
 
-const FCM = "https://fcm.googleapis.com/fcm/send/"
 const TURN: PingPayload = { kind: "turn", roomId: "room-1", actorName: "Player B", expiresAt: null }
 const REMINDER: PingPayload = {
   kind: "reminder",
@@ -16,33 +22,6 @@ const REMINDER: PingPayload = {
 }
 // salt, record size, key id length, a 65-byte key, then at least the 16-byte tag.
 const MIN_BODY_BYTES = 16 + 4 + 1 + 65 + 16
-
-// A player with `devices` devices, each subscribed at its own endpoint.
-async function subscribedPlayer(devices: number) {
-  const directory = theDirectory()
-  const { playerId, token } = await directory.createPlayer("Player A", "cat")
-  const tokens = [
-    token,
-    ...Array.from({ length: devices - 1 }, (_, i) => `extra-${playerId}-${String(i)}`),
-  ]
-  const endpoints: string[] = []
-  for (const [index, deviceToken] of tokens.entries()) {
-    const tokenHash = await sha256Hex(deviceToken)
-    if (index > 0) {
-      await runInDurableObject(directory, (_instance, state) => {
-        state.storage.sql.exec(
-          "INSERT INTO devices (token_hash, player_id, created_at) VALUES (?, ?, 1)",
-          tokenHash,
-          playerId
-        )
-      })
-    }
-    const endpoint = `${FCM}${playerId}-${String(index)}`
-    endpoints.push(endpoint)
-    await directory.savePush(tokenHash, await testSubscription(endpoint))
-  }
-  return { playerId, endpoints }
-}
 
 async function subscriptionCount(): Promise<number> {
   return runInDurableObject(

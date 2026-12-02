@@ -2,6 +2,8 @@
   "name": "onnu",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-20",
+  // D82: Workers Logs, every event (sampling 1 by default): alarm runs and the D83 push lines.
+  "observability": { "enabled": true },
   // D69, D79: the deployed address and the public half of the VAPID pair; an empty value
   // turns pings off. VAPID_PRIVATE_KEY is a secret (wrangler secret put), never a var.
   "vars": {

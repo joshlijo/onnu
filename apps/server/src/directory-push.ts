@@ -1,4 +1,5 @@
 import type { PingPayload, PushSubscriptionBody } from "@onnu/protocol"
+import type { DeviceSend } from "./push/push-log"
 import { sendPush, type PushDeps, type StoredSubscription } from "./push/send-push"
 import { vapidKeysFrom, type VapidKeys } from "./push/vapid"
 
@@ -42,13 +43,13 @@ export function deletePush(sql: SqlStorage, tokenHash: string): void {
 type DeviceSubscription = StoredSubscription & { token_hash: string }
 
 // D70: every device of the player gets the ping; a subscription the push service no longer
-// knows is deleted, and anything else that goes wrong is ignored.
+// knows is deleted, and anything else that goes wrong is only reported back (D83).
 export async function pingPlayer(
   sql: SqlStorage,
   playerId: string,
   payload: PingPayload,
   deps: PushDeps
-): Promise<void> {
+): Promise<DeviceSend[]> {
   const subscriptions = sql
     .exec<DeviceSubscription>(
       `SELECT push_subscriptions.token_hash, endpoint, p256dh, auth FROM push_subscriptions
@@ -57,19 +58,20 @@ export async function pingPlayer(
       playerId
     )
     .toArray()
-  const outcomes = await Promise.all(
+  const sends = await Promise.all(
     subscriptions.map(async (subscription) => ({
       subscription,
-      outcome: await sendPush(subscription, payload, deps),
+      result: await sendPush(subscription, payload, deps),
     }))
   )
   // Only the endpoint that is gone: the device may have saved a new one meanwhile.
-  for (const { subscription, outcome } of outcomes) {
-    if (outcome !== "gone") continue
+  for (const { subscription, result } of sends) {
+    if (result.outcome !== "gone") continue
     sql.exec(
       "DELETE FROM push_subscriptions WHERE token_hash = ? AND endpoint = ?",
       subscription.token_hash,
       subscription.endpoint
     )
   }
+  return sends.map(({ subscription, result }) => ({ endpoint: subscription.endpoint, ...result }))
 }

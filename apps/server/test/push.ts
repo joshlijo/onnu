@@ -2,10 +2,11 @@ import { env } from "cloudflare:workers"
 import { runInDurableObject } from "cloudflare:test"
 import type { PushSubscriptionBody } from "@onnu/protocol"
 import { DIRECTORY_NAME } from "../src/constants"
-import { base64urlEncode } from "../src/crypto"
+import { base64urlEncode, sha256Hex } from "../src/crypto"
 import type { VapidKeys } from "../src/push/vapid"
 
 export const TEST_ORIGIN = "https://onnu.test"
+export const FCM = "https://fcm.googleapis.com/fcm/send/"
 const AUTH_BYTES = 16
 
 export type SentPush = { url: string; headers: Headers; body: Uint8Array; redirect: string }
@@ -64,4 +65,42 @@ export async function fakePushService(
     }
   })
   return sent
+}
+
+// A player with `devices` devices, each subscribed at its own endpoint.
+export async function subscribedPlayer(devices: number) {
+  const directory = theDirectory()
+  const { playerId, token } = await directory.createPlayer("Player A", "cat")
+  const tokens = [
+    token,
+    ...Array.from({ length: devices - 1 }, (_, i) => `extra-${playerId}-${String(i)}`),
+  ]
+  const endpoints: string[] = []
+  for (const [index, deviceToken] of tokens.entries()) {
+    const tokenHash = await sha256Hex(deviceToken)
+    if (index > 0) {
+      await runInDurableObject(directory, (_instance, state) => {
+        state.storage.sql.exec(
+          "INSERT INTO devices (token_hash, player_id, created_at) VALUES (?, ?, 1)",
+          tokenHash,
+          playerId
+        )
+      })
+    }
+    const endpoint = `${FCM}${playerId}-${String(index)}`
+    endpoints.push(endpoint)
+    await directory.savePush(tokenHash, await testSubscription(endpoint))
+  }
+  return { playerId, endpoints }
+}
+
+// D83: swaps the Directory's log writer so a test reads each push line as JSON.
+export async function recordPushLogs(): Promise<unknown[]> {
+  const lines: unknown[] = []
+  await runInDurableObject(theDirectory(), (directory) => {
+    directory.log = (line) => {
+      lines.push(JSON.parse(line))
+    }
+  })
+  return lines
 }
