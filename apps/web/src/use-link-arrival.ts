@@ -1,10 +1,8 @@
 import { useEffect, useRef } from "react"
 import { redeemLinkCode } from "./api"
 import { saveToken } from "./device-token"
-import { LINK_PATH, replaceRoute, type Route } from "./route"
+import { HOME_PATH, LINK_PATH, replaceRoute, type Route } from "./route"
 import type { Session } from "./use-session"
-
-const HOME_PATH = "/"
 
 // D76: a /link#<code> visit. The fragment leaves the address bar before anything is sent;
 // then, with no token, the code is swapped for one and the app goes home.

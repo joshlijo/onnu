@@ -11,6 +11,7 @@ import "./table/table.css"
 import "./table/hand.css"
 import "./table/result.css"
 import "./scene/scene.css"
+import "./ui/corner-menu.css"
 
 const root = document.getElementById("root")
 if (root !== null) {

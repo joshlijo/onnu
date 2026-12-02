@@ -1,9 +1,8 @@
 import type { ReactNode } from "react"
+import { HOME_PATH } from "../route"
 import { RouteLink } from "../ui/route-link"
 
 type Props = { kind: "connecting" | "not-found" }
-
-const HOME_PATH = "/"
 
 export function RoomStatusScreen({ kind }: Props): ReactNode {
   if (kind === "connecting") {

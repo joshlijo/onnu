@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, within } from "@testing-library/react"
 import type { Card } from "@onnu/rules"
-import type { ClientFrame, StateFrame } from "@onnu/protocol"
+import type { ClientFrame, RoomFrame, StateFrame } from "@onnu/protocol"
 import { describe, expect, it } from "vitest"
+import { WORDS } from "../src/content/words"
 import { TableScreen } from "../src/table/table-screen"
 import { PLAYER_A, PLAYER_B, playerView, roomFrame, stateFrame } from "./frames"
 
@@ -142,5 +143,48 @@ describe("D57 table", () => {
     fireEvent.click(handCard(RED_7.id))
     fireEvent.click(screen.getByTestId("draw"))
     expect(sent).toEqual([])
+  })
+})
+
+// D86, D87: the menu on the table, as the host or not, while playing or after the end.
+function renderMenuTable(phase: RoomFrame["phase"], meId: "a" | "b") {
+  const sent: ClientFrame[] = []
+  const me = meId === "a" ? PLAYER_A : PLAYER_B
+  render(
+    <TableScreen
+      room={roomFrame({ phase })}
+      state={stateFrame(1, myHand)}
+      me={me}
+      send={(frame) => sent.push(frame)}
+      pending={false}
+    />
+  )
+  fireEvent.click(screen.getByRole("button", { name: WORDS.menu }))
+  return sent
+}
+
+describe("D86 D87 the table menu", () => {
+  it("the host sees End game while a game is being played", () => {
+    renderMenuTable("playing", "a")
+    expect(screen.getByRole("button", { name: WORDS.endGame })).toBeTruthy()
+  })
+
+  it("a non-host does not see End game", () => {
+    renderMenuTable("playing", "b")
+    expect(screen.queryByRole("button", { name: WORDS.endGame })).toBeNull()
+    expect(screen.getByRole("link", { name: WORDS.home })).toBeTruthy()
+  })
+
+  it("the host does not see End game once the game is finished", () => {
+    renderMenuTable("finished", "a")
+    expect(screen.queryByRole("button", { name: WORDS.endGame })).toBeNull()
+  })
+
+  it("confirming End game sends {type: end-game}", () => {
+    const sent = renderMenuTable("playing", "a")
+    fireEvent.click(screen.getByRole("button", { name: WORDS.endGame }))
+    const dialog = screen.getByRole("dialog", { name: WORDS.endGameQuestion })
+    fireEvent.click(within(dialog).getByRole("button", { name: WORDS.endGame }))
+    expect(sent).toEqual([{ type: "end-game" }])
   })
 })

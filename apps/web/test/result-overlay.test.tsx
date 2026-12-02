@@ -147,6 +147,23 @@ describe("D66 expiry", () => {
   })
 })
 
+describe("D87 ended", () => {
+  it("an ended game shows the ended line and Play again", () => {
+    const ended = playerView({ status: "finished", winner: null, endReason: "ended" })
+    render(
+      <ResultOverlay
+        view={ended}
+        room={FINISHED_ROOM}
+        viewer="a"
+        canRematch
+        onRematch={() => undefined}
+      />
+    )
+    expect(screen.getByTestId("end-reason").textContent).toBe(WORDS.ended)
+    expect(screen.getByTestId("rematch").textContent).toBe(WORDS.rematch)
+  })
+})
+
 describe("D22 D50 table scene", () => {
   it("the night table draws its dots without a gradient", () => {
     const { container } = render(<TableScene mode="night" />)
