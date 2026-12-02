@@ -12,7 +12,7 @@ import { sendRoom, sendState } from "./room-send"
 import type { RoomStore } from "./room-store"
 import type { ErrorFrame, Phase } from "@onnu/protocol"
 import { setKeyFor } from "./set-key"
-import { timersAfterDeal } from "./room-timers"
+import { finishWithoutWinner, timersAfterDeal } from "./room-timers"
 
 export type RoomDeps = {
   ctx: DurableObjectState
@@ -107,5 +107,18 @@ export async function rematch(deps: RoomDeps, playerId: PlayerId): Promise<Actio
       .slice(0, Math.max(0, MAX_PLAYERS - seatIds.length))
       .map((member) => member.id)
     return { seatIds: [...seatIds, ...promote], promote, lastResult: deps.store.lastResult() }
+  })
+}
+
+// D87: only the host, only while a game is being played. Inside blockConcurrencyWhile, as
+// the alarm is, so an alarm or a second End game waits, then sees the finished phase.
+export function endGame(deps: RoomDeps, playerId: PlayerId): Promise<ActionError | null> {
+  return deps.ctx.blockConcurrencyWhile(async () => {
+    const room = deps.store.readRoom()
+    if (room === null) return { code: "room_not_found" }
+    if (room.hostId !== playerId) return { code: "not_host" }
+    if (room.phase !== "playing") return { code: "wrong_phase" }
+    await finishWithoutWinner(deps, "ended")
+    return null
   })
 }

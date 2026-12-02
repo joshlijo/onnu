@@ -3,3 +3,4 @@ pnpm-lock.yaml
 docs/
 **/worker-configuration.d.ts
 .wrangler/
+.superpowers/

@@ -9,8 +9,8 @@ export type StackState = { count: number; from: PlayerId; bounced: boolean }
 export type OnnuWindow = { playerId: PlayerId; called: boolean }
 
 // D40: "dead" when every seat in a row drew nothing from two empty piles. D66: "expired"
-// when nobody moved for 72 hours.
-export type EndReason = "won" | "dead" | "expired"
+// when nobody moved for 72 hours. D87: "ended" when the host ended the game.
+export type EndReason = "won" | "dead" | "expired" | "ended"
 
 export type GameState = {
   rules: RoomRules

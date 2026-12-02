@@ -11,7 +11,7 @@ import {
 import { cryptoRng } from "./crypto"
 import { directoryCalls, playerFor, type DirectoryCalls } from "./directory"
 import { handleMove } from "./room-game"
-import { rematch, setRules, start, type RoomDeps } from "./room-lobby"
+import { endGame, rematch, setRules, start, type RoomDeps } from "./room-lobby"
 import { migrateRoom } from "./room-schema"
 import { herePlayers, samePlayers, sessionOf } from "./room-presence"
 import { send, sendError, sendRoom, stateFrameFor } from "./room-send"
@@ -145,6 +145,8 @@ export class Room extends DurableObject<Env> {
         return handleMove(this.deps(), frame.move, playerId)
       case "rematch":
         return rematch(this.deps(), playerId)
+      case "end-game":
+        return endGame(this.deps(), playerId)
     }
   }
 

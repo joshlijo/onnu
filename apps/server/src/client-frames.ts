@@ -46,6 +46,7 @@ function parseFrameValue(input: Record<string, unknown>): ClientFrame | null {
     }
     case "start":
     case "rematch":
+    case "end-game":
       return hasExactKeys(input, ["type"]) ? { type: input.type } : null
     default:
       return null
