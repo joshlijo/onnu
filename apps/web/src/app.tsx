@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react"
-import { createPlayer, createRoom, redeemLinkCode } from "./api"
+import { createPlayer, createRoom, readGames, redeemLinkCode } from "./api"
 import { forgetToken, readInstallSkipped, saveInstallSkipped, saveToken } from "./device-token"
 import { browserPlatform, type PushPlatform } from "./platform"
 import { HOME_PATH, navigate, roomPath, useRoute } from "./route"
@@ -9,6 +9,7 @@ import { InstallStepsScreen } from "./screens/install-steps-screen"
 import { LinkDeviceScreen } from "./screens/link-device-screen"
 import { MeRetryScreen } from "./screens/me-retry-screen"
 import { RoomRoute } from "./screens/room-screen"
+import { YourGames } from "./screens/your-games"
 import { PingsButton } from "./ui/pings-button"
 import { useLinkArrival } from "./use-link-arrival"
 import { NEW_IDENTITY, useSession } from "./use-session"
@@ -140,6 +141,15 @@ export function App({
           onLinkDevice={() => {
             setShowLink(true)
           }}
+          games={
+            <YourGames
+              load={() => readGames(session.token, fetchFn)}
+              onRoom={(roomId) => {
+                navigate(roomPath(roomId))
+              }}
+              onUnknownToken={unknownToken}
+            />
+          }
           pings={pings(session.token)}
         />
       )

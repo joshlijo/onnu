@@ -11,7 +11,17 @@ export const WORDS = {
   expired: "Game expired",
   home: "Home",
   menu: "Menu",
+  noGames: "No games yet",
   rematch: "Play again",
+  waitingToStart: "Waiting to start",
+  watching: "Watching",
   wins: "wins",
   youWin: "You win",
+  yourGames: "Your games",
+  yourTurn: "Your turn",
 } as const
+
+// D92: the status line of a game whose turn is someone else's.
+export function theirTurn(name: string): string {
+  return `${name}'s turn`
+}

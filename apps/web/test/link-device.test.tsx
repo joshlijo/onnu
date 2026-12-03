@@ -101,7 +101,9 @@ describe("D76 linking a device", () => {
     const fetchFn = fakeFetch(jsonResponse(200, ME))
     renderApp(fetchFn)
     await screen.findByTestId("home")
-    expect(fetchFn.requests.map((request) => new URL(request.url).pathname)).toEqual(["/api/me"])
+    // Home also loads "Your games" (D92); what matters is that no /api/devices call is made.
+    const paths = fetchFn.requests.map((request) => new URL(request.url).pathname)
+    expect(paths).toEqual(["/api/me", "/api/games"])
     expect(readToken(window.localStorage)).toBe("first-device-token")
     expect(window.location.hash).toBe("")
   })

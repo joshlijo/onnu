@@ -4,7 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Onnu</title>
-    <!-- D73: no start_url in the manifest, so an install opens the page it was added from. -->
+    <!-- D73, D93: no start_url here, so an iPhone install opens the page it was added from.
+         Outside iOS, main.tsx points this link at manifest-app.webmanifest (start_url "/"). -->
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png" />
     <meta name="theme-color" content="#3a2d57" />
