@@ -1,0 +1,51 @@
+/* D102: the deal. The layer sits on the table; pieces start invisible until placed. */
+.deal-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.deal-piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(3rem, 6vw, 4.4rem);
+  opacity: 0;
+  translate: -50% -50%;
+}
+
+.deal-piece .card {
+  width: 100%;
+}
+
+.deal-chappal {
+  width: 2.2rem;
+}
+
+/* The real pile and opponents' cards wait under the deal and show when it ends. The viewer's
+   hand shows at the turn-over, turning over from the side as their dealt backs do. */
+.table[data-dealing="true"] :is(.discard, .opponent-cards),
+.table[data-dealing="true"]:not([data-hand-shown]) .hand {
+  visibility: hidden;
+}
+
+.table[data-hand-shown] .hand-card {
+  animation: hand-turn-over 0.22s ease-out;
+}
+
+@keyframes hand-turn-over {
+  from {
+    scale: 0 1;
+  }
+
+  to {
+    scale: 1 1;
+  }
+}
+
+/* A tap on the disabled action bar must reach the table to skip the deal. */
+.table[data-dealing="true"] .action-bar {
+  pointer-events: none;
+}

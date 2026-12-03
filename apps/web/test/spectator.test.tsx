@@ -1,7 +1,12 @@
 import { render, screen } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import { beforeEach, describe, expect, it } from "vitest"
 import { TableScreen } from "../src/table/table-screen"
-import { PLAYER_A, PLAYER_B, roomFrame, spectatorFrame, stateFrame } from "./frames"
+import { PLAYER_A, PLAYER_B, roomFrame, spectatorFrame, spectatorView, stateFrame } from "./frames"
+import { alreadyDealt, ROOM_ID } from "./dealt"
+
+beforeEach(() => {
+  alreadyDealt()
+})
 
 const WATCHER = { id: "w", name: "Player W", avatar: "owl", here: false }
 const SIX = ["a", "b", "c", "d", "e", "f"].map((id) => ({
@@ -16,6 +21,7 @@ describe("D39 spectators", () => {
     const room = roomFrame({ phase: "playing", waiting: [WATCHER] })
     render(
       <TableScreen
+        roomId={ROOM_ID}
         room={room}
         state={spectatorFrame(3)}
         me={WATCHER}
@@ -36,6 +42,7 @@ describe("D39 spectators", () => {
     const room = roomFrame({ phase: "playing", seats: SIX, waiting: [WATCHER] })
     render(
       <TableScreen
+        roomId={ROOM_ID}
         room={room}
         state={spectatorFrame(3)}
         me={WATCHER}
@@ -49,6 +56,7 @@ describe("D39 spectators", () => {
   it("a seat sees its hand and no spectator pill", () => {
     render(
       <TableScreen
+        roomId={ROOM_ID}
         room={roomFrame({ phase: "playing", seats: [PLAYER_A, PLAYER_B] })}
         state={stateFrame(3)}
         me={PLAYER_A}
@@ -58,5 +66,38 @@ describe("D39 spectators", () => {
     )
     expect(screen.queryByTestId("spectator-pill")).toBeNull()
     expect(screen.queryByTestId("hand")).not.toBeNull()
+  })
+
+  it("a spectator sees the marker", () => {
+    render(
+      <TableScreen
+        roomId={ROOM_ID}
+        room={roomFrame({ phase: "playing", waiting: [WATCHER] })}
+        state={spectatorFrame(3, spectatorView({ turn: "b" }))}
+        me={WATCHER}
+        send={() => undefined}
+        pending={false}
+      />
+    )
+    expect(screen.getByTestId("turn-marker").getAttribute("data-at")).toBe("seat:b")
+  })
+})
+
+describe("D113 spectators see the deal", () => {
+  it("a spectator is dealt to the seats only", () => {
+    window.localStorage.clear()
+    render(
+      <TableScreen
+        roomId={ROOM_ID}
+        room={roomFrame({ phase: "playing", waiting: [WATCHER] })}
+        state={spectatorFrame(3)}
+        me={WATCHER}
+        send={() => undefined}
+        pending={false}
+      />
+    )
+    expect(screen.getByTestId("table").getAttribute("data-dealing")).toBe("true")
+    expect(screen.getByTestId("deal-layer")).not.toBeNull()
+    expect(screen.queryByTestId("hand")).toBeNull()
   })
 })

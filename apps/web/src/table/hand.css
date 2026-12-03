@@ -77,19 +77,31 @@
   cursor: pointer;
 }
 
-/* D23: on phones the hand scrolls sideways in a straight row rather than shrinking. */
+/* D99: on phones the hand is a fan, 1.5 times today's phone card. A playable card gets a slice
+   three times a dimmed card's (fan-slots.ts), so it is always a big target. */
 @media (max-width: 700px) {
   .hand {
-    justify-content: flex-start;
-    overflow-x: auto;
+    --phone-card-w: calc(1.5 * clamp(3.4rem, 8vw, 5.6rem));
+
+    position: relative;
+    width: 100%;
+    height: calc(var(--phone-card-w) * 1.5 + 1.6rem);
+    padding: 0;
   }
 
   .hand-card {
-    rotate: 0deg;
+    position: absolute;
+    bottom: 0;
+    left: calc(var(--slot) * (100% - var(--phone-card-w)));
+    width: var(--phone-card-w);
   }
 
   .hand-card + .hand-card {
-    margin-left: -1rem;
+    margin-left: 0;
+  }
+
+  .hand .card-hand {
+    width: var(--phone-card-w);
   }
 }
 

@@ -1,0 +1,45 @@
+import { render, screen, within } from "@testing-library/react"
+import type { Card, PlayerView } from "@onnu/rules"
+import type { StateFrame } from "@onnu/protocol"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import { playerView, stateFrame } from "./frames"
+import { alreadyDealt } from "./dealt"
+import { myHand, RED_7, tableOf as table } from "./table-fixtures"
+
+// motion reads the preference once and keeps it, so the preference is faked at the hook.
+vi.mock("motion/react", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("motion/react")>()
+  return { ...actual, useReducedMotion: () => true }
+})
+
+const RED_5: Card = { id: "red-5-1", kind: "number", colour: "red", value: 5 }
+
+function topOf(card: Card): PlayerView {
+  return playerView({ ...myHand, topCard: card })
+}
+
+describe("D98 reduce motion", () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+  })
+
+  it("still deals", () => {
+    render(table(stateFrame(1, myHand)))
+    expect(screen.getByTestId("table").getAttribute("data-dealing")).toBe("true")
+    expect(screen.getByTestId("deal-layer")).toBeDefined()
+  })
+
+  it("nothing flies and the new top shows at once", () => {
+    alreadyDealt()
+    const played: StateFrame = {
+      ...stateFrame(2, topOf(RED_7)),
+      event: { kind: "played", by: "b", card: RED_7, colour: null },
+    }
+    const { rerender } = render(table(stateFrame(1, topOf(RED_5))))
+    rerender(table(played))
+    expect(screen.queryByTestId("flight")).toBeNull()
+    expect(within(screen.getByTestId("top-card")).getByRole("img").getAttribute("aria-label")).toBe(
+      "Red 7"
+    )
+  })
+})

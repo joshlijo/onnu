@@ -76,6 +76,19 @@ describe("D15 rematch", () => {
     expect(field(state, "event", "firstPlayerId")).toBe(players[2]?.playerId)
   })
 
+  it("the state frame carries the game number", async () => {
+    const { seats, players } = await finishedTable(2)
+    const [first] = seats[0]?.log.filter((frame) => field(frame, "type") === "state") ?? []
+    expect(field(first, "game")).toBe(1)
+    seats[0]?.send({ type: "rematch" })
+    const [second] = await dealtAgain(seats)
+    expect(field(second, "event", "kind")).toBe("dealt")
+    expect(field(second, "game")).toBe(2)
+    seats[1]?.send({ type: "hello", token: players[1]?.token ?? "" })
+    const resync = await seats[1]?.next("state")
+    expect(field(resync, "game")).toBe(2)
+  })
+
   it("deals one game when two players tap rematch at once", async () => {
     const { roomId, seats } = await finishedTable(2)
     seats[0]?.send({ type: "rematch" })

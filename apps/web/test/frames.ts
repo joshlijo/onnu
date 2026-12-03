@@ -47,7 +47,7 @@ export function playerView(overrides: Partial<PlayerView> = {}): PlayerView {
 }
 
 export function stateFrame(seq: number, view: PlayerView = playerView()): StateFrame {
-  return { type: "state", seq, event: null, role: "seat", view }
+  return { type: "state", seq, game: 1, event: null, role: "seat", view }
 }
 
 export function errorFrame(code: ErrorCode): ErrorFrame {
@@ -75,5 +75,5 @@ export function spectatorView(overrides: Partial<SpectatorView> = {}): Spectator
 }
 
 export function spectatorFrame(seq: number, view: SpectatorView = spectatorView()): StateFrame {
-  return { type: "state", seq, event: null, role: "spectator", view }
+  return { type: "state", seq, game: 1, event: null, role: "spectator", view }
 }

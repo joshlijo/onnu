@@ -3,7 +3,7 @@ import type { ServerFrame } from "@onnu/protocol"
 import { isErrorCode } from "./error-text"
 
 const ROOM_KEYS = ["type", "hostId", "seats", "waiting", "rules", "phase"]
-const STATE_KEYS = ["type", "seq", "event", "role", "view"]
+const STATE_KEYS = ["type", "seq", "game", "event", "role", "view"]
 const ERROR_KEYS = ["type", "code"]
 const CLASH_KEYS = ["type", "code", "roomId"]
 
@@ -14,7 +14,11 @@ function isServerFrame(value: Record<string, unknown>): value is ServerFrame {
     case "room":
       return hasExactKeys(value, ROOM_KEYS)
     case "state":
-      return hasExactKeys(value, STATE_KEYS) && typeof value.seq === "number"
+      return (
+        hasExactKeys(value, STATE_KEYS) &&
+        typeof value.seq === "number" &&
+        typeof value.game === "number"
+      )
     case "error":
       if (!isErrorCode(value.code)) return false
       return hasExactKeys(value, ERROR_KEYS) || hasExactKeys(value, CLASH_KEYS)

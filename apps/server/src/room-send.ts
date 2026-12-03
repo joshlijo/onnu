@@ -44,15 +44,18 @@ export function sendRoom(
 export function stateFrameFor(
   game: GameState,
   seq: number,
+  gameNumber: number,
   playerId: PlayerId,
   event: GameEvent | null
 ): StateFrame | null {
   const seat = toPlayerView(game, playerId)
-  if (seat !== null) return { type: "state", seq, event, role: "seat", view: seat }
+  if (seat !== null) {
+    return { type: "state", seq, game: gameNumber, event, role: "seat", view: seat }
+  }
   const spectator = toSpectatorView(game)
   return spectator === null
     ? null
-    : { type: "state", seq, event, role: "spectator", view: spectator }
+    : { type: "state", seq, game: gameNumber, event, role: "spectator", view: spectator }
 }
 
 export function sendState(
@@ -64,7 +67,7 @@ export function sendState(
   const room = store.readRoom()
   if (game === null || room === null) return
   for (const { socket, session } of sessions(ctx)) {
-    const frame = stateFrameFor(game, room.seq, session.playerId, event)
+    const frame = stateFrameFor(game, room.seq, room.gameNumber, session.playerId, event)
     if (frame !== null) send(socket, frame)
   }
 }

@@ -20,4 +20,9 @@ describe("D41 readServerFrame", () => {
     expect(readServerFrame(JSON.stringify({ ...stateFrame(1), seq: "1" }))).toBeNull()
     expect(readServerFrame(JSON.stringify({ type: "error", code: "made_up" }))).toBeNull()
   })
+
+  it("a state frame without a number game is refused", () => {
+    expect(readServerFrame(JSON.stringify({ ...stateFrame(1), game: undefined }))).toBeNull()
+    expect(readServerFrame(JSON.stringify({ ...stateFrame(1), game: "1" }))).toBeNull()
+  })
 })
