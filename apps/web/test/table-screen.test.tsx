@@ -1,10 +1,15 @@
 import { fireEvent, render, screen, within } from "@testing-library/react"
 import type { Card } from "@onnu/rules"
 import type { ClientFrame, RoomFrame, StateFrame } from "@onnu/protocol"
-import { describe, expect, it } from "vitest"
+import { beforeEach, describe, expect, it } from "vitest"
 import { WORDS } from "../src/content/words"
 import { TableScreen } from "../src/table/table-screen"
 import { PLAYER_A, PLAYER_B, playerView, roomFrame, stateFrame } from "./frames"
+import { alreadyDealt, ROOM_ID } from "./dealt"
+
+beforeEach(() => {
+  alreadyDealt()
+})
 
 const PLAYER_C = { id: "c", name: "Player C", avatar: "fox", here: false }
 const RED_7: Card = { id: "red-7-1", kind: "number", colour: "red", value: 7 }
@@ -15,6 +20,7 @@ function renderTable(state: StateFrame, pending = false) {
   const room = roomFrame({ phase: "playing", seats: [PLAYER_A, PLAYER_B, PLAYER_C] })
   render(
     <TableScreen
+      roomId={ROOM_ID}
       room={room}
       state={state}
       me={PLAYER_A}
@@ -87,9 +93,9 @@ describe("D57 table", () => {
     const [b, c] = opponents
     expect(b?.textContent).toContain("Player B")
     expect(b?.querySelector("[data-testid='card-count']")?.textContent).toBe("3")
-    expect(b?.querySelector("[data-testid='turn-marker']")).not.toBeNull()
+    expect(b?.classList.contains("turn")).toBe(true)
     expect(c?.querySelector("[data-testid='card-count']")?.textContent).toBe("4")
-    expect(c?.querySelector("[data-testid='turn-marker']")).toBeNull()
+    expect(c?.classList.contains("turn")).toBe(false)
     expect(screen.queryByTestId("my-turn")).toBeNull()
   })
 
@@ -152,6 +158,7 @@ function renderMenuTable(phase: RoomFrame["phase"], meId: "a" | "b", pending = f
   const me = meId === "a" ? PLAYER_A : PLAYER_B
   render(
     <TableScreen
+      roomId={ROOM_ID}
       room={roomFrame({ phase })}
       state={stateFrame(1, myHand)}
       me={me}
@@ -198,6 +205,7 @@ describe("D86 D87 the table menu", () => {
     const sent: ClientFrame[] = []
     const table = (phase: RoomFrame["phase"]) => (
       <TableScreen
+        roomId={ROOM_ID}
         room={roomFrame({ phase })}
         state={stateFrame(1, myHand)}
         me={PLAYER_A}

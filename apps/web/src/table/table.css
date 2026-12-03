@@ -45,10 +45,6 @@
   box-shadow: var(--lip);
 }
 
-.turn-marker {
-  margin-left: 0.3rem;
-}
-
 .opponent-cards {
   display: flex;
   gap: 0.5rem;
@@ -67,33 +63,6 @@
   min-width: 1.6rem;
   font-weight: 700;
   text-align: center;
-}
-
-.piles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2rem;
-  align-items: center;
-  justify-content: center;
-}
-
-.pile {
-  position: relative;
-  display: grid;
-  gap: 0.4rem;
-  justify-items: center;
-}
-
-.badge {
-  position: absolute;
-  top: -0.8rem;
-  right: -1rem;
-  padding: 0.15rem 0.7rem;
-  font-weight: 700;
-  color: #ffffff;
-  background: var(--ink);
-  border-radius: 99px;
-  box-shadow: 0 0.18em 0 #1f1733;
 }
 
 .active-colour {
@@ -129,9 +98,4 @@
   background: var(--ink);
 }
 
-/* D23: a portrait table on phones. The hand's own phone rules live in hand.css. */
-@media (max-width: 700px) {
-  .piles {
-    gap: 1rem;
-  }
-}
+/* D23: a portrait table on phones. The hand's phone rules live in hand.css, the piles' in piles.css. */

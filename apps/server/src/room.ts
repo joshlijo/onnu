@@ -193,7 +193,8 @@ export class Room extends DurableObject<Env> {
       joinOnce(this.store, room.hostId, room.phase, player, this.now())
       sendRoom(this.ctx, this.store, this.now())
       const game = this.store.readGame()
-      const state = game === null ? null : stateFrameFor(game, room.seq, player.id, null)
+      const state =
+        game === null ? null : stateFrameFor(game, room.seq, room.gameNumber, player.id, null)
       if (state !== null) send(socket, state)
     })
   }

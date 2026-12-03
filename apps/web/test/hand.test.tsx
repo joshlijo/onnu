@@ -1,10 +1,12 @@
 import { fireEvent, render, screen, within } from "@testing-library/react"
 import type { Card } from "@onnu/rules"
 import { describe, expect, it } from "vitest"
+import { fanSlots } from "../src/table/fan-slots"
 import { Hand } from "../src/table/hand"
 
 const RED_5: Card = { id: "red-5-1", kind: "number", colour: "red", value: 5 }
 const BLUE_2: Card = { id: "blue-2-1", kind: "number", colour: "blue", value: 2 }
+const GREEN_7: Card = { id: "green-7-1", kind: "number", colour: "green", value: 7 }
 
 function buttons(): HTMLButtonElement[] {
   return within(screen.getByTestId("hand"))
@@ -41,6 +43,19 @@ describe("D56 hand", () => {
     const [red, blue] = buttons()
     expect(blue?.querySelector("[data-testid='dim-wash']")).not.toBeNull()
     expect(red?.querySelector("[data-testid='dim-wash']")).toBeNull()
+  })
+
+  it("each card carries its slot", () => {
+    render(
+      <Hand
+        cards={[RED_5, BLUE_2, GREEN_7]}
+        playable={new Set([BLUE_2.id])}
+        locked={false}
+        onPlay={() => undefined}
+      />
+    )
+    const expected = fanSlots([false, false, true]).map((slot) => slot.toFixed(4))
+    expect(buttons().map((button) => button.style.getPropertyValue("--slot"))).toEqual(expected)
   })
 
   it("a second tap on a card sends nothing", () => {

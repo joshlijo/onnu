@@ -77,6 +77,19 @@ Run on the S23 with Player B on the laptop, after the deploy that carries A21. H
 | P1 | A turn ping on the S23 shows the Onnu card-back icon, not a grey circle with a letter | [x] | [ ] | 3 Dec 2026: the first try after the A22 deploy (version `7e28507d`) still showed the "O" (new worker 877 waiting behind 873, A23); passed once the A23 deploy (main `8c5b09c`) made worker 878 active |
 | P2 | After the A23 deploy, open the app once: `chrome://serviceworker-internals` shows the onnu entry with an active worker and no waiting worker (A23) | [x] | [ ] | 3 Dec 2026 11:35 IST: active 878 running, no waiting worker, no fetch handler. Before the app was opened it showed only the stuck 877 waiting |
 
+### The table and the deal (A25 Part 1, D99–D104)
+
+Run on the S23 with Player B on the laptop, after the deploy that carries A25 Part 1. The rows are named T1–T6 so they do not clash with the A-numbers.
+
+| # | Check | Pass | Fail | Notes |
+|---|---|---|---|---|
+| T1 | The fan at 7, 15 and 25 cards: every card's corner is readable and every playable card is tappable with one tap (answers Q14) | [ ] | [ ] | Draw up to 15 and 25 cards by hand; on a 360 px wide screen too if the S23 can be set to it |
+| T2 | A new game deals with the chappal round the table, the top card turns up, then the chappal hops to the first player and stays by them | [ ] | [ ] | About three seconds for two players |
+| T3 | Play again (a rematch) deals the new game the same way | [ ] | [ ] | |
+| T4 | Open a game on a device that has not seen it dealt (clear the site's storage, or use the other device): it deals today's card counts, not seven each | [ ] | [ ] | A later first look |
+| T5 | A tap anywhere on the table finishes the deal at once and plays no card | [ ] | [ ] | |
+| T6 | Plays and draws fly (an opponent's card to the pile, a draw from the deck to the drawer); the pile shows earlier cards under the top one; the deck thins as cards run out and wiggles when Draw is the only move | [ ] | [ ] | After a reload the pile shows plain edges again, by design (D100) |
+
 ## 3. iPhone, if a test iPhone is available
 
 | # | Check | Pass | Fail | Notes |

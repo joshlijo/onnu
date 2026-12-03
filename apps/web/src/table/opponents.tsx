@@ -4,6 +4,7 @@ import type { MemberSummary } from "@onnu/protocol"
 import { Avatar } from "../avatars/avatar"
 import { CardBack } from "../cards/card-back"
 import { PresenceDot } from "../ui/presence-dot"
+import { anchorName } from "./flights"
 
 const AVATAR_SIZE = 44
 // Enough backs to read as a hand; the number beside them is exact.
@@ -21,19 +22,16 @@ export function Opponents({ view, seats, me }: Props): ReactNode {
         const member = seats.find((seat) => seat.id === player.id)
         const isTurn = view.status === "playing" && view.turn === player.id
         return (
-          <li key={player.id} className={isTurn ? "opponent turn" : "opponent"}>
+          <li
+            key={player.id}
+            className={isTurn ? "opponent turn" : "opponent"}
+            data-anchor={anchorName({ kind: "seat", playerId: player.id })}
+          >
             <span className="avatar-spot">
               <Avatar id={member?.avatar ?? ""} size={AVATAR_SIZE} />
               <PresenceDot here={member?.here ?? false} />
             </span>
-            <span className="opponent-name">
-              {member?.name ?? UNKNOWN_NAME}
-              {isTurn ? (
-                <span className="turn-marker" data-testid="turn-marker" aria-label="Their turn">
-                  ▶
-                </span>
-              ) : null}
-            </span>
+            <span className="opponent-name">{member?.name ?? UNKNOWN_NAME}</span>
             <span className="opponent-cards">
               <span className="backs" aria-hidden="true">
                 {Array.from({ length: Math.min(player.cardCount, MAX_BACKS) }, (_, index) => (

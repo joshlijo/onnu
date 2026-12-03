@@ -26,6 +26,20 @@ async function clickAndWait(page: Page, click: () => Promise<void>): Promise<voi
   await waitForAnswer(page, before)
 }
 
+const DEALING = "[data-dealing='true']"
+// A spot on the table's left edge that holds nothing a tap could press.
+const EMPTY_SPOT = { x: 4, y: 300 }
+
+// D114: a tap anywhere on the table finishes the deal; the hand cannot be played until it does.
+// The table is on screen in the same render that starts the deal, so waiting for it is enough.
+export async function skipDeal(page: Page): Promise<void> {
+  const table = page.getByTestId("table")
+  await table.waitFor()
+  if ((await page.locator(DEALING).count()) === 0) return
+  await table.click({ position: EMPTY_SPOT })
+  await page.locator(DEALING).waitFor({ state: "detached" })
+}
+
 // D54: plays what the UI offers on this page's turn. The first raised card (the first colour if
 // the picker opens); otherwise Take stack; otherwise Draw. After a play, the last-card call if
 // it shows (D7).

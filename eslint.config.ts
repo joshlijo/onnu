@@ -15,6 +15,7 @@ export default defineConfig(
       "**/.wrangler/**",
       "**/worker-configuration.d.ts",
       "docs/**",
+      ".superpowers/**",
     ],
   },
   js.configs.recommended,

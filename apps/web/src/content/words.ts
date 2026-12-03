@@ -13,6 +13,7 @@ export const WORDS = {
   menu: "Menu",
   noGames: "No games yet",
   rematch: "Play again",
+  theirTurnMarker: "Their turn",
   waitingToStart: "Waiting to start",
   watching: "Watching",
   wins: "wins",

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test"
 import { WORDS } from "../src/content/words"
-import { playTurn, type TurnResult } from "./play-turn"
+import { playTurn, skipDeal, type TurnResult } from "./play-turn"
 
 // D54: a random deal always ends (a win or the D40 dead game); 800 moves is far above a
 // two-player game's length, so hitting it means the game is stuck.
@@ -57,6 +57,8 @@ test.describe("D30 two-player game", () => {
     await join(pageB, "Player B", "dog")
     await expect(pageA.getByTestId("seats").getByRole("listitem")).toHaveCount(2)
     await pageA.getByTestId("start").click()
+    await skipDeal(pageA)
+    await skipDeal(pageB)
 
     const counts: Record<TurnResult, number> = { played: 0, drew: 0, took: 0, none: 0 }
     let moves = 0
@@ -94,6 +96,9 @@ test.describe("D30 two-player game", () => {
     await pageA.getByTestId("rematch").click()
     await expect(pageA.getByTestId("result")).toBeHidden()
     await expect(pageB.getByTestId("result")).toBeHidden()
+    // The result goes in the same render that starts the rematch's deal; the hand shows after it.
+    await skipDeal(pageA)
+    await skipDeal(pageB)
     await expect(pageA.getByTestId("hand")).toBeVisible()
     await expect(pageB.getByTestId("hand")).toBeVisible()
   })

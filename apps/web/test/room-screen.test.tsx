@@ -9,7 +9,14 @@ import { PLAYER_A, errorFrame, roomFrame, stateFrame } from "./frames"
 const OTHER_ROOM = "zyxwvutsrqponmlkjihgfe"
 
 function renderModel(model: Partial<RoomModel>) {
-  render(<RoomScreen model={{ ...INITIAL_MODEL, ...model }} me={PLAYER_A} send={() => undefined} />)
+  render(
+    <RoomScreen
+      roomId="room-1"
+      model={{ ...INITIAL_MODEL, ...model }}
+      me={PLAYER_A}
+      send={() => undefined}
+    />
+  )
 }
 
 describe("D49 room screen", () => {

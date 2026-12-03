@@ -18,9 +18,13 @@ export type RoomFrame = {
 }
 
 // D29, D39: a seat gets its own PlayerView, everyone else the SpectatorView. Never GameState.
-export type StateFrame = { type: "state"; seq: number; event: GameEvent | null } & (
-  { role: "seat"; view: PlayerView } | { role: "spectator"; view: SpectatorView }
-)
+// D102: game is the Room's game number, so a device can tell one game from the next.
+export type StateFrame = {
+  type: "state"
+  seq: number
+  game: number
+  event: GameEvent | null
+} & ({ role: "seat"; view: PlayerView } | { role: "spectator"; view: SpectatorView })
 
 // roomId only with game_already_open (D36).
 export type ErrorFrame = {

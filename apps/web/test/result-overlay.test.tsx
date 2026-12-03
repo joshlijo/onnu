@@ -1,11 +1,16 @@
 import { fireEvent, render, screen } from "@testing-library/react"
 import type { ClientFrame } from "@onnu/protocol"
-import { describe, expect, it } from "vitest"
+import { beforeEach, describe, expect, it } from "vitest"
 import { TableScene } from "../src/scene/table-scene"
 import { WORDS } from "../src/content/words"
 import { ResultOverlay } from "../src/table/result-overlay"
 import { TableScreen } from "../src/table/table-screen"
 import { PLAYER_A, playerView, roomFrame, spectatorView, stateFrame } from "./frames"
+import { alreadyDealt, ROOM_ID } from "./dealt"
+
+beforeEach(() => {
+  alreadyDealt()
+})
 
 const FINISHED_ROOM = roomFrame({ phase: "finished" })
 const WON = playerView({
@@ -94,6 +99,7 @@ describe("D60 result", () => {
     const sent: ClientFrame[] = []
     const { unmount } = render(
       <TableScreen
+        roomId={ROOM_ID}
         room={FINISHED_ROOM}
         state={stateFrame(9, WON)}
         me={PLAYER_A}
@@ -119,6 +125,7 @@ describe("D60 result", () => {
   it("no result shows while the game is playing", () => {
     render(
       <TableScreen
+        roomId={ROOM_ID}
         room={roomFrame({ phase: "playing" })}
         state={stateFrame(2)}
         me={PLAYER_A}
