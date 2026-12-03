@@ -35,10 +35,25 @@ Start with a phone that has no Onnu site data, so linking comes first.
 | A6 | Presence dot: with the room open and visible on the phone, Player B sees A's dot filled; with the phone's tab in the background, a ring | [x] | [ ] | 28 Nov 2026; filled while visible, a ring straight away in the background |
 | A7 | Dead socket (A15): with the room visible on the phone, turn on airplane mode, wait 2 minutes, move as B, then turn airplane mode off: the turn ping still arrives | [x] | [ ] | 28 Nov 2026; arrived after airplane mode went off and opened on A's turn. Chrome hid it behind "Possible spam" until Show notification; "Always allow" was then tapped, so later pings on this phone are not a test of that (Q8) |
 | A8 | 4-hour reminder: leave A's turn untouched with the phone away (there is no short-timer mode, so watch for it) | [x] | [ ] | 28 Nov 2026: inconclusive. No reminder seen after 4+ hours on A's turn; the app was opened and closed at about 2 hours (by design that does not reset the clock). No Worker logs, so the cause is unknown; to rerun. 2 Dec 2026 rerun (D85): passed. A's turn began 16:15:52 IST; the reminder ran at 20:15:52 and logged `devices: 1`, `sent`, 201; the S23 buzzed. The 2-hour app open was skipped on purpose (server tests R1–R3 cover it). Before the rerun, Android's app settings had to allow notifications for the installed Onnu app (Q9, A19) |
-| A9 | Leave the A4 turn ping unread until the reminder replaces it: the reminder still buzzes | [ ] | [ ] | Inconclusive with A8. 2 Dec 2026: not tested. The turn ping at 16:15 IST went to 0 devices (the phone re-subscribed at 16:40), so no unread ping was there for the reminder to replace. Run again on the next phone pass |
+| A9 | Leave the A4 turn ping unread until the reminder replaces it: the reminder still buzzes | [ ] | [ ] | Inconclusive with A8. 2 Dec 2026: not tested. The turn ping at 16:15 IST went to 0 devices (the phone re-subscribed at 16:40), so no unread ping was there for the reminder to replace. Run again on the next phone pass. 3 Dec 2026: not rerun, by Joshua's choice (A20). Our side is covered by `apps/web/test/notification.test.ts:48` (the tag is the room, `renotify: true`); only Chrome's own handling is untested. The iPhone gets the same check as I8 |
 | A10 | Quiet hours: a move by B after 23:00 IST gives A's ping at 08:00, not at night | [ ] | [ ] | Not run |
 | A11 | Install from Chrome's menu while on a room page, then open from the icon: it opens that room. Go Home and reload: still the app, still Player A | [x] | [ ] | 28 Nov 2026; Chrome 158's menu item is "Install and create shortcut", then Install (not Create shortcut). Card-back icon, no address bar, opens the room it was added from, still the app after a reload |
 | A12 | "Pings on" turns pings off again; a move by B then sends nothing | [ ] | [ ] | Not run |
+
+### Corner menu and End game (A18, D86–D87)
+
+Run on the installed Onnu app on the phone (Player A) with Player B on the laptop, after the deploy that carries A18.
+
+| # | Check | Pass | Fail | Notes |
+|---|---|---|---|---|
+| M1 | In the lobby, the corner menu shows Home only (no game is being played) | [x] | [ ] | 3 Dec 2026, S23, installed app, version `460c0a13` |
+| M2 | Home leaves the room the app was installed from and shows Home | [x] | [ ] | 3 Dec 2026, as M1 |
+| M3 | From Home on the phone, make a new room; Player B joins it from the laptop and the host starts the game | [x] | [ ] | 3 Dec 2026, as M1 |
+| M4 | As the host, the menu shows End game; tapping it shows the confirm panel ("End this game for everyone?", Cancel and End game) | [x] | [ ] | 3 Dec 2026, as M1 |
+| M5 | Cancel closes the panel and the game carries on unchanged | [x] | [ ] | 3 Dec 2026, as M1 |
+| M6 | Player B's menu (not the host) shows Home only | [x] | [ ] | 3 Dec 2026, as M1 |
+| M7 | End game: both players see the no-winner result card ("Game ended") with Play again | [x] | [ ] | 3 Dec 2026, as M1 |
+| M8 | Play again deals a new game; Home from the table goes to Home | [x] | [ ] | 3 Dec 2026, as M1 |
 
 ## 3. iPhone, if a test iPhone is available
 
@@ -51,6 +66,7 @@ Start with a phone that has no Onnu site data, so linking comes first.
 | I5 | Make a name inside the app, or link it to Player A by typed code ("I have a code"); it joins the room | [ ] | [ ] | Not run (no test iPhone yet) |
 | I6 | Turn on pings inside the app, on its first launch; with the app closed, a move by the other player gives a turn ping | [ ] | [ ] | Not run (no test iPhone yet) |
 | I7 | "Play in Safari instead" in Safari: the name screen shows and the steps do not come back | [ ] | [ ] | Not run (no test iPhone yet) |
+| I8 | Leave a turn ping unread until the 4-hour reminder replaces it (same tag, D67): the reminder still buzzes. Safari's support for `renotify` is not confirmed, so this is the check that answers it | [ ] | [ ] | Added 3 Dec 2026 (A20). Not run (no test iPhone yet) |
 
 ## 4. Results
 
@@ -59,4 +75,5 @@ Start with a phone that has no Onnu site data, so linking comes first.
 | 28 Nov 2026 | MacBook, macOS 27.2.1, Brave 1.100.59 (Chromium 158.0.8127.92) | Section 1, all 8 | None | — |
 | 28 Nov 2026 | Samsung Galaxy S23, Android 17, Chrome 158.0.8127.42 | A1–A7, A11 | None. A8 and A9 inconclusive; A10 and A12 not run; Chrome flagged the A7 ping (Q8) | — |
 | 2 Dec 2026 | Samsung Galaxy S23, Android 17, Chrome, installed Onnu app | A8 | None. A9 not tested; the 2-hour app open skipped on purpose (A19) | — |
-| — | iPhone | Not run | — | Open (Q6) |
+| 3 Dec 2026 | Samsung Galaxy S23, Android 17, Chrome, installed Onnu app, version `460c0a13` | M1–M8 (A18's menu and End game) | None. A9 not rerun, by choice (A20) | — |
+| — | iPhone | Not run (I1–I8) | — | Open (Q6) |
