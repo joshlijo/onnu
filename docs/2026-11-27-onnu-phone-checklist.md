@@ -74,7 +74,8 @@ Run on the S23 with Player B on the laptop, after the deploy that carries A21. H
 
 | # | Check | Pass | Fail | Notes |
 |---|---|---|---|---|
-| P1 | A turn ping on the S23 shows the Onnu card-back icon, not a grey circle with a letter | [ ] | [ ] | Not run |
+| P1 | A turn ping on the S23 shows the Onnu card-back icon, not a grey circle with a letter | [ ] | [ ] | 3 Dec 2026: first try after the A22 deploy still showed the "O"; the new worker was waiting behind the old one (A23) |
+| P2 | After the A23 deploy, open the app once: `chrome://serviceworker-internals` shows the onnu entry with an active worker and no waiting worker (A23) | [ ] | [ ] | Not run |
 
 ## 3. iPhone, if a test iPhone is available
 
