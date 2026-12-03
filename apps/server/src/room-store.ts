@@ -132,6 +132,11 @@ export class RoomStore {
     )
   }
 
+  // D90: the time the newest member joined, or null with no members.
+  latestJoinAt(): number | null {
+    return this.sql.exec<{ at: number | null }>("SELECT MAX(joined_at) AS at FROM members").one().at
+  }
+
   lastResult(): LastResult | null {
     return readLastResult(this.sql)
   }

@@ -1,0 +1,49 @@
+import type { Phase } from "@onnu/protocol"
+import { DAY_MS, GAMES_LIST_LIMIT, LOBBY_LISTED_DAYS } from "./constants"
+
+// D89: a membership is kept once recorded (D43: nobody leaves). The room row keeps the time
+// it was first registered, which D95 counts from, and takes the phase the caller sends.
+export function recordMembership(
+  sql: SqlStorage,
+  roomId: string,
+  playerId: string,
+  phase: Phase,
+  now: number
+): void {
+  sql.exec(
+    "INSERT OR IGNORE INTO room_members (room_id, player_id, joined_at) VALUES (?, ?, ?)",
+    roomId,
+    playerId,
+    now
+  )
+  setRoomPhase(sql, roomId, phase, now)
+}
+
+// D36, D89: inserts the room, or updates its phase. A claim marks it playing and a release
+// finished; a room made before A21 is registered by whichever comes first.
+export function setRoomPhase(sql: SqlStorage, roomId: string, phase: Phase, now: number): void {
+  sql.exec(
+    `INSERT INTO rooms (room_id, phase, registered_at, changed_at) VALUES (?, ?, ?, ?)
+      ON CONFLICT (room_id) DO UPDATE SET phase = excluded.phase, changed_at = excluded.changed_at`,
+    roomId,
+    phase,
+    now,
+    now
+  )
+}
+
+// D91, D95: open rooms only, a lobby only while it is under 7 days old, newest change first.
+export function listedRoomIds(sql: SqlStorage, playerId: string, now: number): string[] {
+  return sql
+    .exec<{ room_id: string }>(
+      `SELECT rooms.room_id FROM room_members JOIN rooms ON rooms.room_id = room_members.room_id
+        WHERE room_members.player_id = ?
+          AND (rooms.phase = 'playing' OR (rooms.phase = 'lobby' AND rooms.registered_at > ?))
+        ORDER BY rooms.changed_at DESC LIMIT ?`,
+      playerId,
+      now - LOBBY_LISTED_DAYS * DAY_MS,
+      GAMES_LIST_LIMIT
+    )
+    .toArray()
+    .map((row) => row.room_id)
+}

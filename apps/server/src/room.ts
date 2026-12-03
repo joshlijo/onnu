@@ -9,13 +9,14 @@ import {
   HEARTBEAT_RESPONSE,
 } from "./constants"
 import { cryptoRng } from "./crypto"
-import { directoryCalls, playerFor, type DirectoryCalls } from "./directory"
+import { directoryCalls, enterRoomAs, type DirectoryCalls } from "./directory"
 import { handleMove } from "./room-game"
 import { endGame, rematch, setRules, start, type RoomDeps } from "./room-lobby"
 import { migrateRoom } from "./room-schema"
 import { herePlayers, samePlayers, sessionOf } from "./room-presence"
 import { send, sendError, sendRoom, stateFrameFor } from "./room-send"
 import { RoomStore } from "./room-store"
+import { roomSummary, type RoomSummary } from "./room-summary"
 import { runAlarm, timersAfterPresence } from "./room-timers"
 
 const SWITCHING_PROTOCOLS = 101
@@ -46,6 +47,11 @@ export class Room extends DurableObject<Env> {
   create(roomId: string, hostId: PlayerId): { ok: boolean } {
     migrateRoom(this.ctx.storage.sql)
     return { ok: this.store.createRoom(roomId, hostId) }
+  }
+
+  // D90: "Your games" asks each listed room about one player.
+  summaryFor(playerId: string): RoomSummary | null {
+    return roomSummary(this.store, playerId)
   }
 
   override fetch(): Response {
@@ -160,7 +166,12 @@ export class Room extends DurableObject<Env> {
         return
       }
       // A8: a Directory that fails costs a retry; the socket stays open.
-      const player = await playerFor(token, this.directory(this.env)).catch(() => undefined)
+      const player = await enterRoomAs(
+        token,
+        room.roomId,
+        room.phase,
+        this.directory(this.env)
+      ).catch(() => undefined)
       if (player === undefined) {
         sendError(socket, "try_again")
         return

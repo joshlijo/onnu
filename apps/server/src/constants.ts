@@ -14,6 +14,11 @@ export const MAX_FRAME_BYTES = 4096
 // D34: the one Directory object.
 export const DIRECTORY_NAME = "directory"
 
+// D91, D95: "Your games" lists at most 20 rooms, and a lobby nobody started for 7 days.
+export const GAMES_LIST_LIMIT = 20
+export const LOBBY_LISTED_DAYS = 7
+export const DAY_MS = 24 * 60 * 60 * 1000
+
 // WebSocket close codes in the application range (4000-4999).
 export const CLOSE_UNAUTHENTICATED = 4401
 export const CLOSE_ROOM_NOT_FOUND = 4404
