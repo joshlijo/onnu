@@ -2,6 +2,7 @@ import { ID_BYTES, MAX_BODY_BYTES, ROOM_ID_PATTERN } from "./constants"
 import { randomId, sha256Hex } from "./crypto"
 import { directory, directoryCalls, playerFor, type Player } from "./directory"
 import type {
+  GamesList,
   HttpError,
   LinkCode,
   Me,
@@ -10,6 +11,7 @@ import type {
   RoomCreated,
   ServerErrorCode,
 } from "@onnu/protocol"
+import { gamesFor } from "./http-games"
 import { bearerToken, parseDeviceBody, parsePlayerBody, parsePushBody } from "./http-bodies"
 
 const HTTP_OK = 200
@@ -18,6 +20,7 @@ const HTTP_NO_CONTENT = 204
 const HTTP_BAD_REQUEST = 400
 const HTTP_UNAUTHORIZED = 401
 const HTTP_NOT_FOUND = 404
+const HTTP_SERVICE_UNAVAILABLE = 503
 
 const ROOM_SOCKET_PATH = /^\/api\/rooms\/([^/]+)\/ws$/
 
@@ -121,6 +124,17 @@ async function linkDevice(request: Request, env: Env): Promise<Response> {
   return json(HTTP_CREATED, linked satisfies PlayerCreated)
 }
 
+// D91: a Directory failure costs a retry (A8); a failing Room only drops its own row.
+async function readGames(request: Request, env: Env): Promise<Response> {
+  try {
+    const player = await caller(request, env)
+    if (player === null) return fail(HTTP_UNAUTHORIZED, "unknown_token")
+    return json(HTTP_OK, { games: await gamesFor(player, env) } satisfies GamesList)
+  } catch {
+    return fail(HTTP_SERVICE_UNAVAILABLE, "try_again")
+  }
+}
+
 // D72, A13: the VAPID public key, from the Directory that holds the push config.
 async function readPushKey(env: Env): Promise<Response> {
   const key = await directory(env).pushKey()
@@ -165,6 +179,7 @@ export function handleApi(request: Request, env: Env): Promise<Response> | Respo
   if (route === "POST /api/players") return createPlayer(request, env)
   if (route === "GET /api/me") return readMe(request, env)
   if (route === "POST /api/rooms") return createRoom(request, env)
+  if (route === "GET /api/games") return readGames(request, env)
   if (route === "GET /api/push-key") return readPushKey(env)
   if (route === "POST /api/link-codes") return createLinkCode(request, env)
   if (route === "POST /api/devices") return linkDevice(request, env)

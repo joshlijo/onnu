@@ -1,6 +1,6 @@
 import { readSchemaVersion, recordSchemaVersion } from "./schema-meta"
 
-const SCHEMA_VERSION = 3
+const SCHEMA_VERSION = 4
 
 // D42: version 1, as Plan 2 made it. A fresh Directory still starts here, so every
 // Directory takes the same path to the current version.
@@ -58,6 +58,22 @@ function upgradeToVersionThree(sql: SqlStorage): void {
   )`)
 }
 
+// D89: who is in which room, and each room's phase, for "Your games".
+function upgradeToVersionFour(sql: SqlStorage): void {
+  sql.exec(`CREATE TABLE room_members (
+    room_id TEXT NOT NULL,
+    player_id TEXT NOT NULL,
+    joined_at INTEGER NOT NULL,
+    PRIMARY KEY (room_id, player_id)
+  )`)
+  sql.exec(`CREATE TABLE rooms (
+    room_id TEXT PRIMARY KEY,
+    phase TEXT NOT NULL,
+    registered_at INTEGER NOT NULL,
+    changed_at INTEGER NOT NULL
+  )`)
+}
+
 // D42: runs on every start of the object. Each step runs once, in one transaction with
 // its version, so a failure leaves the Directory on the version before it.
 export function migrateDirectory(storage: DurableObjectStorage): void {
@@ -71,8 +87,12 @@ export function migrateDirectory(storage: DurableObjectStorage): void {
       upgradeToVersionTwo(sql)
       recordSchemaVersion(sql, 2)
     }
-    if (readSchemaVersion(sql) < SCHEMA_VERSION) {
+    if (readSchemaVersion(sql) < 3) {
       upgradeToVersionThree(sql)
+      recordSchemaVersion(sql, 3)
+    }
+    if (readSchemaVersion(sql) < SCHEMA_VERSION) {
+      upgradeToVersionFour(sql)
       recordSchemaVersion(sql, SCHEMA_VERSION)
     }
   })

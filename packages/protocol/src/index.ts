@@ -11,6 +11,9 @@ export type {
   PushSubscriptionBody,
   LinkCode,
   DeviceBody,
+  GameStatus,
+  GameSummary,
+  GamesList,
 } from "./http"
 export type { PingKind, PingPayload } from "./ping"
 export type {

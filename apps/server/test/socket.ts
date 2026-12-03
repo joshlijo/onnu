@@ -134,6 +134,7 @@ export function roomStub(roomId: string) {
 const unreachable = (): Promise<never> => Promise.reject(new Error("directory unreachable"))
 const failingDirectory = {
   findPlayer: unreachable,
+  enterRoom: unreachable,
   claimSet: unreachable,
   releaseSet: unreachable,
   ping: unreachable,

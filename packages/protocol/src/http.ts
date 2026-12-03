@@ -23,3 +23,14 @@ export type LinkCode = { code: string; expiresAt: number }
 
 // POST /api/devices (D76): the code typed or scanned on the new device.
 export type DeviceBody = { code: string }
+
+// GET /api/games (D91, D92): one row per open room the caller is in. `members` leaves the
+// caller out; `turnName` is set only while a game is being played.
+export type GameStatus = "your-turn" | "their-turn" | "lobby" | "watching"
+export type GameSummary = {
+  roomId: string
+  members: { name: string; avatar: string }[]
+  status: GameStatus
+  turnName: string | null
+}
+export type GamesList = { games: GameSummary[] }

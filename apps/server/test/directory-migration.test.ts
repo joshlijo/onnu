@@ -21,7 +21,14 @@ const V1_PLAYERS = `CREATE TABLE players (
 async function seedVersionOne(name: string, tokenHash: string): Promise<void> {
   await runInDurableObject(scratchDirectory(name), (_instance, state) => {
     const sql = state.storage.sql
-    for (const table of ["players", "devices", "push_subscriptions", "link_codes"]) {
+    for (const table of [
+      "players",
+      "devices",
+      "push_subscriptions",
+      "link_codes",
+      "room_members",
+      "rooms",
+    ]) {
       sql.exec(`DROP TABLE IF EXISTS ${table}`)
     }
     sql.exec(V1_PLAYERS)
@@ -70,7 +77,7 @@ describe("D77 devices", () => {
         players: sql.exec("SELECT * FROM players").toArray().length,
       }
     })
-    expect(devices).toEqual({ version: 3, rows: 1, players: 1 })
+    expect(devices).toEqual({ version: 4, rows: 1, players: 1 })
   })
 
   it("players has no token_hash after the migration", async () => {
@@ -121,5 +128,33 @@ describe("D77 devices", () => {
       ...state.storage.sql.exec("SELECT created_at FROM devices").toArray(),
     ])
     expect(stamps).toEqual([{ created_at: 42 }, { created_at: 42 }])
+  })
+})
+
+describe("D89 room index tables", () => {
+  it("version 3 upgrades to 4 with empty room tables", async () => {
+    // A fresh Directory is already on the latest version; rewind it to version 3.
+    const found = await runInDurableObject(scratchDirectory("migrate-4"), (_instance, state) => {
+      const sql = state.storage.sql
+      sql.exec("DROP TABLE IF EXISTS room_members")
+      sql.exec("DROP TABLE IF EXISTS rooms")
+      sql.exec("UPDATE schema_meta SET version = 3")
+      migrateDirectory(state.storage)
+      return {
+        version: sql.exec<{ version: number }>("SELECT version FROM schema_meta").one().version,
+        members: columnsOf(sql, "room_members"),
+        rooms: columnsOf(sql, "rooms"),
+        rows: [
+          ...sql.exec("SELECT * FROM room_members").toArray(),
+          ...sql.exec("SELECT * FROM rooms").toArray(),
+        ],
+      }
+    })
+    expect(found).toEqual({
+      version: 4,
+      members: ["room_id", "player_id", "joined_at"],
+      rooms: ["room_id", "phase", "registered_at", "changed_at"],
+      rows: [],
+    })
   })
 })
