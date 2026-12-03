@@ -37,10 +37,19 @@ export function notificationFor(payload: PingPayload): ShownPing {
   }
 }
 
+// D71, A22: the app icon (D74). Without one, Android draws the app name's first letter.
+export const PING_ICON = "/icons/icon-192.png"
+
 // Chrome replaces a same-tag notification silently unless renotify is set, and the DOM types
 // no longer list renotify, so it is added through an intersection, not a cast.
 type PingOptions = NotificationOptions & { renotify: boolean; data: { url: string } }
 
 export function notificationOptions(shown: ShownPing): PingOptions {
-  return { body: shown.body, tag: shown.tag, renotify: true, data: { url: shown.url } }
+  return {
+    body: shown.body,
+    tag: shown.tag,
+    renotify: true,
+    icon: PING_ICON,
+    data: { url: shown.url },
+  }
 }

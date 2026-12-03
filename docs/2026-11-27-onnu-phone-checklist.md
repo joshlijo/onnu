@@ -70,6 +70,12 @@ Run on the S23 with Player B on the laptop, after the deploy that carries A21. H
 | H7 | A turn ping still opens its room, not Home | [ ] | [ ] | Not run |
 | H8 | A lobby nobody started for 7 days is no longer listed (D95); its link still opens it | [ ] | [ ] | Not run (needs a lobby 7 days old) |
 
+### Ping icon (A22, D71)
+
+| # | Check | Pass | Fail | Notes |
+|---|---|---|---|---|
+| P1 | A turn ping on the S23 shows the Onnu card-back icon, not a grey circle with a letter | [ ] | [ ] | Not run |
+
 ## 3. iPhone, if a test iPhone is available
 
 | # | Check | Pass | Fail | Notes |
