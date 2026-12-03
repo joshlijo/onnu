@@ -1,0 +1,62 @@
+/* D92: "Your games" on Home. Flat rows, one per open game (D18). */
+.your-games {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.your-games h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.your-games-empty {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.7;
+}
+
+.game-row {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  text-align: left;
+  background: #ffffff;
+  border: 3px solid var(--ink);
+  border-radius: 0.9rem;
+  box-shadow: var(--lip);
+  cursor: pointer;
+}
+
+.game-row-avatars {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.game-row-avatars .avatar + .avatar {
+  margin-left: -0.5rem;
+}
+
+.game-row-text {
+  display: grid;
+  min-width: 0;
+}
+
+.game-row-names {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.game-row-status {
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.game-row-status.mine {
+  font-weight: 700;
+  color: #1f7a4d;
+}

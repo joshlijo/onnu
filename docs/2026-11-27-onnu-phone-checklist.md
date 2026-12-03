@@ -55,13 +55,28 @@ Run on the installed Onnu app on the phone (Player A) with Player B on the lapto
 | M7 | End game: both players see the no-winner result card ("Game ended") with Play again | [x] | [ ] | 3 Dec 2026, as M1 |
 | M8 | Play again deals a new game; Home from the table goes to Home | [x] | [ ] | 3 Dec 2026, as M1 |
 
+### Home as the front door (A21, D89–D95)
+
+Run on the S23 with Player B on the laptop, after the deploy that carries A21. H1 comes first: the old install has no manifest id (D93).
+
+| # | Check | Pass | Fail | Notes |
+|---|---|---|---|---|
+| H1 | Uninstall the old Onnu app (Settings > Apps > Onnu > Uninstall) | [ ] | [ ] | Not run |
+| H2 | In Chrome, open any Onnu page and install again from Chrome's menu | [ ] | [ ] | Not run |
+| H3 | Open the new app from its icon: it opens on Home, not a room | [ ] | [ ] | Not run |
+| H4 | `about://web-app-internals` in Chrome shows manifest id `/` and start URL `/` for Onnu (Q11) | [ ] | [ ] | Not run |
+| H5 | "Your games" lists the open rooms Player A is in, with the right status on each ("Your turn", "<name>'s turn", "Waiting to start", "Watching") | [ ] | [ ] | Not run |
+| H6 | A tap on a row opens that room | [ ] | [ ] | Not run |
+| H7 | A turn ping still opens its room, not Home | [ ] | [ ] | Not run |
+| H8 | A lobby nobody started for 7 days is no longer listed (D95); its link still opens it | [ ] | [ ] | Not run (needs a lobby 7 days old) |
+
 ## 3. iPhone, if a test iPhone is available
 
 | # | Check | Pass | Fail | Notes |
 |---|---|---|---|---|
 | I1 | Opening a room link in Safari with no name shows the add-to-home-screen steps before the name screen | [ ] | [ ] | Not run (no test iPhone yet) |
 | I2 | Add to Home Screen from Safari's share sheet; the icon is the Onnu card back | [ ] | [ ] | Not run (no test iPhone yet) |
-| I3 | Open from the icon: it opens the same room link | [ ] | [ ] | Not run (no test iPhone yet) |
+| I3 | Open from the icon: it opens the same room link | [ ] | [ ] | Not run (no test iPhone yet). Also checks D93: the iPhone keeps the manifest with no `start_url` |
 | I4 | **Q6:** the home-screen app starts with no name (its storage is apart from Safari's). Write the iOS version | [ ] | [ ] | Not run (no test iPhone yet) |
 | I5 | Make a name inside the app, or link it to Player A by typed code ("I have a code"); it joins the room | [ ] | [ ] | Not run (no test iPhone yet) |
 | I6 | Turn on pings inside the app, on its first launch; with the app closed, a move by the other player gives a turn ping | [ ] | [ ] | Not run (no test iPhone yet) |

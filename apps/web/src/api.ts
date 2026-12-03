@@ -1,6 +1,7 @@
-import { hasExactKeys, isRecord } from "@onnu/rules"
+import { isRecord } from "@onnu/rules"
 import type {
   ErrorCode,
+  GamesList,
   LinkCode,
   Me,
   PlayerCreated,
@@ -8,6 +9,8 @@ import type {
   PushSubscriptionBody,
   RoomCreated,
 } from "@onnu/protocol"
+import { readGamesBody } from "./read-games"
+import { shaped } from "./shaped"
 import { isErrorCode } from "./room/error-text"
 
 export type ApiResult<T> = { ok: true; value: T } | { ok: false; code: ErrorCode | "network" }
@@ -18,11 +21,6 @@ type Fetch = typeof fetch
 const browserFetch: Fetch = (input, init) => fetch(input, init)
 
 const BAD_BODY = { ok: false, code: "bad_message" } as const
-
-// Each body is checked against its exact keys, never cast (D29: the client trusts no shape).
-function shaped(value: unknown, keys: readonly string[]): Record<string, unknown> | null {
-  return isRecord(value) && hasExactKeys(value, keys) ? value : null
-}
 
 function readPlayerCreated(value: unknown): PlayerCreated | null {
   const body = shaped(value, ["playerId", "token"])
@@ -111,6 +109,14 @@ export function createPlayer(
 
 export function readMe(token: string, fetchFn: Fetch = browserFetch): Promise<ApiResult<Me>> {
   return call(new Request("/api/me", { headers: bearer(token) }), readMeBody, fetchFn)
+}
+
+// D91: the open games this player is in, the one waiting on them first.
+export function readGames(
+  token: string,
+  fetchFn: Fetch = browserFetch
+): Promise<ApiResult<GamesList>> {
+  return call(new Request("/api/games", { headers: bearer(token) }), readGamesBody, fetchFn)
 }
 
 export function createRoom(

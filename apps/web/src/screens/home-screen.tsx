@@ -14,6 +14,8 @@ type Props = {
   onUnknownToken: () => void
   // D76: opens the link screen, to add this player's other device.
   onLinkDevice?: () => void
+  // D92: "Your games", built by App, which knows the token.
+  games?: ReactNode
   // D72: the pings button, built by App, which knows the token and the platform.
   pings?: ReactNode
 }
@@ -24,6 +26,7 @@ export function HomeScreen({
   onRoom,
   onUnknownToken,
   onLinkDevice,
+  games,
   pings,
 }: Props): ReactNode {
   const [sending, setSending] = useState(false)
@@ -58,6 +61,7 @@ export function HomeScreen({
         >
           New room
         </button>
+        {games}
         {pings}
         {onLinkDevice === undefined ? null : (
           <button

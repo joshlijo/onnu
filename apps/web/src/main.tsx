@@ -3,15 +3,21 @@ import "@fontsource/fredoka/700.css"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { App } from "./app"
+import { pointManifest } from "./manifest-link"
+import { isIos } from "./platform"
 import { registerServiceWorker } from "./sw/register"
 import "./cards/card-tokens.css"
 import "./styles/base.css"
+import "./styles/home.css"
 import "./styles/room.css"
 import "./table/table.css"
 import "./table/hand.css"
 import "./table/result.css"
 import "./scene/scene.css"
 import "./ui/corner-menu.css"
+
+// D93: before anything renders, so the browser reads the right manifest for an install.
+pointManifest(document, isIos(navigator))
 
 const root = document.getElementById("root")
 if (root !== null) {

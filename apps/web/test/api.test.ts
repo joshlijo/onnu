@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { createPlayer, createRoom, readMe } from "../src/api"
+import { createPlayer, createRoom, readGames, readMe } from "../src/api"
 import { fakeFetch, jsonResponse } from "./fake-fetch"
 
 const TOKEN = "test-token"
@@ -59,5 +59,38 @@ describe("D35 api", () => {
   it("a body that is not JSON returns bad_message", async () => {
     const fetchFn = fakeFetch(new Response("<html>", { status: 200 }))
     expect(await readMe(TOKEN, fetchFn)).toEqual({ ok: false, code: "bad_message" })
+  })
+})
+
+describe("D91 readGames", () => {
+  it("readGames sends the bearer token to GET /api/games", async () => {
+    const games = [
+      {
+        roomId: "room-1",
+        members: [{ name: "Player B", avatar: "cat" }],
+        status: "their-turn",
+        turnName: "Player B",
+      },
+    ]
+    const fetchFn = fakeFetch(jsonResponse(200, { games }))
+    const result = await readGames(TOKEN, fetchFn)
+    expect(result).toEqual({ ok: true, value: { games } })
+    const request = fetchFn.requests[0]
+    expect(request?.method).toBe("GET")
+    expect(new URL(request?.url ?? "").pathname).toBe("/api/games")
+    expect(request?.headers.get("authorization")).toBe(`Bearer ${TOKEN}`)
+  })
+
+  it("a game with an unknown status or an extra key is bad_message", async () => {
+    const bad = { roomId: "r", members: [], status: "winning", turnName: null }
+    expect(await readGames(TOKEN, fakeFetch(jsonResponse(200, { games: [bad] })))).toEqual({
+      ok: false,
+      code: "bad_message",
+    })
+    const extra = { roomId: "r", members: [], status: "lobby", turnName: null, hand: [] }
+    expect(await readGames(TOKEN, fakeFetch(jsonResponse(200, { games: [extra] })))).toEqual({
+      ok: false,
+      code: "bad_message",
+    })
   })
 })
