@@ -61,21 +61,21 @@ Run on the S23 with Player B on the laptop, after the deploy that carries A21. H
 
 | # | Check | Pass | Fail | Notes |
 |---|---|---|---|---|
-| H1 | Uninstall the old Onnu app (Settings > Apps > Onnu > Uninstall) | [ ] | [ ] | Not run |
-| H2 | In Chrome, open any Onnu page and install again from Chrome's menu | [ ] | [ ] | Not run |
-| H3 | Open the new app from its icon: it opens on Home, not a room | [ ] | [ ] | Not run |
-| H4 | `about://web-app-internals` in Chrome shows manifest id `/` and start URL `/` for Onnu (Q11) | [ ] | [ ] | Not run |
-| H5 | "Your games" lists the open rooms Player A is in, with the right status on each ("Your turn", "<name>'s turn", "Waiting to start", "Watching") | [ ] | [ ] | Not run |
-| H6 | A tap on a row opens that room | [ ] | [ ] | Not run |
-| H7 | A turn ping still opens its room, not Home | [ ] | [ ] | Not run |
+| H1 | Uninstall the old Onnu app (Settings > Apps > Onnu > Uninstall) | [x] | [ ] | 3 Dec 2026, S23, version `d091dc7a` |
+| H2 | In Chrome, open any Onnu page and install again from Chrome's menu | [x] | [ ] | 3 Dec 2026, as H1: installed as an app (WebAPK), not a shortcut |
+| H3 | Open the new app from its icon: it opens on Home, not a room | [x] | [ ] | 3 Dec 2026, as H1 |
+| H4 | `chrome://webapks` in Chrome shows manifest id `/` and start URL `/` for Onnu (Q11). (Was `about://web-app-internals`, which exists only in desktop Chrome: `ERR_INVALID_URL` on Android, A24) | [x] | [ ] | 3 Dec 2026, as H1: Manifest URL `/manifest-app.webmanifest`, Manifest Start URL and Manifest Id the site root, scope the site root, display standalone |
+| H5 | "Your games" lists the open rooms Player A is in, with the right status on each ("Your turn", "<name>'s turn", "Waiting to start", "Watching") | [x] | [ ] | 3 Dec 2026, as H1: first "No games yet" (rooms from before the deploy list once opened again, D89); then "b / Your turn" above "b / Waiting to start". Start in that new lobby gave "These players already have a game open" (D36, right). "<name>'s turn" and "Watching" not seen on the phone (covered by server and web tests) |
+| H6 | A tap on a row opens that room | [x] | [ ] | 3 Dec 2026, as H1: "b / Your turn" opened that game's table |
+| H7 | A turn ping still opens its room, not Home | [x] | [ ] | 3 Dec 2026 10:59 IST, as H1: "b played. Your turn" opened the game's table in the app. The reinstall dropped the push subscription; "Turn on pings" showed Android's own "Allow notifications?" prompt this time (compare Q9) |
 | H8 | A lobby nobody started for 7 days is no longer listed (D95); its link still opens it | [ ] | [ ] | Not run (needs a lobby 7 days old) |
 
 ### Ping icon (A22, D71)
 
 | # | Check | Pass | Fail | Notes |
 |---|---|---|---|---|
-| P1 | A turn ping on the S23 shows the Onnu card-back icon, not a grey circle with a letter | [ ] | [ ] | 3 Dec 2026: first try after the A22 deploy still showed the "O"; the new worker was waiting behind the old one (A23) |
-| P2 | After the A23 deploy, open the app once: `chrome://serviceworker-internals` shows the onnu entry with an active worker and no waiting worker (A23) | [ ] | [ ] | Not run |
+| P1 | A turn ping on the S23 shows the Onnu card-back icon, not a grey circle with a letter | [x] | [ ] | 3 Dec 2026: the first try after the A22 deploy (version `7e28507d`) still showed the "O" (new worker 877 waiting behind 873, A23); passed once the A23 deploy (main `8c5b09c`) made worker 878 active |
+| P2 | After the A23 deploy, open the app once: `chrome://serviceworker-internals` shows the onnu entry with an active worker and no waiting worker (A23) | [x] | [ ] | 3 Dec 2026 11:35 IST: active 878 running, no waiting worker, no fetch handler. Before the app was opened it showed only the stuck 877 waiting |
 
 ## 3. iPhone, if a test iPhone is available
 
