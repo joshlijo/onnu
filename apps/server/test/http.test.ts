@@ -1,6 +1,7 @@
-import { exports } from "cloudflare:workers"
+import { env, exports } from "cloudflare:workers"
+import { runInDurableObject } from "cloudflare:test"
 import { describe, expect, it } from "vitest"
-import { ROOM_ID_PATTERN } from "../src/constants"
+import { DIRECTORY_NAME, ROOM_ID_PATTERN } from "../src/constants"
 
 const ORIGIN = "https://onnu.test"
 
@@ -119,5 +120,24 @@ describe("routing", () => {
       headers: { upgrade: "websocket" },
     })
     expect(response.status).toBe(404)
+  })
+})
+
+describe("A8 a Directory failure on any route", () => {
+  it("GET /api/me answers try_again, 503", async () => {
+    const { token } = await newPlayer("Player A")
+    const directory = env.DIRECTORY.get(env.DIRECTORY.idFromName(DIRECTORY_NAME))
+    await runInDurableObject(directory, (instance) => {
+      instance.findPlayer = () => {
+        throw new Error("directory unreachable")
+      }
+    })
+    const response = await getMe(token)
+    // The shared Directory goes back to its class's method for the tests after this one.
+    await runInDurableObject(directory, (instance) => {
+      Reflect.deleteProperty(instance, "findPlayer")
+    })
+    expect(response.status).toBe(503)
+    expect(await codeOf(response)).toBe("try_again")
   })
 })

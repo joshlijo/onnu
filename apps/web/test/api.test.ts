@@ -93,4 +93,12 @@ describe("D91 readGames", () => {
       code: "bad_message",
     })
   })
+
+  it("their-turn with no name is bad_message", async () => {
+    const nameless = { roomId: "r", members: [], status: "their-turn", turnName: null }
+    expect(await readGames(TOKEN, fakeFetch(jsonResponse(200, { games: [nameless] })))).toEqual({
+      ok: false,
+      code: "bad_message",
+    })
+  })
 })

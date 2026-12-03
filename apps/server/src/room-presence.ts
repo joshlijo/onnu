@@ -12,6 +12,11 @@ export function sessionOf(socket: WebSocket): Session | null {
   return { playerId: value.playerId, visible: value.visible === true, seenAt }
 }
 
+// Kept by the runtime with the socket, so it survives hibernation.
+export function saveSession(socket: WebSocket, session: Session): void {
+  socket.serializeAttachment(session)
+}
+
 // A15: a visible page counts only while it shows signs of life: a frame of its own, or a
 // heartbeat the runtime answered. Wi-Fi that drops sends no close, so silence means away.
 export function isLive(session: Session, heartbeatAt: Date | null, now: number): boolean {

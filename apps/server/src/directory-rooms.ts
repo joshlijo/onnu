@@ -1,6 +1,8 @@
 import type { Phase } from "@onnu/protocol"
 import { DAY_MS, GAMES_LIST_LIMIT, LOBBY_LISTED_DAYS } from "./constants"
 
+const INDEX_ROWS_PER_GAME = 2
+
 // D89: a membership is kept once recorded (D43: nobody leaves). The room row keeps the time
 // it was first registered, which D95 counts from, and takes the phase the caller sends.
 export function recordMembership(
@@ -20,11 +22,13 @@ export function recordMembership(
 }
 
 // D36, D89: inserts the room, or updates its phase. A claim marks it playing and a release
-// finished; a room made before A21 is registered by whichever comes first.
+// finished; a room made before A21 is registered by whichever comes first. changed_at moves
+// only with the phase, so a hello (every reconnect) does not reorder the list.
 export function setRoomPhase(sql: SqlStorage, roomId: string, phase: Phase, now: number): void {
   sql.exec(
     `INSERT INTO rooms (room_id, phase, registered_at, changed_at) VALUES (?, ?, ?, ?)
-      ON CONFLICT (room_id) DO UPDATE SET phase = excluded.phase, changed_at = excluded.changed_at`,
+      ON CONFLICT (room_id) DO UPDATE SET phase = excluded.phase,
+        changed_at = CASE WHEN phase = excluded.phase THEN changed_at ELSE excluded.changed_at END`,
     roomId,
     phase,
     now,
@@ -33,6 +37,8 @@ export function setRoomPhase(sql: SqlStorage, roomId: string, phase: Phase, now:
 }
 
 // D91, D95: open rooms only, a lobby only while it is under 7 days old, newest change first.
+// Twice the list's length, because the Worker drops rows whose Room says otherwise and only
+// then cuts to GAMES_LIST_LIMIT, so a stale row never pushes an open game off.
 export function listedRoomIds(sql: SqlStorage, playerId: string, now: number): string[] {
   return sql
     .exec<{ room_id: string }>(
@@ -42,7 +48,7 @@ export function listedRoomIds(sql: SqlStorage, playerId: string, now: number): s
         ORDER BY rooms.changed_at DESC LIMIT ?`,
       playerId,
       now - LOBBY_LISTED_DAYS * DAY_MS,
-      GAMES_LIST_LIMIT
+      GAMES_LIST_LIMIT * INDEX_ROWS_PER_GAME
     )
     .toArray()
     .map((row) => row.room_id)

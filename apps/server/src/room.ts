@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers"
-import { MAX_PLAYERS, type PlayerId, type Rng } from "@onnu/rules"
+import type { PlayerId, Rng } from "@onnu/rules"
 import type { ClientFrame } from "@onnu/protocol"
 import { parseClientFrame } from "./client-frames"
 import {
@@ -13,7 +13,8 @@ import { directoryCalls, enterRoomAs, type DirectoryCalls } from "./directory"
 import { handleMove } from "./room-game"
 import { endGame, rematch, setRules, start, type RoomDeps } from "./room-lobby"
 import { migrateRoom } from "./room-schema"
-import { herePlayers, samePlayers, sessionOf } from "./room-presence"
+import { joinOnce } from "./room-join"
+import { herePlayers, samePlayers, saveSession, sessionOf } from "./room-presence"
 import { send, sendError, sendRoom, stateFrameFor } from "./room-send"
 import { RoomStore } from "./room-store"
 import { roomSummary, type RoomSummary } from "./room-summary"
@@ -87,11 +88,7 @@ export class Room extends DurableObject<Env> {
     if (frame.type === "presence") {
       const now = this.now()
       const before = herePlayers(this.ctx, now)
-      socket.serializeAttachment({
-        playerId: session.playerId,
-        visible: frame.visible,
-        seenAt: now,
-      })
+      saveSession(socket, { playerId: session.playerId, visible: frame.visible, seenAt: now })
       await this.presenceChanged(before, herePlayers(this.ctx, now))
       return
     }
@@ -188,20 +185,12 @@ export class Room extends DurableObject<Env> {
         return
       }
       // D63: a repeated hello keeps this page's visibility; a new session starts away.
-      socket.serializeAttachment({
+      saveSession(socket, {
         playerId: player.id,
         visible: session?.visible ?? false,
         seenAt: this.now(),
       })
-      const members = this.store.members()
-      if (!members.some((member) => member.id === player.id)) {
-        const seats = members.filter((member) => member.role === "seat").length
-        // A8: one seat stays free for the host until they join.
-        const hostAway = player.id !== room.hostId && !members.some((m) => m.id === room.hostId)
-        const free = MAX_PLAYERS - seats - (hostAway ? 1 : 0)
-        const seated = room.phase === "lobby" && free > 0
-        this.store.addMember(player, seated ? "seat" : "waiting", this.now())
-      }
+      joinOnce(this.store, room.hostId, room.phase, player, this.now())
       sendRoom(this.ctx, this.store, this.now())
       const game = this.store.readGame()
       const state = game === null ? null : stateFrameFor(game, room.seq, player.id, null)

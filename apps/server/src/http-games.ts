@@ -1,4 +1,5 @@
 import type { GameStatus, GameSummary } from "@onnu/protocol"
+import { GAMES_LIST_LIMIT } from "./constants"
 import { directory, type Player } from "./directory"
 import type { RoomSummary } from "./room-summary"
 
@@ -9,7 +10,8 @@ function statusOf(callerId: string, summary: RoomSummary): GameStatus {
 }
 
 // D91: the Room's phase wins over the Directory's, so a room that has finished is dropped
-// even when its release never reached the index. The caller's turn first, then newest.
+// even when its release never reached the index. The caller's turn first, then newest, and
+// the cut to GAMES_LIST_LIMIT comes last.
 export function toGames(callerId: string, summaries: RoomSummary[]): GameSummary[] {
   return summaries
     .filter((summary) => summary.phase !== "finished")
@@ -25,6 +27,7 @@ export function toGames(callerId: string, summaries: RoomSummary[]): GameSummary
       status,
       turnName: summary.turnName,
     }))
+    .slice(0, GAMES_LIST_LIMIT)
 }
 
 // D91: the Directory lists the rooms, then every Room is asked at once. A Room that fails

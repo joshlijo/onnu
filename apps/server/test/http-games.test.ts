@@ -174,6 +174,15 @@ describe("D91 toGames", () => {
     expect(game?.status).toBe("watching")
   })
 
+  it("keeps at most 20, cut after the sort, so the caller's turn is never cut", () => {
+    const theirs = Array.from({ length: 24 }, (_, index) =>
+      summary({ roomId: `theirs-${String(index)}`, changedAt: 100 + index })
+    )
+    const games = toGames("a", [...theirs, summary({ roomId: "mine", turnPlayerId: "a" })])
+    expect(games).toHaveLength(20)
+    expect(games[0]?.roomId).toBe("mine")
+  })
+
   it("keeps only the fields a client may see", () => {
     const [game] = toGames("a", [summary({ roomId: "r1" })])
     expect(game).toEqual({
