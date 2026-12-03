@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { PingPayload } from "@onnu/protocol"
 import { PING_WORDS } from "../src/content/pings"
-import { notificationFor, notificationOptions } from "../src/sw/notification"
+import { notificationFor, notificationOptions, PING_ICON } from "../src/sw/notification"
 
 const ROOM = "abcdefghijklmnopqrstuv"
 // 09:00 UTC is 14:30 IST.
@@ -51,7 +51,13 @@ describe("D67 a newer ping replaces an older one out loud", () => {
       body: shown.body,
       tag: ROOM,
       renotify: true,
+      icon: PING_ICON,
       data: { url: `/r/${ROOM}` },
     })
+  })
+
+  it("the options show the app icon, not the letter Android draws without one (D71, A22)", () => {
+    const options = notificationOptions(notificationFor(payload({})))
+    expect(options.icon).toBe("/icons/icon-192.png")
   })
 })
