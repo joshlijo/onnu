@@ -25,7 +25,9 @@ function readGameSummary(value: unknown): GameSummary | null {
   const { roomId, turnName } = body
   const members = readAll(body.members, readGameMember)
   const status = GAME_STATUSES.find((known) => known === body.status)
-  const valid = typeof roomId === "string" && (typeof turnName === "string" || turnName === null)
+  // D92: "<name>'s turn" needs a name.
+  const named = typeof turnName === "string" || (turnName === null && status !== "their-turn")
+  const valid = typeof roomId === "string" && named
   return valid && members !== null && status !== undefined
     ? { roomId, members, status, turnName }
     : null

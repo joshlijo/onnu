@@ -1,8 +1,9 @@
-import { readFileSync } from "node:fs"
-import { resolve } from "node:path"
 import { isRecord } from "@onnu/rules"
 import { afterEach, describe, expect, it } from "vitest"
 import { APP_MANIFEST_PATH, pointManifest } from "../src/manifest-link"
+// Vite reads these as text, by path from this file, whatever folder the tests run from.
+import appManifestText from "../public/manifest-app.webmanifest?raw"
+import pageManifestText from "../public/manifest.webmanifest?raw"
 
 const PAGE_MANIFEST = "/manifest.webmanifest"
 
@@ -14,12 +15,9 @@ function addManifestLink(): HTMLLinkElement {
   return link
 }
 
-function readManifest(file: string): Record<string, unknown> {
-  const parsed: unknown = JSON.parse(
-    // Vitest runs in apps/web, so public/ is relative to it.
-    readFileSync(resolve(process.cwd(), "public", file), "utf8")
-  )
-  if (!isRecord(parsed)) throw new Error(`${file} is not an object`)
+function readManifest(text: string): Record<string, unknown> {
+  const parsed: unknown = JSON.parse(text)
+  if (!isRecord(parsed)) throw new Error("a manifest is not an object")
   return parsed
 }
 
@@ -46,8 +44,8 @@ describe("D93 the installed app opens on Home outside iOS", () => {
   })
 
   it("both manifests have id / and only the app manifest has start_url /", () => {
-    const page = readManifest("manifest.webmanifest")
-    const app = readManifest("manifest-app.webmanifest")
+    const page = readManifest(pageManifestText)
+    const app = readManifest(appManifestText)
     expect(page.id).toBe("/")
     expect(app.id).toBe("/")
     expect("start_url" in page).toBe(false)

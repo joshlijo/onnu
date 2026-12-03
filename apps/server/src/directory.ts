@@ -5,12 +5,11 @@ import { migrateDirectory } from "./directory-schema"
 import { deletePush, pingPlayer, pushConfigFrom, savePush, type PushConfig } from "./directory-push"
 import type { LinkCode, Phase, PingPayload, PushKey, PushSubscriptionBody } from "@onnu/protocol"
 import { createLinkCode, takeLinkCode } from "./directory-link"
-import { listedRoomIds, recordMembership, setRoomPhase } from "./directory-rooms"
+import { claimSet, releaseSet, type ClaimResult } from "./directory-claims"
+import { listedRoomIds, recordMembership } from "./directory-rooms"
 import { logPush, pushLogLine } from "./push/push-log"
 
 export type Player = { id: string; name: string; avatar: string }
-
-type ClaimResult = { ok: true } | { ok: false; roomId: string }
 
 // What a Room asks of the Directory. A field on Room holds it, so tests can swap in one
 // that fails (A8).
@@ -143,30 +142,13 @@ export class Directory extends DurableObject<Env> {
   }
 
   // D36: succeeds when the set is free or already held by this room, so a retry is harmless.
-  // No await between the read and the write, so two claims cannot interleave.
   claimSet(setKey: string, roomId: string): ClaimResult {
-    const sql = this.ctx.storage.sql
-    const [held] = sql
-      .exec<{ room_id: string }>("SELECT room_id FROM open_games WHERE set_key = ?", setKey)
-      .toArray()
-    if (held !== undefined && held.room_id !== roomId) return { ok: false, roomId: held.room_id }
-    if (held === undefined) {
-      sql.exec(
-        "INSERT INTO open_games (set_key, room_id, claimed_at) VALUES (?, ?, ?)",
-        setKey,
-        roomId,
-        this.now()
-      )
-    }
-    setRoomPhase(sql, roomId, "playing", this.now())
-    return { ok: true }
+    return claimSet(this.ctx.storage.sql, setKey, roomId, this.now())
   }
 
   // Deletes only this room's claim; a claim that is gone is a no-op.
   releaseSet(setKey: string, roomId: string): void {
-    const sql = this.ctx.storage.sql
-    sql.exec("DELETE FROM open_games WHERE set_key = ? AND room_id = ?", setKey, roomId)
-    setRoomPhase(sql, roomId, "finished", this.now())
+    releaseSet(this.ctx.storage.sql, setKey, roomId, this.now())
   }
 
   // D72, A13: what the browser subscribes with; null while pings are not set up.

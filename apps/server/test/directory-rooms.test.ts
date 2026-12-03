@@ -84,15 +84,28 @@ describe("D89 the room index", () => {
     expect(await directory.listedRooms(playerId)).toEqual(["room-1"])
   })
 
-  it("newest change first, at most 20", async () => {
+  it("a hello in the same phase keeps the room's place; a new phase moves it", async () => {
+    const { directory, playerId, tokenHash } = await playerIn("rooms-10")
+    await setClock("rooms-10", 1)
+    await directory.enterRoom(tokenHash, "room-1", "lobby")
+    await setClock("rooms-10", 2)
+    await directory.enterRoom(tokenHash, "room-2", "lobby")
+    await setClock("rooms-10", 3)
+    await directory.enterRoom(tokenHash, "room-1", "lobby")
+    expect(await directory.listedRooms(playerId)).toEqual(["room-2", "room-1"])
+    await directory.enterRoom(tokenHash, "room-1", "playing")
+    expect(await directory.listedRooms(playerId)).toEqual(["room-1", "room-2"])
+  })
+
+  it("newest change first, at most twice the list (the Worker cuts it after the Rooms answer)", async () => {
     const { directory, playerId, tokenHash } = await playerIn("rooms-7")
-    for (let index = 0; index < 21; index += 1) {
+    for (let index = 0; index < 41; index += 1) {
       await setClock("rooms-7", index + 1)
       await directory.enterRoom(tokenHash, `room-${String(index)}`, "lobby")
     }
     const listed = await directory.listedRooms(playerId)
-    expect(listed).toHaveLength(20)
-    expect(listed[0]).toBe("room-20")
+    expect(listed).toHaveLength(40)
+    expect(listed[0]).toBe("room-40")
     expect(listed).not.toContain("room-0")
   })
 })

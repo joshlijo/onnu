@@ -124,15 +124,11 @@ async function linkDevice(request: Request, env: Env): Promise<Response> {
   return json(HTTP_CREATED, linked satisfies PlayerCreated)
 }
 
-// D91: a Directory failure costs a retry (A8); a failing Room only drops its own row.
+// D91: a failing Room only drops its own row.
 async function readGames(request: Request, env: Env): Promise<Response> {
-  try {
-    const player = await caller(request, env)
-    if (player === null) return fail(HTTP_UNAUTHORIZED, "unknown_token")
-    return json(HTTP_OK, { games: await gamesFor(player, env) } satisfies GamesList)
-  } catch {
-    return fail(HTTP_SERVICE_UNAVAILABLE, "try_again")
-  }
+  const player = await caller(request, env)
+  if (player === null) return fail(HTTP_UNAUTHORIZED, "unknown_token")
+  return json(HTTP_OK, { games: await gamesFor(player, env) } satisfies GamesList)
 }
 
 // D72, A13: the VAPID public key, from the Directory that holds the push config.
@@ -172,8 +168,17 @@ function openRoomSocket(request: Request, env: Env, roomId: string): Promise<Res
   return env.ROOM.get(env.ROOM.idFromName(roomId)).fetch(request)
 }
 
+// A8: a Directory or Room that fails costs a retry on every route, never a bare 500.
+export async function handleApi(request: Request, env: Env): Promise<Response> {
+  try {
+    return await routeApi(request, env)
+  } catch {
+    return fail(HTTP_SERVICE_UNAVAILABLE, "try_again")
+  }
+}
+
 // D34: the Worker only routes. JSON in and out; same origin as the web app, so no CORS.
-export function handleApi(request: Request, env: Env): Promise<Response> | Response {
+function routeApi(request: Request, env: Env): Promise<Response> | Response {
   const { pathname } = new URL(request.url)
   const route = `${request.method} ${pathname}`
   if (route === "POST /api/players") return createPlayer(request, env)

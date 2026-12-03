@@ -18,7 +18,7 @@ function statusLine(game: GameSummary): string {
     case "your-turn":
       return WORDS.yourTurn
     case "their-turn":
-      return theirTurn(game.turnName ?? "")
+      return game.turnName === null ? WORDS.waitingToStart : theirTurn(game.turnName)
     case "lobby":
       return WORDS.waitingToStart
     case "watching":
