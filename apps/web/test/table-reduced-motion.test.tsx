@@ -42,4 +42,18 @@ describe("D98 reduce motion", () => {
       "Red 7"
     )
   })
+
+  it("new cards show at once", () => {
+    alreadyDealt()
+    const drawn: StateFrame = {
+      ...stateFrame(
+        2,
+        playerView({ ...myHand, hand: [RED_7, RED_5], playableCardIds: [RED_7.id, RED_5.id] })
+      ),
+      event: { kind: "drew", by: "a", count: 1 },
+    }
+    const { rerender } = render(table(stateFrame(1, myHand)))
+    rerender(table(drawn))
+    expect(document.querySelectorAll(".hand-card.arriving")).toHaveLength(0)
+  })
 })

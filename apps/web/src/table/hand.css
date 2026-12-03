@@ -36,6 +36,11 @@
   outline-offset: 3px;
 }
 
+/* D116: an arriving card keeps its slot but stays unseen until its back has landed there. */
+.hand-card.arriving {
+  visibility: hidden;
+}
+
 /* The wash itself is drawn inside the card (DimWash), so the card stays solid. */
 .hand-card.dimmed {
   cursor: default;
@@ -78,10 +83,17 @@
 }
 
 /* D99: on phones the hand is a fan, 1.5 times today's phone card. A playable card gets a slice
-   three times a dimmed card's (fan-slots.ts), so it is always a big target. */
+   three times a dimmed card's (fan-slots.ts), so it is always a big target. D117: a slice is the
+   room left over divided by the weights, but never more than --cap card widths per weight unit,
+   so a small hand clusters in the middle and a hand that needs the width fills it. */
 @media (max-width: 700px) {
   .hand {
     --phone-card-w: calc(1.5 * clamp(3.4rem, 8vw, 5.6rem));
+
+    --slice: min(
+      calc((100% - var(--phone-card-w)) / max(var(--total), 0.001)),
+      calc(var(--cap) * var(--phone-card-w))
+    );
 
     position: relative;
     width: 100%;
@@ -92,7 +104,9 @@
   .hand-card {
     position: absolute;
     bottom: 0;
-    left: calc(var(--slot) * (100% - var(--phone-card-w)));
+    left: calc(
+      (100% - var(--phone-card-w) - var(--total) * var(--slice)) / 2 + var(--units) * var(--slice)
+    );
     width: var(--phone-card-w);
   }
 

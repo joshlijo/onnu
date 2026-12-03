@@ -89,6 +89,9 @@ Run on the S23 with Player B on the laptop, after the deploy that carries A25 Pa
 | T4 | Open a game on a device that has not seen it dealt (clear the site's storage, or use the other device): it deals today's card counts, not seven each | [ ] | [ ] | A later first look |
 | T5 | A tap anywhere on the table finishes the deal at once and plays no card | [ ] | [ ] | |
 | T6 | Plays and draws fly (an opponent's card to the pile, a draw from the deck to the drawer); the pile shows earlier cards under the top one; the deck thins as cards run out and wiggles when Draw is the only move | [ ] | [ ] | After a reload the pile shows plain edges again, by design (D100) |
+| T7 | A two-, three- and five-card hand sits together in the middle and its cards can be tapped; the hand spreads as it grows (D117, Q14) | [ ] | [ ] | Also watch a 6-9 card hand across a turn change: the cluster is wider on your turn (3+ playable) than off it, and the cards jump; tune the 0.3 cap by eye |
+| T8 | A single draw and a taken stack: each new card is absent from the fan until its back lands in its slot and turns over (D116) | [ ] | [ ] | |
+| T9 | The call and catch buttons show the D24 words (D115) | [ ] | [ ] | |
 
 ## 3. iPhone, if a test iPhone is available
 

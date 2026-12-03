@@ -1,9 +1,9 @@
-// D51: the only place in-game labels live. Plan 3 holds neutral placeholders; Phase 3 puts the
-// D24 words in these same keys.
+// D51: the only place in-game labels live. The call and catch keys hold their D24 words (A26,
+// D115); every other key is still a placeholder until Phase 3 puts the D24 words in these keys.
 export const WORDS = {
-  callLastCard: "Last card!",
+  callLastCard: "Onnu!",
   cancel: "Cancel",
-  catch: "Catch!",
+  catch: "Deiiii!",
   endGame: "End game",
   endGameNote: "Nobody wins. You can play again straight after.",
   endGameQuestion: "End this game for everyone?",

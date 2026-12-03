@@ -32,12 +32,16 @@ type Props = {
   pending: boolean
 }
 
-type SeatProps = Omit<Props, "state" | "roomId"> & { view: PlayerView; dealing: boolean }
+type SeatProps = Omit<Props, "state" | "roomId"> & {
+  view: PlayerView
+  dealing: boolean
+  arriving: ReadonlySet<string>
+}
 
 const NO_PLAYABLE: ReadonlySet<string> = new Set()
 
 // The seat's own controls: the hand, the action bar and the colour picker for a wild (D57).
-function SeatControls({ view, send, pending, dealing }: SeatProps): ReactNode {
+function SeatControls({ view, send, pending, dealing, arriving }: SeatProps): ReactNode {
   const [choosingFor, setChoosingFor] = useState<Card | null>(null)
   const actions = tableActions(view)
   const locked = pending || dealing || choosingFor !== null
@@ -55,6 +59,7 @@ function SeatControls({ view, send, pending, dealing }: SeatProps): ReactNode {
         </p>
       ) : null}
       <Hand
+        arriving={arriving}
         cards={view.hand}
         playable={playable}
         locked={locked}
@@ -165,6 +170,7 @@ export function TableScreen({ roomId, room, state, me, send, pending }: Props): 
           send={send}
           pending={pending}
           dealing={dealing}
+          arriving={live.arriving}
         />
       )}
       {finished ? (

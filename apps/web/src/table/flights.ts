@@ -9,6 +9,18 @@ export type Anchor =
 export type Flight = { from: Anchor; to: Anchor; card: Card | null; count: number }
 
 export const FLIGHT_MS = 450
+export const FLIGHT_STAGGER_MS = 60
+// Half of a card's turn-over: the back narrows to nothing, then the face widens again.
+export const TURN_OVER_MS = 100
+
+// D116: when the index-th drawn card has landed and turned over, so its slot may show it.
+export function arrivalMs(index: number): number {
+  return index * FLIGHT_STAGGER_MS + FLIGHT_MS + 2 * TURN_OVER_MS
+}
+
+export function cardSelector(cardId: string): string {
+  return `[data-card-id="${cardId}"]`
+}
 
 export function anchorName(anchor: Anchor): string {
   return anchor.kind === "seat" ? `seat:${anchor.playerId}` : anchor.kind

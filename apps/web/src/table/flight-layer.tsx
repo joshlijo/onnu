@@ -3,13 +3,20 @@ import { animate, useReducedMotion } from "motion/react"
 import type { Card as CardData } from "@onnu/rules"
 import { Card } from "../cards/card"
 import { CardBack } from "../cards/card-back"
-import { anchorSelector, FLIGHT_MS, type Flight } from "./flights"
+import {
+  anchorSelector,
+  cardSelector,
+  FLIGHT_MS,
+  FLIGHT_STAGGER_MS,
+  TURN_OVER_MS,
+  type Flight,
+} from "./flights"
 import { anchorCentre } from "./seat-anchors"
 
 const MS_PER_SECOND = 1000
-const STAGGER_S = 0.06
 const FADE_S = 0.12
-const TURN_OVER_S = 0.1
+const STAGGER_S = FLIGHT_STAGGER_MS / MS_PER_SECOND
+const TURN_OVER_S = TURN_OVER_MS / MS_PER_SECOND
 // A back-out curve: the card overshoots a little, then settles, which reads as a bounce.
 const LANDING_EASE: [number, number, number, number] = [0.34, 1.4, 0.64, 1]
 
@@ -24,8 +31,9 @@ function FlightPiece({ flight, index, face }: PieceProps): ReactNode {
   const back = useRef<HTMLDivElement>(null)
   const front = useRef<HTMLDivElement>(null)
   const fromSelector = anchorSelector(flight.from)
-  const toSelector = anchorSelector(flight.to)
   const faceId = face?.id ?? null
+  // D116: a drawn card's back lands in that card's own slot, not the middle of the hand.
+  const toSelector = faceId === null ? anchorSelector(flight.to) : cardSelector(faceId)
   useLayoutEffect(() => {
     const element = ref.current
     const from = anchorCentre(fromSelector)
