@@ -42,9 +42,9 @@ describe("D116 arrivals", () => {
     const [a, b] = [card(1), card(2)]
     const { result, rerender } = setup({ faces: [], seq: 1, flying: true })
     rerender({ faces: [a, b], seq: 2, flying: true })
-    advance(arrivalMs(0))
+    advance(arrivalMs(0, 2))
     expect([...result.current]).toEqual([b.id])
-    advance(arrivalMs(1) - arrivalMs(0))
+    advance(arrivalMs(1, 2) - arrivalMs(0, 2))
     expect([...result.current]).toEqual([])
   })
 
@@ -54,8 +54,8 @@ describe("D116 arrivals", () => {
     rerender({ faces, seq: 2, flying: true })
     let elapsed = 0
     for (let index = 0; index < faces.length; index++) {
-      advance(arrivalMs(index) - elapsed)
-      elapsed = arrivalMs(index)
+      advance(arrivalMs(index, faces.length) - elapsed)
+      elapsed = arrivalMs(index, faces.length)
       expect([...result.current]).toEqual(faces.slice(index + 1).map((face) => face.id))
     }
   })

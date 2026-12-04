@@ -64,7 +64,7 @@ describe("D116 the draw landing", () => {
     const { rerender } = render(table(withHand(1, [RED_7, RAINBOW])))
     rerender(table(withHand(2, [RED_7, RAINBOW, GREEN_3], drewBy("a", 1))))
     expect(handCard(GREEN_3.id).classList.contains("arriving")).toBe(true)
-    advance(arrivalMs(0))
+    advance(arrivalMs(0, 1))
     expect(handCard(GREEN_3.id).classList.contains("arriving")).toBe(false)
   })
 
@@ -80,7 +80,7 @@ describe("D116 the draw landing", () => {
   it("two drawn cards land one after the other", () => {
     const { rerender } = render(table(withHand(1, [RED_7])))
     rerender(table(withHand(2, [RED_7, GREEN_3, BLUE_9], drewBy("a", 2))))
-    advance(arrivalMs(0))
+    advance(arrivalMs(0, 2))
     const arriving = [GREEN_3, BLUE_9].filter((card) =>
       handCard(card.id).classList.contains("arriving")
     )

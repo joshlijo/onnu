@@ -8,9 +8,11 @@ import {
   cardSelector,
   FLIGHT_MS,
   FLIGHT_STAGGER_MS,
+  isGroupDraw,
   TURN_OVER_MS,
   type Flight,
 } from "./flights"
+import { DrawRowPiece } from "./draw-row-piece"
 import { anchorCentre } from "./seat-anchors"
 
 const MS_PER_SECOND = 1000
@@ -80,14 +82,31 @@ export function FlightLayer({ flights, faces }: LayerProps): ReactNode {
   return (
     <div className="flight-layer" aria-hidden="true">
       {flights.flatMap((flight, flightIndex) =>
-        Array.from({ length: flight.count }, (_, index) => (
-          <FlightPiece
-            key={`${String(flightIndex)}-${String(index)}`}
-            flight={flight}
-            index={index}
-            face={flight.card === null && flight.to.kind === "hand" ? (faces[index] ?? null) : null}
-          />
-        ))
+        Array.from({ length: flight.count }, (_, index) => {
+          const key = `${String(flightIndex)}-${String(index)}`
+          const grouped = isGroupDraw(flight, faces) ? (faces[index] ?? null) : null
+          if (grouped !== null) {
+            return (
+              <DrawRowPiece
+                key={key}
+                index={index}
+                count={flight.count}
+                face={grouped}
+                from={flight.from}
+              />
+            )
+          }
+          return (
+            <FlightPiece
+              key={key}
+              flight={flight}
+              index={index}
+              face={
+                flight.card === null && flight.to.kind === "hand" ? (faces[index] ?? null) : null
+              }
+            />
+          )
+        })
       )}
     </div>
   )

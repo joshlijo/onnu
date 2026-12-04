@@ -13,9 +13,46 @@ export const FLIGHT_STAGGER_MS = 60
 // Half of a card's turn-over: the back narrows to nothing, then the face widens again.
 export const TURN_OVER_MS = 100
 
-// D116: when the index-th drawn card has landed and turned over, so its slot may show it.
-export function arrivalMs(index: number): number {
+// D120: the pace of two or more cards arriving together, in ms. Claude's numbers, tuned by eye.
+export const GROUP_FLY_MS = 350
+export const GROUP_TURN_MS = 150
+const GROUP_HOLD_MS = 400
+export const GROUP_SLIDE_MS = 250
+const GROUP_GAP_MAX_MS = 175
+// The gaps between cards add at most this much at the fly-in, and again at the slide.
+const GROUP_GAP_BUDGET_MS = 175
+export const ROW_SCALE = 1.5
+export const ROW_MARGIN_PX = 16
+
+export function gapMs(count: number): number {
+  return count < 2 ? 0 : Math.min(GROUP_GAP_MAX_MS, GROUP_GAP_BUDGET_MS / (count - 1))
+}
+
+type GroupTimes = { flyAt: number; turnAt: number; slideAt: number; landedAt: number }
+
+// D120: when card `index` of `count` leaves the deck, turns over, leaves the row and lands.
+export function groupTimes(index: number, count: number): GroupTimes {
+  const gap = gapMs(count)
+  const turnAt = (count - 1) * gap + GROUP_FLY_MS
+  const slideAt = turnAt + GROUP_TURN_MS + GROUP_HOLD_MS + index * gap
+  return { flyAt: index * gap, turnAt, slideAt, landedAt: slideAt + GROUP_SLIDE_MS }
+}
+
+// D116, D120: when the index-th of `count` new cards has landed, so its slot may show it.
+export function arrivalMs(index: number, count: number): number {
+  if (count >= 2) return groupTimes(index, count).landedAt
   return index * FLIGHT_STAGGER_MS + FLIGHT_MS + 2 * TURN_OVER_MS
+}
+
+// D119: two or more of my own cards from one draw arrive as a group. If the faces and the flight
+// disagree about how many, there is no safe row, so each back flies to its own slot as before.
+export function isGroupDraw(flight: Flight, faces: readonly Card[]): boolean {
+  return (
+    flight.to.kind === "hand" &&
+    flight.card === null &&
+    faces.length >= 2 &&
+    faces.length === flight.count
+  )
 }
 
 export function cardSelector(cardId: string): string {
