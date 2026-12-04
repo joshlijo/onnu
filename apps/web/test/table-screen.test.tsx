@@ -3,8 +3,9 @@ import type { Card } from "@onnu/rules"
 import type { ClientFrame, RoomFrame, StateFrame } from "@onnu/protocol"
 import { beforeEach, describe, expect, it } from "vitest"
 import { WORDS } from "../src/content/words"
+import { placeFor } from "../src/scene/place-id"
 import { TableScreen } from "../src/table/table-screen"
-import { PLAYER_A, PLAYER_B, playerView, roomFrame, stateFrame } from "./frames"
+import { PLAYER_A, PLAYER_B, playerView, roomFrame, spectatorFrame, stateFrame } from "./frames"
 import { alreadyDealt, ROOM_ID } from "./dealt"
 
 beforeEach(() => {
@@ -335,5 +336,37 @@ describe("D118 armed call", () => {
     mount(two({ hand: [RED_3], onnu: { playerId: "a", called: false } }))
     expect(screen.queryByTestId("call-last-card")).not.toBeNull()
     expect(screen.queryByTestId("arm-call")).toBeNull()
+  })
+})
+
+// D105, D113, D60: every table shows its room's place, whoever is looking and however far on.
+describe("D105 the table's place", () => {
+  const WATCHER = { id: "w", name: "Watcher", avatar: "owl", here: true }
+
+  function placeOnTable(state: StateFrame, me = PLAYER_A, phase: RoomFrame["phase"] = "playing") {
+    render(
+      <TableScreen
+        roomId={ROOM_ID}
+        room={roomFrame({ phase, waiting: me === WATCHER ? [WATCHER] : [] })}
+        state={state}
+        me={me}
+        send={() => undefined}
+        pending={false}
+      />
+    )
+    return screen.getByTestId("place").getAttribute("data-place")
+  }
+
+  it("shows the place for its room id", () => {
+    expect(placeOnTable(stateFrame(1, myHand))).toBe(placeFor(ROOM_ID))
+  })
+
+  it("shows it to a spectator", () => {
+    expect(placeOnTable(spectatorFrame(3), WATCHER)).toBe(placeFor(ROOM_ID))
+  })
+
+  it("keeps it under a finished game", () => {
+    const finished = stateFrame(2, playerView({ ...myHand, status: "finished", winner: "a" }))
+    expect(placeOnTable(finished, PLAYER_A, "finished")).toBe(placeFor(ROOM_ID))
   })
 })

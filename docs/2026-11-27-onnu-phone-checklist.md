@@ -98,6 +98,16 @@ Run on the S23 with Player B on the laptop, after the deploy that carries A25 Pa
 | T13 | Do not arm, play to one card: the other player gets the catch button as before, and your late call button still works (D118) | [x] | [ ] | 4 Dec 2026, S23, `534538ce`: passed. |
 | T14 | On your turn with two cards and nothing playable (colour and number both miss), the call toggle is hidden and Draw is the only live button; with a playable card it shows (D118, A30) | [x] | [ ] | Draw until you hold two unplayable cards, or watch for it in play 4 Dec 2026, S23, version `91610cd7` (A30): passed. Found on `534538ce`: with Blue 0 and Blue 1 on a Red 7 the toggle showed with nothing playable. |
 
+### Places (A25 Part 2, D105–D108)
+
+Run on the S23 with Player B on the laptop, after the deploy that carries A25 Part 2. The rows are named S1–S3.
+
+| # | Check | Pass | Fail | Notes |
+|---|---|---|---|---|
+| S1 | The table shows its room's place at the current time of day; at 360 px the landmark clears the opponents, the piles and the corner menu. Dawn (06:00-06:59) or golden hour (17:00-17:59) if reachable, otherwise say so (D105, D106) | [ ] | [ ] | Not run. |
+| S2 | Home rows show a place picture at the row's start; two rows with the same players in different rooms look different (D108, A24) | [ ] | [ ] | Not run. |
+| S3 | The 48 screenshots (6 places x 4 times, laptop and phone) look right on the laptop: `ONNU_PLACES=1 pnpm --filter @onnu/web exec playwright test e2e/places.spec.ts` (D104) | [ ] | [ ] | Not run. |
+
 ## 3. iPhone, if a test iPhone is available
 
 | # | Check | Pass | Fail | Notes |

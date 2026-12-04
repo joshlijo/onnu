@@ -1,19 +1,23 @@
-/* D22, D50: day and night tables, drawn flat in SVG behind the table. */
+/* D105: the place fills the window edge to edge behind the table; the play stays in a centred
+   column. Flat colour only (D50). */
 .scene {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: #fff3f6;
 }
 
-.scene-sun {
+.place {
   position: absolute;
-  top: 4%;
-  right: 5%;
-  width: 11%;
+  inset: 0;
+  overflow: hidden;
 }
 
-.scene-hills {
+.place-backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+.place-hills {
   position: absolute;
   bottom: 0;
   left: 0;
@@ -21,8 +25,82 @@
   height: 46%;
 }
 
-.scene-night {
-  display: block;
-  width: 100%;
-  height: 100%;
+.sky-body {
+  position: absolute;
+  top: 4%;
+  right: 5%;
+  width: 11%;
+}
+
+.place[data-time="dawn"] .sky-body {
+  top: 24%;
+  right: auto;
+  left: 8%;
+}
+
+.place[data-time="golden"] .sky-body {
+  top: 22%;
+  right: 7%;
+}
+
+/* A landmark never sits under the cards (D105): on a laptop it stands at the table's side. A
+   hand of 15 or more cards can still cover it; that is scenery behind a rare hand and accepted
+   (Joshua, 4 Dec 2026). */
+.place-landmark.landmark-table {
+  position: absolute;
+  bottom: 12%;
+  left: 2%;
+  width: 18%;
+  height: auto;
+}
+
+.place[data-place="lighthouse"] .landmark-table,
+.place[data-place="backwater"] .landmark-table,
+.place[data-place="paddy-fields"] .landmark-table {
+  left: auto;
+  right: 2%;
+}
+
+/* On a phone the top holds the opponents, which stack one per row, and the middle holds the
+   piles, so the landmark sits low on the hills at the right edge, behind the hand area (Joshua,
+   4 Dec 2026). Same breakpoint as the phone hand and piles. */
+@media (max-width: 700px) {
+  .place-table .place-landmark.landmark-table,
+  .place-table[data-place] .landmark-table {
+    top: 62%;
+    bottom: auto;
+    left: auto;
+    right: 2%;
+    width: 30%;
+  }
+
+  .place-table .sky-body,
+  .place-table[data-time="dawn"] .sky-body,
+  .place-table[data-time="golden"] .sky-body {
+    top: 2%;
+    left: auto;
+    right: 4%;
+    width: 14%;
+  }
+}
+
+.place-landmark.landmark-thumb {
+  position: absolute;
+  right: 2%;
+  bottom: 0;
+  width: 62%;
+  height: auto;
+}
+
+.place-thumb .sky-body {
+  top: 6%;
+  right: 8%;
+  width: 22%;
+}
+
+.place-thumb[data-time="dawn"] .sky-body,
+.place-thumb[data-time="golden"] .sky-body {
+  top: 6%;
+  left: auto;
+  right: 8%;
 }

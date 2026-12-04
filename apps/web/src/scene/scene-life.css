@@ -1,0 +1,140 @@
+/* D107: small idle loops behind the cards. Only transform and opacity move (D97). */
+.scene-life {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scene-life.paused * {
+  animation-play-state: paused;
+}
+
+.life-cloud {
+  position: absolute;
+  width: 11%;
+  animation: life-drift 60s linear infinite;
+}
+
+.life-kite {
+  position: absolute;
+  top: 26%;
+  left: 78%;
+  width: 3.2%;
+  min-width: 18px;
+  transform-origin: 50% 0;
+  animation: life-sway 5s ease-in-out infinite;
+}
+
+.life-birds {
+  position: absolute;
+  top: 14%;
+  left: 30%;
+  width: 7%;
+  animation: life-fly 34s linear infinite;
+}
+
+.life-star,
+.life-firefly {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.life-star {
+  width: 4px;
+  height: 4px;
+  animation: life-twinkle 3s ease-in-out infinite;
+}
+
+.life-firefly {
+  width: 6px;
+  height: 6px;
+  animation: life-glow 5s ease-in-out infinite;
+}
+
+.life-shooting-star {
+  position: absolute;
+  top: 8%;
+  left: 55%;
+  width: 36px;
+  height: 2px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: life-shoot 40s linear infinite 12s;
+}
+
+@keyframes life-drift {
+  from {
+    transform: translateX(-30vw);
+  }
+  to {
+    transform: translateX(110vw);
+  }
+}
+
+@keyframes life-sway {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes life-fly {
+  from {
+    transform: translateX(-20vw);
+  }
+  to {
+    transform: translateX(110vw);
+  }
+}
+
+@keyframes life-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes life-glow {
+  0%,
+  100% {
+    opacity: 0.1;
+    transform: translate(0, 0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(10px, -14px);
+  }
+}
+
+@keyframes life-shoot {
+  0%,
+  4% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(20deg);
+  }
+  5% {
+    opacity: 1;
+  }
+  9%,
+  100% {
+    opacity: 0;
+    transform: translate(-160px, 60px) rotate(20deg);
+  }
+}
+
+/* D98: reduce motion keeps the picture and stops the loops. */
+.scene-life.still *,
+.scene-life.still {
+  animation: none;
+}
+
+.scene-life.still .life-cloud {
+  transform: none;
+}

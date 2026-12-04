@@ -171,17 +171,18 @@ describe("D87 ended", () => {
   })
 })
 
-describe("D22 D50 table scene", () => {
-  it("the night table draws its dots without a gradient", () => {
-    const { container } = render(<TableScene mode="night" />)
-    expect(container.querySelector("pattern")).not.toBeNull()
+describe("D106 D50 table scene", () => {
+  it("the night table has no dotted desk, mat or gradient", () => {
+    const { container } = render(<TableScene placeId="palms" time="night" />)
+    expect(container.querySelector("pattern")).toBeNull()
+    expect(container.querySelector("[data-testid='mat']")).toBeNull()
     expect(container.innerHTML).not.toMatch(/gradient/i)
   })
 
-  it("the day table draws a sun and hills without a gradient", () => {
-    const { container } = render(<TableScene mode="day" />)
+  it("the day table draws a sun and a backdrop without a gradient", () => {
+    const { container } = render(<TableScene placeId="palms" time="day" />)
     expect(container.querySelector("[data-testid='sun']")).not.toBeNull()
-    expect(container.querySelector("[data-testid='hills']")).not.toBeNull()
+    expect(container.querySelector("[data-testid='backdrop']")).not.toBeNull()
     expect(container.innerHTML).not.toMatch(/gradient/i)
   })
 })

@@ -31,6 +31,17 @@
   cursor: pointer;
 }
 
+/* D108: the room's place at the row's start, drawn by the same files as the table. */
+.game-row-place {
+  position: relative;
+  flex-shrink: 0;
+  width: 62px;
+  height: 44px;
+  overflow: hidden;
+  border: 2.5px solid var(--ink);
+  border-radius: 0.6rem;
+}
+
 .game-row-avatars {
   display: flex;
   flex-shrink: 0;
