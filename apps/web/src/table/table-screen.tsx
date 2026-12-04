@@ -61,12 +61,12 @@ function SeatControls({ view, send, pending, dealing, arriving }: SeatProps): Re
     send({ type: "move", move: intent })
   }
 
-  // D118: an armed toggle rides on the next play, wild or not, and clears with it.
+  // D118: an armed toggle rides on the next play, wild or not. It is not cleared here: an
+  // accepted play moves the turn on, which drops it above, and a refused play keeps it.
   function play(cardId: string, colour?: Colour): void {
     const intent: Extract<MoveIntent, { type: "play" }> = { type: "play", cardId }
     if (colour !== undefined) intent.colour = colour
     if (callArmed) intent.call = true
-    setCallArmed(false)
     move(intent)
   }
 

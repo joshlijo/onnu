@@ -301,6 +301,15 @@ describe("D118 armed call", () => {
     expect(toggle().getAttribute("aria-pressed")).toBe("false")
   })
 
+  it("stays armed when the server refuses the play", () => {
+    const { show } = mount()
+    fireEvent.click(toggle())
+    fireEvent.click(handCard(RED_7.id))
+    // A refusal sends an error frame, not a new state: the same hand and turn come back.
+    show(1, two())
+    expect(toggle().getAttribute("aria-pressed")).toBe("true")
+  })
+
   it("disarms when the hand is no longer two cards", () => {
     const { show } = mount()
     fireEvent.click(toggle())

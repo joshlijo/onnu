@@ -156,9 +156,9 @@ describe("D118 call with the play", () => {
     })
   })
 
-  // No card changes the mover's own hand, so this guards the window the play opens, not the
-  // order of the check against the effect.
-  it("judges the call after a draw-effect card has run", () => {
+  // No card changes the mover's own hand, so this shows only that a draw-effect card still opens
+  // a window the call can ride on; it cannot show whether the check runs before or after the effect.
+  it("carries the call on a draw-effect card that leaves one card", () => {
     const state = stateWith({
       hands: { ...HANDS, a: ["red-konjo-1", "red-2-1"] },
       top: "red-7-1",
