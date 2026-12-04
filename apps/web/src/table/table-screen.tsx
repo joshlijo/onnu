@@ -93,7 +93,7 @@ function SeatControls({ view, send, pending, dealing, arriving }: SeatProps): Re
         locked={locked}
         callArmed={callArmed}
         onToggleCall={() => {
-          setCallArmed(!callArmed)
+          setCallArmed((armed) => !armed)
         }}
         onMove={move}
       />
