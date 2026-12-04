@@ -1,8 +1,8 @@
-import { env, exports } from "cloudflare:workers"
+import { exports } from "cloudflare:workers"
 import { runInDurableObject } from "cloudflare:test"
 import type { GameSummary } from "@onnu/protocol"
-import { describe, expect, it } from "vitest"
-import { DIRECTORY_NAME } from "../src/constants"
+import { describe, expect, it, vi } from "vitest"
+import { Directory } from "../src/directory"
 import type { RoomSummary } from "../src/room-summary"
 import { toGames } from "../src/http-games"
 import { createPlayer, createRoom, field, joinRoom, list, roomStub, setRoomClock } from "./socket"
@@ -96,10 +96,9 @@ describe("D91 GET /api/games", () => {
     const b = await createPlayer("Player B")
     const broken = await roomWith(a, b, { at: 1000 })
     const working = await roomWith(a, b, { at: 2000 })
-    await runInDurableObject(roomStub(broken), (room) => {
-      room.summaryFor = () => {
-        throw new Error("room unreachable")
-      }
+    // A real failure: this room's own storage is gone, so its summary query throws.
+    await runInDurableObject(roomStub(broken), (_room, state) => {
+      state.storage.sql.exec("DROP TABLE members")
     })
     const games = await gamesOf(a.token)
     expect(games.map((game) => field(game, "roomId"))).toEqual([working])
@@ -107,17 +106,11 @@ describe("D91 GET /api/games", () => {
 
   it("a Directory failure is try_again, 503", async () => {
     const a = await createPlayer("Player A")
-    const directory = env.DIRECTORY.get(env.DIRECTORY.idFromName(DIRECTORY_NAME))
-    await runInDurableObject(directory, (instance) => {
-      instance.listedRooms = () => {
-        throw new Error("directory unreachable")
-      }
+    const failing = vi.spyOn(Directory.prototype, "listedRooms").mockImplementation(() => {
+      throw new Error("directory unreachable")
     })
     const response = await getGames(a.token)
-    // The shared Directory goes back to its class's method for the tests after this one.
-    await runInDurableObject(directory, (instance) => {
-      Reflect.deleteProperty(instance, "listedRooms")
-    })
+    failing.mockRestore()
     expect(response.status).toBe(503)
     expect(field(await response.json(), "code")).toBe("try_again")
   })
