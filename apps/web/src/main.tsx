@@ -17,6 +17,7 @@ import "./table/hand.css"
 import "./table/piles.css"
 import "./table/result.css"
 import "./scene/scene.css"
+import "./scene/scene-life.css"
 import "./ui/corner-menu.css"
 
 // D93: before anything renders, so the browser reads the right manifest for an install.

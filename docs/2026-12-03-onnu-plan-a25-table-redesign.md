@@ -157,29 +157,9 @@
 
 ---
 
-## Part 2: places (C2, outline)
+## Part 2: places (C2)
 
-### Task 8: Places and four times of day (D105, D106)
-
-- Files: create `apps/web/src/scene/places.ts`; modify `apps/web/src/scene/time-of-day.ts`, `use-time-of-day.ts`; tests `apps/web/test/places.test.ts`, `time-of-day.test.ts`.
-- Interfaces: `type PlaceId = "palms" | "lighthouse" | "backwater" | "tea-hills" | "jungle-elephant" | "paddy-fields"`; `placeFor(roomId: string): PlaceId` (a stable string hash of the id, modulo 6); `type TimeOfDay = "dawn" | "day" | "golden" | "night"`; `timeOfDay(hour)` with `DAWN_START_HOUR = 6`, `DAY_START_HOUR = 7`, `GOLDEN_START_HOUR = 17`, `NIGHT_START_HOUR = 18`; `PALETTES: Record<PlaceId, Record<TimeOfDay, ScenePalette>>` with `ScenePalette = { sky: string; far: string; near: string; ink: string }`.
-- Tests: the four boundaries (5→night, 6→dawn, 7→day, 16→day, 17→golden, 18→night); `placeFor` is stable for one id and reaches all six over 600 random ids; every palette entry exists (a typed `Record` makes a missing one a type error).
-
-### Task 9: The six places drawn (D105, D106; D22 revised)
-
-- Files: create `apps/web/src/scene/place-scene.tsx` and one file per landmark under `apps/web/src/scene/landmarks/`; modify `table-scene.tsx` (the night mat and dotted desk go), `scene.css`, `table-screen.tsx` (passes `placeFor(roomId)`); add `apps/web/e2e/places.spec.ts`, a screenshot run of all 24 place-and-time pictures (not in `pnpm e2e`'s pass/fail; run by hand for D104).
-- Tests: `table-scene.test.tsx`: each place renders its landmark test id at each time of day; the night table has no `mat` test id.
-
-### Task 10: Shared life (D107)
-
-- Files: create `apps/web/src/scene/scene-life.tsx`, `scene-life.css`.
-- Tests: clouds, kite and birds render by dawn, day and golden hour, stars and fireflies at night; under reduced motion nothing has an animation class; the layer has `pointer-events: none`.
-
-### Task 11: A place on each Home row, rows S1–S3, C2 (D108)
-
-- Files: modify `apps/web/src/screens/your-games.tsx`, `apps/web/src/styles/home.css`, `apps/web/src/content/words.ts` (place names); checklist rows S1–S3 for Part 2 (the place at the current time, Home pictures, the 24-picture screenshot run).
-- Tests: `your-games.test.tsx`: each row starts with its room's place picture, named by `placeFor(roomId)`'s words; two rows with the same players and different rooms show different pictures when `placeFor` differs.
-- C2 when Joshua asks: `feat(web): every room its own place, at four times of day (A25 Part 2)`.
+Refined against the merged Part 1 on 4 Dec 2026: see `docs/2026-12-04-onnu-plan-a25-part2-places.md` (Tasks 1-4 there replace Tasks 8-11 here).
 
 ## Part 3: characters (C3, outline)
 

@@ -2,8 +2,11 @@ import { useEffect, useRef, useState, type ReactNode } from "react"
 import type { ErrorCode, GameSummary, GamesList } from "@onnu/protocol"
 import type { ApiResult } from "../api"
 import { Avatar } from "../avatars/avatar"
-import { theirTurn, WORDS } from "../content/words"
+import { PLACE_NAMES, theirTurn, WORDS } from "../content/words"
 import { apiErrorText } from "../room/error-text"
+import { placeFor } from "../scene/place-id"
+import { PlaceScene } from "../scene/place-scene"
+import { useTimeOfDay } from "../scene/use-time-of-day"
 
 const ROW_AVATAR_SIZE = 32
 
@@ -28,6 +31,7 @@ function statusLine(game: GameSummary): string {
 
 // D92: loads when Home opens and again whenever the page comes back into view. No socket.
 export function YourGames({ load, onRoom, onUnknownToken }: Props): ReactNode {
+  const time = useTimeOfDay()
   const [games, setGames] = useState<GameSummary[] | null>(null)
   const [error, setError] = useState<ErrorCode | "network" | null>(null)
   // Each load takes a number; an answer older than the newest load is dropped.
@@ -75,35 +79,41 @@ export function YourGames({ load, onRoom, onUnknownToken }: Props): ReactNode {
       {games !== null && games.length === 0 ? (
         <p className="your-games-empty">{WORDS.noGames}</p>
       ) : null}
-      {(games ?? []).map((game) => (
-        <button
-          key={game.roomId}
-          type="button"
-          className="game-row"
-          data-testid="game-row"
-          onClick={() => {
-            onRoom(game.roomId)
-          }}
-        >
-          <span className="game-row-avatars">
-            {game.members.map((member, index) => (
-              <Avatar key={index} id={member.avatar} size={ROW_AVATAR_SIZE} />
-            ))}
-          </span>
-          <span className="game-row-text">
-            {game.members.length === 0 ? null : (
-              <span className="game-row-names">
-                {game.members.map((member) => member.name).join(", ")}
-              </span>
-            )}
-            <span
-              className={game.status === "your-turn" ? "game-row-status mine" : "game-row-status"}
-            >
-              {statusLine(game)}
+      {(games ?? []).map((game) => {
+        const place = placeFor(game.roomId)
+        return (
+          <button
+            key={game.roomId}
+            type="button"
+            className="game-row"
+            data-testid="game-row"
+            onClick={() => {
+              onRoom(game.roomId)
+            }}
+          >
+            <span role="img" aria-label={PLACE_NAMES[place]} className="game-row-place">
+              <PlaceScene placeId={place} time={time} variant="thumb" />
             </span>
-          </span>
-        </button>
-      ))}
+            <span className="game-row-avatars">
+              {game.members.map((member, index) => (
+                <Avatar key={index} id={member.avatar} size={ROW_AVATAR_SIZE} />
+              ))}
+            </span>
+            <span className="game-row-text">
+              {game.members.length === 0 ? null : (
+                <span className="game-row-names">
+                  {game.members.map((member) => member.name).join(", ")}
+                </span>
+              )}
+              <span
+                className={game.status === "your-turn" ? "game-row-status mine" : "game-row-status"}
+              >
+                {statusLine(game)}
+              </span>
+            </span>
+          </button>
+        )
+      })}
     </section>
   )
 }

@@ -8,6 +8,7 @@ import {
   type SpectatorView,
 } from "@onnu/rules"
 import type { ClientFrame, GameEvent, Me, MoveIntent, RoomFrame, StateFrame } from "@onnu/protocol"
+import { placeFor } from "../scene/place-id"
 import { TableScene } from "../scene/table-scene"
 import { useTimeOfDay } from "../scene/use-time-of-day"
 import { CornerMenu } from "../ui/corner-menu"
@@ -125,7 +126,7 @@ function isAddiVenumaPlay(event: GameEvent | null): boolean {
 // D23: opponents on top, the piles in the middle, then the hand and the action bar, on the day
 // or night scene (D22). A finished game keeps its last board under the result (D60).
 export function TableScreen({ roomId, room, state, me, send, pending }: Props): ReactNode {
-  const mode = useTimeOfDay()
+  const time = useTimeOfDay()
   const seat = state.role === "seat" ? state.view : null
   const viewer = seat === null ? null : me.id
   const finished = state.view.status === "finished"
@@ -144,14 +145,14 @@ export function TableScreen({ roomId, room, state, me, send, pending }: Props): 
   const turn = turnAnchor(state.view, viewer)
   return (
     <main
-      className={`table table-${mode}`}
+      className={`table table-${time}`}
       data-testid="table"
       data-seq={state.seq}
       data-dealing={dealing ? "true" : undefined}
       data-hand-shown={handShown ? "true" : undefined}
       {...skipTap}
     >
-      <TableScene mode={mode} />
+      <TableScene placeId={placeFor(roomId)} time={time} />
       <CornerMenu
         canEnd={room.hostId === me.id && room.phase === "playing"}
         locked={pending}

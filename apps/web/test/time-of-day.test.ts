@@ -1,19 +1,56 @@
-import { describe, expect, it } from "vitest"
-import { DAY_START_HOUR, NIGHT_START_HOUR, timeOfDay } from "../src/scene/time-of-day"
+import { act, renderHook } from "@testing-library/react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import {
+  DAWN_START_HOUR,
+  DAY_START_HOUR,
+  GOLDEN_START_HOUR,
+  NIGHT_START_HOUR,
+  timeOfDay,
+} from "../src/scene/time-of-day"
+import { TIME_CHECK_MS, useTimeOfDay } from "../src/scene/use-time-of-day"
 
-describe("D22 D59 time of day", () => {
-  it("06:00 to 17:59 is day", () => {
-    expect(DAY_START_HOUR).toBe(6)
-    expect(timeOfDay(6)).toBe("day")
-    expect(timeOfDay(12)).toBe("day")
-    expect(timeOfDay(17)).toBe("day")
+describe("D106 time of day", () => {
+  it("names the four start hours", () => {
+    expect([DAWN_START_HOUR, DAY_START_HOUR, GOLDEN_START_HOUR, NIGHT_START_HOUR]).toEqual([
+      6, 7, 17, 18,
+    ])
   })
 
-  it("18:00 to 05:59 is night", () => {
-    expect(NIGHT_START_HOUR).toBe(18)
-    expect(timeOfDay(18)).toBe("night")
-    expect(timeOfDay(23)).toBe("night")
-    expect(timeOfDay(0)).toBe("night")
-    expect(timeOfDay(5)).toBe("night")
+  it.each([
+    [5, "night"],
+    [6, "dawn"],
+    [7, "day"],
+    [16, "day"],
+    [17, "golden"],
+    [18, "night"],
+    [23, "night"],
+    [0, "night"],
+  ] as const)("hour %i is %s", (hour, expected) => {
+    expect(timeOfDay(hour)).toBe(expected)
+  })
+})
+
+describe("D106 the clock crossing a boundary while the table is open", () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it.each([
+    [5, 6, "night", "dawn"],
+    [16, 17, "day", "golden"],
+    [17, 18, "golden", "night"],
+  ] as const)("hour %i to %i turns %s into %s", (before, after, first, second) => {
+    let hour: number = before
+    const now = () => new Date(2026, 11, 4, hour, 0, 0)
+    const { result } = renderHook(() => useTimeOfDay(now))
+    expect(result.current).toBe(first)
+    hour = after
+    act(() => {
+      vi.advanceTimersByTime(TIME_CHECK_MS)
+    })
+    expect(result.current).toBe(second)
   })
 })

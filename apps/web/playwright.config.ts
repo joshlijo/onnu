@@ -12,6 +12,9 @@ const E2E_STATE = "../web/.e2e-state"
 
 export default defineConfig({
   testDir: "e2e",
+  // The place screenshots are run by hand (ONNU_PLACES=1); the game test stays in `pnpm e2e`.
+  testIgnore:
+    process.env["ONNU_PLACES"] !== "1" ? "**/places.spec.ts" : "**/two-player-game.spec.ts",
   timeout: GAME_TIMEOUT_MS,
   fullyParallel: false,
   reporter: "list",
