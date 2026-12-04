@@ -78,6 +78,8 @@ describe("D118 call frames", () => {
     ["call: false", { type: "play", cardId: "red-1-1", call: false }],
     ["call as a string", { type: "play", cardId: "red-1-1", call: "true" }],
     ["call as a number", { type: "play", cardId: "red-1-1", call: 1 }],
+    ["call as null", { type: "play", cardId: "red-1-1", call: null }],
+    ["a stray key beside call", { type: "play", cardId: "red-1-1", call: true, extra: 1 }],
     ["call on a draw", { type: "draw", call: true }],
   ])("refuses a malformed call: %s", (_label, move) => {
     expect(parseClientFrame(frame({ type: "move", move }))).toBeNull()

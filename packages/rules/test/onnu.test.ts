@@ -156,7 +156,8 @@ describe("D118 call with the play", () => {
     })
   })
 
-  // No card changes the mover's own hand, so the call is judged on the window the play opens.
+  // No card changes the mover's own hand, so this guards the window the play opens, not the
+  // order of the check against the effect.
   it("judges the call after a draw-effect card has run", () => {
     const state = stateWith({
       hands: { ...HANDS, a: ["red-konjo-1", "red-2-1"] },

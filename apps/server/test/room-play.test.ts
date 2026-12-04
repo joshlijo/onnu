@@ -153,6 +153,29 @@ describe("D118 call with the play", () => {
   })
 })
 
+describe("D118 a refused call-play", () => {
+  it("answers the sender with call_needs_one_card and changes nothing", async () => {
+    const { roomId, seats, players } = await dealtTable(17)
+    const [a, b] = players
+    if (a === undefined || b === undefined) throw new Error("no players")
+    await runInDurableObject(roomStub(roomId), (_room, state) => {
+      const game = stateWith({
+        hands: {
+          [a.playerId]: ["red-1-1", "red-2-1", "red-3-1"],
+          [b.playerId]: ["green-1-1", "green-2-1"],
+        },
+        top: "red-7-1",
+      })
+      new RoomStore(state.storage).commit({ game })
+    })
+    seats[0]?.send({ type: "move", move: { type: "play", cardId: "red-1-1", call: true } })
+    expect(field(await seats[0]?.next("error"), "code")).toBe("call_needs_one_card")
+    seats[0]?.send({ type: "move", move: { type: "play", cardId: "red-1-1" } })
+    const state = await seats[1]?.next("state")
+    expect(field(state, "event", "called")).toBe(false)
+  })
+})
+
 describe("D37 results", () => {
   it("a finished game is recorded and frees its set", async () => {
     const { roomId, seats, players } = await dealtTable(15)

@@ -99,3 +99,12 @@
 }
 
 /* D23: a portrait table on phones. The hand's phone rules live in hand.css, the piles' in piles.css. */
+
+/* D118: armed reads by shape as well as fill: paper, an ink outline and no lip. */
+.button.call.arm[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--paper);
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+  box-shadow: none;
+}
