@@ -4,7 +4,7 @@ import type { PlayerId } from "./state"
 
 // For "catch", playerId is the catcher.
 export type Move =
-  | { type: "play"; playerId: PlayerId; cardId: CardId; colour?: Colour }
+  | { type: "play"; playerId: PlayerId; cardId: CardId; colour?: Colour; call?: true }
   | { type: "draw"; playerId: PlayerId }
   | { type: "pass"; playerId: PlayerId }
   | { type: "take-stack"; playerId: PlayerId }
@@ -14,7 +14,7 @@ export type Move =
 // A move that only the player whose turn it is may make.
 export type TurnMove = Exclude<Move, { type: "call-onnu" | "catch" }>
 
-const PLAY_KEYS: readonly string[] = ["type", "playerId", "cardId", "colour"]
+const PLAY_KEYS: readonly string[] = ["type", "playerId", "cardId", "colour", "call"]
 const OTHER_KEYS: readonly string[] = ["type", "playerId"]
 const OTHER_TYPES: readonly unknown[] = ["draw", "pass", "take-stack", "call-onnu", "catch"]
 
@@ -23,7 +23,11 @@ const OTHER_TYPES: readonly unknown[] = ["draw", "pass", "take-stack", "call-onn
 export function hasMoveShape(input: unknown): boolean {
   if (!isRecord(input) || typeof input.playerId !== "string") return false
   if (input.type === "play")
-    return typeof input.cardId === "string" && hasOnlyKeys(input, PLAY_KEYS)
+    return (
+      typeof input.cardId === "string" &&
+      hasOnlyKeys(input, PLAY_KEYS) &&
+      (!("call" in input) || input.call === true)
+    )
   return OTHER_TYPES.includes(input.type) && hasOnlyKeys(input, OTHER_KEYS)
 }
 
@@ -31,12 +35,15 @@ export function hasMoveShape(input: unknown): boolean {
 // because a Move can only hold a known colour.
 export function parseMove(input: unknown): Move | null {
   if (!hasMoveShape(input) || !isRecord(input)) return null
-  const { type, playerId, cardId, colour } = input
+  const { type, playerId, cardId, colour, call } = input
   if (typeof playerId !== "string") return null
   if (type === "play") {
     if (typeof cardId !== "string") return null
-    if (colour === undefined) return { type, playerId, cardId }
-    return isColour(colour) ? { type, playerId, cardId, colour } : null
+    if (colour !== undefined && !isColour(colour)) return null
+    const move: Extract<Move, { type: "play" }> = { type, playerId, cardId }
+    if (colour !== undefined) move.colour = colour
+    if (call === true) move.call = true
+    return move
   }
   if (
     type === "draw" ||

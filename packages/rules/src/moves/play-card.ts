@@ -32,5 +32,11 @@ export function playCard(draft: GameState, move: PlayMove, rng: Rng): RuleErrorC
   draft.discardPile.push(card)
   draft.activeColour = colour
   applyCardEffect(draft, move.playerId, card, rng)
+  // D118: the window exists exactly when the mover is left on one card, so one test covers
+  // a hand of none, two or more, and one changed by the effect.
+  if (move.call === true) {
+    if (draft.onnu?.playerId !== move.playerId) return "call_needs_one_card"
+    draft.onnu.called = true
+  }
   return null
 }

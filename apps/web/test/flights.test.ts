@@ -18,14 +18,14 @@ describe("D100 flights", () => {
   })
 
   it("an opponent's play flies from their seat to the pile", () => {
-    const event: GameEvent = { kind: "played", by: "b", card: RED_7, colour: null }
+    const event: GameEvent = { kind: "played", by: "b", card: RED_7, colour: null, called: false }
     expect(flightsFor(event, "a")).toEqual([
       { from: { kind: "seat", playerId: "b" }, to: { kind: "pile" }, card: RED_7, count: 1 },
     ])
   })
 
   it("my play flies from my hand", () => {
-    const event: GameEvent = { kind: "played", by: "a", card: RED_7, colour: null }
+    const event: GameEvent = { kind: "played", by: "a", card: RED_7, colour: null, called: false }
     expect(flightsFor(event, "a")).toEqual([
       { from: { kind: "hand" }, to: { kind: "pile" }, card: RED_7, count: 1 },
     ])

@@ -19,6 +19,7 @@ export type RuleErrorCode =
   | "not_onnu_player"
   | "onnu_already_called"
   | "cannot_catch_self"
+  | "call_needs_one_card"
 
 export type MoveResult = { ok: true; state: GameState } | { ok: false; error: RuleErrorCode }
 

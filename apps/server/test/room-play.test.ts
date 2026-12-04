@@ -130,6 +130,29 @@ describe("D29 moves on the server", () => {
   })
 })
 
+describe("D118 call with the play", () => {
+  it("a call-play shows a called window to everyone and cannot be caught", async () => {
+    const { roomId, seats, watcher, players } = await dealtTable(16)
+    const [a, b] = players
+    if (a === undefined || b === undefined) throw new Error("no players")
+    await runInDurableObject(roomStub(roomId), (_room, state) => {
+      const game = stateWith({
+        hands: { [a.playerId]: ["red-1-1", "red-2-1"], [b.playerId]: ["green-1-1", "green-2-1"] },
+        top: "red-7-1",
+      })
+      new RoomStore(state.storage).commit({ game })
+    })
+    seats[0]?.send({ type: "move", move: { type: "play", cardId: "red-1-1", call: true } })
+    for (const socket of [...seats, watcher]) {
+      const state = await socket.next("state")
+      expect(field(state, "view", "onnu", "called")).toBe(true)
+      expect(field(state, "event", "called")).toBe(true)
+    }
+    seats[1]?.send({ type: "move", move: { type: "catch" } })
+    expect(field(await seats[1]?.next("error"), "code")).toBe("onnu_already_called")
+  })
+})
+
 describe("D37 results", () => {
   it("a finished game is recorded and frees its set", async () => {
     const { roomId, seats, players } = await dealtTable(15)

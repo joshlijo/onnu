@@ -25,6 +25,7 @@ describe("D41 events", () => {
       by: "a",
       card: { id: "red-1-1", kind: "number", colour: "red", value: 1 },
       colour: null,
+      called: false,
     })
   })
 
@@ -44,7 +45,14 @@ describe("D41 events", () => {
       by: "a",
       card: { id: "rainbow-da-1", kind: "rainbow-da" },
       colour: "blue",
+      called: false,
     })
+  })
+
+  it("a call-play's event says it was called", () => {
+    const state = stateWith({ hands: { a: ["red-1-1", "red-2-1"], ...OTHERS }, top: "red-7-1" })
+    const event = eventOf(state, { type: "play", playerId: "a", cardId: "red-1-1", call: true })
+    expect(event).toMatchObject({ kind: "played", by: "a", called: true })
   })
 
   it("a drew event carries a count and no card", () => {

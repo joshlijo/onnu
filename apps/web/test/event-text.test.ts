@@ -14,12 +14,24 @@ function text(event: GameEvent, viewer: string | null = "a"): string {
 describe("D61 last move", () => {
   it("says who played which card, and the colour chosen for a wild", () => {
     const red5 = { id: "red-5-1", kind: "number", colour: "red", value: 5 } as const
-    expect(text({ kind: "played", by: "b", card: red5, colour: null })).toBe(
+    expect(text({ kind: "played", by: "b", card: red5, colour: null, called: false })).toBe(
       "Player B played Red 5"
     )
     const wild = { id: "neraiya-1", kind: "neraiya" } as const
-    expect(text({ kind: "played", by: "b", card: wild, colour: "blue" })).toBe(
+    expect(text({ kind: "played", by: "b", card: wild, colour: "blue", called: false })).toBe(
       "Player B played Neraiya and picked Blue"
+    )
+  })
+
+  it("D118 says when the last card was called with the play", () => {
+    const red5 = { id: "red-5-1", kind: "number", colour: "red", value: 5 } as const
+    const call = WORDS.callLastCard
+    expect(text({ kind: "played", by: "b", card: red5, colour: null, called: true })).toBe(
+      `Player B played Red 5 and called ${call}`
+    )
+    const wild = { id: "neraiya-1", kind: "neraiya" } as const
+    expect(text({ kind: "played", by: "b", card: wild, colour: "blue", called: true })).toBe(
+      `Player B played Neraiya and picked Blue and called ${call}`
     )
   })
 

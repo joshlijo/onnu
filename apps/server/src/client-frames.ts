@@ -14,8 +14,10 @@ const CHECK_ONLY_PLAYER = ""
 
 function toIntent(move: Move): MoveIntent {
   if (move.type !== "play") return { type: move.type }
-  const { cardId, colour } = move
-  return colour === undefined ? { type: "play", cardId } : { type: "play", cardId, colour }
+  const intent: Extract<MoveIntent, { type: "play" }> = { type: "play", cardId: move.cardId }
+  if (move.colour !== undefined) intent.colour = move.colour
+  if (move.call === true) intent.call = true
+  return intent
 }
 
 function parseIntent(input: unknown): MoveIntent | null {

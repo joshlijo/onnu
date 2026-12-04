@@ -25,6 +25,11 @@ const MALFORMED: unknown[] = [
   { type: "play", playerId: "a", cardId: 7 },
   { type: "draw", playerId: "a", extra: true },
   { type: "draw", playerId: "a", colour: "red" },
+  { type: "draw", playerId: "a", call: true },
+  { type: "play", playerId: "a", cardId: "red-3-1", call: false },
+  { type: "play", playerId: "a", cardId: "red-3-1", call: "true" },
+  { type: "play", playerId: "a", cardId: "red-3-1", call: 1 },
+  { type: "play", playerId: "a", cardId: "red-3-1", call: null },
 ]
 
 describe("D29 untrusted moves", () => {

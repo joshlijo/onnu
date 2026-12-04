@@ -25,6 +25,7 @@ export function eventFor(before: GameState, after: GameState, move: Move): GameE
         by,
         card: { ...top },
         colour: isWild(top) ? after.activeColour : null,
+        called: move.call === true,
       }
     }
     case "draw":
