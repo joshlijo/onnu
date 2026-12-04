@@ -63,8 +63,14 @@ describe("D118 canArmCall", () => {
     { id: "red-1-1", kind: "number", colour: "red", value: 1 },
     { id: "red-2-1", kind: "number", colour: "red", value: 2 },
   ] as const
-  it("is true on my turn with exactly two cards", () => {
-    expect(tableActions(playerView({ hand: [...two] })).canArmCall).toBe(true)
+  const playable = ["red-2-1"]
+  it("is true on my turn with exactly two cards and a card I can play", () => {
+    expect(tableActions(playerView({ hand: [...two], playableCardIds: playable })).canArmCall).toBe(
+      true
+    )
+  })
+  it("is false when neither of my two cards can be played", () => {
+    expect(tableActions(playerView({ hand: [...two], playableCardIds: [] })).canArmCall).toBe(false)
   })
   it("is false with one or three cards, or when it is not my turn", () => {
     const [first] = two

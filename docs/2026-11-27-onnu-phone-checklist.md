@@ -96,6 +96,7 @@ Run on the S23 with Player B on the laptop, after the deploy that carries A25 Pa
 | T11 | On your turn with two cards the call toggle shows in the action bar; with three cards it does not, and the pressed state is clear without colour (D118) | [ ] | [ ] | Check the tap target on a 360 px phone |
 | T12 | Arm the toggle and play to one card: the other player sees the last-move line say you called, and gets no catch button (D118) | [ ] | [ ] | |
 | T13 | Do not arm, play to one card: the other player gets the catch button as before, and your late call button still works (D118) | [ ] | [ ] | |
+| T14 | On your turn with two cards and nothing playable (colour and number both miss), the call toggle is hidden and Draw is the only live button; with a playable card it shows (D118, A30) | [ ] | [ ] | Draw until you hold two unplayable cards, or watch for it in play |
 
 ## 3. iPhone, if a test iPhone is available
 
