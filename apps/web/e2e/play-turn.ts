@@ -40,10 +40,13 @@ export async function skipDeal(page: Page): Promise<void> {
   await page.locator(DEALING).waitFor({ state: "detached" })
 }
 
-// D54: plays what the UI offers on this page's turn. The first raised card (the first colour if
+// D54: plays what the UI offers on this page's turn, once new cards have landed. The first raised card (the first colour if
 // the picker opens); otherwise Take stack; otherwise Draw. After a play, the last-card call if
 // it shows (D7).
 export async function playTurn(page: Page): Promise<TurnResult> {
+  // D116: a card just drawn is hidden (and cannot be tapped) until its back lands; looking
+  // before then finds nothing to do.
+  await page.waitForFunction(() => document.querySelector(".hand-card.arriving") === null)
   const card = page.getByTestId("hand").locator("button:enabled").first()
   if ((await card.count()) > 0) {
     const cardId = (await card.getAttribute("data-card-id")) ?? ""

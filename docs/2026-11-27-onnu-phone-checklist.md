@@ -92,6 +92,7 @@ Run on the S23 with Player B on the laptop, after the deploy that carries A25 Pa
 | T7 | A two-, three- and five-card hand sits together in the middle and its cards can be tapped; the hand spreads as it grows (D117, Q14) | [ ] | [ ] | Also watch a 6-9 card hand across a turn change: the cluster is wider on your turn (3+ playable) than off it, and the cards jump; tune the 0.3 cap by eye |
 | T8 | A single draw and a taken stack: each new card is absent from the fan until its back lands in its slot and turns over (D116) | [ ] | [ ] | |
 | T9 | The call and catch buttons show the D24 words (D115) | [ ] | [ ] | |
+| T10 | Take a stack of 2, 4 and 8 (and draw after a stack): the backs rise to a row above your hand, turn over together so every new face shows for a beat, then each slides into its slot; the draw takes about 1.5 s at most and the row stays on screen at 8 (D119, D120, Q17) | [ ] | [ ] | Tune the D120 numbers by eye |
 
 ## 3. iPhone, if a test iPhone is available
 

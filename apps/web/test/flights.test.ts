@@ -1,7 +1,14 @@
 import type { Card } from "@onnu/rules"
 import type { GameEvent } from "@onnu/protocol"
 import { describe, expect, it } from "vitest"
-import { anchorSelector, flightsFor } from "../src/table/flights"
+import {
+  GROUP_SLIDE_MS,
+  anchorSelector,
+  arrivalMs,
+  flightsFor,
+  gapMs,
+  groupTimes,
+} from "../src/table/flights"
 
 const RED_7: Card = { id: "red-7-1", kind: "number", colour: "red", value: 7 }
 
@@ -61,5 +68,44 @@ describe("D100 flights", () => {
   it("anchors have a selector", () => {
     expect(anchorSelector({ kind: "seat", playerId: "b" })).toBe('[data-anchor="seat:b"]')
     expect(anchorSelector({ kind: "hand" })).toBe('[data-anchor="hand"]')
+  })
+})
+
+describe("D120 group timings", () => {
+  it("two cards take 1500 ms", () => {
+    expect(arrivalMs(1, 2)).toBe(1500)
+  })
+
+  it("the gap shrinks with the count", () => {
+    expect(gapMs(2)).toBe(175)
+    expect(gapMs(8)).toBe(25)
+    expect(gapMs(4)).toBeCloseTo(175 / 3, 6)
+  })
+
+  it("a stack of 8 takes the same 1500 ms", () => {
+    expect(arrivalMs(7, 8)).toBeCloseTo(1500, 6)
+  })
+
+  it("no stack is slower than 1.5 s", () => {
+    for (let count = 2; count <= 30; count++) {
+      expect(arrivalMs(count - 1, count)).toBeLessThanOrEqual(1500 + 1e-9)
+    }
+  })
+
+  it("every card turns over at the same moment", () => {
+    const turns = [0, 1, 2, 3, 4].map((index) => groupTimes(index, 5).turnAt)
+    expect(new Set(turns).size).toBe(1)
+  })
+
+  it("cards slide one after another in order", () => {
+    const times = [0, 1, 2, 3, 4].map((index) => groupTimes(index, 5))
+    times.forEach((time, index) => {
+      expect(time.landedAt).toBe(time.slideAt + GROUP_SLIDE_MS)
+      if (index > 0) expect(time.slideAt).toBeGreaterThan(times[index - 1]?.slideAt ?? Infinity)
+    })
+  })
+
+  it("one card keeps the A26 time", () => {
+    expect(arrivalMs(0, 1)).toBe(450 + 2 * 100)
   })
 })

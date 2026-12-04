@@ -6,7 +6,8 @@ type Memory = { seq: number; order: readonly string[]; waiting: ReadonlySet<stri
 
 const NONE: ReadonlySet<string> = new Set()
 
-// D116: the ids of my new cards that have not landed yet. A new seq replaces the set (so a newer
+// D116, D120: the ids of my new cards that have not landed yet; each leaves at arrivalMs for its
+// place in the group. A new seq replaces the set (so a newer
 // frame ends the hold at once); the same seq with nothing flying, as in a resync, ends it too. Adjusted while
 // rendering, so the frame that brings a card also hides it.
 export function useArrivals(
@@ -31,14 +32,17 @@ export function useArrivals(
   const { order } = memory
   useEffect(() => {
     const timers = order.map((id, index) =>
-      setTimeout(() => {
-        setMemory((current) => {
-          if (current.order !== order) return current
-          const waiting = new Set(current.waiting)
-          waiting.delete(id)
-          return { ...current, waiting }
-        })
-      }, arrivalMs(index))
+      setTimeout(
+        () => {
+          setMemory((current) => {
+            if (current.order !== order) return current
+            const waiting = new Set(current.waiting)
+            waiting.delete(id)
+            return { ...current, waiting }
+          })
+        },
+        arrivalMs(index, order.length)
+      )
     )
     return () => {
       timers.forEach(clearTimeout)

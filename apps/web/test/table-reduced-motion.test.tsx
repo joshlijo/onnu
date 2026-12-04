@@ -13,6 +13,7 @@ vi.mock("motion/react", async (importOriginal) => {
 })
 
 const RED_5: Card = { id: "red-5-1", kind: "number", colour: "red", value: 5 }
+const RED_6: Card = { id: "red-6-1", kind: "number", colour: "red", value: 6 }
 
 function topOf(card: Card): PlayerView {
   return playerView({ ...myHand, topCard: card })
@@ -54,6 +55,25 @@ describe("D98 reduce motion", () => {
     }
     const { rerender } = render(table(stateFrame(1, myHand)))
     rerender(table(drawn))
+    expect(document.querySelectorAll(".hand-card.arriving")).toHaveLength(0)
+  })
+
+  it("a multi-card draw shows at once", () => {
+    alreadyDealt()
+    const drawn: StateFrame = {
+      ...stateFrame(
+        2,
+        playerView({
+          ...myHand,
+          hand: [RED_7, RED_5, RED_6],
+          playableCardIds: [RED_7.id, RED_5.id, RED_6.id],
+        })
+      ),
+      event: { kind: "drew", by: "a", count: 2 },
+    }
+    const { rerender } = render(table(stateFrame(1, myHand)))
+    rerender(table(drawn))
+    expect(screen.queryByTestId("flight")).toBeNull()
     expect(document.querySelectorAll(".hand-card.arriving")).toHaveLength(0)
   })
 })
