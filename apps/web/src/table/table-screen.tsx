@@ -1,5 +1,12 @@
 import { useState, type ReactNode } from "react"
-import { isWild, MAX_PLAYERS, type Card, type PlayerView, type SpectatorView } from "@onnu/rules"
+import {
+  isWild,
+  MAX_PLAYERS,
+  type Card,
+  type Colour,
+  type PlayerView,
+  type SpectatorView,
+} from "@onnu/rules"
 import type { ClientFrame, GameEvent, Me, MoveIntent, RoomFrame, StateFrame } from "@onnu/protocol"
 import { TableScene } from "../scene/table-scene"
 import { useTimeOfDay } from "../scene/use-time-of-day"
@@ -43,12 +50,24 @@ const NO_PLAYABLE: ReadonlySet<string> = new Set()
 // The seat's own controls: the hand, the action bar and the colour picker for a wild (D57).
 function SeatControls({ view, send, pending, dealing, arriving }: SeatProps): ReactNode {
   const [choosingFor, setChoosingFor] = useState<Card | null>(null)
+  const [callArmed, setCallArmed] = useState(false)
   const actions = tableActions(view)
+  // D118: a hand that is no longer two cards, or a turn that left, drops the arming.
+  if (callArmed && !actions.canArmCall) setCallArmed(false)
   const locked = pending || dealing || choosingFor !== null
   const playable = actions.myTurn ? new Set(view.playableCardIds) : NO_PLAYABLE
 
   function move(intent: MoveIntent): void {
     send({ type: "move", move: intent })
+  }
+
+  // D118: an armed toggle rides on the next play, wild or not, and clears with it.
+  function play(cardId: string, colour?: Colour): void {
+    const intent: Extract<MoveIntent, { type: "play" }> = { type: "play", cardId }
+    if (colour !== undefined) intent.colour = colour
+    if (callArmed) intent.call = true
+    setCallArmed(false)
+    move(intent)
   }
 
   return (
@@ -65,20 +84,24 @@ function SeatControls({ view, send, pending, dealing, arriving }: SeatProps): Re
         locked={locked}
         onPlay={(card) => {
           if (isWild(card)) setChoosingFor(card)
-          else move({ type: "play", cardId: card.id })
+          else play(card.id)
         }}
       />
       <ActionBar
         actions={actions}
         stackCount={view.stack?.count ?? null}
         locked={locked}
+        callArmed={callArmed}
+        onToggleCall={() => {
+          setCallArmed(!callArmed)
+        }}
         onMove={move}
       />
       {choosingFor === null ? null : (
         <ColourPicker
           onPick={(colour) => {
             setChoosingFor(null)
-            move({ type: "play", cardId: choosingFor.id, colour })
+            play(choosingFor.id, colour)
           }}
           onCancel={() => {
             setChoosingFor(null)

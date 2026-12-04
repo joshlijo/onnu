@@ -1,10 +1,13 @@
 import type { PlayerView } from "@onnu/rules"
 
+const ARMABLE_HAND_SIZE = 2
+
 export type TableActions = {
   myTurn: boolean
   canDraw: boolean
   canPass: boolean
   canTakeStack: boolean
+  canArmCall: boolean
   showCallLastCard: boolean
   showCatch: boolean
 }
@@ -18,6 +21,8 @@ export function tableActions(view: PlayerView): TableActions {
     canDraw: myTurn && view.stack === null && view.drawnCardId === null,
     canPass: myTurn && view.drawnCardId !== null,
     canTakeStack: myTurn && view.stack !== null,
+    // D118: the Onnu! toggle shows while I hold exactly two cards on my turn.
+    canArmCall: myTurn && view.hand.length === ARMABLE_HAND_SIZE,
     showCallLastCard: onnu !== null && onnu.playerId === view.me && !onnu.called,
     showCatch: onnu !== null && onnu.playerId !== view.me && !onnu.called,
   }
