@@ -21,8 +21,8 @@ export function tableActions(view: PlayerView): TableActions {
     canDraw: myTurn && view.stack === null && view.drawnCardId === null,
     canPass: myTurn && view.drawnCardId !== null,
     canTakeStack: myTurn && view.stack !== null,
-    // D118: the Onnu! toggle shows while I hold exactly two cards on my turn.
-    canArmCall: myTurn && view.hand.length === ARMABLE_HAND_SIZE,
+    // D118: the Onnu! toggle shows while I hold exactly two cards on my turn and can play one.
+    canArmCall: myTurn && view.hand.length === ARMABLE_HAND_SIZE && view.playableCardIds.length > 0,
     showCallLastCard: onnu !== null && onnu.playerId === view.me && !onnu.called,
     showCatch: onnu !== null && onnu.playerId !== view.me && !onnu.called,
   }

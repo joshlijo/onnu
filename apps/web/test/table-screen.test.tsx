@@ -267,6 +267,11 @@ describe("D118 armed call", () => {
     expect(screen.queryByTestId("arm-call")).toBeNull()
   })
 
+  it("shows no toggle when neither of two cards can be played", () => {
+    mount(two({ playableCardIds: [] }))
+    expect(screen.queryByTestId("arm-call")).toBeNull()
+  })
+
   it("armed, the play sends call: true", () => {
     const { sent } = mount()
     fireEvent.click(toggle())
