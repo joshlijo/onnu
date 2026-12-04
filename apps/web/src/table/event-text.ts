@@ -17,7 +17,8 @@ export function eventText(event: GameEvent, viewer: PlayerId | null, nameOf: Nam
         : `${who(event.firstPlayerId)} goes first`
     case "played": {
       const picked = event.colour === null ? "" : ` and picked ${COLOUR_NAME[event.colour]}`
-      return `${who(event.by)} played ${cardLabel(event.card)}${picked}`
+      const called = event.called ? ` and called ${WORDS.callLastCard}` : ""
+      return `${who(event.by)} played ${cardLabel(event.card)}${picked}${called}`
     }
     case "drew":
       if (event.count === 0) return `${who(event.by)} drew nothing`

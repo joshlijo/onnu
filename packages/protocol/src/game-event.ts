@@ -4,7 +4,7 @@ import type { Card, Colour, PlayerId } from "@onnu/rules"
 // public on the pile; draws carry counts only.
 export type GameEvent =
   | { kind: "dealt"; firstPlayerId: PlayerId }
-  | { kind: "played"; by: PlayerId; card: Card; colour: Colour | null }
+  | { kind: "played"; by: PlayerId; card: Card; colour: Colour | null; called: boolean }
   | { kind: "drew"; by: PlayerId; count: number }
   | { kind: "passed"; by: PlayerId }
   | { kind: "took-stack"; by: PlayerId; count: number }

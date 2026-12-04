@@ -13,12 +13,12 @@ export function play(
   state: GameState,
   playerId: PlayerId,
   cardId: CardId,
-  colour?: Colour
+  colour?: Colour,
+  call?: true
 ): MoveResult {
-  const move: Move =
-    colour === undefined
-      ? { type: "play", playerId, cardId }
-      : { type: "play", playerId, cardId, colour }
+  const move: Move = { type: "play", playerId, cardId }
+  if (colour !== undefined) move.colour = colour
+  if (call === true) move.call = true
   return apply(state, move)
 }
 

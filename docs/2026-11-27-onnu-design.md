@@ -251,7 +251,7 @@ The corner symbol stays on every power card, so the rule is readable at a glance
 | Client to server | Who | Meaning |
 |---|---|---|
 | `{type:"hello", token}` | anyone, first frame only | prove identity (D35) and join the room |
-| `{type:"move", move}` | seated | a `Move` without `playerId`; the server adds it from the socket, so nobody can act for someone else |
+| `{type:"move", move}` | seated | a `Move` without `playerId`; the server adds it from the socket, so nobody can act for someone else **Revised by A27:** a `play` may carry `call: true` (exactly `true`; the `played` event then carries `called`) |
 | `{type:"set-rules", rules}` | host, in the lobby | D11 toggles |
 | `{type:"start"}` | host, in the lobby | deal the first game (D36, D38) |
 | `{type:"rematch"}` | seated, after a finish | deal the next game (D15, D39) |
@@ -486,7 +486,7 @@ Conflicts first: C16 (D51's placeholders), C17 (D100's flip against an already-p
 
 #### A27: the Onnu! call in the same move
 
-**D118. Call with the play (revises D7).** A `play` move may carry `call: true`. It is valid only when the play leaves the mover with exactly one card; on any other play it is refused with a new rule error code (the plan names it). A valid call-play opens the Onnu window already called, so there is nothing to catch. While you hold exactly two cards on your turn, the action bar shows an "Onnu!" toggle (the D115 word). Armed, your next play sends `call: true`; it clears after the play, when the turn leaves you, or when your hand is no longer two cards. Not armed, a play to one card opens the window as today and the late Onnu! button still works. Catching, the draw of 4, and the window closing at the next move are unchanged. The rules stay pure (D29); the server validates the new field like every other (unknown fields and wrong types are refused). · Why: Joshua: a catcher already on Deiiii! always beats a caller who must play and then find the button. · Options: a catch grace period of about 2 seconds (server clock; no rules change); a "Play + Onnu!" choice on every tap from two cards; calling automatically (removes the catch). · Provisional. (Joshua: play and call in one tap, as an armed toggle)
+**D118. Call with the play (revises D7).** A `play` move may carry `call: true`. It is valid only when the play leaves the mover with exactly one card; on any other play it is refused with the rule error code `call_needs_one_card`. A valid call-play opens the Onnu window already called, so there is nothing to catch. While you hold exactly two cards on your turn, the action bar shows an "Onnu!" toggle (the D115 word). Armed, your next play sends `call: true`; it clears after the play, when the turn leaves you, or when your hand is no longer two cards. Not armed, a play to one card opens the window as today and the late Onnu! button still works. Catching, the draw of 4, and the window closing at the next move are unchanged. The rules stay pure (D29); the server validates the new field like every other (unknown fields and wrong types are refused). · Why: Joshua: a catcher already on Deiiii! always beats a caller who must play and then find the button. · Options: a catch grace period of about 2 seconds (server clock; no rules change); a "Play + Onnu!" choice on every tap from two cards; calling automatically (removes the catch). · Provisional. (Joshua: play and call in one tap, as an armed toggle)
 
 ### Several drawn cards arrive together (A28)
 

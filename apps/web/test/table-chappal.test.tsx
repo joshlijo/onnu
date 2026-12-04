@@ -31,7 +31,7 @@ describe("D103 the chappal marks the turn", () => {
     const addi: Card = { id: "addi-venuma-1", kind: "addi-venuma" }
     const live: StateFrame = {
       ...stateFrame(2, playerView({ ...myHand, turn: "b" })),
-      event: { kind: "played", by: "c", card: addi, colour: "red" },
+      event: { kind: "played", by: "c", card: addi, colour: "red", called: false },
     }
     const { rerender } = render(table(stateFrame(1, playerView({ ...myHand, turn: "c" }))))
     expect(screen.getByTestId("turn-marker").getAttribute("data-spin")).toBe("false")

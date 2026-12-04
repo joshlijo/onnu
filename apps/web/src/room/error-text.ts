@@ -21,6 +21,7 @@ export const ERROR_TEXT: Record<ErrorCode, string> = {
   not_onnu_player: "Only the player on one card can call that",
   onnu_already_called: "That was already called",
   cannot_catch_self: "You can't catch yourself",
+  call_needs_one_card: "That play does not leave you on one card",
   invalid_player_count: "A game needs two to six players",
   duplicate_player: "Someone is seated twice",
   first_player_not_seated: "The first player isn't seated",

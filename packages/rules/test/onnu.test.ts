@@ -109,3 +109,67 @@ describe("D7 Onnu! and Deiiii!", () => {
     expect(apply(window, { type: "catch", playerId: "c" }).ok).toBe(true)
   })
 })
+
+describe("D118 call with the play", () => {
+  const THREE = { ...HANDS, a: ["red-1-1", "red-2-1", "red-3-1"] }
+
+  function calledPlay() {
+    return ok(play(stateWith({ hands: HANDS, top: "red-7-1" }), "a", "red-1-1", undefined, true))
+  }
+
+  it("leaves the window already called", () => {
+    expect(calledPlay().onnu).toEqual({ playerId: "a", called: true })
+  })
+
+  it("lets nobody catch a call-play", () => {
+    expect(apply(calledPlay(), { type: "catch", playerId: "b" })).toEqual({
+      ok: false,
+      error: "onnu_already_called",
+    })
+  })
+
+  it("refuses the late call after a call-play", () => {
+    expect(apply(calledPlay(), { type: "call-onnu", playerId: "a" })).toEqual({
+      ok: false,
+      error: "onnu_already_called",
+    })
+  })
+
+  it("still opens an uncalled window when the play is not armed", () => {
+    expect(onOneCard().onnu).toEqual({ playerId: "a", called: false })
+  })
+
+  it("refuses a call on a play that leaves two cards", () => {
+    const state = stateWith({ hands: THREE, top: "red-7-1" })
+    expect(play(state, "a", "red-1-1", undefined, true)).toEqual({
+      ok: false,
+      error: "call_needs_one_card",
+    })
+    expect(handOf(state, "a")).toHaveLength(3)
+  })
+
+  it("refuses a call on the winning play", () => {
+    const state = stateWith({ hands: { ...HANDS, a: ["red-1-1"] }, top: "red-7-1" })
+    expect(play(state, "a", "red-1-1", undefined, true)).toEqual({
+      ok: false,
+      error: "call_needs_one_card",
+    })
+  })
+
+  // No card changes the mover's own hand, so the call is judged on the window the play opens.
+  it("judges the call after a draw-effect card has run", () => {
+    const state = stateWith({
+      hands: { ...HANDS, a: ["red-konjo-1", "red-2-1"] },
+      top: "red-7-1",
+    })
+    const next = ok(play(state, "a", "red-konjo-1", undefined, true))
+    expect(next.onnu).toEqual({ playerId: "a", called: true })
+  })
+
+  it("carries the call on a wild with a colour", () => {
+    const state = stateWith({ hands: { ...HANDS, a: ["rainbow-da-1", "red-2-1"] }, top: "red-7-1" })
+    const next = ok(play(state, "a", "rainbow-da-1", "green", true))
+    expect(next.onnu).toEqual({ playerId: "a", called: true })
+    expect(next.activeColour).toBe("green")
+  })
+})

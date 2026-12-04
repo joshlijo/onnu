@@ -48,7 +48,7 @@ describe("D100 flights on the table", () => {
   it("a live play renders a flight and a resync does not", () => {
     const live: StateFrame = {
       ...stateFrame(2, playerView({ ...myHand, topCard: RED_7 })),
-      event: { kind: "played", by: "b", card: RED_7, colour: null },
+      event: { kind: "played", by: "b", card: RED_7, colour: null, called: false },
     }
     const { rerender } = render(table(stateFrame(1, myHand)))
     expect(screen.queryByTestId("flight")).toBeNull()
@@ -81,7 +81,7 @@ function topLabel(): string | null {
 describe("D100 the pile waits for the flight", () => {
   const playedBy = (seq: number, card: Card): StateFrame => ({
     ...stateFrame(seq, topOf(card)),
-    event: { kind: "played", by: "b", card, colour: null },
+    event: { kind: "played", by: "b", card, colour: null, called: false },
   })
 
   it("a played card lands before it shows on the pile", () => {

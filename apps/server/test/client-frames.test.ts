@@ -67,3 +67,27 @@ describe("D63 presence frames", () => {
     expect(parseClientFrame(frame({ type: "presence", visible: false, x: 1 }))).toBeNull()
   })
 })
+
+describe("D118 call frames", () => {
+  it("passes call: true on a play through", () => {
+    const value = { type: "move", move: { type: "play", cardId: "red-1-1", call: true } }
+    expect(parseClientFrame(frame(value))).toEqual(value)
+  })
+
+  it.each([
+    ["call: false", { type: "play", cardId: "red-1-1", call: false }],
+    ["call as a string", { type: "play", cardId: "red-1-1", call: "true" }],
+    ["call as a number", { type: "play", cardId: "red-1-1", call: 1 }],
+    ["call on a draw", { type: "draw", call: true }],
+  ])("refuses a malformed call: %s", (_label, move) => {
+    expect(parseClientFrame(frame({ type: "move", move }))).toBeNull()
+  })
+
+  it("leaves call off an ordinary play", () => {
+    const parsed = parseClientFrame(
+      frame({ type: "move", move: { type: "play", cardId: "red-1-1" } })
+    )
+    expect(parsed).toEqual({ type: "move", move: { type: "play", cardId: "red-1-1" } })
+    expect(JSON.stringify(parsed)).not.toContain("call")
+  })
+})

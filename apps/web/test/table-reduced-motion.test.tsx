@@ -34,7 +34,7 @@ describe("D98 reduce motion", () => {
     alreadyDealt()
     const played: StateFrame = {
       ...stateFrame(2, topOf(RED_7)),
-      event: { kind: "played", by: "b", card: RED_7, colour: null },
+      event: { kind: "played", by: "b", card: RED_7, colour: null, called: false },
     }
     const { rerender } = render(table(stateFrame(1, topOf(RED_5))))
     rerender(table(played))

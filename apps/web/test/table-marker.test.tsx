@@ -77,7 +77,7 @@ describe("D103 marker placement", () => {
 
   it("a second Addi venuma in a row spins it again", () => {
     const addiBy = (seq: number, by: string, next: string): StateFrame =>
-      turnOf(seq, next, { kind: "played", by, card: ADDI, colour: "red" })
+      turnOf(seq, next, { kind: "played", by, card: ADDI, colour: "red", called: false })
     const { rerender } = render(table(turnOf(1, "c")))
     rerender(table(addiBy(2, "c", "b")))
     rerender(table(addiBy(3, "b", "c")))
