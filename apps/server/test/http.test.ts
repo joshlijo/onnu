@@ -1,7 +1,7 @@
-import { env, exports } from "cloudflare:workers"
-import { runInDurableObject } from "cloudflare:test"
-import { describe, expect, it } from "vitest"
-import { DIRECTORY_NAME, ROOM_ID_PATTERN } from "../src/constants"
+import { exports } from "cloudflare:workers"
+import { describe, expect, it, vi } from "vitest"
+import { ROOM_ID_PATTERN } from "../src/constants"
+import { Directory } from "../src/directory"
 
 const ORIGIN = "https://onnu.test"
 
@@ -126,17 +126,14 @@ describe("routing", () => {
 describe("A8 a Directory failure on any route", () => {
   it("GET /api/me answers try_again, 503", async () => {
     const { token } = await newPlayer("Player A")
-    const directory = env.DIRECTORY.get(env.DIRECTORY.idFromName(DIRECTORY_NAME))
-    await runInDurableObject(directory, (instance) => {
-      instance.findPlayer = () => {
-        throw new Error("directory unreachable")
-      }
+    // A prototype spy, not an own property: the RPC refuses own properties. The runtime logs the
+    // injected error as an uncaught exception even though the Worker catches it and answers 503.
+    const failing = vi.spyOn(Directory.prototype, "findPlayer").mockImplementation(() => {
+      throw new Error("directory unreachable")
     })
     const response = await getMe(token)
-    // The shared Directory goes back to its class's method for the tests after this one.
-    await runInDurableObject(directory, (instance) => {
-      Reflect.deleteProperty(instance, "findPlayer")
-    })
+    expect(failing).toHaveBeenCalled()
+    failing.mockRestore()
     expect(response.status).toBe(503)
     expect(await codeOf(response)).toBe("try_again")
   })
