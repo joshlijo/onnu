@@ -222,3 +222,104 @@ describe("D86 D87 the table menu", () => {
     expect(sent).toEqual([])
   })
 })
+
+// D118: the armed toggle, with a rerender so the hand can change between frames.
+describe("D118 armed call", () => {
+  const RED_2: Card = { id: "red-2-1", kind: "number", colour: "red", value: 2 }
+  const RED_3: Card = { id: "red-3-1", kind: "number", colour: "red", value: 3 }
+  const two = (extra: Partial<Parameters<typeof playerView>[0]> = {}) =>
+    playerView({
+      ...myHand,
+      hand: [RED_7, RAINBOW],
+      playableCardIds: [RED_7.id, RAINBOW.id],
+      ...extra,
+    })
+  const three = playerView({
+    ...myHand,
+    hand: [RED_7, RAINBOW, RED_2],
+    playableCardIds: [RED_7.id],
+  })
+
+  function mount(view = two()) {
+    const sent: ClientFrame[] = []
+    const room = roomFrame({ phase: "playing", seats: [PLAYER_A, PLAYER_B, PLAYER_C] })
+    const element = (frame: StateFrame) => (
+      <TableScreen
+        roomId={ROOM_ID}
+        room={room}
+        state={frame}
+        me={PLAYER_A}
+        send={(out) => sent.push(out)}
+        pending={false}
+      />
+    )
+    const result = render(element(stateFrame(1, view)))
+    const show = (seq: number, next: ReturnType<typeof playerView>) => {
+      result.rerender(element(stateFrame(seq, next)))
+    }
+    return { sent, show }
+  }
+
+  const toggle = () => screen.getByTestId("arm-call")
+
+  it("shows no toggle with three cards", () => {
+    mount(three)
+    expect(screen.queryByTestId("arm-call")).toBeNull()
+  })
+
+  it("armed, the play sends call: true", () => {
+    const { sent } = mount()
+    fireEvent.click(toggle())
+    expect(toggle().getAttribute("aria-pressed")).toBe("true")
+    fireEvent.click(handCard(RED_7.id))
+    expect(sent).toEqual([{ type: "move", move: { type: "play", cardId: RED_7.id, call: true } }])
+  })
+
+  it("unarmed, the play has no call key", () => {
+    const { sent } = mount()
+    expect(toggle().getAttribute("aria-pressed")).toBe("false")
+    fireEvent.click(handCard(RED_7.id))
+    expect(sent).toEqual([{ type: "move", move: { type: "play", cardId: RED_7.id } }])
+  })
+
+  it("armed wild: the colour pick sends call: true with the colour", () => {
+    const { sent } = mount()
+    fireEvent.click(toggle())
+    fireEvent.click(handCard(RAINBOW.id))
+    fireEvent.click(screen.getByTestId("colour-green"))
+    expect(sent).toEqual([
+      { type: "move", move: { type: "play", cardId: RAINBOW.id, colour: "green", call: true } },
+    ])
+  })
+
+  it("clears after the play", () => {
+    const { show } = mount()
+    fireEvent.click(toggle())
+    fireEvent.click(handCard(RED_7.id))
+    show(2, two({ turn: "b" }))
+    show(3, two())
+    expect(toggle().getAttribute("aria-pressed")).toBe("false")
+  })
+
+  it("disarms when the hand is no longer two cards", () => {
+    const { show } = mount()
+    fireEvent.click(toggle())
+    show(2, three)
+    show(3, two())
+    expect(toggle().getAttribute("aria-pressed")).toBe("false")
+  })
+
+  it("disarms when the turn leaves you", () => {
+    const { show } = mount()
+    fireEvent.click(toggle())
+    show(2, two({ turn: "b" }))
+    show(3, two())
+    expect(toggle().getAttribute("aria-pressed")).toBe("false")
+  })
+
+  it("keeps the late call button after an unarmed play to one card", () => {
+    mount(two({ hand: [RED_3], onnu: { playerId: "a", called: false } }))
+    expect(screen.queryByTestId("call-last-card")).not.toBeNull()
+    expect(screen.queryByTestId("arm-call")).toBeNull()
+  })
+})

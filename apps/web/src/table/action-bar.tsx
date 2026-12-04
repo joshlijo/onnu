@@ -7,12 +7,21 @@ type Props = {
   actions: TableActions
   stackCount: number | null
   locked: boolean
+  callArmed: boolean
+  onToggleCall: () => void
   onMove: (move: MoveIntent) => void
 }
 
 // D1, D5, D7: Draw or Take stack, Pass, and the last-card and catch calls while the window is
 // open. Labels for the calls come only from content/words.ts (D51).
-export function ActionBar({ actions, stackCount, locked, onMove }: Props): ReactNode {
+export function ActionBar({
+  actions,
+  stackCount,
+  locked,
+  callArmed,
+  onToggleCall,
+  onMove,
+}: Props): ReactNode {
   return (
     <div className="action-bar">
       {stackCount === null ? (
@@ -51,6 +60,18 @@ export function ActionBar({ actions, stackCount, locked, onMove }: Props): React
       >
         Pass
       </button>
+      {actions.canArmCall ? (
+        <button
+          type="button"
+          className="button call arm"
+          aria-pressed={callArmed}
+          disabled={locked}
+          onClick={onToggleCall}
+          data-testid="arm-call"
+        >
+          {WORDS.callLastCard}
+        </button>
+      ) : null}
       {actions.showCallLastCard ? (
         <button
           type="button"

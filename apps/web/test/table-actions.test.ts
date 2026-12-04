@@ -57,3 +57,20 @@ describe("D1 D5 D7 tableActions", () => {
     expect(tableActions(playerView()).showCatch).toBe(false)
   })
 })
+
+describe("D118 canArmCall", () => {
+  const two = [
+    { id: "red-1-1", kind: "number", colour: "red", value: 1 },
+    { id: "red-2-1", kind: "number", colour: "red", value: 2 },
+  ] as const
+  it("is true on my turn with exactly two cards", () => {
+    expect(tableActions(playerView({ hand: [...two] })).canArmCall).toBe(true)
+  })
+  it("is false with one or three cards, or when it is not my turn", () => {
+    const [first] = two
+    expect(tableActions(playerView({ hand: [first] })).canArmCall).toBe(false)
+    const three = [...two, { id: "red-3-1", kind: "number", colour: "red", value: 3 } as const]
+    expect(tableActions(playerView({ hand: three })).canArmCall).toBe(false)
+    expect(tableActions(playerView({ hand: [...two], turn: "b" })).canArmCall).toBe(false)
+  })
+})
