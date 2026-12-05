@@ -1,6 +1,9 @@
-/* bar-evening.html: the waiter walks across the room, bobbing; the chandelier's glow breathes. */
+/* bar-evening.html: the waiter walks across the room, bobbing; the chandelier's glow breathes.
+   He starts 4s into his walk, at the room's left edge, so the D128 count sees him the whole
+   10 seconds (Joshua, 5 Dec 2026). */
 .bar-walk {
   animation: bar-walk 28s linear infinite;
+  animation-delay: -4s;
 }
 .bar-bob {
   animation: bar-bob 0.55s ease-in-out infinite alternate;

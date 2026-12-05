@@ -127,6 +127,11 @@ describe("D125 movers sit behind the game and rest when they should", () => {
     }
   })
 
+  it("starts the bar's waiter already in the room, so he is seen through the whole count", () => {
+    const walk = /\.bar-walk\s*{([^}]*)}/.exec(read("src/places/bar/bar.css"))?.[1] ?? ""
+    expect(walk).toMatch(/animation-delay:\s*-4s/)
+  })
+
   it("draws every place's movers with a stylesheet", () => {
     expect(placeStylesheets()).toContain("src/places/filter-coffee/filter-coffee.css")
     expect(placeStylesheets()).toContain("src/places/bar/bar.css")
