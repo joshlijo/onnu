@@ -87,4 +87,18 @@ describe("D121 D122 the clock crossing 05:00 while a table is open", () => {
     })
     expect(result.current).toBe(first)
   })
+
+  it("still turns when the table re-renders often with a new clock function each time", () => {
+    let clock = new Date(2026, 11, 10, 15, 59)
+    const { result, rerender } = renderHook(() => useSceneClock(() => clock))
+    expect(result.current.band).toBe("day")
+    clock = new Date(2026, 11, 10, 16, 0)
+    for (let step = 0; step < 4; step++) {
+      act(() => {
+        vi.advanceTimersByTime(SCENE_CHECK_MS / 2)
+      })
+      rerender()
+    }
+    expect(result.current.band).toBe("evening")
+  })
 })

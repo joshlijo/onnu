@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import type { PlaceId } from "./place-ids"
 import { placeForDay } from "./place-for-day"
 import { timeBand, type TimeBand } from "./time-band"
@@ -16,9 +16,14 @@ function readClock(date: Date): SceneClock {
 
 export function useSceneClock(now: () => Date = deviceNow): SceneClock {
   const [clock, setClock] = useState<SceneClock>(() => readClock(now()))
+  // Held in a ref so a table passing a new function on each render never restarts the minute.
+  const latestNow = useRef(now)
+  useEffect(() => {
+    latestNow.current = now
+  })
   useEffect(() => {
     const id = window.setInterval(() => {
-      const next = readClock(now())
+      const next = readClock(latestNow.current())
       // Same object while nothing changed, so the scene does not re-render every minute.
       setClock((current) =>
         current.place === next.place && current.band === next.band ? current : next
@@ -27,6 +32,6 @@ export function useSceneClock(now: () => Date = deviceNow): SceneClock {
     return () => {
       window.clearInterval(id)
     }
-  }, [now])
+  }, [])
   return clock
 }
