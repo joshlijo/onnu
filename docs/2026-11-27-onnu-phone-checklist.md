@@ -108,6 +108,16 @@ Run on the S23 with Player B on the laptop, after the deploy that carries A25 Pa
 | S2 | Home rows show a place picture at the row's start; two rows with the same players in different rooms look different (D108, A24) | [ ] | [ ] | Not run. Replaced by A32 (5 Dec 2026): new rows come with the places pull requests (D131). |
 | S3 | The 48 screenshots (6 places x 4 times, laptop and phone) look right on the laptop: `ONNU_PLACES=1 pnpm --filter @onnu/web exec playwright test e2e/places.spec.ts` (D104) | [ ] | [ ] | Not run. Replaced by A32 (5 Dec 2026): new rows come with the places pull requests (D131). |
 
+### Places by weekday, the phone gate (A32 part 1, D128)
+
+Run on the S23 after the deploy that carries the first A32 pull request. Open `/scenes` by typing it into the address bar; nothing links to it. Leave reduce motion off for W1, or the movers stand still and the count means nothing. Let the screen stay on for the 10 seconds. The Scene list fills in only after the count, so the other places never load while it runs. **If W1 fails, stop:** the D128 fallback (baking the still art) goes to Joshua by MCQ before the second pull request.
+
+| # | Check | Pass | Fail | Notes |
+|---|---|---|---|---|
+| W1 | `/scenes` opens on the bar's evening, tall. The panel shows "Shown in N ms" at 2000 or under, then after 10 seconds "N fps" at 50 or more, and Pass. Write both numbers down (D128, Q20) | [ ] | [ ] | Not run |
+| W1b | The same for the wide scene, which an S23 shows in landscape (about 780 px wide, past the 700 px breakpoint) and which has the edge filter over the whole screen: open `/scenes?shape=wide`, wait 10 seconds, write both numbers down. Both W1 and W1b must pass (D128) | [ ] | [ ] | Not run |
+| W2 | The filter coffee's four bands, tall (pick each in the Scene list): each looks like its mockup in `docs/mockups/places/coffee-four.html`, with its movers moving (steam on every band). Write down the fps the panel shows for the morning and the evening, whose vehicles and rain move under the edge filter | [ ] | [ ] | Not run |
+
 ## 3. iPhone, if a test iPhone is available
 
 | # | Check | Pass | Fail | Notes |

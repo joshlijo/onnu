@@ -31,4 +31,9 @@ describe("D47 routes", () => {
   it("roomPath builds /r/<id>", () => {
     expect(roomPath(ROOM_ID)).toBe(`/r/${ROOM_ID}`)
   })
+
+  it("/scenes is the D128 check page", () => {
+    expect(parseRoute("/scenes")).toEqual({ name: "scenes" })
+    expect(parseRoute("/scenes/extra")).toEqual({ name: "home" })
+  })
 })

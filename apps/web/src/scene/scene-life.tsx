@@ -1,5 +1,6 @@
 import { useReducedMotion } from "motion/react"
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react"
+import type { CSSProperties, ReactNode } from "react"
+import { usePageHidden } from "../places/use-page-hidden"
 import type { TimeOfDay } from "./time-of-day"
 
 type Spot = { top: string; left: string; delay: string }
@@ -34,21 +35,6 @@ const at = (spot: Spot): CSSProperties => ({
   left: spot.left,
   animationDelay: spot.delay,
 })
-
-// D97: idle loops stop while the page is hidden, so a backgrounded tab does no work.
-function usePageHidden(): boolean {
-  const [hidden, setHidden] = useState(() => document.hidden)
-  useEffect(() => {
-    function onChange(): void {
-      setHidden(document.hidden)
-    }
-    document.addEventListener("visibilitychange", onChange)
-    return () => {
-      document.removeEventListener("visibilitychange", onChange)
-    }
-  }, [])
-  return hidden
-}
 
 function Clouds(): ReactNode {
   return CLOUDS.map((spot) => (

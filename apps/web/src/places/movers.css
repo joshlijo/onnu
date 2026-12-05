@@ -1,0 +1,111 @@
+/* D125: the place scene sits behind the table and never takes a tap. */
+.scene-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* D98: under reduce motion the movers stand still and the scene still shows. */
+.scene-frame.still * {
+  animation: none;
+}
+
+/* D97: idle loops rest while the page is hidden. */
+.scene-frame.paused * {
+  animation-play-state: paused;
+}
+
+/* The mockups' shared movers (docs/mockups/places/common.js), only transform and opacity. */
+.place-drift {
+  animation: place-drift 40s ease-in-out infinite alternate;
+}
+
+@keyframes place-drift {
+  to {
+    transform: translateX(110px);
+  }
+}
+
+.place-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: place-sway 4s ease-in-out infinite alternate;
+}
+
+@keyframes place-sway {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+.place-steam {
+  animation: place-steam 5s ease-in-out infinite alternate;
+}
+
+@keyframes place-steam {
+  from {
+    transform: translateY(0);
+    opacity: 0.85;
+  }
+  to {
+    transform: translateY(-14px);
+    opacity: 0.45;
+  }
+}
+
+.place-twinkle {
+  animation: place-twinkle 3s ease-in-out infinite alternate;
+}
+
+.place-blink {
+  animation: place-twinkle 1.1s steps(2) infinite;
+}
+
+@keyframes place-twinkle {
+  to {
+    opacity: 0.2;
+  }
+}
+
+/* The place fills whatever box it is given; the band's colour shows until its art arrives. */
+.place-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* A curtain pleat swaying (a.js). */
+.place-pleat {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: place-pleat 4s ease-in-out infinite alternate;
+}
+
+@keyframes place-pleat {
+  from {
+    transform: skewX(-0.6deg);
+  }
+  to {
+    transform: skewX(-6.5deg);
+  }
+}
+
+/* A lamp or torch flame (a2.js, g.js). */
+.place-flick {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: place-flick 1.3s ease-in-out infinite alternate;
+}
+
+@keyframes place-flick {
+  from {
+    transform: scale(1, 1);
+  }
+  to {
+    transform: scale(0.88, 1.13) rotate(2.5deg);
+  }
+}
