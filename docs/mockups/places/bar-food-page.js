@@ -1,0 +1,29 @@
+// Page: the chicken dishes up close, masala papad, and three ways to fill up the busy evening, all in view A.
+const CLOSE={th:50,E:.45,ty:.45,F:1900,cy:618}
+function closeSvg(u,art){return `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs>${grainDef(u,3,1.2)+edgeDef(u,2)}</defs><g filter="url(#${u}e)">${art}</g><rect width="1600" height="900" filter="url(#${u}g)" opacity=".22"/></svg>`}
+function closeUp(u,draw){const pr=camera(CLOSE);return closeSvg(u,`<rect width="1600" height="900" fill="${BAR.marble}"/>`+marble3(pr,u.length*11,1.2)+halo(1300,200,900,500,BAR.glow,.35)+halo(200,800,600,300,'#5a4a8a',.15)+draw(pr))}
+// The busy room: the back row of tables, full tables on both flanks, a neighbour's shoulder at each edge, more people at the bar.
+function roomBusy(seed){let g=roomBeyond(seed)
+ g+=[430,520,610,700,900,990,1080,1170].map((x,i)=>stand(x,250,.95+(i%3)*.05,{shirt:BAR.shirts[(i*5+1)%12],seed:seed+60+i,back:true,legs:i%2?'#3a4a6a':'#2e2a34'})).join('')
+ g+=[[520,262,.75,seed+70,4],[1080,262,.75,seed+72,4]].map(([x,y,k,sd,n])=>tableGroup(x,y,k,sd,n)).join('')
+ g+=tableGroup(150,340,1.45,seed+73,4)+tableGroup(1460,346,1.5,seed+74,4)
+ return g}
+const shoulder=(x,y,s,shirt,seed,flip)=>`<g transform="translate(${x},${y}) scale(${flip?-s:s},${s})">${seat(0,0,1,{shirt,seed,back:true,raise:true,left:true})}${chairBack(0,0,1,seed+1)}</g>`
+// Our table for view A with the chosen dish; extras fill it up.
+function fillTable(pr,seed,dish,extras){const items=[[[-.29,.17],p=>tower3(pr,p[0],p[1],seed+1)],[[-.31,.01],p=>mug3(pr,p[0],p[1],seed+10,-1)],[[-.226,-.01],p=>mug3(pr,p[0],p[1],seed+17,1)],[[-.25,-.21],p=>DISHES[dish](pr,p[0],p[1],seed+30)],[[.27,-.21],p=>papad3(pr,p[0],p[1],seed+31)],[[.3,.24],p=>caddy3(pr,p[0],p[1],seed+32)]]
+ if(extras)items.push([[.35,.08],p=>jug3(pr,p[0],p[1],seed+33)],[[.27,.1],p=>tumbler3(pr,p[0],p[1],seed+34)],[[.36,-.02],p=>folder3(pr,p[0],p[1],.3,seed+35)],[[-.12,.33],p=>phone3(pr,p[0],p[1],-.25,seed+36)],[[.14,-.36],p=>napkin3(pr,p[0],p[1],seed+37)],[[-.12,-.37],p=>napkin3(pr,p[0],p[1],seed+38)])
+ let g=[[-.06,.3],[.08,.34],[.34,-.15],[-.38,.1],...(extras?[[.02,-.3],[-.16,.3],[.2,.32],[-.05,-.2]]:[])].map(([x,y],i)=>cap3(pr,x,y,seed+40+i)).join('')+[[0,-.08,.05],[.12,.1,.046],[-.1,.15,.048],...(extras?[[.18,-.12,.044],[-.04,.24,.045]]:[])].map(([x,y,r],i)=>stain3(pr,x,y,r,seed+50+i)).join('')
+ items.sort((a,b)=>b[0][1]-a[0][1]).forEach(([p,draw])=>g+=draw(p));return g}
+function fillScene(u,dish,room,extras){const pr=camera(CAM);let s=(room?roomBusy(1000):roomBeyond(1000))+chandelier(1170,66,.6,1010)+waiter(400,1.7,1020)+emptyChair(800,pr(0,.4,0)[1]+10,3.2,1030)
+ if(room)s+=shoulder(40,700,3.2,'#c0392b',1040,false)+shoulder(1570,720,3.3,'#2f8a5a',1045,true)
+ s+=marble3(pr,u.length*7+3)+halo(800,pr(0,.4,0)[1]+60,700,160,BAR.glow,.32)+halo(300,780,360,220,'#5a4a8a',.16)+halo(800,1000,1100,260,'#2a1420',.45)+fillTable(pr,61,dish,extras)
+ return gSvg('wide',u,s,'')}
+const DISH_INFO=[['lollipop','Chicken lollipop (recommended)','Glazed drumettes standing on their bones, onion rings, lemon, schezwan dip.'],['c65','Chicken 65','Deep red fried pieces with curry leaves, slit green chillies, onion rings, lemon.'],['tandoori','Tandoori chicken','Two charred legs crossed, onion rings, lemon, green chutney.'],['chilli','Chilli chicken, redrawn','Glossy dark pieces in sauce, big capsicum and onion squares, spring onion.']]
+const FILL=[['Both: packed room and a fuller table (recommended)',true,true,'Back row of full tables behind the chair, more people at the bar, full tables on both sides, a neighbour\'s shoulder at each edge; on our table a steel water jug and tumbler, the bill folder, a phone face down, crumpled napkins, more caps and rings.'],['The room only',true,false,'The packed room as in the first option; our table as before (tower, mugs, two plates, caddy).'],['Our table only',false,true,'The room as before (light); our table full as in the first option.']]
+document.title='Bangalore: the bar, food and fill-up'
+document.body.innerHTML=`<header><a href="index.html">all visions</a><h1>Bangalore: the bar, food and fill-up (view A, 4 to 9 pm)</h1><p>1. The four chicken dishes up close, on our marble. 2. Masala papad, your pick for the second plate. 3. Three ways to fill up the busy evening, drawn in the full scene with chicken lollipop as a stand-in until you pick a dish.</p><label><input type="checkbox" id="t" checked> Show table stand-in (opponent chips, two piles, action pill, hand)</label></header><main class="opts">
+<section><h2>1. Chicken dishes, up close</h2><div class="dishes">${DISH_INFO.map(([k,l,d],i)=>`<div><h3>${String.fromCharCode(65+i)}. ${l}</h3><p>${d}</p><div class="close">${closeUp('fc'+i,pr=>DISHES[k](pr,0,0,800+i*50))}</div></div>`).join('')}</div></section>
+<section><h2>2. Masala papad (your pick)</h2><div class="dishes"><div><p>Blistered papad, onion, tomato, coriander, chilli powder, sev.</p><div class="close">${closeUp('fp',pr=>papad3(pr,0,0,990))}</div></div></div></section>
+${FILL.map(([l,room,ex,d],i)=>`<section><h2>3${String.fromCharCode(97+i)}. Fill up: ${l}</h2><p>${d}</p><div class="row"><div class="wide">${(w=>w)(fillScene('ff'+i,'lollipop',room,ex))}</div><div class="tall">${seatTall('ft'+i,fillScene('fg'+i,'lollipop',room,ex),'#3a2030','#4e3448',370,520,.4)}</div></div></section>`).join('')}</main>`
+document.getElementById('t').onchange=e=>document.body.classList.toggle('hide-standin',!e.target.checked)
+const fcss=document.createElement('style');fcss.textContent='.dishes{display:grid;grid-template-columns:1fr 1fr;gap:18px}.dishes h3{margin:0;font-size:15px;color:#e8c27a}.dishes p{margin:2px 0 6px}.close svg{width:100%;display:block;aspect-ratio:16/9;border-radius:6px}';document.head.appendChild(fcss)

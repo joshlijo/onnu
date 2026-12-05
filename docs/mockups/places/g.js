@@ -1,0 +1,10 @@
+// Shared helpers for the place pages, same gouache look as vision A.
+function gSvg(kind,u,art,life,op=.26){const w=kind==='wide'?1600:390,h=kind==='wide'?900:844;return svg(kind,u,grainDef(u,3,1.2)+edgeDef(u,kind==='wide'?3:2),art,life,`<rect width="${w}" height="${h}" filter="url(#${u}g)" opacity="${op}"/>`)}
+function gClip(u,d,inner){return `<clipPath id="${u}c"><path d="${d}"/></clipPath><g clip-path="url(#${u}c)">${inner}</g>`}
+function gBand(pts,fill,seed,j=6,extra=''){return P(wob(pts,j,seed),fill,extra)}
+function gPalm(x,y,h,lean,trunk,leaf,seed,sc=1){const cx=x+lean,cy=y-h,r=rng(seed);let s=S(`M${x} ${y}Q${x+lean*.1} ${y-h*.55} ${cx} ${cy}`,trunk,14*sc)
+ for(let i=0;i<8;i++){const a=-Math.PI+i/7*Math.PI,L=(110+r()*40)*sc;s+=S(`M${cx} ${cy}Q${f(cx+Math.cos(a)*L*.5)} ${f(cy+Math.sin(a)*L*.7-20*sc)} ${f(cx+Math.cos(a)*L)} ${f(cy+Math.sin(a)*L*.55+L*.35)}`,leaf,11*sc)}return s}
+function gTree(x,y,r,trunk,crown,seed){return S(`M${x} ${y}V${y-r*.9}`,trunk,r*.18)+P(blob(x,y-r*1.2,r,r*.9,r*.08,seed,16),crown)+P(blob(x-r*.35,y-r*1.4,r*.55,r*.45,r*.05,seed+1,12),crown,'opacity=".7" transform="translate(0,-2)"')}
+function gLayerRows(base,amp,seed,from,to,step,stroke,w,op){const r=rng(seed);let s='';for(let k=from;k<=to;k+=step){const pts=[];for(let x=-20;x<=1640;x+=120)pts.push([x,base+k+Math.sin(x/230+seed)*amp+(r()-.5)*6]);s+=S(smooth(pts,false),stroke,w,`opacity="${op}"`)}return s}
+function gPage(name,desc,wd,wn,td,tn){const o={name,desc,wideDay:wd,wideNight:wn,tallDay:td,tallNight:tn};renderPage(o)}
+const gcss=document.createElement('style');gcss.textContent='.flick{transform-box:fill-box;transform-origin:50% 100%;animation:fl 1.3s ease-in-out infinite alternate}@keyframes fl{from{transform:scale(1,1)}to{transform:scale(.88,1.13) rotate(2.5deg)}}.shoot{opacity:0;animation:shoot 11s linear infinite}@keyframes shoot{0%,88%{opacity:0;transform:translate(0,0)}90%{opacity:1}100%{opacity:0;transform:translate(-190px,100px)}}.glide{animation:glide 100s linear infinite}@keyframes glide{0%{transform:translateX(-1750px)}62%{transform:translateX(650px)}100%{transform:translateX(650px)}}';document.head.appendChild(gcss)
