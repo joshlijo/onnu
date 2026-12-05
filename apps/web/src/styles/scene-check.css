@@ -1,0 +1,40 @@
+/* D128: the check page. The scene fills the screen; a small flat panel sits in a corner. */
+.scene-check {
+  position: relative;
+  min-height: 100dvh;
+}
+
+.scene-check-stage {
+  position: fixed;
+  inset: 0;
+}
+
+.scene-check-panel {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.5rem;
+  background: var(--paper);
+  font-size: 0.85rem;
+}
+
+.scene-check-panel label {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.scene-check-panel p {
+  margin: 0;
+}
+
+.scene-check-panel .pass {
+  color: #1f7a3a;
+}
+
+.scene-check-panel .fail {
+  color: #b3261e;
+}

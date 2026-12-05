@@ -1,0 +1,105 @@
+/* D123 the filter coffee's own movers (coffee.js, coffee-day.js, traffic.js). Only transform and
+   opacity animate (D97). */
+
+/* A vehicle loops between --a and --b, set per vehicle so a still frame shows it where drawn. */
+.coffee-drive {
+  animation: coffee-drive linear infinite;
+}
+
+@keyframes coffee-drive {
+  from {
+    transform: translateX(var(--a));
+  }
+  to {
+    transform: translateX(var(--b));
+  }
+}
+
+.coffee-scurry {
+  animation: coffee-scurry 9s ease-in-out infinite;
+}
+
+@keyframes coffee-scurry {
+  0%,
+  12% {
+    transform: translate(0, 0);
+  }
+  40%,
+  55% {
+    transform: translate(330px, -26px);
+  }
+  85%,
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+.coffee-fall {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: coffee-fall linear infinite;
+}
+
+@keyframes coffee-fall {
+  0% {
+    transform: translate(0, 0) rotate(0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(-50px, 330px) rotate(260deg);
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-20px, 660px) rotate(520deg);
+    opacity: 0;
+  }
+}
+
+/* The rain tile slides exactly one tile along the fall line, so the loop never jumps. */
+.coffee-rain {
+  animation: coffee-rain linear infinite;
+}
+
+@keyframes coffee-rain {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(-200px, 800px);
+  }
+}
+
+.coffee-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: coffee-ripple 3.2s ease-out infinite;
+}
+
+@keyframes coffee-ripple {
+  from {
+    transform: scale(0.2);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+.coffee-fly {
+  animation: coffee-fly 70s linear infinite;
+}
+
+@keyframes coffee-fly {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(2000px, -120px);
+  }
+}

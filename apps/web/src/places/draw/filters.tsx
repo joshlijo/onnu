@@ -1,0 +1,64 @@
+import type { ReactNode } from "react"
+
+// D126: the backdrop's grain and hand-cut edges, with common.js's grainDef and edgeDef defaults.
+
+type GrainProps = {
+  id: string
+  strength?: number
+  contrast?: number
+  frequency?: number
+  tint?: readonly [number, number, number]
+}
+
+const GRAIN_TINT = [0.1, 0.07, 0.05] as const
+const GRAIN_OCTAVES = 2
+const GRAIN_SEED = 7
+const EDGE_OCTAVES = 2
+const EDGE_SEED = 2
+
+/** Paper grain: noise turned into a tinted alpha speckle, laid over the scene by a rect. */
+export function GrainFilter({
+  id,
+  strength = 3,
+  contrast = 1.3,
+  frequency = 0.9,
+  tint = GRAIN_TINT,
+}: GrainProps): ReactNode {
+  const [r, g, b] = tint
+  const matrix = [0, 0, 0, 0, r, 0, 0, 0, 0, g, 0, 0, 0, 0, b, strength, 0, 0, 0, -contrast]
+  return (
+    <filter id={id} x="0" y="0" width="100%" height="100%">
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency={frequency}
+        numOctaves={GRAIN_OCTAVES}
+        seed={GRAIN_SEED}
+      />
+      <feColorMatrix type="matrix" values={matrix.join(" ")} />
+    </filter>
+  )
+}
+
+type EdgeProps = { id: string; scale?: number; frequency?: number }
+
+/** Hand-cut edges: every shape's outline pushed about by low-frequency noise. */
+export function EdgeFilter({ id, scale = 6, frequency = 0.03 }: EdgeProps): ReactNode {
+  return (
+    <filter id={id}>
+      <feTurbulence
+        type="turbulence"
+        baseFrequency={frequency}
+        numOctaves={EDGE_OCTAVES}
+        seed={EDGE_SEED}
+        result="t"
+      />
+      <feDisplacementMap
+        in="SourceGraphic"
+        in2="t"
+        scale={scale}
+        xChannelSelector="R"
+        yChannelSelector="G"
+      />
+    </filter>
+  )
+}

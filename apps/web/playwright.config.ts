@@ -9,12 +9,18 @@ const SERVER_START_MS = 120_000
 // A stuck click fails within this, naming its step, instead of using up the whole game.
 const ACTION_TIMEOUT_MS = 15_000
 const E2E_STATE = "../web/.e2e-state"
+// The screenshot scripts are run by hand: ONNU_PLACES=1 for the A25 places, ONNU_SCENES=1 for
+// the D128 check page's scenes. Only the game test runs in `pnpm e2e`.
+const handRunSpec =
+  process.env["ONNU_SCENES"] === "1"
+    ? "scenes.spec.ts"
+    : process.env["ONNU_PLACES"] === "1"
+      ? "places.spec.ts"
+      : null
 
 export default defineConfig({
   testDir: "e2e",
-  // The place screenshots are run by hand (ONNU_PLACES=1); the game test stays in `pnpm e2e`.
-  testIgnore:
-    process.env["ONNU_PLACES"] !== "1" ? "**/places.spec.ts" : "**/two-player-game.spec.ts",
+  testMatch: `**/${handRunSpec ?? "two-player-game.spec.ts"}`,
   timeout: GAME_TIMEOUT_MS,
   fullyParallel: false,
   reporter: "list",

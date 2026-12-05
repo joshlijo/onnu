@@ -1,0 +1,31 @@
+/* bar-evening.html: the waiter walks across the room, bobbing; the chandelier's glow breathes. */
+.bar-walk {
+  animation: bar-walk 28s linear infinite;
+}
+.bar-bob {
+  animation: bar-bob 0.55s ease-in-out infinite alternate;
+}
+.bar-glow {
+  animation: bar-glow 4s ease-in-out infinite alternate;
+}
+@keyframes bar-walk {
+  from {
+    transform: translateX(-1500px);
+  }
+  to {
+    transform: translateX(560px);
+  }
+}
+@keyframes bar-bob {
+  to {
+    transform: translateY(-4px);
+  }
+}
+@keyframes bar-glow {
+  from {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0.6;
+  }
+}

@@ -1,3 +1,5 @@
+import type { PlaceId as WeekPlaceId } from "../places/place-ids"
+import type { TimeBand } from "../places/time-band"
 import type { PlaceId } from "../scene/place-id"
 
 // D51: the only place in-game labels live. The call and catch keys hold their D24 words (A26,
@@ -38,4 +40,23 @@ export const PLACE_NAMES: Record<PlaceId, string> = {
   "tea-hills": "Tea hills",
   "jungle-elephant": "Jungle elephant",
   "paddy-fields": "Paddy fields",
+}
+
+// D121: the seven weekday places' names (A32). Neutral until Joshua changes them.
+export const WEEK_PLACE_NAMES: Record<WeekPlaceId, string> = {
+  metro: "Metro",
+  "big-temple": "Big Temple",
+  "tea-hills": "Tea hills",
+  "filter-coffee": "Filter coffee",
+  procession: "Procession",
+  bar: "The bar",
+  beach: "The beach",
+}
+
+// D122: the four bands' names, for the scene check page (D128).
+export const BAND_NAMES: Record<TimeBand, string> = {
+  morning: "Morning",
+  day: "Day",
+  evening: "Evening",
+  night: "Night",
 }

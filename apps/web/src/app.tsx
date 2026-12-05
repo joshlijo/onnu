@@ -2,13 +2,14 @@ import { useEffect, useState, type ReactNode } from "react"
 import { createPlayer, createRoom, readGames, redeemLinkCode } from "./api"
 import { forgetToken, readInstallSkipped, saveInstallSkipped, saveToken } from "./device-token"
 import { browserPlatform, type PushPlatform } from "./platform"
-import { HOME_PATH, navigate, roomPath, useRoute } from "./route"
+import { HOME_PATH, navigate, roomPath, useRoute, type Route } from "./route"
 import { HomeScreen } from "./screens/home-screen"
 import { IdentityScreen } from "./screens/identity-screen"
 import { InstallStepsScreen } from "./screens/install-steps-screen"
 import { LinkDeviceScreen } from "./screens/link-device-screen"
 import { MeRetryScreen } from "./screens/me-retry-screen"
 import { RoomRoute } from "./screens/room-screen"
+import { SceneCheckScreen } from "./screens/scene-check-screen"
 import { YourGames } from "./screens/your-games"
 import { PingsButton } from "./ui/pings-button"
 import { useLinkArrival } from "./use-link-arrival"
@@ -19,13 +20,19 @@ type Props = { fetchFn?: typeof fetch; storage?: Storage; platform?: PushPlatfor
 // Bound to the window so the browser does not refuse it as an illegal invocation.
 const browserFetch: typeof fetch = (input, init) => fetch(input, init)
 
+// D128: the check page needs no player and shows no game, so it comes before every gate.
+export function App(props: Props): ReactNode {
+  const route = useRoute()
+  return route.name === "scenes" ? <SceneCheckScreen /> : <PlayerApp {...props} route={route} />
+}
+
 // D47: the route is never changed here, so a room link rejoins once a name is chosen.
-export function App({
+function PlayerApp({
   fetchFn = browserFetch,
   storage = window.localStorage,
   platform: givenPlatform,
-}: Props): ReactNode {
-  const route = useRoute()
+  route,
+}: Props & { route: Route }): ReactNode {
   const [session, setSession] = useSession(storage, fetchFn)
   const [platform] = useState(() => givenPlatform ?? browserPlatform())
   // D75: on iOS outside the home-screen app, the steps come before the name, once per browser.
