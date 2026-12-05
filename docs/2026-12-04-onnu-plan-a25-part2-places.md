@@ -1,5 +1,7 @@
 # A25 Part 2: Places Implementation Plan
 
+> **Superseded by A32 (5 Dec 2026):** these six places are replaced by seven places by weekday (spec D121–D131). Kept as the record of what shipped in PR #26.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (Joshua's choice, 4 Dec 2026: native, Sonnet builds, one Opus whole-branch review). Steps use checkbox syntax.
 
 **Goal:** Every room gets one of six places, drawn at four times of day, on the table and as a thumbnail on each Home row (D105-D108).

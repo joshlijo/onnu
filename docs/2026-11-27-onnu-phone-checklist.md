@@ -104,9 +104,9 @@ Run on the S23 with Player B on the laptop, after the deploy that carries A25 Pa
 
 | # | Check | Pass | Fail | Notes |
 |---|---|---|---|---|
-| S1 | The table shows its room's place at the current time of day; at 360 px the landmark clears the opponents, the piles and the corner menu. Dawn (06:00-06:59) or golden hour (17:00-17:59) if reachable, otherwise say so (D105, D106) | [ ] | [ ] | Not run. |
-| S2 | Home rows show a place picture at the row's start; two rows with the same players in different rooms look different (D108, A24) | [ ] | [ ] | Not run. |
-| S3 | The 48 screenshots (6 places x 4 times, laptop and phone) look right on the laptop: `ONNU_PLACES=1 pnpm --filter @onnu/web exec playwright test e2e/places.spec.ts` (D104) | [ ] | [ ] | Not run. |
+| S1 | The table shows its room's place at the current time of day; at 360 px the landmark clears the opponents, the piles and the corner menu. Dawn (06:00-06:59) or golden hour (17:00-17:59) if reachable, otherwise say so (D105, D106) | [ ] | [ ] | Not run. Replaced by A32 (5 Dec 2026): new rows come with the places pull requests (D131). |
+| S2 | Home rows show a place picture at the row's start; two rows with the same players in different rooms look different (D108, A24) | [ ] | [ ] | Not run. Replaced by A32 (5 Dec 2026): new rows come with the places pull requests (D131). |
+| S3 | The 48 screenshots (6 places x 4 times, laptop and phone) look right on the laptop: `ONNU_PLACES=1 pnpm --filter @onnu/web exec playwright test e2e/places.spec.ts` (D104) | [ ] | [ ] | Not run. Replaced by A32 (5 Dec 2026): new rows come with the places pull requests (D131). |
 
 ## 3. iPhone, if a test iPhone is available
 
