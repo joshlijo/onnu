@@ -2,10 +2,10 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { BAND_NAMES, WEEK_PLACE_NAMES } from "../content/words"
 import { fpsWords, SCENE_CHECK, shownInWords } from "../content/scene-check"
 import { passesGate } from "../places/frame-rate"
-import { loadPlace, portedScenes } from "../places/load-place"
+import { portedScenes } from "../places/load-place"
 import { PlaceScene } from "../places/place-scene"
 import type { PlaceId } from "../places/place-ids"
-import { CHECK_BAND, CHECK_PLACE, readSceneQuery, sceneQueryPath } from "../places/scene-query"
+import { readSceneQuery, sceneQueryPath } from "../places/scene-query"
 import { useSceneShape, type SceneShape } from "../places/scene-shape"
 import type { TimeBand } from "../places/time-band"
 import { REDUCE_MOTION_QUERY, useMediaQuery } from "../places/use-media-query"
@@ -21,7 +21,7 @@ const open = (place: PlaceId, band: TimeBand, shape: SceneShape): void => {
 
 /** D128: an unlinked page that draws one scene and measures it for the phone gate. */
 export function SceneCheckScreen(): ReactNode {
-  const [query, setQuery] = useState(() => readSceneQuery(window.location.search))
+  const [query] = useState(() => readSceneQuery(window.location.search))
   const deviceShape = useSceneShape()
   const shape = query.shape ?? deviceShape
   const { place, band } = query
@@ -33,19 +33,6 @@ export function SceneCheckScreen(): ReactNode {
   )
   const { shownMs, fps } = useSceneTiming(isShown)
   const still = useMediaQuery(REDUCE_MOTION_QUERY)
-
-  // A drawn place asked for in a band not drawn yet opens the gate's scene, not a blank page.
-  useEffect(() => {
-    let live = true
-    void loadPlace(place).then((bands) => {
-      if (!live || bands[band] !== undefined) return
-      window.history.replaceState(null, "", sceneQueryPath(CHECK_PLACE, CHECK_BAND, shape))
-      setQuery({ place: CHECK_PLACE, band: CHECK_BAND, shape })
-    })
-    return () => {
-      live = false
-    }
-  }, [place, band, shape])
 
   // The list loads the other places only once the count is done, so they slow neither the
   // first draw nor the frames being counted.

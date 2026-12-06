@@ -61,7 +61,10 @@ describe("D128 the check page", () => {
       "Filter coffee, Day",
       "Filter coffee, Evening",
       "Filter coffee, Night",
+      "The bar, Morning",
+      "The bar, Day",
       "The bar, Evening",
+      "The bar, Night",
     ])
   })
 
@@ -90,17 +93,5 @@ describe("D128 the check page", () => {
     expect(screen.getByTestId("scene-check-result").textContent).toBe("Fail")
     expect(screen.getByTestId("scene-check-still")).toBeDefined()
     vi.unstubAllGlobals()
-  })
-
-  it("falls back to the bar's evening for a drawn place in a band not drawn yet", async () => {
-    await openAt("?place=bar&band=morning&shape=tall")
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 0))
-    })
-    expect(screen.getByTestId("place-scene").dataset).toMatchObject({
-      place: "bar",
-      band: "evening",
-      shape: "tall",
-    })
   })
 })

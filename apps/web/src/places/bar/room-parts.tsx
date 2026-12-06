@@ -4,47 +4,7 @@ import { blob, marks, pts, rough, wob } from "../draw/paths"
 import { Halo } from "./halo"
 import { BAR } from "./palette"
 
-// bar-parts.js: the wooden mezzanine, the counter, pendant lamps.
-
-export function Mezzanine({
-  x0,
-  x1,
-  y,
-  seed,
-}: {
-  x0: number
-  x1: number
-  y: number
-  seed: number
-}): ReactNode {
-  let rails = ""
-  for (let x = x0 + 8; x < x1; x += 20) rails += path`M${x} ${y - 56}V${y}`
-  return (
-    <>
-      <Stroke d={rails} stroke={BAR.wood} width={6} />
-      <Stroke
-        d={rails}
-        stroke={BAR.woodLt}
-        width={1.6}
-        opacity={0.5}
-        transform="translate(-1.5,0)"
-      />
-      <Fill
-        d={rough(pts([x0, y - 66, x1, y - 66, x1, y - 54, x0, y - 54]), 1, seed + 1)}
-        fill={BAR.woodLt}
-      />
-      <Fill
-        d={rough(pts([x0, y - 4, x1, y - 4, x1, y + 4, x0, y + 4]), 1, seed + 2)}
-        fill={BAR.wood}
-      />
-      <Fill
-        d={rough(pts([x0, y + 4, x1, y + 4, x1, y + 34, x0, y + 34]), 1.2, seed + 3)}
-        fill={BAR.woodDk}
-      />
-      <Stroke d={path`M${x0} ${y + 6}H${x1}`} stroke={BAR.woodLt} width={2} opacity={0.6} />
-    </>
-  )
-}
+// bar-parts.js: the bar counter and the pendant lamps.
 
 /** The dark wooden bar counter, its top edge catching the light. */
 export function BarCounter({

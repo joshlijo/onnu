@@ -4,10 +4,9 @@ import { f, type Point } from "../draw/paths"
 // painting: a point's height lifts it straight up, scaled by its depth.
 
 export type Projector = (x: number, y: number, z: number) => Point
+/** Pitch in degrees, eye height above the table, distance back, focal length, screen y. */
 type Camera = { th: number; E: number; ty: number; F: number; cy: number }
 
-// bar-seated.js CAM: view A.
-export const SEATED: Camera = { th: 40, E: 1, ty: 1.15, F: 2100, cy: 560 }
 const SCREEN_MIDDLE = 800
 const UPRIGHT_STRETCH = 1.15
 

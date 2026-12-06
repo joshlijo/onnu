@@ -16,7 +16,6 @@ export type Person = {
   legs?: string
   back?: boolean
   long?: boolean
-  raise?: boolean
   left?: boolean
 }
 
@@ -24,11 +23,12 @@ export const skinOf = (o: Person): string => o.skin ?? SKINS[o.seed % SKINS.leng
 export const place = (x: number, y: number, s: number): string =>
   path`translate(${f(x)},${f(y)}) scale(${s})`
 
+/** Four drinks on the waiter's tray: the drink's colour and its top. */
+export type Tray = { drink: string; top: string }
+
 /** A standing person; with a tray, the waiter carrying four drinks. */
-export function Stand(
-  props: Person & { x: number; y: number; s: number; tray?: boolean }
-): ReactNode {
-  const { x, y, s, tray = false, ...o } = props
+export function Stand(props: Person & { x: number; y: number; s: number; tray?: Tray }): ReactNode {
+  const { x, y, s, tray, ...o } = props
   const sd = o.seed
   return (
     <g transform={place(x, y, s)}>
@@ -47,7 +47,7 @@ export function Stand(
         }
         fill={HAIR}
       />
-      {tray ? (
+      {tray !== undefined ? (
         <>
           <Stroke d="M15 -96L30 -116L28 -130" stroke={o.shirt} width={7} />
           <Fill d={blob(28, -132, 26, 5, 0.6, sd + 4)} fill="#9aa0a6" />
@@ -59,9 +59,9 @@ export function Stand(
                   0.4,
                   sd + 10 + i
                 )}
-                fill={BEER}
+                fill={tray.drink}
               />
-              <Fill d={blob(28 + dx, -158, 5.5, 2.5, 0.3, sd + 20 + i)} fill={FROTH} />
+              <Fill d={blob(28 + dx, -158, 5.5, 2.5, 0.3, sd + 20 + i)} fill={tray.top} />
             </Fragment>
           ))}
         </>

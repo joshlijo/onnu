@@ -4,8 +4,8 @@ import type { SceneShape } from "./scene-shape"
 import { TIME_BANDS, type TimeBand } from "./time-band"
 
 // D128: the check page opens on the gate's scene unless its address names another.
-export const CHECK_PLACE: PlaceId = "bar"
-export const CHECK_BAND: TimeBand = "evening"
+const CHECK_PLACE: PlaceId = "bar"
+const CHECK_BAND: TimeBand = "evening"
 const SHAPES: readonly SceneShape[] = ["wide", "tall"]
 
 type SceneQuery = { place: PlaceId; band: TimeBand; shape: SceneShape | null }

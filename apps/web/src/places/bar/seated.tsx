@@ -2,12 +2,12 @@ import type { ReactNode } from "react"
 import { Fill, path, Stroke } from "../draw/paint"
 import { blob, pts, rough, wob } from "../draw/paths"
 import { BAR } from "./palette"
-import { BEER, FROTH, HAIR, place, skinOf, Stand, type Person } from "./people"
+import { HAIR, place, skinOf, Stand, type Person, type Tray } from "./people"
 
-// bar-parts.js seat and chairBack, bar-seated.js emptyChair, bar-food-page.js shoulder, and
-// bar-seat.js waiter: the people at the tables and the one who crosses the room.
+// bar-parts.js seat and chairBack, bar-seated.js emptyChair, bar-seat.js waiter and bar-four.js
+// mopper: the people at the tables, the one who crosses the room and the one who mops it.
 
-/** A seated person, maybe raising a glass. */
+/** A seated person, hands down: nobody near us raises a glass (D133). */
 export function Seat(props: Person & { x: number; y: number; s: number }): ReactNode {
   const { x, y, s, ...o } = props
   const sd = o.seed
@@ -56,31 +56,11 @@ export function Seat(props: Person & { x: number; y: number; s: number }): React
           fill={HAIR}
         />
       )}
-      {o.raise === true ? (
-        <>
-          <Stroke
-            d={path`M${16 * side} -36L${24 * side} -56L${22 * side} -70`}
-            stroke={o.shirt}
-            width={7}
-          />
-          <Fill d={blob(22 * side, -72, 4, 4, 0.3, sd + 8)} fill={sk} />
-          <Fill
-            d={rough(
-              pts([22 * side - 5, -90, 22 * side + 5, -90, 22 * side + 4, -70, 22 * side - 4, -70]),
-              0.4,
-              sd + 9
-            )}
-            fill={BEER}
-          />
-          <Fill d={blob(22 * side, -90, 5.5, 2.5, 0.3, sd + 10)} fill={FROTH} />
-        </>
-      ) : (
-        <Stroke
-          d={path`M${16 * side} -36L${22 * side} -12L${12 * side} 2`}
-          stroke={o.shirt}
-          width={7}
-        />
-      )}
+      <Stroke
+        d={path`M${16 * side} -36L${22 * side} -12L${12 * side} 2`}
+        stroke={o.shirt}
+        width={7}
+      />
       <Stroke
         d={path`M${-16 * side} -36L${-22 * side} -12L${-12 * side} 2`}
         stroke={o.shirt}
@@ -137,34 +117,50 @@ export function EmptyChair({
   )
 }
 
-/** A neighbour's shoulder at the edge of the view, on their chair. */
-export function Shoulder(props: {
-  x: number
-  y: number
-  s: number
-  shirt: string
-  seed: number
-  flip: boolean
-}): ReactNode {
-  const { x, y, s, shirt, seed, flip } = props
+const WAITER_X = 1250
+const WAITER_DRESS = "#1e1e22"
+
+/** D123 the bar's mover: the waiter crossing the room with the band's drinks on his tray. */
+export function Waiter(props: { y: number; s: number; seed: number; tray: Tray }): ReactNode {
+  const { y, s, seed, tray } = props
   return (
-    <g transform={path`translate(${x},${y}) scale(${flip ? -s : s},${s})`}>
-      <Seat x={0} y={0} s={1} shirt={shirt} seed={seed} back raise left />
-      <ChairBack x={0} y={0} s={1} seed={seed + 1} />
+    <g className="bar-walk" data-mover="waiter">
+      <g className="bar-bob">
+        <Stand
+          x={WAITER_X}
+          y={y}
+          s={s}
+          shirt={WAITER_DRESS}
+          seed={seed}
+          legs={WAITER_DRESS}
+          tray={tray}
+        />
+      </g>
     </g>
   )
 }
 
-const WAITER_X = 1250
-const WAITER_DRESS = "#1e1e22"
-
-/** D123 the bar's mover: the waiter crossing the room with a tray of beers. */
-export function Waiter({ y, s, seed }: { y: number; s: number; seed: number }): ReactNode {
+/** bar-four.js mopper: someone mopping the floor at opening time. */
+export function Mopper({
+  x,
+  y,
+  s,
+  seed,
+}: {
+  x: number
+  y: number
+  s: number
+  seed: number
+}): ReactNode {
   return (
-    <g className="bar-walk" data-mover="waiter">
-      <g className="bar-bob">
-        <Stand x={WAITER_X} y={y} s={s} shirt={WAITER_DRESS} seed={seed} legs={WAITER_DRESS} tray />
-      </g>
-    </g>
+    <>
+      <Stand x={x} y={y} s={s} shirt="#5a7a9a" seed={seed} legs="#3a3a44" />
+      <Stroke
+        d={path`M${x + 16 * s} ${y - 90 * s}L${x + 44 * s} ${y}`}
+        stroke="#8a6a4a"
+        width={3 * s}
+      />
+      <Fill d={blob(x + 48 * s, y + 2 * s, 16 * s, 5 * s, 1, seed + 1)} fill="#d8d4cc" />
+    </>
   )
 }
