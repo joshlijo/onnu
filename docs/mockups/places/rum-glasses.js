@@ -1,0 +1,16 @@
+// Page: five ways to draw the night's rum and cola (Joshua's photo: short, wide, thick glasses; small dark rum bottles).
+// Each way is shown close up on our marble and in the night band of the seated-on-the-floor bar.
+const RUM_WAYS=[
+ ['A. Eight-sided rocks glasses, as now','Short and wide, thick base and rim, a little over half full, no ice; the tall rum bottle and the cola.',pr=>[[[-.33,.2],p=>rumBottle3(pr,p[0],p[1],151)],[[-.24,.23],p=>colaBottle3(pr,p[0],p[1],152)],[[-.31,.03],p=>rocks3(pr,p[0],p[1],153)],[[-.2,0],p=>rocks3(pr,p[0],p[1],154)]]],
+ ['B. Rocks glasses with ice and lime','The same glasses with three ice cubes and a lime wedge on each rim.',pr=>[[[-.33,.2],p=>rumBottle3(pr,p[0],p[1],151)],[[-.24,.23],p=>colaBottle3(pr,p[0],p[1],152)],[[-.31,.03],p=>rocks3(pr,p[0],p[1],153,{ice:true,lime:true})],[[-.2,0],p=>rocks3(pr,p[0],p[1],154,{ice:true,lime:true})]]],
+ ['C. Round heavy tumblers, fuller','Plain round tumblers with a thicker base, three-quarters full, a few drops of condensation.',pr=>[[[-.33,.2],p=>rumBottle3(pr,p[0],p[1],151)],[[-.24,.23],p=>colaBottle3(pr,p[0],p[1],152)],[[-.31,.03],p=>rocks3(pr,p[0],p[1],153,{shape:'round'})],[[-.2,0],p=>rocks3(pr,p[0],p[1],154,{shape:'round'})]]],
+ ['D. Rocks glasses and small rum bottles, like the photo','Three small dark rum bottles with black caps and a wordless dark label, the cola behind them, the eight-sided glasses.',pr=>[[[-.37,.18],p=>miniRum3(pr,p[0],p[1],161)],[[-.3,.25],p=>miniRum3(pr,p[0],p[1],162)],[[-.21,.2],p=>miniRum3(pr,p[0],p[1],163)],[[-.26,.31],p=>colaBottle3(pr,p[0],p[1],152)],[[-.31,.03],p=>rocks3(pr,p[0],p[1],153)],[[-.2,0],p=>rocks3(pr,p[0],p[1],154)]]],
+ ['E. Small rum bottles, round tumblers with ice','Two small rum bottles and the cola, the round tumblers with ice.',pr=>[[[-.35,.2],p=>miniRum3(pr,p[0],p[1],161)],[[-.25,.22],p=>miniRum3(pr,p[0],p[1],162)],[[-.3,.3],p=>colaBottle3(pr,p[0],p[1],152)],[[-.31,.03],p=>rocks3(pr,p[0],p[1],153,{shape:'round',ice:true})],[[-.2,0],p=>rocks3(pr,p[0],p[1],154,{shape:'round',ice:true})]]]]
+// The set close up: moved so its middle sits at the close-up camera's centre, drawn back to front.
+const rumClose=(u,set)=>closeUp(u,pr=>set((X,Y,Z)=>pr(X+.27,Y-.165,Z)).sort((a,b)=>b[0][1]-a[0][1]).map(([p,d])=>d(p)).join(''))
+delete document.body.innerHTML
+document.title='Bangalore: the bar at night, rum and cola five ways'
+document.body.innerHTML=`<header><a href="index.html">all places</a><h1>The bar at night: rum and cola, five ways</h1><p>From your photo: short, wide, thick glasses. Close up on our marble on the left, in the night band on the right. The labels have no words.</p><label><input type="checkbox" id="t" checked> Show table stand-in</label></header><main class="opts">`+
+ RUM_WAYS.map(([h,d,set],i)=>`<section><h2>${h}</h2><p>${d}</p><div class="rum"><div class="wide">${rumClose('rc'+i,set)}</div><div class="wide">${groundBand('rn'+i,'night',{drinks:set})}</div></div></section>`).join('')+'</main>'
+document.getElementById('t').onchange=e=>document.body.classList.toggle('hide-standin',!e.target.checked)
+const rumCss=document.createElement('style');rumCss.textContent='.rum{display:grid;grid-template-columns:1fr 1fr;gap:14px}';document.head.appendChild(rumCss)
