@@ -182,10 +182,15 @@ Branch `feat/a32-places-frame` from `origin/main` (back up first: a backup branc
 
 Branch `feat/a32-places-all` from `origin/main` after pull request 1 is merged and W1 has passed. Tasks 9–13 follow Task 5's pattern: port wide and tall, `data-mover` on every mover, `sceneId` of `<place>-<band>-<shape>`, add the loader, run `test/scenes-have-movers.test.tsx` (expected: PASS with 8 new cases), then compare each band by eye with the mockup through `e2e/scenes.spec.ts`.
 
-### Task 9: The bar's morning, day and night
+### Task 9: The bar seated on the floor, all four bands (rewritten by A34, 5 Dec 2026)
 
-**Files:** create `src/places/bar/morning.tsx`, `day.tsx`, `night.tsx`; modify `bar/bands.ts` (all four), `bar/food.tsx`, `bar/drinks.tsx`, `bar/waiter.tsx` as needed. Source: `bar-four.js`.
-- [ ] **Step 1: Port** morning (empty room, chairs up, the mopper; newspaper, water jug, cloth; the waiter with clean glasses), day (a few people; masala papad and two fresh lime sodas; the waiter with sodas), and night (dark room, lamps; Old Monk and cola, two rum highballs, half the chicken 65, an empty papad plate; the waiter with rum and cola). Crowds: empty, few, very busy (evening), busy.
+Was "the bar's morning, day and night" from `bar-four.js`. A34 (D132–D137) changed the bar's view, so the evening from Task 6 is re-ported too (C28). Source: `docs/mockups/places/bar-ground-four.html` and the scripts it loads (`bar-ground-four.js`, `bar-ground.js`, `bar-lower.js`, `figures.js`, `bar-eye-four.js`, `bar-eye-parts.js`, plus the A32 bar scripts).
+
+**Files:** modify `src/places/bar/` — `seat.tsx` (two cameras: the table at 28°, eyes 0.76 m, `lowCam`; the room's eye-level camera with the eye line at y 350, D132), `room.tsx` (the eye-level room: `eyeRoom`, `atBar`, `roomTables`, the chandelier, the light per band from `eyeLight`), `evening.tsx` (re-ported), `bands.ts` (all four), `drinks.tsx` (`rocks3` with ice, D134), `waiter.tsx` (on the room camera, trays per band); create `people.tsx` (the figure-sheet figures in the simple-faces style, placed with their heads on the eye line, D133; split by view if it passes ~200 lines), `morning.tsx`, `day.tsx`, `night.tsx`.
+- [ ] **Step 1: Port** the two cameras and the eye-level room, then the four bands with their tables (`bandTable`, `fillTable`; at night `g4NightTable` with rocks glasses and ice, no lime), the people per band (D133's table), the mopper in the morning, the waiter with the band's tray. Tall: the arch stamp at x 480, y 560, 0.42 (D135).
+- [ ] **Step 2: Run** `pnpm --filter @onnu/web exec vitest run test/scenes-have-movers.test.tsx`. Expected: PASS with the bar's 8 cases.
+- [ ] **Step 3: Compare by eye** every bar band, wide and tall, against `bar-ground-four.html` through `e2e/scenes.spec.ts`; Claude looks at every screenshot before showing Joshua.
+- [ ] **Step 4: Gate again** (D137): after the deploy, Joshua runs W6 and W7 on the S23. Pull request 2 does not merge until both pass.
 
 ### Task 10: The beach
 
