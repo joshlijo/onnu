@@ -3,12 +3,13 @@ import { Fill, path, Stroke } from "../draw/paint"
 import { f, pts, rng, rough } from "../draw/paths"
 import { BAR } from "./palette"
 
-// bar-parts.js: the red-brick pillars, one side lit by the bar.
+// bar-parts.js: red brick, the back wall and the pillars, one side lit by the bar.
 
 const COURSE = 13
 const BRICK = 34
 
-function Bricks(props: {
+/** A brick wall or face, one side lit by the bar. */
+export function Bricks(props: {
   x: number
   y: number
   w: number

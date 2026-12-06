@@ -56,17 +56,19 @@ function Piece({ x, y, w, seed }: { x: number; y: number; w: number; seed: numbe
 const PLATE_R = 0.064
 type Bit = [number, number, number]
 
-/** A steel plate of chicken 65. */
-export function Chicken65({ pr, X, Y, seed }: At): ReactNode {
+/** A steel plate of chicken 65; at night only `amount` of it is left (bar-four.js, 0.55). */
+export function Chicken65({ pr, X, Y, seed, amount = 1 }: At & { amount?: number }): ReactNode {
   const next = rng(seed)
   const R = PLATE_R
   const pieces: Bit[] = []
-  for (let i = 0; i < 30; i++) {
+  // A plate that has been eaten from keeps its pieces nearer the middle.
+  const spread = amount < 1 ? 0.8 : 1
+  for (let i = 0; i < 30 * amount; i++) {
     const a = next() * Math.PI * 2
-    const d = Math.sqrt(next()) * R
+    const d = Math.sqrt(next()) * R * spread
     pieces.push([X + Math.cos(a) * d, Y + Math.sin(a) * d, Math.pow(1 - d / R, 0.9) * 0.012])
   }
-  for (let i = 0; i < 34; i++) {
+  for (let i = 0; i < 34 * amount * amount; i++) {
     const a = next() * Math.PI * 2
     const d = Math.pow(next(), 0.8) * R * 0.75
     pieces.push([
@@ -83,7 +85,7 @@ export function Chicken65({ pr, X, Y, seed }: At): ReactNode {
       <Piece key={i} x={p[0]} y={p[1]} w={s * (0.011 + next() * 0.011)} seed={seed + 10 + i * 5} />
     )
   })
-  const leaves = Array.from({ length: 11 }, (_, i) => {
+  const leaves = Array.from({ length: Math.ceil(11 * amount) }, (_, i) => {
     const a = next() * Math.PI * 2
     const d = Math.pow(next(), 0.7) * R * 0.9
     const p = pr(X + Math.cos(a) * d, Y + Math.sin(a) * d, Math.pow(1 - d / R, 0.9) * 0.05 + 0.016)

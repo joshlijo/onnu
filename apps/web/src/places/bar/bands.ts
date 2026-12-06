@@ -1,6 +1,15 @@
 import "./bar.css"
 import type { PlaceBands } from "../place-types"
-import { Evening } from "./evening"
+import { barBand } from "./bar-band"
+import { DayTable } from "./day"
+import { EveningTable } from "./evening"
+import { MorningTable } from "./morning"
+import { NightTable } from "./night"
 
-// D123: the bar opens with its evening; the other bands come in later pull requests.
-export const BANDS: PlaceBands = { evening: Evening }
+// D123, D132: the Saturday bar seated on the floor, in all four bands.
+export const BANDS: PlaceBands = {
+  morning: barBand("morning", MorningTable),
+  day: barBand("day", DayTable),
+  evening: barBand("evening", EveningTable),
+  night: barBand("night", NightTable),
+}

@@ -9,9 +9,38 @@ import { Folder, Napkin, Phone } from "./flat-things"
 import { Papad } from "./papad"
 import { Cap, Stain } from "./table-pieces"
 
-// bar-food-page.js fillTable: everything on our marble table, the far things drawn first.
+// bar-food-page.js fillTable: everything on our marble table in the evening, the far things drawn
+// first; and the helpers every band's table shares (bar-four.js bandTable).
 
-type Item = [Point, (p: Point) => ReactNode]
+/** Something on the table: where it stands and how to draw it there. */
+export type Item = [Point, (p: Point) => ReactNode]
+
+/** The items far to near, so nearer things overlap farther ones. */
+export function FarFirst({ items }: { items: readonly Item[] }): ReactNode {
+  return [...items]
+    .sort((a, b) => b[0][1] - a[0][1])
+    .map(([p, draw]) => <Fragment key={`${String(p[0])},${String(p[1])}`}>{draw(p)}</Fragment>)
+}
+
+/** Bottle caps and glass rings left on the marble. */
+export function Litter(props: {
+  pr: Projector
+  seed: number
+  caps: readonly Point[]
+  stains: readonly (readonly [number, number, number])[]
+}): ReactNode {
+  const { pr, seed, caps, stains } = props
+  return (
+    <>
+      {caps.map(([x, y], i) => (
+        <Cap key={`cap${String(i)}`} pr={pr} X={x} Y={y} seed={seed + 40 + i} />
+      ))}
+      {stains.map(([x, y, r], i) => (
+        <Stain key={`stain${String(i)}`} pr={pr} X={x} Y={y} r={r} seed={seed + 50 + i} />
+      ))}
+    </>
+  )
+}
 
 const CAPS: readonly Point[] = [
   [-0.06, 0.3],
@@ -46,18 +75,10 @@ export function Table({ pr, seed }: { pr: Projector; seed: number }): ReactNode 
     [[0.14, -0.36], ([x, y]) => <Napkin pr={pr} X={x} Y={y} seed={seed + 37} />],
     [[-0.12, -0.37], ([x, y]) => <Napkin pr={pr} X={x} Y={y} seed={seed + 38} />],
   ]
-  items.sort((a, b) => b[0][1] - a[0][1])
   return (
     <>
-      {CAPS.map(([x, y], i) => (
-        <Cap key={`cap${String(i)}`} pr={pr} X={x} Y={y} seed={seed + 40 + i} />
-      ))}
-      {STAINS.map(([x, y, r], i) => (
-        <Stain key={`stain${String(i)}`} pr={pr} X={x} Y={y} r={r} seed={seed + 50 + i} />
-      ))}
-      {items.map(([p, draw]) => (
-        <Fragment key={`${String(p[0])},${String(p[1])}`}>{draw(p)}</Fragment>
-      ))}
+      <Litter pr={pr} seed={seed} caps={CAPS} stains={STAINS} />
+      <FarFirst items={items} />
     </>
   )
 }

@@ -8,7 +8,7 @@ import { scaleAt, xy, type Projector } from "./camera"
 type At = { pr: Projector; X: number; Y: number; seed: number }
 const SHADOW = "#2a1a2a"
 
-type Corner = (u: number, v: number) => Point
+export type Corner = (u: number, v: number) => Point
 type Flat = At & {
   w: number
   d: number
@@ -18,7 +18,7 @@ type Flat = At & {
 }
 
 /** Something flat lying on the table, turned by `angle`, with its shadow. */
-function FlatThing({ pr, X, Y, w, d, angle, fill, seed, inner }: Flat): ReactNode {
+export function FlatThing({ pr, X, Y, w, d, angle, fill, seed, inner }: Flat): ReactNode {
   const c = Math.cos(angle)
   const s = Math.sin(angle)
   const C: Corner = (u, v) => pr(X + u * c - v * s, Y + u * s + v * c, 0.003)
