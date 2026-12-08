@@ -3,7 +3,6 @@ import type { Card } from "@onnu/rules"
 import type { ClientFrame, RoomFrame, StateFrame } from "@onnu/protocol"
 import { beforeEach, describe, expect, it } from "vitest"
 import { WORDS } from "../src/content/words"
-import { placeFor } from "../src/scene/place-id"
 import { TableScreen } from "../src/table/table-screen"
 import { PLAYER_A, PLAYER_B, playerView, roomFrame, spectatorFrame, stateFrame } from "./frames"
 import { alreadyDealt, ROOM_ID } from "./dealt"
@@ -339,11 +338,13 @@ describe("D118 armed call", () => {
   })
 })
 
-// D105, D113, D60: every table shows its room's place, whoever is looking and however far on.
-describe("D105 the table's place", () => {
+// D121, D122, D113, D60: every table shows today's place in the current band, whoever is looking
+// and however far on. Thursday 2026-12-10 at 18:00 is the filter coffee's evening.
+describe("D121 D122 the table's place", () => {
   const WATCHER = { id: "w", name: "Watcher", avatar: "owl", here: true }
+  const THURSDAY_EVENING = (): Date => new Date(2026, 11, 10, 18, 0)
 
-  function placeOnTable(state: StateFrame, me = PLAYER_A, phase: RoomFrame["phase"] = "playing") {
+  function sceneOnTable(state: StateFrame, me = PLAYER_A, phase: RoomFrame["phase"] = "playing") {
     render(
       <TableScreen
         roomId={ROOM_ID}
@@ -352,21 +353,36 @@ describe("D105 the table's place", () => {
         me={me}
         send={() => undefined}
         pending={false}
+        now={THURSDAY_EVENING}
       />
     )
-    return screen.getByTestId("place").getAttribute("data-place")
+    return screen.getByTestId("place-scene").dataset
   }
 
-  it("shows the place for its room id", () => {
-    expect(placeOnTable(stateFrame(1, myHand))).toBe(placeFor(ROOM_ID))
+  it("shows the day's place in the current band", () => {
+    expect(sceneOnTable(stateFrame(1, myHand))).toMatchObject({
+      place: "filter-coffee",
+      band: "evening",
+    })
   })
 
   it("shows it to a spectator", () => {
-    expect(placeOnTable(spectatorFrame(3), WATCHER)).toBe(placeFor(ROOM_ID))
+    expect(sceneOnTable(spectatorFrame(3), WATCHER)).toMatchObject({
+      place: "filter-coffee",
+      band: "evening",
+    })
   })
 
   it("keeps it under a finished game", () => {
     const finished = stateFrame(2, playerView({ ...myHand, status: "finished", winner: "a" }))
-    expect(placeOnTable(finished, PLAYER_A, "finished")).toBe(placeFor(ROOM_ID))
+    expect(sceneOnTable(finished, PLAYER_A, "finished")).toMatchObject({
+      place: "filter-coffee",
+      band: "evening",
+    })
+  })
+
+  it("no longer draws the old A25 place", () => {
+    sceneOnTable(stateFrame(1, myHand))
+    expect(screen.queryByTestId("table-scene")).toBeNull()
   })
 })

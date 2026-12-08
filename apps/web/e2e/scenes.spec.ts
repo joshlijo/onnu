@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test"
 import { mkdirSync } from "node:fs"
 import { join as joinPath } from "node:path"
+import { openTable, shootOnTable } from "./table-scenes"
 
 // D128, D131: every ported scene from the check page, wide on a laptop and tall on a phone, the
 // movers stopped, for Claude to look at beside its mockup before Joshua sees the set. Not part
@@ -43,5 +44,15 @@ test.describe("D128 D131 the ported scenes, as screenshots", () => {
         })
       }
     }
+  })
+
+  test("every ported scene under a two-player table, wide and tall", async ({ browser }) => {
+    test.setTimeout(600_000)
+    const tableDir = joinPath(OUT_DIR, "table")
+    mkdirSync(tableDir, { recursive: true })
+    const { contexts, page } = await openTable(browser)
+    const scenes = await portedScenes(await page.context().newPage())
+    for (const scene of scenes) await shootOnTable(page, scene, tableDir)
+    for (const context of contexts) await context.close()
   })
 })

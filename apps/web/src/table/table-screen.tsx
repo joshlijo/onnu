@@ -8,9 +8,9 @@ import {
   type SpectatorView,
 } from "@onnu/rules"
 import type { ClientFrame, GameEvent, Me, MoveIntent, RoomFrame, StateFrame } from "@onnu/protocol"
-import { placeFor } from "../scene/place-id"
-import { TableScene } from "../scene/table-scene"
-import { useTimeOfDay } from "../scene/use-time-of-day"
+import { PlaceScene } from "../places/place-scene"
+import { useSceneShape } from "../places/scene-shape"
+import { useSceneClock } from "../places/use-scene-clock"
 import { CornerMenu } from "../ui/corner-menu"
 import { ActionBar } from "./action-bar"
 import { ColourPicker } from "./colour-picker"
@@ -38,9 +38,11 @@ type Props = {
   me: Me
   send: (frame: ClientFrame) => void
   pending: boolean
+  /** The device clock unless a test fixes the day and hour. */
+  now?: () => Date
 }
 
-type SeatProps = Omit<Props, "state" | "roomId"> & {
+type SeatProps = Omit<Props, "state" | "roomId" | "now"> & {
   view: PlayerView
   dealing: boolean
   arriving: ReadonlySet<string>
@@ -123,10 +125,12 @@ function isAddiVenumaPlay(event: GameEvent | null): boolean {
   return event?.kind === "played" && event.card.kind === "addi-venuma"
 }
 
-// D23: opponents on top, the piles in the middle, then the hand and the action bar, on the day
-// or night scene (D22). A finished game keeps its last board under the result (D60).
-export function TableScreen({ roomId, room, state, me, send, pending }: Props): ReactNode {
-  const time = useTimeOfDay()
+// D23: opponents on top, the piles in the middle, then the hand and the action bar, on today's
+// place in the current band (D121, D122). A finished game keeps its last board under the result
+// (D60).
+export function TableScreen({ roomId, room, state, me, send, pending, now }: Props): ReactNode {
+  const { place, band } = useSceneClock(now)
+  const shape = useSceneShape()
   const seat = state.role === "seat" ? state.view : null
   const viewer = seat === null ? null : me.id
   const finished = state.view.status === "finished"
@@ -145,14 +149,14 @@ export function TableScreen({ roomId, room, state, me, send, pending }: Props): 
   const turn = turnAnchor(state.view, viewer)
   return (
     <main
-      className={`table table-${time}`}
+      className={`table table-${band}`}
       data-testid="table"
       data-seq={state.seq}
       data-dealing={dealing ? "true" : undefined}
       data-hand-shown={handShown ? "true" : undefined}
       {...skipTap}
     >
-      <TableScene placeId={placeFor(roomId)} time={time} />
+      <PlaceScene place={place} band={band} shape={shape} />
       <CornerMenu
         canEnd={room.hostId === me.id && room.phase === "playing"}
         locked={pending}
