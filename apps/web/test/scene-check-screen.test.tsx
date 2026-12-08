@@ -7,6 +7,8 @@ import { SceneCheckScreen } from "../src/screens/scene-check-screen"
 // The frame-rate loop runs for 10 seconds in a browser; here the test sets where it is.
 const timing: { shownMs: number | null; fps: number | null } = { shownMs: null, fps: null }
 vi.mock("../src/places/use-scene-timing", () => ({ useSceneTiming: () => timing }))
+// The check page draws the real places, so it keeps the real loaders that test/setup.ts empties.
+vi.mock("../src/places/load-place", async (importOriginal) => importOriginal())
 
 async function openAt(search: string): Promise<HTMLElement> {
   window.history.replaceState(null, "", `/scenes${search}`)
@@ -35,7 +37,7 @@ describe("D128 the check page", () => {
   })
 
   it.each([
-    ["an unported place", "?place=big-temple&band=morning&shape=tall"],
+    ["an unported place", "?place=tea-hills&band=morning&shape=tall"],
     ["an unknown place", "?place=moon&band=dusk&shape=round"],
   ])("falls back to the bar's evening for %s", async (_name, search) => {
     const scene = await openAt(search)
