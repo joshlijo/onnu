@@ -35,7 +35,7 @@ describe("D128 the check page", () => {
   })
 
   it.each([
-    ["an unported place", "?place=metro&band=morning&shape=tall"],
+    ["an unported place", "?place=big-temple&band=morning&shape=tall"],
     ["an unknown place", "?place=moon&band=dusk&shape=round"],
   ])("falls back to the bar's evening for %s", async (_name, search) => {
     const scene = await openAt(search)

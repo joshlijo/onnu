@@ -6,6 +6,7 @@ export type PlaceLoaders = Partial<Record<PlaceId, () => Promise<PlaceBands>>>
 
 // D127: one lazy chunk per place, so a device downloads only today's place.
 export const PLACE_LOADERS: PlaceLoaders = {
+  metro: () => import("./metro/bands").then((module) => module.BANDS),
   beach: () => import("./beach/bands").then((module) => module.BANDS),
   bar: () => import("./bar/bands").then((module) => module.BANDS),
   "filter-coffee": () => import("./filter-coffee/bands").then((module) => module.BANDS),

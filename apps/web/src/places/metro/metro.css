@@ -1,0 +1,39 @@
+/* D123 the metro's train (p5.js, metro-tall-four.js). Only transform animates (D97). */
+
+/* The wide train glides across now and then: most of the 100 seconds it is out of sight. */
+.metro-glide {
+  animation: metro-glide 100s linear infinite;
+}
+
+@keyframes metro-glide {
+  0% {
+    transform: translateX(-1750px);
+  }
+  62% {
+    transform: translateX(650px);
+  }
+  100% {
+    transform: translateX(650px);
+  }
+}
+
+/* The phone's train starts where it is drawn, glides off to the right and returns from the left
+   while out of sight, so a still frame always shows it. */
+.metro-glide-tall {
+  animation: metro-glide-tall 36s linear infinite;
+}
+
+@keyframes metro-glide-tall {
+  0% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(520px);
+  }
+  50.1% {
+    transform: translateX(-520px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
