@@ -107,10 +107,15 @@ const DAVARA = pts([
   -66, -50, -58, -40, -55, -8, -48, 0, 48, 0, 55, -8, 58, -40, 66, -50, 38, -42, 0, -40, -38, -42,
 ])
 
+/** Where the pair stands: the left davara's foot and the size. The wide scenes use the default. */
+export type PairSpot = { x?: number; y?: number; scale?: number }
+
+const spot = ({ x = PAIR_X, y = PAIR_Y, scale = PAIR_SCALE }: PairSpot): string => at(x, y, scale)
+
 /** The pair, touching, with their shared shadow. */
-export function SteelPair({ c }: { c: SteelPalette }): ReactNode {
+export function SteelPair({ c, ...where }: { c: SteelPalette } & PairSpot): ReactNode {
   return (
-    <g transform={at(PAIR_X, PAIR_Y, PAIR_SCALE)}>
+    <g transform={spot(where)}>
       <Fill d={blob(66, 4, 150, 10, 2, 991)} fill="#3a2a20" opacity={0.25} />
       <SteelCup c={c} seed={700} />
       <g transform="translate(130,2)">
@@ -121,9 +126,9 @@ export function SteelPair({ c }: { c: SteelPalette }): ReactNode {
 }
 
 /** Two thin curls of steam, one from each cup, leaning together. */
-export function PairSteam({ colour }: { colour: string }): ReactNode {
+export function PairSteam({ colour, ...where }: { colour: string } & PairSpot): ReactNode {
   return (
-    <g transform={at(PAIR_X, PAIR_Y, PAIR_SCALE)}>
+    <g transform={spot(where)}>
       <g className="place-steam" data-mover="steam">
         <Stroke
           d="M-4 -136C-22 -166 14 -190 -2 -222S20 -266 30 -296"

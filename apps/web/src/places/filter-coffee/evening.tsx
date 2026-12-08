@@ -34,7 +34,14 @@ function StreetLamps(): ReactNode {
   })
 }
 
-function Outside({ sceneId }: { sceneId: string }): ReactNode {
+/** The rain-lit city; the phone leaves out the two trees (coffee-tall-options.js eveningCity). */
+export function Outside({
+  sceneId,
+  trees = true,
+}: {
+  sceneId: string
+  trees?: boolean
+}): ReactNode {
   return (
     <>
       <rect width="1600" height="900" fill="#5e5a7e" />
@@ -57,8 +64,12 @@ function Outside({ sceneId }: { sceneId: string }): ReactNode {
         opacity={0.6}
       />
       <StreetLamps />
-      <Tree x={120} y={560} r={110} trunk="#2a2a30" crown="#2f4440" seed={95} />
-      <Tree x={1480} y={560} r={130} trunk="#2a2a30" crown="#2f4440" seed={96} />
+      {trees ? (
+        <>
+          <Tree x={120} y={560} r={110} trunk="#2a2a30" crown="#2f4440" seed={95} />
+          <Tree x={1480} y={560} r={130} trunk="#2a2a30" crown="#2f4440" seed={96} />
+        </>
+      ) : null}
       <Rain sceneId={sceneId} colour="#e4e0f4" />
       <Ripples seed={98} y0={600} y1={690} />
     </>
@@ -107,6 +118,4 @@ export const EVENING: CoffeeScene = {
   grain: 0.26,
   art,
   movers,
-  field: "#b8a8b8",
-  motif: "#9a8aa0",
 }

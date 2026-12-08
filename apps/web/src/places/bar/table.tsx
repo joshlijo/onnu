@@ -60,11 +60,40 @@ const STAINS = [
   [-0.04, 0.24, 0.045],
 ] as const
 
-export function Table({ pr, seed }: { pr: Projector; seed: number }): ReactNode {
+// D142: on the phone the tower and both mugs stand nearer the middle, in the gap, not under the
+// chappal (bar-tall.js evePhoneTable).
+const WIDE_SPOTS = {
+  tower: [-0.29, 0.17],
+  mugLeft: [-0.31, 0.01],
+  mugRight: [-0.226, -0.01],
+} as const
+const PHONE_SPOTS = {
+  tower: [-0.13, 0.17],
+  mugLeft: [-0.15, 0.01],
+  mugRight: [-0.066, -0.01],
+} as const
+
+export function Table({
+  pr,
+  seed,
+  phone = false,
+}: {
+  pr: Projector
+  seed: number
+  phone?: boolean
+}): ReactNode {
+  const spots = phone ? PHONE_SPOTS : WIDE_SPOTS
   const items: Item[] = [
-    [[-0.29, 0.17], ([x, y]) => <BeerTower pr={pr} X={x} Y={y} seed={seed + 1} />],
-    [[-0.31, 0.01], ([x, y]) => <Mug pr={pr} X={x} Y={y} seed={seed + 10} side={-1} />],
-    [[-0.226, -0.01], ([x, y]) => <Mug pr={pr} X={x} Y={y} seed={seed + 17} side={1} />],
+    [
+      spots.tower,
+      ([x, y]) => (
+        <g data-hero="beer-tower" data-at={`${String(x)},${String(y)}`}>
+          <BeerTower pr={pr} X={x} Y={y} seed={seed + 1} />
+        </g>
+      ),
+    ],
+    [spots.mugLeft, ([x, y]) => <Mug pr={pr} X={x} Y={y} seed={seed + 10} side={-1} />],
+    [spots.mugRight, ([x, y]) => <Mug pr={pr} X={x} Y={y} seed={seed + 17} side={1} />],
     [[-0.25, -0.21], ([x, y]) => <Chicken65 pr={pr} X={x} Y={y} seed={seed + 30} />],
     [[0.27, -0.21], ([x, y]) => <Papad pr={pr} X={x} Y={y} seed={seed + 31} />],
     [[0.3, 0.24], ([x, y]) => <Caddy pr={pr} X={x} Y={y} seed={seed + 32} />],
