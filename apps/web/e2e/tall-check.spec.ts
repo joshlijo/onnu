@@ -16,6 +16,10 @@ const SCENES = [
   "bar:day",
   "bar:evening",
   "bar:night",
+  "beach:morning",
+  "beach:day",
+  "beach:evening",
+  "beach:night",
 ] as const
 const SIZES = [
   { shape: "tall", width: 360, height: 640 },
