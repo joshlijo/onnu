@@ -15,6 +15,7 @@ describe("D123 D125 every ported scene has a mover and no words", () => {
     expect(scenes.filter(({ place }) => place === "metro")).toHaveLength(4)
     expect(scenes.filter(({ place }) => place === "big-temple")).toHaveLength(4)
     expect(scenes.filter(({ place }) => place === "tea-hills")).toHaveLength(4)
+    expect(scenes.filter(({ place }) => place === "procession")).toHaveLength(4)
     for (const { place, band } of scenes) {
       const Art = (await loadPlace(place))[band]
       expect(Art, `${place} ${band}`).toBeDefined()

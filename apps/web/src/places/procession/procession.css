@@ -1,0 +1,54 @@
+/* D123 the procession's twirling umbrellas, waving whisks and night sky (proc-parts.js, g.js). Only
+   transform and opacity animate (D97). */
+
+/* Each umbrella turns on its pole, at its own pace (--duration is set per rider). */
+.proc-twirl {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: proc-twirl ease-in-out infinite alternate;
+}
+
+@keyframes proc-twirl {
+  from {
+    transform: rotate(-6deg) scaleX(0.92);
+  }
+  to {
+    transform: rotate(6deg) scaleX(1);
+  }
+}
+
+.proc-wave {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: proc-wave 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes proc-wave {
+  from {
+    transform: rotate(-14deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+
+/* One star streaks across the night sky every 11 seconds. */
+.proc-shoot {
+  opacity: 0;
+  animation: proc-shoot 11s linear infinite;
+}
+
+@keyframes proc-shoot {
+  0%,
+  88% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-190px, 100px);
+  }
+}
