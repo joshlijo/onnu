@@ -1,0 +1,49 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>The phone table over the place: five ways</title>
+<style>
+body{margin:0;background:#1d1b19;color:#eee;font:15px/1.5 system-ui,sans-serif}
+header{padding:16px 24px}header a{color:#9cf;float:right}h1{margin:0 0 4px;font-size:22px}
+p{max-width:900px;margin:4px 0 10px;color:#cbc}h2{font-size:15px;color:#e8c27a;margin:18px 24px 6px}
+.row{display:flex;gap:18px;padding:0 24px 10px;overflow-x:auto}
+figure{margin:0;width:360px;flex:none}figcaption{font-size:13px;color:#cbc;margin-top:6px;min-height:60px}
+figcaption b{color:#fff}
+.phone{position:relative;width:360px;height:740px;overflow:hidden;border-radius:18px;background:#000}
+.phone>img,.phone>.strip{position:absolute}
+.cover{inset:0;width:100%;height:100%;object-fit:cover}
+.strip{left:10px;right:10px;top:395px;height:135px;overflow:hidden;border-radius:14px;border:6px solid var(--frame);box-sizing:border-box}
+.strip img{position:absolute;max-width:none}
+.crop{position:absolute;max-width:none}
+.hide-table .table{display:none}
+</style>
+<header>
+<a href="index.html">all places</a>
+<h1>The phone table over the place: five ways (6 Dec 2026)</h1>
+<p>The real table from the app, shot at 360 x 740 with a clear background, laid over the ported evening scenes. 1 is today: the opponent chip and the piles cover most of the arch. 2 to 5 are the ways to fix it. 3 is only a crop of the wide scene: the real thing would need a tall picture drawn for each place. 4 is the real table restyled by hand for this page only.</p>
+<label><input type="checkbox" id="t" checked> Show the table</label>
+</header>
+<main id="m"></main>
+<script>
+const P='phone-table/'
+// Each place: its frame colour, the strip's crop of the wide scene, the full-bleed crop (x, y, width in 1600 x 900).
+const PLACES=[
+ {id:'bar',name:'The bar, evening',frame:'#5a3826',strip:[200,384,1300],bleed:[210,0,438]},
+ {id:'filter-coffee',name:'Filter coffee, evening',frame:'#6a4436',strip:[60,440,760],bleed:[70,130,360]},
+]
+const OPTIONS=[
+ ['1. Today, as built','The arch stamp sits where the opponent chip and the piles are.',p=>cover(p+'-evening-tall.svg')+table('table.png')],
+ ['2. A strip in the free band','A short, wide window onto the hero between the piles and the hand; the pattern above and below. "Your turn" sits over its bottom edge.',(p,o)=>cover(p+'-evening-pattern.svg')+strip(p,o)+table('table.png')],
+ ['3. Full-bleed portrait','The place fills the phone behind the table, the hero in the free band. Shown as a crop of the wide scene; each place needs its own tall picture.',(p,o)=>crop(p+'-evening-wide.svg',o.bleed,360)+table('table.png')],
+ ['4. Slimmer phone table','The opponent becomes a one-line pill, the piles shrink and drop. The arch shows; with 3 to 5 opponents the pills fill the top again.',p=>cover(p+'-evening-tall.svg')+table('table-slim.png')],
+ ['5. Pattern only on the phone','No picture on the phone: the place is its colour and its little motif.',p=>cover(p+'-evening-pattern.svg')+table('table.png')],
+]
+const cover=f=>`<img class="cover" src="${P+f}">`
+const table=f=>`<img class="cover table" src="${P+f}">`
+// Shows the box x, y, w of the 1600 x 900 scene at the given width in px.
+function crop(f,[x,y,w],px){const k=px/w;return `<img class="crop" src="${P+f}" style="width:${1600*k}px;left:${-x*k}px;top:${-y*k}px">`}
+function strip(p,o){return `<div class="strip" style="--frame:${o.frame}">${crop(p+'-evening-wide.svg',o.strip,328)}</div>`}
+document.getElementById('m').innerHTML=PLACES.map(o=>`<h2>${o.name}</h2><div class="row">`+
+ OPTIONS.map(([title,desc,draw])=>`<figure><div class="phone">${draw(o.id,o)}</div><figcaption><b>${title}</b><br>${desc}</figcaption></figure>`).join('')+`</div>`).join('')
+document.getElementById('t').onchange=e=>document.body.classList.toggle('hide-table',!e.target.checked)
+</script>
