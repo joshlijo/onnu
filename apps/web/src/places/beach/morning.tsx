@@ -1,10 +1,11 @@
 import type { ReactNode } from "react"
 import { Band, Clip, Fill, Stroke } from "../draw/paint"
 import { blob, marks, pts, rough } from "../draw/paths"
+import { Cloud } from "../draw/scenery"
 import { Curtain, Jasmine, WINDOW_EDGE, WindowFrame } from "../filter-coffee/window-parts"
-import type { BeachScene } from "./beach-band"
+import type { PlaceScene } from "../place-band"
 import { COCONUT_DIM, Coconuts } from "./coconuts"
-import { Cloud, Kite, WaveLine } from "./parts"
+import { Kite, WaveLine } from "./parts"
 import { LedgeEdge, SeaLayers, VESSELS_SHIFT, Wall, WIDE_WAVE } from "./wide-shared"
 
 // D123 beach, 5 am to 10 am: the sun just clear of the sea, light across the ledge (a.js aWideDay).
@@ -91,4 +92,4 @@ function movers(): ReactNode {
   )
 }
 
-export const MORNING: BeachScene = { edge: 2, grain: 0.28, art, movers }
+export const MORNING: PlaceScene = { edge: 2, grain: 0.28, art, movers }

@@ -1,11 +1,11 @@
 import type { ReactNode } from "react"
 import { Fill, Stroke } from "../draw/paint"
 import { blob, marks } from "../draw/paths"
-import { Stars } from "../draw/scenery"
+import { Cloud, Stars } from "../draw/scenery"
 import { Jasmine, OilLamp } from "../filter-coffee/window-parts"
-import type { BeachScene } from "./beach-band"
+import type { PlaceScene } from "../place-band"
 import { COCONUT_DIM } from "./coconuts"
-import { Birds, Boat, Cloud } from "./parts"
+import { Birds, Boat } from "./parts"
 import {
   HeroCoconuts,
   HORIZON,
@@ -94,4 +94,4 @@ function movers(): ReactNode {
   )
 }
 
-export const EVENING_TALL: BeachScene = { edge: TALL_EDGE, grain: TALL_GRAIN, art, movers }
+export const EVENING_TALL: PlaceScene = { edge: TALL_EDGE, grain: TALL_GRAIN, art, movers }

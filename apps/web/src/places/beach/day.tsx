@@ -1,10 +1,11 @@
 import type { ReactNode } from "react"
 import { Band, Clip, Fill, Stroke } from "../draw/paint"
 import { blob, marks, pts } from "../draw/paths"
+import { Cloud } from "../draw/scenery"
 import { Jasmine, Ledge, WINDOW_EDGE, WindowFrame } from "../filter-coffee/window-parts"
-import type { BeachScene } from "./beach-band"
+import type { PlaceScene } from "../place-band"
 import { COCONUT_DIM, Coconuts } from "./coconuts"
-import { Boat, Cloud, Kite, StillCurtain, WaveLine } from "./parts"
+import { Boat, Kite, StillCurtain, WaveLine } from "./parts"
 import { SeaLayers, VESSELS_SHIFT, Wall, WIDE_WAVE } from "./wide-shared"
 
 // D123 beach, 10 am to 4 pm: hot and bleached, a hard short shadow under the two coconuts
@@ -71,4 +72,4 @@ function movers(): ReactNode {
   )
 }
 
-export const DAY: BeachScene = { edge: 3, grain: 0.26, art, movers }
+export const DAY: PlaceScene = { edge: 3, grain: 0.26, art, movers }

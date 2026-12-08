@@ -1,6 +1,6 @@
 import "./beach.css"
 import type { PlaceBands } from "../place-types"
-import { beachBand } from "./beach-band"
+import { placeBand } from "../place-band"
 import { DAY } from "./day"
 import { EVENING } from "./evening"
 import { MORNING } from "./morning"
@@ -12,8 +12,8 @@ import { NIGHT_TALL } from "./tall-night"
 
 // D123, D138: the beach's four bands, each drawn wide and, for the phone, tall.
 export const BANDS: PlaceBands = {
-  morning: beachBand("morning", MORNING, MORNING_TALL),
-  day: beachBand("day", DAY, DAY_TALL),
-  evening: beachBand("evening", EVENING, EVENING_TALL),
-  night: beachBand("night", NIGHT, NIGHT_TALL),
+  morning: placeBand("beach", "morning", MORNING, MORNING_TALL),
+  day: placeBand("beach", "day", DAY, DAY_TALL),
+  evening: placeBand("beach", "evening", EVENING, EVENING_TALL),
+  night: placeBand("beach", "night", NIGHT, NIGHT_TALL),
 }

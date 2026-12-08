@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { Band, Clip, Fill, Stroke } from "../draw/paint"
 import { blob, marks, pts } from "../draw/paths"
-import { Stars } from "../draw/scenery"
+import { Cloud, Stars } from "../draw/scenery"
 import {
   Curtain,
   Jasmine,
@@ -10,9 +10,9 @@ import {
   WINDOW_EDGE,
   WindowFrame,
 } from "../filter-coffee/window-parts"
-import type { BeachScene } from "./beach-band"
+import type { PlaceScene } from "../place-band"
 import { COCONUT_DIM, Coconuts } from "./coconuts"
-import { Birds, Boat, Cloud, WaveLine } from "./parts"
+import { Birds, Boat, WaveLine } from "./parts"
 import { SeaLayers, VESSELS_SHIFT, Wall, WIDE_WAVE } from "./wide-shared"
 
 // D123 beach, 4 pm to 9 pm: violet and rose sky, a crescent moon, copper sea, the first oil lamp
@@ -98,4 +98,4 @@ function movers(): ReactNode {
   )
 }
 
-export const EVENING: BeachScene = { edge: 3, grain: 0.28, art, movers }
+export const EVENING: PlaceScene = { edge: 3, grain: 0.28, art, movers }

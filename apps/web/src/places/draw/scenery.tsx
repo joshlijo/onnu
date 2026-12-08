@@ -101,3 +101,28 @@ export function Stars(props: {
     )
   })
 }
+
+/** common.js cloud: three puffs drifting. */
+export function Cloud(props: {
+  x: number
+  y: number
+  size: number
+  fill: string
+  seed: number
+  duration: number
+  opacity?: number
+}): ReactNode {
+  const { x, y, size: s, fill, seed, duration, opacity = 0.95 } = props
+  return (
+    <g
+      className="place-drift"
+      data-mover="cloud"
+      style={{ animationDuration: seconds(duration), animationDelay: seconds(-seed * 3) }}
+      opacity={opacity}
+    >
+      <Fill d={blob(x, y, 60 * s, 24 * s, 3, seed)} fill={fill} />
+      <Fill d={blob(x - 40 * s, y + 6 * s, 40 * s, 19 * s, 3, seed + 1)} fill={fill} />
+      <Fill d={blob(x + 44 * s, y + 7 * s, 44 * s, 19 * s, 3, seed + 2)} fill={fill} />
+    </g>
+  )
+}
