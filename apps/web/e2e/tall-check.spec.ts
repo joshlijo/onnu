@@ -32,6 +32,10 @@ const SCENES = [
   "tea-hills:day",
   "tea-hills:evening",
   "tea-hills:night",
+  "procession:morning",
+  "procession:day",
+  "procession:evening",
+  "procession:night",
 ] as const
 const SIZES = [
   { shape: "tall", width: 360, height: 640 },

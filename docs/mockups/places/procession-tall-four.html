@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>The temple procession on the phone, four times of day</title><body><script src="common.js"></script><script src="g.js"></script><script src="opt.js"></script><script src="proc-parts.js"></script><script src="proc4.js"></script><script src="coffee-tall-options.js"></script><script src="procession-tall-four.js"></script>
+<script>
+document.body.innerHTML = ''
+document.title = 'The temple procession on the phone, four times of day'
+const fourCss = document.createElement('style')
+fourCss.textContent = `body{margin:0;background:#1d1b19;color:#eee;font:15px/1.5 system-ui,sans-serif}
+header{padding:16px 24px}header a{color:#9cf;float:right}h1{margin:0 0 4px;font-size:22px}p{max-width:900px;margin:4px 0 10px;color:#cbc}
+h2{font-size:17px;color:#e8c27a;margin:22px 24px 2px}
+.row{display:flex;gap:18px;padding:0 24px 10px;overflow-x:auto}
+figure{margin:0;width:360px;flex:none}figcaption{font-size:13px;color:#cbc;margin-top:4px}
+.phone{position:relative;width:360px;height:740px;overflow:hidden;border-radius:18px;background:#000}
+.phone>*{position:absolute;inset:0;width:100%;height:100%}
+.hide-table .table{display:none}.cshade-t{animation:cshadet 40s linear infinite}@keyframes cshadet{from{transform:translateX(-420px)}to{transform:translateX(560px)}}`
+document.head.appendChild(fourCss)
+const BANDS = [
+  ['morning', '5 am to 10 am: cool first light, a pale gold sun low on the right, dew on the ground, the procession setting out; umbrellas twirl, whisks wave.'],
+  ['day', '10 am to 4 pm: a hard white sun, short shadows under the feet, colours at full strength; umbrellas twirl, whisks wave, clouds drift.'],
+  ['evening', '4 pm to 9 pm: golden hour, a big low sun, the gate and the lamp tower lit.'],
+  ['night', '9 pm to 5 am: stars and a moon, three torches flickering, the lamp tower lit, the gold glowing in firelight; umbrellas still twirl.'],
+]
+const fourFig = (band, i, table) =>
+  `<figure><div class="phone">${procTallBand(band)}${table ? `<img class="table" src="phone-table/table.png">` : ''}</div><figcaption>${band}${table ? ', with the table' : ', scene alone'}</figcaption></figure>`
+document.body.innerHTML = `<header><a href="index.html">all places</a><h1>The temple procession on the phone, four times of day (8 Dec 2026)</h1>
+<p>A35 D139, D140: each band drawn tall from the wide scene's own parts (three caparisoned elephants, riders, umbrellas, whisks, drummers, gate, lamp tower, torches), the three elephants walking in a row in the free strip under the piles with the drummers in front, the gate and the lamp tower on the horizon, the real table on top (the table as built, D143). Row 2 is the same scenes with no table. Movers run.</p></header>
+<h2>With the table</h2><div class="row">${BANDS.map(([b], i) => fourFig(b, i, true)).join('')}</div>
+<h2>Scene alone</h2><div class="row">${BANDS.map(([b], i) => fourFig(b, i, false)).join('')}</div>
+<h2>What each band is</h2><p>${BANDS.map(([b, d]) => `<b>${b}</b>, ${d}`).join('<br>')}</p>`
+</script>

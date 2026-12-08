@@ -36,11 +36,8 @@ describe("D128 the check page", () => {
     expect(scene.dataset).toMatchObject({ place: "bar", band: "evening", shape: "wide" })
   })
 
-  it.each([
-    ["an unported place", "?place=procession&band=morning&shape=tall"],
-    ["an unknown place", "?place=moon&band=dusk&shape=round"],
-  ])("falls back to the bar's evening for %s", async (_name, search) => {
-    const scene = await openAt(search)
+  it("falls back to the bar's evening for an unknown place", async () => {
+    const scene = await openAt("?place=moon&band=dusk&shape=round")
     expect(scene.dataset).toMatchObject({ place: "bar", band: "evening", shape: "wide" })
   })
 
