@@ -17,8 +17,6 @@ import "./table/deal-layer.css"
 import "./table/hand.css"
 import "./table/piles.css"
 import "./table/result.css"
-import "./scene/scene.css"
-import "./scene/scene-life.css"
 import "./places/movers.css"
 import "./ui/corner-menu.css"
 

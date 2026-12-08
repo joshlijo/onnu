@@ -67,6 +67,7 @@ describe("D18 D19 card art", () => {
       </>
     )
     expect(container.innerHTML).not.toMatch(/gradient/i)
+    expect(container.innerHTML).not.toMatch(/filter/i)
   })
 
   it("a small back is plain, with no clipped words", () => {

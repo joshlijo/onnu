@@ -1,6 +1,5 @@
-import type { PlaceId as WeekPlaceId } from "../places/place-ids"
+import type { PlaceId } from "../places/place-ids"
 import type { TimeBand } from "../places/time-band"
-import type { PlaceId } from "../scene/place-id"
 
 // D51: the only place in-game labels live. The call and catch keys hold their D24 words (A26,
 // D115); every other key is still a placeholder until Phase 3 puts the D24 words in these keys.
@@ -32,18 +31,8 @@ export function theirTurn(name: string): string {
   return `${name}'s turn`
 }
 
-// D105: the six places' names, read out for a Home row's picture (D108).
-export const PLACE_NAMES: Record<PlaceId, string> = {
-  palms: "Palms",
-  lighthouse: "Lighthouse",
-  backwater: "Backwater",
-  "tea-hills": "Tea hills",
-  "jungle-elephant": "Jungle elephant",
-  "paddy-fields": "Paddy fields",
-}
-
 // D121: the seven weekday places' names (A32). Neutral until Joshua changes them.
-export const WEEK_PLACE_NAMES: Record<WeekPlaceId, string> = {
+export const WEEK_PLACE_NAMES: Record<PlaceId, string> = {
   metro: "Metro",
   "big-temple": "Big Temple",
   "tea-hills": "Tea hills",
