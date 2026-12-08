@@ -1,0 +1,57 @@
+/* D123 the Big Temple's pilgrims and shooting star (p3.js, g.js). Only transform and opacity
+   animate (D97). */
+
+/* A pilgrim loops off one side and back in at the other; --a and --b are the two ends. */
+.temple-stroll {
+  animation: temple-stroll linear infinite;
+}
+
+@keyframes temple-stroll {
+  from {
+    transform: translateX(var(--a));
+  }
+  to {
+    transform: translateX(var(--b));
+  }
+}
+
+.temple-leg-front,
+.temple-leg-back {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: temple-step 0.9s ease-in-out infinite alternate;
+}
+
+.temple-leg-back {
+  animation-delay: -0.9s;
+}
+
+@keyframes temple-step {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+
+/* The phone's night streaks one star across the sky every 11 seconds. */
+.temple-shoot {
+  opacity: 0;
+  animation: temple-shoot 11s linear infinite;
+}
+
+@keyframes temple-shoot {
+  0%,
+  88% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-190px, 100px);
+  }
+}

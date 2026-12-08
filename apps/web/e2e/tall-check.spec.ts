@@ -24,6 +24,10 @@ const SCENES = [
   "metro:day",
   "metro:evening",
   "metro:night",
+  "big-temple:morning",
+  "big-temple:day",
+  "big-temple:evening",
+  "big-temple:night",
 ] as const
 const SIZES = [
   { shape: "tall", width: 360, height: 640 },
