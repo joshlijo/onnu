@@ -1,7 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react"
 import type { ClientFrame } from "@onnu/protocol"
 import { beforeEach, describe, expect, it } from "vitest"
-import { TableScene } from "../src/scene/table-scene"
 import { WORDS } from "../src/content/words"
 import { ResultOverlay } from "../src/table/result-overlay"
 import { TableScreen } from "../src/table/table-screen"
@@ -171,18 +170,21 @@ describe("D87 ended", () => {
   })
 })
 
-describe("D106 D50 table scene", () => {
-  it("the night table has no dotted desk, mat or gradient", () => {
-    const { container } = render(<TableScene placeId="palms" time="night" />)
-    expect(container.querySelector("pattern")).toBeNull()
-    expect(container.querySelector("[data-testid='mat']")).toBeNull()
-    expect(container.innerHTML).not.toMatch(/gradient/i)
-  })
-
-  it("the day table draws a sun and a backdrop without a gradient", () => {
-    const { container } = render(<TableScene placeId="palms" time="day" />)
-    expect(container.querySelector("[data-testid='sun']")).not.toBeNull()
-    expect(container.querySelector("[data-testid='backdrop']")).not.toBeNull()
-    expect(container.innerHTML).not.toMatch(/gradient/i)
+describe("D126 the result over the place", () => {
+  it("shows the result card over a place scene", () => {
+    render(
+      <TableScreen
+        roomId={ROOM_ID}
+        room={FINISHED_ROOM}
+        state={stateFrame(9, WON)}
+        me={PLAYER_A}
+        send={() => undefined}
+        pending={false}
+        now={() => new Date(2026, 11, 10, 18, 0)}
+      />
+    )
+    const scene = screen.getByTestId("place-scene")
+    expect(scene.dataset["place"]).toBe("filter-coffee")
+    expect(screen.getByTestId("result")).toBeTruthy()
   })
 })

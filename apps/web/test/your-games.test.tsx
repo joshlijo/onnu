@@ -2,8 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react"
 import type { GameSummary, GamesList } from "@onnu/protocol"
 import { describe, expect, it } from "vitest"
 import type { ApiResult } from "../src/api"
-import { PLACE_NAMES, theirTurn, WORDS } from "../src/content/words"
-import { PLACE_IDS, placeFor } from "../src/scene/place-id"
+import { theirTurn, WORDS } from "../src/content/words"
 import { YourGames } from "../src/screens/your-games"
 
 type Loaded = ApiResult<GamesList>
@@ -153,66 +152,20 @@ describe("D92 your games on Home", () => {
   })
 })
 
-describe("D108 a place on each Home row", () => {
-  it("names each row's picture by its place", async () => {
+describe("D130 Home rows carry no place picture", () => {
+  it("shows no place picture on any row", async () => {
     renderGames(() => Promise.resolve(ok(GAMES)))
     const rows = await screen.findAllByTestId("game-row")
-    rows.forEach((row, index) => {
-      const game = GAMES[index]
-      if (game === undefined) throw new Error("no game")
-      const picture = row.querySelector("[role='img']")
-      expect(picture?.getAttribute("aria-label")).toBe(PLACE_NAMES[placeFor(game.roomId)])
-      expect(row.querySelector("[data-testid='place']")?.getAttribute("data-place")).toBe(
-        placeFor(game.roomId)
-      )
-    })
-  })
-
-  it("two rows with the same members and different rooms look different", async () => {
-    const pair = [
-      { name: "Player B", avatar: "cat" },
-      { name: "Player C", avatar: "dog" },
-    ]
-    const first = "room-1"
-    const other = Array.from({ length: 50 }, (_, index) => `room-x${String(index)}`).find(
-      (id) => placeFor(id) !== placeFor(first)
-    )
-    if (other === undefined) throw new Error("no differing room")
-    const twins: GameSummary[] = [first, other].map((roomId) => ({
-      roomId,
-      members: pair,
-      status: "their-turn",
-      turnName: "Player C",
-    }))
-    renderGames(() => Promise.resolve(ok(twins)))
-    const rows = await screen.findAllByTestId("game-row")
-    const places = rows.map((row) =>
-      row.querySelector("[data-testid='place']")?.getAttribute("data-place")
-    )
-    expect(places[0]).not.toBe(places[1])
-  })
-
-  it("a reload leaves the pictures in place", async () => {
-    renderGames(() => Promise.resolve(ok(GAMES)))
-    const before = (await screen.findAllByTestId("game-row")).map((row) =>
-      row.querySelector("[data-testid='place']")?.getAttribute("data-place")
-    )
-    act(() => {
-      becomeVisible()
-    })
-    const after = (await screen.findAllByTestId("game-row")).map((row) =>
-      row.querySelector("[data-testid='place']")?.getAttribute("data-place")
-    )
-    expect(after).toEqual(before)
+    for (const row of rows) {
+      expect(row.querySelector(".game-row-place")).toBeNull()
+      expect(row.querySelector("[data-testid='place']")).toBeNull()
+      expect(row.querySelector("[role='img']")).toBeNull()
+    }
   })
 
   it("keeps block elements out of the row's button", async () => {
     renderGames(() => Promise.resolve(ok(GAMES)))
     const rows = await screen.findAllByTestId("game-row")
     for (const row of rows) expect(row.querySelector("div")).toBeNull()
-  })
-
-  it("has a name for every place", () => {
-    expect(Object.keys(PLACE_NAMES).sort()).toEqual([...PLACE_IDS].sort())
   })
 })
