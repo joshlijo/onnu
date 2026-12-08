@@ -1,0 +1,30 @@
+/* D123 the beach's own movers (a.js, a2.js). Only transform and opacity animate (D97). */
+
+/* The wave line rolling along the shore. */
+.beach-wave {
+  animation: beach-wave 7s ease-in-out infinite alternate;
+}
+
+@keyframes beach-wave {
+  from {
+    transform: translateX(-36px);
+    opacity: 0.45;
+  }
+  to {
+    transform: translateX(36px);
+    opacity: 1;
+  }
+}
+
+/* The ceiling fan's blades. */
+.beach-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: beach-spin 2.4s linear infinite;
+}
+
+@keyframes beach-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
