@@ -8,6 +8,7 @@ export type PlaceLoaders = Partial<Record<PlaceId, () => Promise<PlaceBands>>>
 export const PLACE_LOADERS: PlaceLoaders = {
   metro: () => import("./metro/bands").then((module) => module.BANDS),
   "big-temple": () => import("./big-temple/bands").then((module) => module.BANDS),
+  "tea-hills": () => import("./tea-hills/bands").then((module) => module.BANDS),
   beach: () => import("./beach/bands").then((module) => module.BANDS),
   bar: () => import("./bar/bands").then((module) => module.BANDS),
   "filter-coffee": () => import("./filter-coffee/bands").then((module) => module.BANDS),

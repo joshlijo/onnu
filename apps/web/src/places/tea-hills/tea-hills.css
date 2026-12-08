@@ -1,0 +1,64 @@
+/* D123 the tea hills' mist, cloud shadows and shooting star (p2.js, g.js). Only transform and
+   opacity animate (D97). */
+
+/* A band of mist rolls to and fro across the valley. */
+.tea-roll {
+  animation: tea-roll ease-in-out infinite alternate;
+}
+
+@keyframes tea-roll {
+  from {
+    transform: translateX(-260px);
+  }
+  to {
+    transform: translateX(260px);
+  }
+}
+
+/* A cloud's shadow slides over the slopes and starts again at the far edge. */
+.tea-shade {
+  animation: tea-shade 48s linear infinite;
+}
+
+@keyframes tea-shade {
+  from {
+    transform: translateX(-900px);
+  }
+  to {
+    transform: translateX(1500px);
+  }
+}
+
+.tea-shade-tall {
+  animation: tea-shade-tall 40s linear infinite;
+}
+
+@keyframes tea-shade-tall {
+  from {
+    transform: translateX(-420px);
+  }
+  to {
+    transform: translateX(560px);
+  }
+}
+
+/* One star streaks across the night sky every 11 seconds. */
+.tea-shoot {
+  opacity: 0;
+  animation: tea-shoot 11s linear infinite;
+}
+
+@keyframes tea-shoot {
+  0%,
+  88% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-190px, 100px);
+  }
+}
