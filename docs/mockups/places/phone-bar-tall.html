@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>The bar on the phone, full-bleed</title><body><input id="t" type="checkbox" hidden><script>Object.defineProperty(document.body,'innerHTML',{set(){},configurable:true})</script><script src="common.js"></script><script src="g.js"></script><script src="opt.js"></script><script src="bar-parts.js"></script><script src="bar-table.js"></script><script src="bar-seat.js"></script><script src="bar-seated.js"></script><script src="bar-food.js"></script><script src="bar-food2.js"></script><script src="bar-food-page.js"></script><script src="bar-four.js"></script><script src="bar-eye-parts.js"></script><script src="bar-eye-four.js"></script><script src="figures.js"></script><script src="bar-lower.js"></script><script>window.GROUND_FOUR=true</script><script src="bar-ground.js"></script><script>window.GROUND_FOUR_PAGE=false</script><script src="bar-ground-four.js"></script><script src="bar-tall.js"></script>
+<script>
+delete document.body.innerHTML
+document.title='The bar on the phone, full-bleed'
+const tallCss=document.createElement('style');tallCss.textContent=`.row{display:flex;gap:18px;padding:0 24px 10px;overflow-x:auto}figure{margin:0;width:360px;flex:none}figcaption{font-size:13px;color:#cbc}
+.phone{position:relative;width:360px;height:740px;overflow:hidden;border-radius:18px;background:#000}.phone>*{position:absolute;inset:0;width:100%;height:100%}h2{margin:22px 24px 6px}.hide-table .table{display:none}.standin{display:none}`
+document.head.appendChild(tallCss)
+const B=[['morning','dawn'],['day','day'],['evening','eve'],['night','night']]
+document.body.innerHTML=`<header><a href="index.html">all places</a><h1>The bar on the phone, full-bleed (6 Dec 2026)</h1><p>Drawn for the phone, not cropped: the eye-level room fills the screen and our table (the same approved one) is drawn smaller and lower, so the drinks sit in the gap between the piles and the hand. The real table from the app on top.</p><label><input type="checkbox" id="tt" checked> Show the table</label></header><main>`+
+ Object.entries(BAR_TALL_WAYS).map(([k,w])=>`<h2>${w.name}</h2><div class="row">`+B.map(([label,band],i)=>`<figure><div class="phone">${barTall('bt'+k+i,band,w)}<img class="table" src="phone-table/table.png"></div><figcaption>${label}</figcaption></figure>`).join('')+'</div>').join('')+'</main>'
+document.getElementById('tt').onchange=e=>document.body.classList.toggle('hide-table',!e.target.checked)
+</script>
