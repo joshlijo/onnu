@@ -1,5 +1,5 @@
-import { Fragment, type ReactNode } from "react"
-import { blob, f, rng, rough, type Point } from "./paths"
+import type { ReactNode } from "react"
+import { blob, f, rng } from "./paths"
 import { Fill, Stroke, seconds } from "./paint"
 
 // g.js and common.js scenery shared by several places.
@@ -100,47 +100,4 @@ export function Stars(props: {
       />
     )
   })
-}
-
-/** opt.js patternField: a staggered grid of small motifs for a tall scene's field. */
-export function PatternField({
-  seed,
-  draw,
-  rows = 14,
-  cols = 6,
-}: {
-  seed: number
-  draw: (x: number, y: number, row: number, col: number) => ReactNode
-  rows?: number
-  cols?: number
-}): ReactNode {
-  const next = rng(seed)
-  const cells: ReactNode[] = []
-  for (let row = 0; row < rows; row++) {
-    for (let col = 0; col < cols; col++) {
-      const x = 24 + col * 66 + (row % 2 ? 33 : 0) + (next() - 0.5) * 8
-      const y = 24 + row * 60 + (next() - 0.5) * 8
-      cells.push(<Fragment key={`${String(row)}-${String(col)}`}>{draw(x, y, row, col)}</Fragment>)
-    }
-  }
-  return cells
-}
-
-const ARCH_SEED = 80
-const ARCH_STEP = 25
-
-/** common.js aArch: a round-topped window or doorway outline. */
-export function archPath(x: number, y: number, w: number, h: number, jitter: number): string {
-  const points: Point[] = [
-    [x, y + h],
-    [x, y + w / 2],
-    [x + w * 0.07, y + w * 0.17],
-    [x + w * 0.25, y + w * 0.03],
-    [x + w / 2, y],
-    [x + w * 0.75, y + w * 0.03],
-    [x + w * 0.93, y + w * 0.17],
-    [x + w, y + w / 2],
-    [x + w, y + h],
-  ]
-  return rough(points, jitter, ARCH_SEED, true, ARCH_STEP)
 }

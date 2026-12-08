@@ -60,6 +60,4 @@ export const MORNING: CoffeeScene = {
   grain: 0.24,
   art,
   movers,
-  field: "#efe4d0",
-  motif: "#dcc8a8",
 }

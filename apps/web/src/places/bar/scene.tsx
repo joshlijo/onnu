@@ -28,7 +28,7 @@ const TRAY: Record<TimeBand, Tray> = {
   night: { drink: "#6e2c12", top: "#c8a070" },
 }
 
-function Room({ band }: { band: TimeBand }): ReactNode {
+export function Room({ band }: { band: TimeBand }): ReactNode {
   const chandelier = pb(...CHANDELIER)
   const mopper = pb(...MOPPER_AT, FLOOR)
   return (
@@ -68,6 +68,29 @@ export function BarScene({ band, table }: { band: TimeBand; table: ReactNode }):
       <RoomLight pr={pb} band={band} />
       <EmptyChair x={800} y={FAR_EDGE_Y + 10} s={3.2} seed={1030} />
       <EdgeBacks band={band} />
+      <Marble pr={TABLE_VIEW} seed={MARBLE_SEED} />
+      {table}
+    </>
+  )
+}
+
+/** The phone's room: everything behind our table, edges included (bar-tall.js barTallParts). */
+export function TallRoom({ band }: { band: TimeBand }): ReactNode {
+  return (
+    <>
+      <Room band={band} />
+      <SideTables band={band} />
+      <RoomLight pr={pb} band={band} />
+      <EdgeBacks band={band} />
+    </>
+  )
+}
+
+/** The phone's table: the empty chair across, our marble and what is on it. */
+export function TallTable({ table }: { table: ReactNode }): ReactNode {
+  return (
+    <>
+      <EmptyChair x={800} y={FAR_EDGE_Y + 10} s={3.2} seed={1030} />
       <Marble pr={TABLE_VIEW} seed={MARBLE_SEED} />
       {table}
     </>

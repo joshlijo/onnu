@@ -12,12 +12,12 @@ import { Person } from "./street"
 
 const FAR_GREENS = ["#9cbc8c", "#aac89a", "#8eb07e"] as const
 const MID_GREENS = ["#5f9a5e", "#6faa66", "#4f8a54"] as const
-const CANOPY = ["#2f5a38", "#3f6e44", "#4f8250", "#2a4e32"] as const
+export const CANOPY = ["#2f5a38", "#3f6e44", "#4f8250", "#2a4e32"] as const
 const CANOPY_TOP = ["#2f5a38", "#3f6e44", "#4f8250"] as const
-const BARK = "#4a3a32"
+export const BARK = "#4a3a32"
 const BENCH_LEG = "#6e6862"
 
-function FarTrees(): ReactNode {
+export function FarTrees(): ReactNode {
   const next = rng(501)
   const trees: ReactNode[] = []
   for (let x = -60; x < 1700; x += 90 + next() * 60) {
@@ -38,6 +38,20 @@ function FarTrees(): ReactNode {
     )
   }
   return trees
+}
+
+/** The stone bench, its shadow and the sun-lit edge of its seat. */
+export function Bench(): ReactNode {
+  return (
+    <>
+      <Fill d={rough(pts([60, 780, 90, 780, 90, 660, 60, 660]), 1, 550)} fill={BENCH_LEG} />
+      <Fill d={rough(pts([480, 780, 510, 780, 510, 660, 480, 660]), 1, 551)} fill={BENCH_LEG} />
+      <Fill d={rough(pts([30, 652, 560, 648, 560, 700, 30, 704]), 1.5, 552)} fill="#8e8780" />
+      <Fill d={rough(pts([24, 632, 566, 628, 566, 654, 24, 658]), 1.5, 553)} fill="#bdb6ae" />
+      <Stroke d="M30 634L560 630" stroke="#e6e2dc" width={3} opacity={0.7} />
+      <Fill d={blob(290, 800, 280, 16, 4, 554)} fill="#24341f" opacity={0.5} />
+    </>
+  )
 }
 
 function art(): ReactNode {
@@ -99,12 +113,7 @@ function art(): ReactNode {
         colour="#f4fac8"
         opacity={0.5}
       />
-      <Fill d={rough(pts([60, 780, 90, 780, 90, 660, 60, 660]), 1, 550)} fill={BENCH_LEG} />
-      <Fill d={rough(pts([480, 780, 510, 780, 510, 660, 480, 660]), 1, 551)} fill={BENCH_LEG} />
-      <Fill d={rough(pts([30, 652, 560, 648, 560, 700, 30, 704]), 1.5, 552)} fill="#8e8780" />
-      <Fill d={rough(pts([24, 632, 566, 628, 566, 654, 24, 658]), 1.5, 553)} fill="#bdb6ae" />
-      <Stroke d="M30 634L560 630" stroke="#e6e2dc" width={3} opacity={0.7} />
-      <Fill d={blob(290, 800, 280, 16, 4, 554)} fill="#24341f" opacity={0.5} />
+      <Bench />
       <SunSpots
         x0={40}
         y0={628}
@@ -121,11 +130,20 @@ function art(): ReactNode {
   )
 }
 
-function FallingLeaves(): ReactNode {
+/** Eight leaves drifting down from the canopy, started inside the given box. */
+export function FallingLeaves({
+  x0 = 200,
+  width = 1200,
+  y0 = 120,
+}: {
+  x0?: number
+  width?: number
+  y0?: number
+}): ReactNode {
   const next = rng(560)
   return Array.from({ length: 8 }, (_, i) => {
-    const x = 200 + next() * 1200
-    const y = 120 + next() * 100
+    const x = x0 + next() * width
+    const y = y0 + next() * 100
     const duration = (10 + next() * 6).toFixed(1)
     const delay = (next() * 14).toFixed(1)
     return (
@@ -163,6 +181,4 @@ export const DAY: CoffeeScene = {
   grain: 0.22,
   art,
   movers,
-  field: "#e4ecd8",
-  motif: "#b8cca8",
 }

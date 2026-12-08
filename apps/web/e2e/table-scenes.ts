@@ -1,6 +1,7 @@
 import { expect, type Browser, type BrowserContext, type Page } from "@playwright/test"
 import { join as joinPath } from "node:path"
 import { PLACE_IDS } from "../src/places/place-ids"
+import { AVATAR_IDS } from "../src/avatars/avatar-art"
 import { skipDeal } from "./play-turn"
 
 // D131: each ported scene under a real two-player table, on the weekday and hour that show it.
@@ -21,9 +22,10 @@ async function join(page: Page, name: string, avatar: string): Promise<void> {
   await page.getByTestId("identity-continue").click()
 }
 
-/** Two players at a started table; the first player's page is the one photographed. */
+/** A started table of `players` (2 to 6); the first player's page is the one photographed. */
 export async function openTable(
-  browser: Browser
+  browser: Browser,
+  players = 2
 ): Promise<{ contexts: BrowserContext[]; page: Page }> {
   const context = await browser.newContext()
   const page = await context.newPage()
@@ -31,22 +33,34 @@ export async function openTable(
   await join(page, "Player A", "cat")
   await page.getByTestId("new-room").click()
   await expect(page).toHaveURL(ROOM_PATH)
-  const otherContext = await browser.newContext()
-  const other = await otherContext.newPage()
-  await other.goto(page.url())
-  await join(other, "Player B", "dog")
-  await expect(page.getByTestId("seats").getByRole("listitem")).toHaveCount(2)
+  const contexts = [context]
+  for (let seat = 1; seat < players; seat++) {
+    const otherContext = await browser.newContext()
+    const other = await otherContext.newPage()
+    await other.goto(page.url())
+    await join(other, `Player ${String(seat + 1)}`, AVATAR_IDS[seat] ?? "cat")
+    contexts.push(otherContext)
+  }
+  await expect(page.getByTestId("seats").getByRole("listitem")).toHaveCount(players)
   await page.getByTestId("start").click()
   await skipDeal(page)
-  return { contexts: [context, otherContext], page }
+  return { contexts, page }
 }
 
+type Size = { shape: "wide" | "tall"; width: number; height: number }
+
 /** Photographs "place:band" on the table, wide and tall, at that place's weekday and band hour. */
-export async function shootOnTable(page: Page, scene: string, outDir: string): Promise<void> {
+export async function shootOnTable(
+  page: Page,
+  scene: string,
+  outDir: string,
+  sizes: readonly Size[] = SIZES,
+  tag = ""
+): Promise<void> {
   const [place = "", band = ""] = scene.split(":")
   const day = MONDAY + PLACE_IDS.findIndex((id) => id === place)
   await page.clock.setFixedTime(new Date(2026, 11, day, BAND_HOURS[band] ?? 0, 30))
-  for (const { shape, width, height } of SIZES) {
+  for (const { shape, width, height } of sizes) {
     await page.setViewportSize({ width, height })
     await page.reload()
     await skipDeal(page)
@@ -57,7 +71,7 @@ export async function shootOnTable(page: Page, scene: string, outDir: string): P
     await expect(placeScene.getByTestId("scene-frame")).toBeAttached()
     await page.waitForTimeout(SETTLE_MS)
     await page.screenshot({
-      path: joinPath(outDir, `${place}-${band}-${shape}.png`),
+      path: joinPath(outDir, `${place}-${band}-${shape}${tag}.png`),
       animations: "disabled",
     })
   }
