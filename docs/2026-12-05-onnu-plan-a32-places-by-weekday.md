@@ -192,6 +192,17 @@ Was "the bar's morning, day and night" from `bar-four.js`. A34 (D132–D137) cha
 - [ ] **Step 3: Compare by eye** every bar band, wide and tall, against `bar-ground-four.html` through `e2e/scenes.spec.ts`; Claude looks at every screenshot before showing Joshua.
 - [ ] **Step 4: Gate again** (D137): after the deploy, Joshua runs W6 and W7 on the S23. Pull request 2 does not merge until both pass.
 
+### A35 changes to Tasks 9-15 (8 Dec 2026)
+
+A35 (D138-D146) replaces the phone's arch stamp with a full-bleed tall scene drawn for the phone. Where Tasks 5, 6, 9 and 10-13 say "tall: the arch stamp" or "port wide and tall", read this block instead.
+
+- **Each place's tall scene** is built from its wide parts, laid out again for 390 x 844 (D140), with its hero in the free strip, y 430-530 of the scene (D139), and a mover in view (D141). No `archPath`, no `PatternField`, no `Motif` (D146): they are deleted as each place's tall band replaces its arch.
+- **Mockup first (D144).** Before a place's tall port, draw its four tall bands over `phone-table/table.png` on a page like `coffee-tall-options.html`; Joshua approves it. The bar's four tall bands are approved already (D142, way D of `phone-bar-tall.html`, source `bar-tall.js`).
+- **New Task 9b: the phone scenes for the bar and the filter coffee.** Redo the bar's tall layout from way D (`src/places/bar/tall.tsx` and a tall table per band; the evening's beer table moved in, D142) and the filter coffee's tall bands from the approved tall mockup (`src/places/filter-coffee/tall-*.tsx`); delete the arch code in `bar-band.tsx` and `coffee-band.tsx`; keep the wide scenes exactly as they are. Tests: the scene-has-movers test also runs tall (every band keeps a mover); `e2e/scenes.spec.ts` shoots every tall scene wide-by-tall under the table. Gate: W8 (bar evening) and W9 (coffee's heaviest band) on the S23, first open (D145).
+- **Tasks 10-13** (beach, metro, Big Temple, tea hills, procession): each draws wide and its own tall scene, after the mockup is approved. Each ends with its gate row: W10 beach, W11 metro, W12 Big Temple, W13 tea hills, W14 procession; the place is not merged until the row passes.
+- **Task 14** keeps the table part already built (the table draws `PlaceScene`, `now` prop, its tests) and still deletes `src/scene/` and the A25 places.
+- **Task 15** shoots 56 images with the table; every tall one is looked at for the hero in the strip with 2, 4 and 6 players (Q24) and at 360 x 640, 360 x 740 and 412 x 915 (Q25).
+
 ### Task 10: The beach
 
 **Files:** create `src/places/beach/` (window, sea, ledge with two tender coconuts and striped straws, the four bands, `bands.ts`, `beach.css`). Source: `a.js`, `a2.js` (the coconut versions). Movers: the curtain, the kite, the rolling wave line; the ceiling fan in the day band. No tumblers, no steam.

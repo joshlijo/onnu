@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>The filter coffee on the phone: the options for A35</title><body><script src="common.js"></script><script src="g.js"></script><script src="opt.js"></script><script src="cafe-parts.js"></script><script src="a.js"></script><script src="a2.js"></script><script src="steel.js"></script><script src="traffic.js"></script><script src="coffee-day.js"></script><script src="coffee.js"></script><script src="coffee-tall-options.js"></script>
+<script>
+document.body.innerHTML = ''
+document.title = 'The filter coffee on the phone: the options for A35'
+const pageCss = document.createElement('style')
+pageCss.textContent = `body{margin:0;background:#1d1b19;color:#eee;font:15px/1.5 system-ui,sans-serif}
+header{padding:16px 24px}header a{color:#9cf;float:right}h1{margin:0 0 4px;font-size:22px}p{max-width:900px;margin:4px 0 10px;color:#cbc}
+h2{font-size:17px;color:#e8c27a;margin:26px 24px 2px}h2+p{margin:0 24px 8px}
+.row{display:flex;gap:18px;padding:0 24px 10px;overflow-x:auto}
+figure{margin:0;width:360px;flex:none}figcaption{font-size:13px;color:#cbc;margin-top:4px}
+.phone{position:relative;width:360px;height:740px;overflow:hidden;border-radius:18px;background:#000}
+.phone>*{position:absolute;inset:0;width:100%;height:100%}.phone>img.crop{max-width:none;inset:auto;height:auto;width:auto}
+.hide-table .table{display:none}
+@keyframes steam{0%{transform:translateY(0);opacity:.7}100%{transform:translateY(-16px);opacity:0}}.steam{animation:steam 4s linear infinite}`
+document.head.appendChild(pageCss)
+const TT = 'phone-table/'
+const cropWide = (x, y, w) => { const k = 360 / w; return `<img class="crop" src="${TT}filter-coffee-evening-wide.svg" style="width:${1600 * k}px;left:${-x * k}px;top:${-y * k}px">` }
+const fig = (inner, table, cap) => `<figure><div class="phone">${inner}<img class="table" src="${TT}${table}"></div><figcaption>${cap}</figcaption></figure>`
+const row = (figs) => `<div class="row">${figs.join('')}</div>`
+document.body.innerHTML = `<header><a href="index.html">all places</a><h1>The filter coffee evening on the phone: the options for A35 (8 Dec 2026)</h1>
+<p>One scene, the rain window at 4 to 9 pm, drawn tall for the phone from the wide scene's own parts. The real table (the app's own screenshot) sits on top. Tick the box to see the scene alone. Rain and steam move.</p>
+<label><input type="checkbox" id="t" checked> Show the table</label></header>
+<h2>0. Where we were: the crop of the wide scene</h2><p>What the full-bleed mockup showed on 6 Dec (a window cut from the wide picture). Joshua asked for scenes drawn for the phone instead.</p>
+${row([fig(cropWide(70, 130, 360), 'table.png', 'The crop (6 Dec)')])}
+<h2>1. Where the hero sits</h2><p>The same parts, laid out for 390 x 844. The hero is the two tumblers and their steam. Option 1 is the free strip between the piles and the hand; 2 puts it behind the opponent's chip; 3 puts it behind the piles. Real tables with 2 to 5 opponents have more chips on top, so the top gets worse as players are added.</p>
+${row([
+  fig(tallScene('h1', 'strip', false), 'table.png', '1. Free strip, under the piles'),
+  fig(tallScene('h2', 'top', false), 'table.png', '2. Up top, behind the opponent'),
+  fig(tallScene('h3', 'piles', false), 'table.png', '3. In the middle, behind the piles'),
+])}
+<h2>2. Same parts, or tall-only pieces added</h2><p>Option A: the wide scene's parts laid out again (the first picture above). Option B: the same, plus pieces that exist only on the tall scene: a lit block on the right, a rain tree down the left, a wire of bulbs across the top. B is more work for each of 28 scenes and adds elements to the phone gate.</p>
+${row([
+  fig(tallScene('r1', 'strip', false), 'table.png', 'A. Same parts, laid out again'),
+  fig(tallScene('r2', 'strip', true), 'table.png', 'B. Same parts plus tall-only pieces'),
+])}
+<h2>3. The phone table: as built, or slimmed</h2><p>Left: the table as it is today. Middle and right: the slimmed table (one-line opponent, piles at 0.78 and moved down), which leaves a large gap at the top, with the hero in that gap or still in the strip. Choosing a slim table reopens the table's own decisions (D99).</p>
+${row([
+  fig(tallScene('t1', 'strip', false), 'table.png', 'As built, hero in the strip'),
+  fig(tallScene('t2', 'slimTop', false), 'table-slim.png', 'Slimmed, hero in the top gap'),
+  fig(tallScene('t3', 'strip', false), 'table-slim.png', 'Slimmed, hero still in the strip'),
+])}`
+document.getElementById('t').onchange = (e) => document.body.classList.toggle('hide-table', !e.target.checked)
+</script>
