@@ -10,6 +10,9 @@ vi.mock("../src/places/use-scene-timing", () => ({ useSceneTiming: () => timing 
 // The check page draws the real places, so it keeps the real loaders that test/setup.ts empties.
 vi.mock("../src/places/load-place", async (importOriginal) => importOriginal())
 
+const LIST_WAIT_MS = 15_000
+const LIST_TEST_MS = 20_000
+
 async function openAt(search: string): Promise<HTMLElement> {
   window.history.replaceState(null, "", `/scenes${search}`)
   await act(async () => {
@@ -50,22 +53,32 @@ describe("D128 the check page", () => {
     expect(screen.queryAllByRole("option", { name: /Filter coffee|The bar/ })).toHaveLength(0)
   })
 
-  it("lists only ported scenes, by their names, once the count is done", async () => {
-    timing.shownMs = 900
-    timing.fps = 58
-    await openAt("")
-    const options = await screen.findAllByRole("option", { name: /Filter coffee|The bar/ })
-    expect(options.map((option) => option.textContent)).toEqual([
-      "Filter coffee, Morning",
-      "Filter coffee, Day",
-      "Filter coffee, Evening",
-      "Filter coffee, Night",
-      "The bar, Morning",
-      "The bar, Day",
-      "The bar, Evening",
-      "The bar, Night",
-    ])
-  })
+  // The list waits on the dynamic import of all seven places, which a cold CI runner transforms
+  // slowly, so this wait and the test get more time than the 1 s and 5 s defaults.
+  it(
+    "lists only ported scenes, by their names, once the count is done",
+    async () => {
+      timing.shownMs = 900
+      timing.fps = 58
+      await openAt("")
+      const options = await screen.findAllByRole(
+        "option",
+        { name: /Filter coffee|The bar/ },
+        { timeout: LIST_WAIT_MS }
+      )
+      expect(options.map((option) => option.textContent)).toEqual([
+        "Filter coffee, Morning",
+        "Filter coffee, Day",
+        "Filter coffee, Evening",
+        "Filter coffee, Night",
+        "The bar, Morning",
+        "The bar, Day",
+        "The bar, Evening",
+        "The bar, Night",
+      ])
+    },
+    LIST_TEST_MS
+  )
 
   it("opens at /scenes before any session check and asks the server nothing", async () => {
     saveToken(window.localStorage, "device-token")
