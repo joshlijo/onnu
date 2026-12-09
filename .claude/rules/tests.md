@@ -13,3 +13,4 @@ paths:
 - Use a seeded `rng` (`test/seeded-rng.ts`) only; never real randomness.
 - Player ids in tests are `"a"`, `"b"`, `"c"` and so on. No personal words in tests or fixtures.
 - Never weaken or delete a failing test to make it pass. If a test is wrong, say why before changing it.
+- `pnpm --filter @onnu/server test` prints three "uncaught exception" blocks on a green run: `directory unreachable` twice (`http.test.ts`, `http-games.test.ts`) and `no such table: members` once (the D91 room-failure test). They are expected. Those tests make a Durable Object fail for real, and workerd logs any exception that crosses an RPC call even when the Worker catches it and answers 503. Nothing in Vitest or the plugin can silence them. A fourth block, or a different message, is a real problem.
