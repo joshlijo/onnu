@@ -145,6 +145,17 @@ Run on the S23 and one other seat (the laptop), in a two-player game with the si
 | U7 | As your only card with no stack facing you, Unmaiya? is raised, takes a colour and wins the game (A40, D151) | [x] | [ ] | 9 Dec 2026, S23 and laptop, version `592808a8` |
 | U6 | Q29: after a few games, do two copies in the deck, a caught bluff costing the Neraiya player 4 and an honest Neraiya costing the caller 8 feel right? Write what you think; the constants are `NERAIYA_DRAW` and `UNMAIYA_EXTRA_DRAW` | [x] | [ ] | 9 Dec 2026, S23 and laptop, version `592808a8` |
 
+### Table polish (A42, D162–D164)
+
+Run on the S23 and one other seat (the laptop), in a two-player game.
+
+| # | Check | Pass | Fail | Notes |
+|---|---|---|---|---|
+| R1 | Play a +2 (Neraiya stack) at the other seat. On their screen the Take button is gone for you and a greyed Draw shows; the +N badge stays. On the screen that must take, Take N shows and works (D163). Check both devices | [ ] | [ ] | Not run |
+| R2 | When a game ends with a winner, the result card shows the winner and one row per seated player with that player's wins in this room; cards left are gone (D162) | [ ] | [ ] | Not run |
+| R3 | Rematch and win again: the tally goes up by one for the winner and the other count stays; both screens show the same numbers (D162) | [ ] | [ ] | Not run |
+| R4 | Unmaiya? at the phone hand size: the name reads clearly at 10.5 and clears both corner symbols. Compare with `docs/mockups/cards/unmaiya-name-size.html`, option A (D164) | [ ] | [ ] | Not run |
+
 ## 3. iPhone, if a test iPhone is available
 
 | # | Check | Pass | Fail | Notes |
