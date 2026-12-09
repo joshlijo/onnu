@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ummaiya? card face, round 4 (A37, Q28)</title>
+<style>
+  body { margin: 0; padding: 32px; font-family: "Fredoka", system-ui, sans-serif; background: #f6f1e7; color: #3a2d57; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p { margin: 0 0 20px; font-size: 14px; max-width: 680px; }
+  .row { display: flex; gap: 40px; align-items: flex-start; margin-bottom: 36px; }
+  figure { margin: 0; text-align: center; }
+  figcaption { margin-top: 10px; font-size: 14px; max-width: 260px; }
+  figcaption b { display: block; font-size: 16px; }
+  .big svg { width: 240px; }
+  .mat { background: #5b4b86; padding: 18px; border-radius: 14px; display: flex; gap: 14px; align-items: flex-end; }
+  .mat svg { width: 86px; }
+  .mat.small svg { width: 30px; }
+</style>
+</head>
+<body>
+<h1>Ummaiya? card face, round 4: Joshua's part choices applied</h1>
+<p>Spec A37, Q28. Mouth: pursed dot, higher. Fingers: three fingertips. Brows: one raised, one flat, clear of the head outline. Blush: small round dots. Name: smaller (9.5), pill higher. The "?" corner symbol is still a placeholder.</p>
+<div class="row big" id="big"></div>
+<p>Hand size, then pile-count size, on the table colour.</p>
+<div class="row"><div class="mat" id="hand"></div><div class="mat small" id="small"></div></div>
+
+<script>
+const INK = "#3a2d57", ORANGE = "#c4622d", BLUSH = "#ffb8c6", WHITE = "#ffffff", BOX = "#fff0cc", RIBBON = "#ff8fa3";
+const WALL = "#efe3cf", SWEAT = "#bfe3ff";
+const L = (w) => `fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+const head = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${WHITE}" stroke="${INK}" stroke-width="4"/>`;
+
+const neraiya = `
+  ${head(50, 30, 21)}
+  <path d="M38 28h9M53 28h9M39 28q4 4 8 0M54 28q4 4 8 0M44 38q6 5 12 0" ${L(3.2)}/>
+  <ellipse cx="36" cy="35" rx="4" ry="2.4" fill="${BLUSH}"/><ellipse cx="64" cy="35" rx="4" ry="2.4" fill="${BLUSH}"/>
+  <rect x="24" y="54" width="52" height="38" rx="6" fill="${BOX}" stroke="${INK}" stroke-width="3.4"/>
+  <rect x="46" y="54" width="8" height="38" fill="${RIBBON}" stroke="${INK}" stroke-width="3"/>
+  <path d="M50 54c-10-12-20-4-12 0zM50 54c10-12 20-4 12 0z" fill="${RIBBON}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+  <g transform="rotate(-12 80 76)"><rect x="70" y="68" width="22" height="14" rx="3" fill="${WHITE}" stroke="${INK}" stroke-width="2.6"/>
+  <text x="81" y="79" text-anchor="middle" font-size="10" fill="${INK}">+4</text></g>`;
+
+const eye = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="6.4" ry="5.8" fill="${WHITE}" stroke="${INK}" stroke-width="2.6"/><circle cx="${x + 3}" cy="${y + .4}" r="3.3" fill="${INK}"/>`;
+const tip = (y) => `<rect x="38" y="${y}" width="18" height="9" rx="4.5" fill="${WHITE}" stroke="${INK}" stroke-width="3"/><path d="M50 ${y + 2.6}q2.4 1.8 0 3.8" ${L(1.8)}/>`;
+const doubter = `
+  ${head(60, 46, 25)}
+  ${eye(52, 44)}${eye(70, 44)}
+  <path d="M47 34h11M62 33q5-6 10-2" ${L(3)}/>
+  <circle cx="64" cy="60" r="3.2" ${L(3)}/>
+  <circle cx="51" cy="55" r="3.2" fill="${BLUSH}"/><circle cx="76" cy="55" r="3.2" fill="${BLUSH}"/>
+  <path d="M80 22q-5 8 0 11q5-3 0-11z" fill="${SWEAT}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+  <rect x="6" y="12" width="38" height="96" rx="6" fill="${WALL}" stroke="${INK}" stroke-width="4"/>
+  <path d="M36 20v70" stroke="${WHITE}" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+  ${[68, 78, 88].map(tip).join("")}
+  <text x="90" y="20" text-anchor="middle" font-size="18" font-weight="700" fill="${ORANGE}">?</text>`;
+
+const corner = `<circle cx="12" cy="12" r="9" ${L(2.6)}/><text x="12" y="17.5" text-anchor="middle" font-size="15" font-weight="700" fill="${ORANGE}">?</text>`;
+const card = (face, corner, name, font = 9.5) => {
+  const pillW = name.length * font * 0.58 + 16;
+  const sym = (x, y) => `<svg x="${x}" y="${y}" width="18" height="18" viewBox="0 0 24 24">${corner}</svg>`;
+  return `<svg viewBox="0 0 100 148" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${name}" font-family="Fredoka, system-ui, sans-serif" font-weight="700">
+    <rect x="2.5" y="6.5" width="95" height="139" rx="17" fill="${ORANGE}"/>
+    <rect x="2.5" y="2.5" width="95" height="139" rx="17" fill="${WHITE}" stroke="${ORANGE}" stroke-width="5"/>
+    <g fill="none" stroke="${ORANGE}">${sym(8, 8)}</g>
+    <g transform="rotate(180 50 72)">${sym(8, 8)}</g>
+    <svg x="12" y="20" width="76" height="76" viewBox="0 0 100 100" overflow="hidden">${face}</svg>
+    <rect x="${50 - pillW / 2}" y="102" width="${pillW}" height="17" rx="8.5" fill="${WHITE}" stroke="${ORANGE}" stroke-width="2.4"/>
+    <text x="50" y="${102 + 8.5 + font * 0.35}" text-anchor="middle" font-size="${font}" fill="${ORANGE}">${name}</text>
+  </svg>`;
+};
+const neraiyaCard = card(neraiya, `<text x="12" y="17" text-anchor="middle" font-size="14" fill="${ORANGE}">+4</text>`, "Neraiya", 12);
+const U = card(doubter, corner, "Ummaiya?");
+const fig = (svg, title, text) => `<figure>${svg}<figcaption><b>${title}</b>${text}</figcaption></figure>`;
+document.getElementById("big").innerHTML =
+  fig(neraiyaCard, "Neraiya (real)", "The card Ummaiya? answers.") +
+  fig(U, "The doubter", "Round the corner, pursed lips, one raised brow, fingertips on the wall.");
+document.getElementById("hand").innerHTML = neraiyaCard + U;
+document.getElementById("small").innerHTML = neraiyaCard + U;
+</script>
+</body>
+</html>
