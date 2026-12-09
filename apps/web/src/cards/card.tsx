@@ -10,6 +10,7 @@ import { KovamFace } from "./faces/kovam"
 import { NeraiyaFace } from "./faces/neraiya"
 import { PodaFace } from "./faces/poda"
 import { RainbowDaFace } from "./faces/rainbow-da"
+import { UnmaiyaFace } from "./faces/unmaiya"
 import { VendaFace } from "./faces/venda"
 import { NumberFace } from "./number-face"
 
@@ -25,18 +26,29 @@ const FACES: Record<PowerCard["kind"], (props: FaceProps) => ReactNode> = {
   "rainbow-da": RainbowDaFace,
   neraiya: NeraiyaFace,
   "addi-venuma": AddiVenumaFace,
+  unmaiya: UnmaiyaFace,
 }
 
 // Wild drawings stay in the table ink, as in the mockup; only their trim is burnt orange.
 const WILD_ART_INK = "#3a2d57"
 const NAME_PILL_FILL = "#ffffff"
-const NAME_CHAR_WIDTH = 6.4
 const NAME_PADDING = 16
+
+type NameStyle = { fontSize: number; pillY: number; pillHeight: number; baselineY: number }
+
+// Every name is 12; D158 sets only Unmaiya?'s smaller so it clears the corner symbol.
+const DEFAULT_NAME: NameStyle = { fontSize: 12, pillY: 104, pillHeight: 20, baselineY: 118 }
+const NAME_STYLES: Partial<Record<PowerCard["kind"], NameStyle>> = {
+  unmaiya: { fontSize: 9.5, pillY: 102, pillHeight: 17, baselineY: 114 },
+}
+// A letter is about this share of the font size wide (6.4 at size 12).
+const NAME_CHAR_RATIO = 6.4 / 12
 
 function PowerFace({ card }: { card: PowerCard }): ReactNode {
   const Face = FACES[card.kind]
   const name = POWER_NAME[card.kind]
-  const pillWidth = name.length * NAME_CHAR_WIDTH + NAME_PADDING
+  const style = NAME_STYLES[card.kind] ?? DEFAULT_NAME
+  const pillWidth = name.length * style.fontSize * NAME_CHAR_RATIO + NAME_PADDING
   return (
     <>
       <CornerSymbol kind={card.kind} x={8} y={8} size={18} />
@@ -48,15 +60,21 @@ function PowerFace({ card }: { card: PowerCard }): ReactNode {
       </svg>
       <rect
         x={50 - pillWidth / 2}
-        y="104"
+        y={style.pillY}
         width={pillWidth}
-        height="20"
-        rx="10"
+        height={style.pillHeight}
+        rx={style.pillHeight / 2}
         fill={NAME_PILL_FILL}
         stroke="var(--cink)"
         strokeWidth="2.5"
       />
-      <text x="50" y="118" textAnchor="middle" fontSize="12" fill="var(--cink)">
+      <text
+        x="50"
+        y={style.baselineY}
+        textAnchor="middle"
+        fontSize={style.fontSize}
+        fill="var(--cink)"
+      >
         {name}
       </text>
     </>

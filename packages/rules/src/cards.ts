@@ -8,7 +8,7 @@ export type NumberCard = { id: CardId; kind: "number"; colour: Colour; value: nu
 export type ColouredPowerKind = "poda" | "venda" | "konjo" | "kovam"
 export type ColouredPowerCard = { id: CardId; kind: ColouredPowerKind; colour: Colour }
 
-export type WildKind = "rainbow-da" | "neraiya" | "addi-venuma"
+export type WildKind = "rainbow-da" | "neraiya" | "addi-venuma" | "unmaiya"
 export type WildCard = { id: CardId; kind: WildKind }
 
 export type Card = NumberCard | ColouredPowerCard | WildCard

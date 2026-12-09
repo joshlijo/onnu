@@ -18,6 +18,7 @@ const STATE_KEYS: readonly string[] = [
   "drawnCardId",
   "onnu",
   "emptyDraws",
+  "neraiyaBluff",
   "status",
   "winner",
   "endReason",
@@ -98,7 +99,10 @@ function parseEndReason(input: unknown): Parsed<EndReason | null> {
 }
 
 // D42: every read from storage goes through here, so a bad row is refused, never cast.
-export function parseGameState(input: unknown): GameState | null {
+export function parseGameState(saved: unknown): GameState | null {
+  // D159: a game saved before the Neraiya flag existed has no such key; it reads as null.
+  const input =
+    isRecord(saved) && !("neraiyaBluff" in saved) ? { ...saved, neraiyaBluff: null } : saved
   if (!isRecord(input) || !hasExactKeys(input, STATE_KEYS)) return null
   const rules = parseRoomRules(input.rules)
   if (rules === null) return null
@@ -118,7 +122,7 @@ export function parseGameState(input: unknown): GameState | null {
   const status = parseStatus(input.status)
   const winner = seatedOrNull(input.winner, seats)
   const endReason = parseEndReason(input.endReason)
-  const { activeColour, drawnCardId, emptyDraws } = input
+  const { activeColour, drawnCardId, emptyDraws, neraiyaBluff } = input
   if (
     turn === INVALID ||
     direction === INVALID ||
@@ -130,7 +134,8 @@ export function parseGameState(input: unknown): GameState | null {
     endReason === INVALID ||
     !isColour(activeColour) ||
     !(drawnCardId === null || typeof drawnCardId === "string") ||
-    !isNonNegativeInteger(emptyDraws)
+    !isNonNegativeInteger(emptyDraws) ||
+    !(neraiyaBluff === null || typeof neraiyaBluff === "boolean")
   ) {
     return null
   }
@@ -147,6 +152,7 @@ export function parseGameState(input: unknown): GameState | null {
     drawnCardId,
     onnu,
     emptyDraws,
+    neraiyaBluff,
     status,
     winner,
     endReason,

@@ -25,6 +25,9 @@ export type GameState = {
   drawnCardId: CardId | null // D1: drawn this turn and playable
   onnu: OnnuWindow | null // D7
   emptyDraws: number // D40: turn moves in a row that should have drawn but got nothing
+  // D152: set when a fresh Neraiya faces `turn`: true if its player still held a legal card.
+  // Null otherwise. Never in a view (D29).
+  neraiyaBluff: boolean | null
   status: "playing" | "finished"
   winner: PlayerId | null // null after a dead game with a tie for the fewest cards
   endReason: EndReason | null // null while playing

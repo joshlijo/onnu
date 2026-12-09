@@ -16,6 +16,22 @@ function cardIdsIn(value: unknown): string[] {
   return found
 }
 
+describe("D159 the stored Neraiya flag stays server-side", () => {
+  it("is not in the spectator view, whether true or false", () => {
+    for (const flag of [true, false]) {
+      const state = stateWith({
+        hands: { a: ["red-3-1"], b: ["green-1-1"] },
+        top: "neraiya-2",
+        activeColour: "red",
+        stack: { count: 4, from: "a", bounced: false },
+        turn: "b",
+        neraiyaBluff: flag,
+      })
+      expect(Object.keys(toSpectatorView(state) ?? {})).not.toContain("neraiyaBluff")
+    }
+  })
+})
+
 describe("D39 spectator view", () => {
   it("shows card counts, the top card and the turn", () => {
     const state = stateWith({

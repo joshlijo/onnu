@@ -56,6 +56,7 @@ export function setupGame(orderedDeck: Card[], input: CreateGameInput, rng: Rng)
     drawnCardId: null,
     onnu: null,
     emptyDraws: 0,
+    neraiyaBluff: null,
     status: "playing",
     winner: null,
     endReason: null,

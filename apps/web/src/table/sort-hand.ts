@@ -1,4 +1,4 @@
-import { isWild, type Card, type Colour } from "@onnu/rules"
+import { isWild, type Card, type Colour, type WildKind } from "@onnu/rules"
 
 // D56: red, yellow, green, blue, then wilds.
 const COLOUR_ORDER: Record<Colour, number> = { red: 0, yellow: 1, green: 2, blue: 3 }
@@ -12,10 +12,11 @@ const POWER_ORDER: Record<"poda" | "venda" | "konjo" | "kovam", number> = {
   konjo: NUMBER_SLOTS + 2,
   kovam: NUMBER_SLOTS + 3,
 }
-const WILD_ORDER: Record<"rainbow-da" | "neraiya" | "addi-venuma", number> = {
+const WILD_ORDER: Record<WildKind, number> = {
   "rainbow-da": 0,
   neraiya: 1,
   "addi-venuma": 2,
+  unmaiya: 3,
 }
 
 function sortKey(card: Card): [group: number, rank: number] {

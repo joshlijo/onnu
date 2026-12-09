@@ -43,6 +43,13 @@ const SYMBOL: Record<PowerKind, ReactNode> = {
     </g>
   ),
   "addi-venuma": <path d="M9 6L4 11l5 5M4 11h9a6 6 0 0 1 0 12h-2" {...LINE} strokeWidth="2.6" />,
+  // D158: the side eye, matching the face (docs/mockups/cards/unmaiya-corners.html, option C).
+  unmaiya: (
+    <>
+      <path d="M2.6 12q9.4-9.4 18.8 0q-9.4 9.4-18.8 0z" {...LINE} strokeWidth="2.6" />
+      <circle cx="15" cy="12" r="3" fill="var(--cink)" />
+    </>
+  ),
 }
 
 type Props = { kind: PowerKind; x: number; y: number; size: number }
