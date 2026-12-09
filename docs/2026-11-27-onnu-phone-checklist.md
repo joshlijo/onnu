@@ -151,10 +151,10 @@ Run on the S23 and one other seat (the laptop), in a two-player game.
 
 | # | Check | Pass | Fail | Notes |
 |---|---|---|---|---|
-| R1 | Play a +2 (Neraiya stack) at the other seat. On their screen the Take button is gone for you and a greyed Draw shows; the +N badge stays. On the screen that must take, Take N shows and works (D163). Check both devices | [ ] | [ ] | Not run |
-| R2 | When a game ends with a winner, the result card shows the winner and one row per seated player with that player's wins in this room; cards left are gone (D162) | [ ] | [ ] | Not run |
-| R3 | Rematch and win again: the tally goes up by one for the winner and the other count stays; both screens show the same numbers (D162) | [ ] | [ ] | Not run |
-| R4 | Unmaiya? at the phone hand size: the name reads clearly at 10.5 and clears both corner symbols. Compare with `docs/mockups/cards/unmaiya-name-size.html`, option A (D164) | [ ] | [ ] | Not run |
+| R1 | Play a +2 (Neraiya stack) at the other seat. On their screen the Take button is gone for you and a greyed Draw shows; the +N badge stays. On the screen that must take, Take N shows and works (D163). Check both devices | [x] | [ ] | 9 Dec 2026, S23 and laptop, version `84d71d8b` |
+| R2 | When a game ends with a winner, the result card shows the winner and one row per seated player with that player's wins in this room; cards left are gone (D162) | [x] | [ ] | 9 Dec 2026, S23 and laptop, version `84d71d8b` |
+| R3 | Rematch and win again: the tally goes up by one for the winner and the other count stays; both screens show the same numbers (D162) | [x] | [ ] | 9 Dec 2026, S23 and laptop, version `84d71d8b` |
+| R4 | Unmaiya? at the phone hand size: the name reads clearly at 10.5 and clears both corner symbols. Compare with `docs/mockups/cards/unmaiya-name-size.html`, option A (D164) | [x] | [ ] | 9 Dec 2026, S23 and laptop, version `84d71d8b` |
 
 ## 3. iPhone, if a test iPhone is available
 
@@ -178,4 +178,5 @@ Run on the S23 and one other seat (the laptop), in a two-player game.
 | 2 Dec 2026 | Samsung Galaxy S23, Android 17, Chrome, installed Onnu app | A8 | None. A9 not tested; the 2-hour app open skipped on purpose (A19) | — |
 | 3 Dec 2026 | Samsung Galaxy S23, Android 17, Chrome, installed Onnu app, version `460c0a13` | M1–M8 (A18's menu and End game) | None. A9 not rerun, by choice (A20) | — |
 | 9 Dec 2026 | Samsung Galaxy S23, Android 17, Chrome, and the laptop, version `592808a8` | U1–U7 (Unmaiya?, A37) | None. Q29 answered: feels right | — |
+| 9 Dec 2026 | Samsung Galaxy S23, Android 17, Chrome, and the laptop, version `84d71d8b` | R1–R4 (A42 table polish) | None | — |
 | — | iPhone | Not run (I1–I8) | — | Open (Q6) |
