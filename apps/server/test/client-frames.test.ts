@@ -93,3 +93,15 @@ describe("D118 call frames", () => {
     expect(JSON.stringify(parsed)).not.toContain("call")
   })
 })
+
+describe("D159 an Unmaiya? play is the ordinary play frame", () => {
+  it("passes a play with a colour through", () => {
+    const value = { type: "move", move: { type: "play", cardId: "unmaiya-1", colour: "red" } }
+    expect(parseClientFrame(frame(value))).toEqual(value)
+  })
+
+  it("refuses a stray key beside it", () => {
+    const move = { type: "play", cardId: "unmaiya-1", colour: "red", bluff: true }
+    expect(parseClientFrame(frame({ type: "move", move }))).toBeNull()
+  })
+})

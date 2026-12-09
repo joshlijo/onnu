@@ -1,4 +1,4 @@
-import type { Card } from "@onnu/rules"
+import { NERAIYA_DRAW, UNMAIYA_EXTRA_DRAW, type Card } from "@onnu/rules"
 import type { GameEvent } from "@onnu/protocol"
 import { describe, expect, it } from "vitest"
 import {
@@ -107,5 +107,42 @@ describe("D120 group timings", () => {
 
   it("one card keeps the A26 time", () => {
     expect(arrivalMs(0, 1)).toBe(450 + 2 * 100)
+  })
+})
+
+describe("D155 a challenge flies the card, then the draw", () => {
+  const unmaiya: Card = { id: "unmaiya-1", kind: "unmaiya" }
+  const challenged = (bluff: boolean, count: number): GameEvent => ({
+    kind: "challenged",
+    by: "b",
+    target: "c",
+    bluff,
+    card: unmaiya,
+    colour: "green",
+    count,
+  })
+
+  it("on a bluff, the card goes to the pile and the Neraiya player draws", () => {
+    expect(flightsFor(challenged(true, NERAIYA_DRAW), "a")).toEqual([
+      { from: { kind: "seat", playerId: "b" }, to: { kind: "pile" }, card: unmaiya, count: 1 },
+      {
+        from: { kind: "deck" },
+        to: { kind: "seat", playerId: "c" },
+        card: null,
+        count: NERAIYA_DRAW,
+      },
+    ])
+  })
+
+  it("on an honest Neraiya, the caller draws, into my hand when I am the caller", () => {
+    const count = NERAIYA_DRAW + UNMAIYA_EXTRA_DRAW
+    expect(flightsFor(challenged(false, count), "b")).toEqual([
+      { from: { kind: "hand" }, to: { kind: "pile" }, card: unmaiya, count: 1 },
+      { from: { kind: "deck" }, to: { kind: "hand" }, card: null, count },
+    ])
+  })
+
+  it("sends no draw flight when nothing was drawn", () => {
+    expect(flightsFor(challenged(true, 0), "a")).toHaveLength(1)
   })
 })

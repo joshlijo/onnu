@@ -10,3 +10,14 @@ export type GameEvent =
   | { kind: "took-stack"; by: PlayerId; count: number }
   | { kind: "called-onnu"; by: PlayerId }
   | { kind: "caught"; by: PlayerId; target: PlayerId; count: number }
+  // D155, A38: `by` played Unmaiya? against the Neraiya `target` played. `card` is the public
+  // pile top; `count` is what the loser drew. Never a hand, never the stored flag.
+  | {
+      kind: "challenged"
+      by: PlayerId
+      target: PlayerId
+      bluff: boolean
+      card: Card
+      colour: Colour
+      count: number
+    }

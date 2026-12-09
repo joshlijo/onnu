@@ -176,6 +176,45 @@ describe("D118 a refused call-play", () => {
   })
 })
 
+describe("D155 Unmaiya? through the room", () => {
+  async function seeded(seed: number, aHand: string[]) {
+    const table = await dealtTable(seed)
+    const [a, b] = table.players
+    if (a === undefined || b === undefined) throw new Error("no players")
+    await runInDurableObject(roomStub(table.roomId), (_room, state) => {
+      const game = stateWith({
+        hands: { [a.playerId]: aHand, [b.playerId]: ["unmaiya-1", "green-1-1", "green-2-1"] },
+        top: "red-7-1",
+      })
+      new RoomStore(state.storage).commit({ game })
+    })
+    return { ...table, a, b }
+  }
+
+  it("reaches every seat and the watcher as one event, with no flag in any view", async () => {
+    const { seats, watcher, a, b } = await seeded(18, ["neraiya-1", "red-2-1", "blue-9-1"])
+    seats[0]?.send({ type: "move", move: { type: "play", cardId: "neraiya-1", colour: "blue" } })
+    for (const socket of [...seats, watcher]) await socket.next("state")
+    seats[1]?.send({ type: "move", move: { type: "play", cardId: "unmaiya-1", colour: "green" } })
+    for (const socket of [...seats, watcher]) {
+      const state = await socket.next("state")
+      expect(field(state, "event", "kind")).toBe("challenged")
+      expect(field(state, "event", "by")).toBe(b.playerId)
+      expect(field(state, "event", "target")).toBe(a.playerId)
+      expect(field(state, "event", "bluff")).toBe(true)
+    }
+    for (const socket of [...seats, watcher]) {
+      expect(JSON.stringify(socket.log)).not.toContain("neraiyaBluff")
+    }
+  })
+
+  it("answers a play at the wrong time with unmaiya_not_now", async () => {
+    const { seats } = await seeded(19, ["unmaiya-2", "red-2-1", "blue-9-1"])
+    seats[0]?.send({ type: "move", move: { type: "play", cardId: "unmaiya-2", colour: "red" } })
+    expect(field(await seats[0]?.next("error"), "code")).toBe("unmaiya_not_now")
+  })
+})
+
 describe("D37 results", () => {
   it("a finished game is recorded and frees its set", async () => {
     const { roomId, seats, players } = await dealtTable(15)

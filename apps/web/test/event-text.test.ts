@@ -75,3 +75,34 @@ describe("D61 status chips", () => {
     expect(statusChips(playerView(), "a", nameOf)).toEqual([])
   })
 })
+
+describe("D155 D156 the challenge line", () => {
+  const unmaiya = { id: "unmaiya-1", kind: "unmaiya" } as const
+  const challenged = (bluff: boolean): GameEvent => ({
+    kind: "challenged",
+    by: "b",
+    target: "c",
+    bluff,
+    card: unmaiya,
+    colour: "green",
+    count: bluff ? 4 : 6,
+  })
+
+  it("ends a caught bluff with the bluff word", () => {
+    expect(text(challenged(true))).toBe(
+      `Player B played ${WORDS.unmaiyaName} and picked Green: ${WORDS.unmaiyaBluff}`
+    )
+  })
+
+  it("ends an honest Neraiya with the honest word", () => {
+    expect(text(challenged(false))).toBe(
+      `Player B played ${WORDS.unmaiyaName} and picked Green: ${WORDS.unmaiyaHonest}`
+    )
+  })
+
+  it("says You for the viewer and never names a hand", () => {
+    expect(text(challenged(true), "b")).toBe(
+      `You played ${WORDS.unmaiyaName} and picked Green: ${WORDS.unmaiyaBluff}`
+    )
+  })
+})

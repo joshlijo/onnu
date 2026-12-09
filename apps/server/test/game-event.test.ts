@@ -112,3 +112,77 @@ describe("D41 events", () => {
     })
   })
 })
+
+describe("D155 the challenged event", () => {
+  const OTHER = { c: ["yellow-1-1", "yellow-2-1"] }
+
+  function challenge(aHand: string[]) {
+    const start = stateWith({
+      hands: { a: aHand, b: ["unmaiya-1", "green-1-1"], ...OTHER },
+      top: "red-7-1",
+    })
+    const facing = after(start, {
+      type: "play",
+      playerId: "a",
+      cardId: "neraiya-1",
+      colour: "blue",
+    })
+    const move: Move = { type: "play", playerId: "b", cardId: "unmaiya-1", colour: "green" }
+    return { event: eventOf(facing, move), facing }
+  }
+
+  it("says bluff, who called, who played the Neraiya, the card, the colour and the 4 drawn", () => {
+    const { event } = challenge(["neraiya-1", "red-2-1", "blue-9-1"])
+    expect(event).toEqual({
+      kind: "challenged",
+      by: "b",
+      target: "a",
+      bluff: true,
+      card: { id: "unmaiya-1", kind: "unmaiya" },
+      colour: "green",
+      count: 4,
+    })
+  })
+
+  it("says honest, with the caller drawing 8", () => {
+    const { event } = challenge(["neraiya-1", "addi-venuma-1", "blue-9-1"])
+    expect(event).toMatchObject({
+      kind: "challenged",
+      by: "b",
+      target: "a",
+      bluff: false,
+      count: 8,
+    })
+  })
+
+  it("carries no hand, no stored flag and no card id but the public Unmaiya? card", () => {
+    for (const aHand of [
+      ["neraiya-1", "red-2-1", "blue-9-1"],
+      ["neraiya-1", "addi-venuma-1", "blue-9-1"],
+    ]) {
+      const json = JSON.stringify(challenge(aHand).event)
+      expect(json).not.toContain("neraiyaBluff")
+      const ids = [...DECK_IDS].filter((id) => json.includes(`"${id}"`))
+      expect(ids).toEqual(["unmaiya-1"])
+    }
+  })
+})
+
+describe("A40 Unmaiya? as a last card", () => {
+  it("is an ordinary played event, not a challenge, when no stack faced the player", () => {
+    const state = stateWith({ hands: { a: ["unmaiya-1"], b: ["green-1-1"] }, top: "red-7-1" })
+    const event = eventOf(state, {
+      type: "play",
+      playerId: "a",
+      cardId: "unmaiya-1",
+      colour: "blue",
+    })
+    expect(event).toEqual({
+      kind: "played",
+      by: "a",
+      card: { id: "unmaiya-1", kind: "unmaiya" },
+      colour: "blue",
+      called: false,
+    })
+  })
+})

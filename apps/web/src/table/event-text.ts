@@ -30,6 +30,11 @@ export function eventText(event: GameEvent, viewer: PlayerId | null, nameOf: Nam
       return `${who(event.by)} took ${String(event.count)}`
     case "called-onnu":
       return `${who(event.by)} called ${WORDS.callLastCard}`
+    case "challenged": {
+      const result = event.bluff ? WORDS.unmaiyaBluff : WORDS.unmaiyaHonest
+      const picked = COLOUR_NAME[event.colour]
+      return `${who(event.by)} played ${cardLabel(event.card)} and picked ${picked}: ${result}`
+    }
     case "caught":
       return `${who(event.by)} caught ${who(event.target)}: +${String(event.count)}`
   }
