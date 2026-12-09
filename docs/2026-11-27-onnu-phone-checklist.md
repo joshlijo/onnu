@@ -137,13 +137,13 @@ Run on the S23 and one other seat (the laptop), in a two-player game with the si
 
 | # | Check | Pass | Fail | Notes |
 |---|---|---|---|---|
-| U1 | The Unmaiya? card in the hand: the doubter peeking round the wall, the side-eye corner symbol top left and bottom right, the name fully inside its pill and clear of both corners (D158; its name is font 9.5, every other name 12) | [ ] | [ ] | Not run |
-| U2 | Facing a Neraiya just played at you, Unmaiya? is raised and tappable; facing a Neraiya you stacked on, a bounced stack, or no stack, it lies dimmed and a tap does nothing (D151) | [ ] | [ ] | Not run |
-| U3 | Tapping it opens the colour picker; picking a colour plays it, the card flies to the pile, and the last-move line ends in the bluff word or the honest word (D153–D156) | [ ] | [ ] | Not run |
-| U4 | After a caught bluff the Neraiya player's backs fly to them (4) and the caller gets none; after an honest Neraiya the caller's backs fly (8) and the turn skips them (D153, D154, A40) | [ ] | [ ] | Not run |
-| U5 | The other seat's screen shows the same line and the same flights, and neither screen ever shows a card it should not (D29, D155) | [ ] | [ ] | Not run |
-| U7 | As your only card with no stack facing you, Unmaiya? is raised, takes a colour and wins the game (A40, D151) | [ ] | [ ] | Not run |
-| U6 | Q29: after a few games, do four cards, a fine of 2 and a draw of 6 feel right? Write what you think; the constants are `NERAIYA_DRAW` and `UNMAIYA_EXTRA_DRAW` | [ ] | [ ] | Not run |
+| U1 | The Unmaiya? card in the hand: the doubter peeking round the wall, the side-eye corner symbol top left and bottom right, the name fully inside its pill and clear of both corners (D158; its name is font 9.5, every other name 12) | [x] | [ ] | 9 Dec 2026, S23 and laptop, version `592808a8` |
+| U2 | Facing a Neraiya just played at you, Unmaiya? is raised and tappable; facing a Neraiya you stacked on, a bounced stack, or no stack, it lies dimmed and a tap does nothing (D151) | [x] | [ ] | 9 Dec 2026, S23 and laptop, version `592808a8` |
+| U3 | Tapping it opens the colour picker; picking a colour plays it, the card flies to the pile, and the last-move line ends in the bluff word or the honest word (D153–D156) | [x] | [ ] | 9 Dec 2026, S23 and laptop, version `592808a8` |
+| U4 | After a caught bluff the Neraiya player's backs fly to them (4) and the caller gets none; after an honest Neraiya the caller's backs fly (8) and the turn skips them (D153, D154, A40) | [x] | [ ] | 9 Dec 2026, S23 and laptop, version `592808a8` |
+| U5 | The other seat's screen shows the same line and the same flights, and neither screen ever shows a card it should not (D29, D155) | [x] | [ ] | 9 Dec 2026, S23 and laptop, version `592808a8` |
+| U7 | As your only card with no stack facing you, Unmaiya? is raised, takes a colour and wins the game (A40, D151) | [x] | [ ] | 9 Dec 2026, S23 and laptop, version `592808a8` |
+| U6 | Q29: after a few games, do two copies in the deck, a caught bluff costing the Neraiya player 4 and an honest Neraiya costing the caller 8 feel right? Write what you think; the constants are `NERAIYA_DRAW` and `UNMAIYA_EXTRA_DRAW` | [x] | [ ] | 9 Dec 2026, S23 and laptop, version `592808a8` |
 
 ## 3. iPhone, if a test iPhone is available
 
@@ -166,4 +166,5 @@ Run on the S23 and one other seat (the laptop), in a two-player game with the si
 | 28 Nov 2026 | Samsung Galaxy S23, Android 17, Chrome 158.0.8127.42 | A1–A7, A11 | None. A8 and A9 inconclusive; A10 and A12 not run; Chrome flagged the A7 ping (Q8) | — |
 | 2 Dec 2026 | Samsung Galaxy S23, Android 17, Chrome, installed Onnu app | A8 | None. A9 not tested; the 2-hour app open skipped on purpose (A19) | — |
 | 3 Dec 2026 | Samsung Galaxy S23, Android 17, Chrome, installed Onnu app, version `460c0a13` | M1–M8 (A18's menu and End game) | None. A9 not rerun, by choice (A20) | — |
+| 9 Dec 2026 | Samsung Galaxy S23, Android 17, Chrome, and the laptop, version `592808a8` | U1–U7 (Unmaiya?, A37) | None. Q29 answered: feels right | — |
 | — | iPhone | Not run (I1–I8) | — | Open (Q6) |
