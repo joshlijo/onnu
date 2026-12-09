@@ -38,12 +38,12 @@ describe("D3 deck", () => {
     }
   })
 
-  it("has two Poda, Venda and Konjo and one Kovam per colour", () => {
+  it("has two Poda, Thirumbu and Konjo and one Kovam per colour", () => {
     const deck = buildDeck(DEFAULT_ROOM_RULES)
     for (const colour of COLOURS) {
       const ofColour = deck.filter((card) => "colour" in card && card.colour === colour)
       expect(countKind(ofColour, "poda")).toBe(2)
-      expect(countKind(ofColour, "venda")).toBe(2)
+      expect(countKind(ofColour, "thirumbu")).toBe(2)
       expect(countKind(ofColour, "konjo")).toBe(2)
       expect(countKind(ofColour, "kovam")).toBe(1)
     }

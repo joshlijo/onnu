@@ -31,7 +31,7 @@ const SYMBOL: Record<PowerKind, ReactNode> = {
       <path d="M6.5 17.5l11-11" {...LINE} strokeWidth="3" />
     </>
   ),
-  venda: <path d="M5 9h12l-3-3M19 15H7l3 3" {...LINE} strokeWidth="2.6" />,
+  thirumbu: <path d="M5 9h12l-3-3M19 15H7l3 3" {...LINE} strokeWidth="2.6" />,
   konjo: <DrawCount count={2} />,
   neraiya: <DrawCount count={4} />,
   kovam: <path d="M4 12h16M8 9v6M12 9v6M16 9v6" {...LINE} strokeWidth="2.6" />,

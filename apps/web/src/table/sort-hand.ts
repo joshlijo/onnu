@@ -6,9 +6,9 @@ const WILD_GROUP = 4
 
 // Within a colour, numbers (0-9) come first, then the power cards in this order.
 const NUMBER_SLOTS = 10
-const POWER_ORDER: Record<"poda" | "venda" | "konjo" | "kovam", number> = {
+const POWER_ORDER: Record<"poda" | "thirumbu" | "konjo" | "kovam", number> = {
   poda: NUMBER_SLOTS,
-  venda: NUMBER_SLOTS + 1,
+  thirumbu: NUMBER_SLOTS + 1,
   konjo: NUMBER_SLOTS + 2,
   kovam: NUMBER_SLOTS + 3,
 }

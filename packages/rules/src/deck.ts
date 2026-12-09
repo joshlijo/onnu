@@ -13,7 +13,7 @@ const WILD_COPIES: readonly { kind: WildKind; copies: number }[] = [
 
 const COLOURED_POWER_COPIES: readonly { kind: ColouredPowerKind; copies: number }[] = [
   { kind: "poda", copies: 2 },
-  { kind: "venda", copies: 2 },
+  { kind: "thirumbu", copies: 2 },
   { kind: "konjo", copies: 2 },
   { kind: "kovam", copies: 1 },
 ]
