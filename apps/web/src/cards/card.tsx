@@ -11,7 +11,7 @@ import { NeraiyaFace } from "./faces/neraiya"
 import { PodaFace } from "./faces/poda"
 import { RainbowDaFace } from "./faces/rainbow-da"
 import { UnmaiyaFace } from "./faces/unmaiya"
-import { VendaFace } from "./faces/venda"
+import { ThirumbuFace } from "./faces/thirumbu"
 import { NumberFace } from "./number-face"
 
 export type CardSize = "hand" | "pile" | "small"
@@ -20,7 +20,7 @@ type PowerCard = Exclude<CardData, { kind: "number" }>
 
 const FACES: Record<PowerCard["kind"], (props: FaceProps) => ReactNode> = {
   poda: PodaFace,
-  venda: VendaFace,
+  thirumbu: ThirumbuFace,
   konjo: KonjoFace,
   kovam: KovamFace,
   "rainbow-da": RainbowDaFace,

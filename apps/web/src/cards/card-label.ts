@@ -11,7 +11,7 @@ export const COLOUR_NAME: Record<Colour, string> = {
 // The card names are rule identifiers already (D51), so they stay on the cards.
 export const POWER_NAME: Record<Exclude<Card["kind"], "number">, string> = {
   poda: "Poda",
-  venda: "Venda",
+  thirumbu: "Thirumbu",
   konjo: "Konjo",
   kovam: "Kovam",
   "rainbow-da": "Rainbow da",

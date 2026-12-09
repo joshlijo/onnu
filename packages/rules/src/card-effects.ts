@@ -47,7 +47,7 @@ function applyEffect(draft: GameState, playerId: PlayerId, card: Card, rng: Rng)
     case "poda":
       endTurn(draft, seatAfter(draft, playerId, 2))
       return
-    case "venda": {
+    case "thirumbu": {
       draft.direction = draft.direction === 1 ? -1 : 1
       // With two players a reverse hands the turn straight back, so it acts as Poda.
       const steps = draft.players.length === 2 ? 2 : 1

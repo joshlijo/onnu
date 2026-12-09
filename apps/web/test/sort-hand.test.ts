@@ -16,7 +16,7 @@ describe("D56 sortHand", () => {
       { id: "red-poda", kind: "poda", colour: "red" },
       { id: "rainbow", kind: "rainbow-da" },
       { id: "green-0", kind: "number", colour: "green", value: 0 },
-      { id: "red-venda", kind: "venda", colour: "red" },
+      { id: "red-thirumbu", kind: "thirumbu", colour: "red" },
       { id: "red-0", kind: "number", colour: "red", value: 0 },
       { id: "red-konjo", kind: "konjo", colour: "red" },
     ]
@@ -24,7 +24,7 @@ describe("D56 sortHand", () => {
       "red-0",
       "red-9",
       "red-poda",
-      "red-venda",
+      "red-thirumbu",
       "red-konjo",
       "red-kovam",
       "yellow-konjo",

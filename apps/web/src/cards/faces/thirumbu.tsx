@@ -1,8 +1,8 @@
 import type { ReactNode } from "react"
 import { BLUSH, Head, lines, type FaceProps } from "./face-parts"
 
-// D19 Venda: eyes shut, arrows circling round.
-export function VendaFace({ ink }: FaceProps): ReactNode {
+// D19 Thirumbu: eyes shut, arrows circling round.
+export function ThirumbuFace({ ink }: FaceProps): ReactNode {
   return (
     <>
       <g {...lines(ink, 4)} strokeLinejoin="round">

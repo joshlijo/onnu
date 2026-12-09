@@ -167,7 +167,7 @@ const ART = {
     '<circle cx="62" cy="52" r="3.8" fill="' + ink + '"/><circle cx="77" cy="52" r="3.8" fill="' + ink + '"/>' +
     '<g fill="none" stroke="' + ink + '" stroke-width="3.4" stroke-linecap="round"><path d="M56 42l10-3M72 40l9 2"/><path d="M62 69q7-3 14 0"/></g>' +
     '<ellipse cx="46" cy="63" rx="5.5" ry="3.2" fill="' + BLUSH + '"/>'),
-  venda: (ink) => svg(
+  thirumbu: (ink) => svg(
     '<g fill="none" stroke="' + ink + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 40A34 34 0 0 1 76 26"/><path d="M68 18l9 8-11 4"/><path d="M82 70A34 34 0 0 1 24 84"/><path d="M32 92l-9-8 11-4"/></g>' +
     head(ink, 50, 56, 23) +
     '<g fill="none" stroke="' + ink + '" stroke-width="3.4" stroke-linecap="round"><path d="M38 53q5 4 9 0M53 53q5 4 9 0"/><path d="M43 67q7-6 14 0"/></g>' +
@@ -208,7 +208,7 @@ const ART = {
 }
 const POWER = {
   poda:    { name: "Poda",        corner: SKIP_ICON },
-  venda:   { name: "Venda",       corner: REV_ICON },
+  thirumbu:   { name: "Thirumbu",       corner: REV_ICON },
   konjo:   { name: "Konjo",       corner: () => "+2", draw: 2 },
   neraiya: { name: "Neraiya",     corner: () => "+4", draw: 4 },
   sollu:   { name: "Sollu",       corner: (c) => svg('<g transform="translate(3 12)">' + DOTS4(2.2) + "</g>", "0 0 24 24") },
@@ -339,7 +339,7 @@ if (document.getElementById("variants")) document.getElementById("variants").inn
 
 const GALLERY = [
   { card: { c: "green", p: "poda" }, title: "Poda", plain: "Skip", rule: "The next player misses their turn. Go away." },
-  { card: { c: "blue", p: "venda" }, title: "Venda", plain: "Reverse", rule: "Play order flips. With two players it works like Poda." },
+  { card: { c: "blue", p: "thirumbu" }, title: "Thirumbu", plain: "Reverse", rule: "Play order flips. With two players it works like Poda." },
   { card: { c: "red", p: "konjo" }, title: "Konjo", plain: "+2", rule: "Next player draws 2, or stacks a Konjo or Neraiya on it, or bounces it with Addi venuma." },
   { card: { c: "wild", p: "neraiya" }, title: "Neraiya", plain: "Wild +4", rule: "You pick the colour. Next player draws 4, or stacks another Neraiya, or bounces it. Can go on a Konjo, never the other way round." },
   { card: { c: "wild", p: "sollu" }, title: "Rainbow da", plain: "Wild", rule: "Every colour at once: you pick the next colour." },
