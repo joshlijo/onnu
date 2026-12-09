@@ -63,18 +63,50 @@ describe("D60 result", () => {
     expect(container.innerHTML).not.toMatch(/blur|gradient/i)
   })
 
-  it("lists the cards left per seat", () => {
+  it("lists the wins per seat, not the cards left", () => {
     render(
       <ResultOverlay
         view={WON}
-        room={FINISHED_ROOM}
+        room={{ ...FINISHED_ROOM, wins: { a: 2, b: 1 } }}
         viewer="a"
         canRematch
         onRematch={() => undefined}
       />
     )
-    const rows = screen.getAllByTestId("cards-left").map((row) => row.textContent)
-    expect(rows).toEqual(["Player A3", "Player B0"])
+    const rows = screen.getAllByTestId("wins").map((row) => row.textContent)
+    expect(rows).toEqual(["Player A2", "Player B1"])
+    expect(screen.queryByTestId("cards-left")).toBeNull()
+  })
+
+  it("a seat missing from wins shows 0", () => {
+    render(
+      <ResultOverlay
+        view={WON}
+        room={{ ...FINISHED_ROOM, wins: { a: 1 } }}
+        viewer="a"
+        canRematch
+        onRematch={() => undefined}
+      />
+    )
+    const rows = screen.getAllByTestId("wins").map((row) => row.textContent)
+    expect(rows).toEqual(["Player A1", "Player B0"])
+  })
+
+  it("a spectator sees the tally and the winner by name", () => {
+    render(
+      <ResultOverlay
+        view={spectatorView({ status: "finished", winner: "b", endReason: "won" })}
+        room={{ ...FINISHED_ROOM, wins: { a: 0, b: 1 } }}
+        viewer={null}
+        canRematch={false}
+        onRematch={() => undefined}
+      />
+    )
+    expect(screen.getByTestId("winner").textContent).toBe(`Player B ${WORDS.wins}`)
+    expect(screen.getAllByTestId("wins").map((row) => row.textContent)).toEqual([
+      "Player A0",
+      "Player B1",
+    ])
   })
 
   it("a dead game with a tie shows No winner", () => {

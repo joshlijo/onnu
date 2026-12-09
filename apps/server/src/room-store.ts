@@ -8,7 +8,7 @@ import {
 } from "@onnu/rules"
 import type { Player } from "./directory"
 import type { LastResult } from "./first-player"
-import { insertResult, readLastResult, type ResultRow } from "./room-results"
+import { insertResult, readLastResult, readWins, type ResultRow } from "./room-results"
 import type { Phase } from "@onnu/protocol"
 import type { TimerFacts } from "./schedule/timer-facts"
 import { readTimerRow, saveTimerRow } from "./room-store-timers"
@@ -140,6 +140,11 @@ export class RoomStore {
 
   lastResult(): LastResult | null {
     return readLastResult(this.sql)
+  }
+
+  // D162: wins per seated player for the result card.
+  wins(seatIds: PlayerId[]): Record<PlayerId, number> {
+    return readWins(this.sql, seatIds)
   }
 
   readGame(): GameState | null {

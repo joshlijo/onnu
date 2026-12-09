@@ -2,7 +2,7 @@ import { hasExactKeys, isRecord } from "@onnu/rules"
 import type { ServerFrame } from "@onnu/protocol"
 import { isErrorCode } from "./error-text"
 
-const ROOM_KEYS = ["type", "hostId", "seats", "waiting", "rules", "phase"]
+const ROOM_KEYS = ["type", "hostId", "seats", "waiting", "rules", "phase", "wins"]
 const STATE_KEYS = ["type", "seq", "game", "event", "role", "view"]
 const ERROR_KEYS = ["type", "code"]
 const CLASH_KEYS = ["type", "code", "roomId"]

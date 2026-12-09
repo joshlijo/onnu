@@ -80,8 +80,8 @@ test.describe("D30 two-player game", () => {
       description: `${String(moves)} turns: ${JSON.stringify(counts)}`,
     })
 
-    const rowsA = await pageA.getByTestId("cards-left").allTextContents()
-    const rowsB = await pageB.getByTestId("cards-left").allTextContents()
+    const rowsA = await pageA.getByTestId("wins").allTextContents()
+    const rowsB = await pageB.getByTestId("wins").allTextContents()
     expect(rowsA).toEqual(rowsB)
     const winnerA = await pageA
       .getByTestId("winner")
@@ -97,6 +97,8 @@ test.describe("D30 two-player game", () => {
       (winnerA === WORDS.youWin && winnerB === `Player A ${WORDS.wins}`) ||
       (winnerB === WORDS.youWin && winnerA === `Player B ${WORDS.wins}`)
     expect(agreed, `A: ${String(winnerA)}; B: ${String(winnerB)}`).toBe(true)
+    // D162: a finished game with a winner is the room's first win, so exactly one row reads 1.
+    if (winnerA !== null) expect(rowsA.filter((row) => row.endsWith("1"))).toHaveLength(1)
 
     await pageA.getByTestId("rematch").click()
     await expect(pageA.getByTestId("result")).toBeHidden()

@@ -21,6 +21,12 @@ describe("D41 readServerFrame", () => {
     expect(readServerFrame(JSON.stringify({ type: "error", code: "made_up" }))).toBeNull()
   })
 
+  it("D162 a room frame with wins is read, and one without wins is refused", () => {
+    const withWins = roomFrame({ wins: { a: 2, b: 0 } })
+    expect(readServerFrame(JSON.stringify(withWins))).toEqual(withWins)
+    expect(readServerFrame(JSON.stringify({ ...withWins, wins: undefined }))).toBeNull()
+  })
+
   it("a state frame without a number game is refused", () => {
     expect(readServerFrame(JSON.stringify({ ...stateFrame(1), game: undefined }))).toBeNull()
     expect(readServerFrame(JSON.stringify({ ...stateFrame(1), game: "1" }))).toBeNull()

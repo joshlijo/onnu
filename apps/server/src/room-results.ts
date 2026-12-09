@@ -54,6 +54,19 @@ export function readLastResult(sql: SqlStorage): LastResult | null {
   return cardsLeft === null ? null : { cardsLeft }
 }
 
+// D162: wins per seated player across the room's games. A game with no winner counts for
+// nobody, and a winner who has left the room is not listed.
+export function readWins(sql: SqlStorage, seatIds: PlayerId[]): Record<PlayerId, number> {
+  const rows = sql
+    .exec<{
+      winner: string
+      n: number
+    }>("SELECT winner, COUNT(*) AS n FROM results WHERE winner IS NOT NULL GROUP BY winner")
+    .toArray()
+  const counted = new Map(rows.map((row) => [row.winner, row.n]))
+  return Object.fromEntries(seatIds.map((id) => [id, counted.get(id) ?? 0]))
+}
+
 // D37: the results row for a game that just finished, however it ended.
 export async function resultOf(game: GameState, finishedAt: number): Promise<ResultRow> {
   const seatIds = game.players.map((player) => player.id)
