@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test"
 export type TurnResult = "played" | "drew" | "took" | "none"
 
 // Card ids encode the face (D29), so a wild is known before its picker opens.
-const WILD_PREFIXES = ["rainbow-da-", "neraiya-", "addi-venuma-"]
+const WILD_PREFIXES = ["rainbow-da-", "neraiya-", "addi-venuma-", "unmaiya-"]
 const ANSWER_TIMEOUT_MS = 10_000
 
 async function seqOf(page: Page): Promise<number> {
