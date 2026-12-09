@@ -5,7 +5,6 @@ import { Stars } from "../draw/scenery"
 import { Jasmine } from "../filter-coffee/window-parts"
 import type { PlaceScene } from "../place-band"
 import { COCONUT_DIM } from "./coconuts"
-import { Bulb } from "./parts"
 import {
   HeroCoconuts,
   HORIZON,
@@ -18,12 +17,17 @@ import {
   TallWave,
 } from "./tall-shared"
 
-// D140 beach, 9 pm to 5 am, drawn tall: the bulb over the ledge, the moon to its left
-// (beach-tall-four.js nightBeach).
+// D140 beach, 9 pm to 5 am, drawn tall. A36 D147: no hanging bulb; the moon sits beside the
+// opponent panel, where the bulb's glow was (beach-night-moon.js, option A).
 
 const MOON = "#f6efd0"
 const SHORE_LIGHT = "#ffcf6b"
 const SHORE_LIGHTS = 22
+const MOON_X = 305
+const MOON_Y = 118
+const MOON_R = 20
+const HALO_SCALE = 2.1
+const TRACK_OFFSET = 28
 
 function ShoreLights(): ReactNode {
   return Array.from({ length: SHORE_LIGHTS }, (_, i) => (
@@ -55,16 +59,25 @@ function art(): ReactNode {
         ]}
         between={
           <>
-            <Fill d={blob(130, 100, 56, 56, 3, 61, 20)} fill={MOON} opacity={0.13} />
-            <Fill d={blob(130, 100, 27, 27, 0.8, 62, 20)} fill={MOON} />
-            <Fill d={blob(140, 94, 6, 5, 1, 63)} fill="#e6dcb4" />
+            <g data-part="moon" data-cx={MOON_X} data-cy={MOON_Y}>
+              <Fill
+                d={blob(MOON_X, MOON_Y, MOON_R * HALO_SCALE, MOON_R * HALO_SCALE, 3, 61, 20)}
+                fill={MOON}
+                opacity={0.13}
+              />
+              <Fill d={blob(MOON_X, MOON_Y, MOON_R, MOON_R, 0.8, 62, 20)} fill={MOON} />
+              <Fill
+                d={blob(MOON_X + 10, MOON_Y - 6, MOON_R * 0.22, MOON_R * 0.19, 1, 63)}
+                fill="#e6dcb4"
+              />
+            </g>
             <Stars count={40} x={10} y={10} w={370} h={220} seed={66} fill="#fff7d6" rMax={2.4} />
           </>
         }
         over={
           <>
             <Stroke
-              d={marks(102, HORIZON + 6, 56, 160, 22, 65, 24, 0, 0.04)}
+              d={marks(MOON_X - TRACK_OFFSET, HORIZON + 6, 56, 160, 22, 65, 24, 0, 0.04)}
               stroke={MOON}
               width={3}
               opacity={0.7}
@@ -93,14 +106,6 @@ function art(): ReactNode {
 function movers(): ReactNode {
   return (
     <>
-      <Bulb
-        x={290}
-        halo={[
-          [18, 22],
-          [54, 58],
-          [100, 104],
-        ]}
-      />
       <TallWave colour="#ffe9c4" />
       <TallCurtain fill="#6f4a6a" pleat="#573a55" back="#4a2f48" top="#7d5a78" seed={18} />
     </>
