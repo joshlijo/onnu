@@ -41,6 +41,7 @@ Status: approved by Joshua, 27 Nov 2026 · decisions made in a brainstorming ses
 | A33 | 5 Dec 2026 | Q20 answered yes: the D128 gate passed on the S23 (version `88363b87`). D127 and D128 are no longer provisional on the gate. D128 revised: the gate measures the bar's evening wide as well as tall (checklist W1b), and the check page never passes while reduce motion holds the movers still | Joshua's S23 run, 5 Dec 2026: W1 tall 1043 ms and 58 fps; W1b wide in landscape passed (numbers not written down); W2 the filter coffee's four bands, tall, 490–543 ms and 59 fps each, looking like the mockups. W1b and the movers-still rule came from the A32 part 1 whole-branch review. Every call by MCQ |
 | A34 | 5 Dec 2026 | The bar seated on the floor: new D132–D137. D123 revised (the bar's row: view, approved page, night glasses). D128 revised (re-run on the A34 evening). D129 revised (pull request 2 re-ports the bar's evening). New C27–C30, Q22–Q23. Checklist rows W6 and W7. Plan Task 9 rewritten | Joshua on the live bar evening (5 Dec 2026): he loves the big table and the food, but the view is "way too high". The eye-level try (12°) lost the table; one lowered camera still felt like "levitating". He picked L2-H350 from a grid, the simple-faces people, and rum and cola way B without the lime. Every call by MCQ, approved in `docs/mockups/places/bar-ground-four.html` |
 | A35 | 8 Dec 2026 | The phone scenes are drawn for the phone: new D138–D146. D124 revised (the tall scene is a full-bleed composition, not a pattern field with a stamp) and D135 retired (no arch). D128, D129, D131 and D137 revised (one first-open gate row per place; every place gets its own tall scene). New C31–C35, Q24–Q26. Checklist rows W8–W14. Plan Tasks 9–15 amended | Joshua, 6–8 Dec 2026: with the real table on top, the opponent chip and the piles sit exactly on the arch stamp (table check, 6 Dec). He chose full-bleed scenes, then, on 8 Dec, scenes redrawn for the phone in every place, not crops of the wide art. Hero zone, reuse and the table put to him as pictures in `docs/mockups/places/coffee-tall-options.html`. Every call by MCQ |
+| A36 | 9 Dec 2026 | The beach's tall night loses the hanging bulb's glow and the moon takes its place: new D147–D149. D140 revised for that one band. New C36, Q27. Checklist row W10 re-run. Plan: an A36 block after the A35 block | Joshua, 9 Dec 2026, on the S23 after the W10 pass (515 ms, 59 fps): the bulb's glow reads as a second sun and the moon is hidden behind the opponent panel. He picked option A of `docs/mockups/places/beach-night-moon.html` by MCQ |
 
 ## Bottom line
 
@@ -634,6 +635,24 @@ Context: D124 gave the phone a pattern field and a stamp of the place. Over the 
 
 **D146. The arch code goes.** `archPath`, `PatternField`, each place's `Motif` and the arch layers in `bar/bar-band.tsx` and `filter-coffee/coffee-band.tsx` are deleted as each place's tall scene replaces its arch (no dead code, `quality.md`). `BandArt` keeps its `{ shape }` props: a band draws its wide and its tall scene in separate files. `/scenes` and `e2e/scenes.spec.ts` keep working unchanged. · Why: nothing else uses them once D138 lands. · Options: none put (Claude's call).
 
+### The beach night moon (A36)
+
+Status: written 9 Dec 2026, awaiting Joshua's review.
+
+Bottom line: on the phone the beach's night band drops the hanging bulb and its glow, and the moon moves to where the glow was, beside the opponent panel, so it shows. Only the tall night band changes.
+
+Context: D140 drew the beach's tall night with a hanging bulb (glow about 100 px across, x 290) and the moon at x 130, y 100. With the real table on top, the moon is behind the opponent panel and the bulb's glow is the only yellow disc in view (C36).
+
+| # | Conflict with the approved spec | Handled by |
+|---|---|---|
+| C36 | D140 and the approved `beach-tall-four.html` draw the night with the bulb and the moon at x 130. On the S23 and in the 2-player screenshot the moon is hidden and the glow reads as a sun. A change to an approved drawing needs an amendment (found 9 Dec 2026, A36) | D147, D148 |
+
+**D147. The tall beach night: moon in the glow's place (revises D140 for this band).** The hanging bulb, its cord and its three glow layers are removed from the tall night. The moon (with its pale halo and crater) moves to x 305, y 118, radius 20 in the 390 × 844 view box, between the opponent panel and the curtain, and the moon's track on the sea moves under it. The tall night's stars, shore lights, sea, ledge, coconuts, curtain and wave line stay. · Why: the moon is the night's light and must show; a second yellow disc steals it. · Options: B, a larger moon lower in the open sky under the panel; C, the bulb stays on its cord, unlit. Both drawn on `beach-night-moon.html`. · Provisional. (Joshua: option A)
+
+**D148. Only the phone's night band changes.** The beach's wide night, and the other three tall bands, are as approved. · Why: Joshua looked at the tall night only (Q27). · Options: change the wide night too. · Provisional. (Claude's call)
+
+**D149. W10 is run again.** After the port, W10 is opened on the S23 once more, first open after the deploy, same pass marks as D145. · Why: the scene is drawn again; it has fewer elements (the bulb's layers go), so the risk is low, but the gate says each drawn scene is measured. · Options: keep the 9 Dec pass (515 ms, 59 fps) for the old drawing. · Provisional. (Claude's call)
+
 ## Welcome note (Joshua's text, 27 Nov)
 
 > Hi kanmani ❤️
@@ -678,6 +697,7 @@ Context: D124 gave the phone a pattern field and a stamp of the place. Over the 
 | Q24 | With 3 to 6 players the phone table is taller than the screen (A25 Part 2 note: one opponent panel per row). Does the free strip (D139) still show the hero? | Claude, in the table screenshots with 2, 4 and 6 players; then Joshua on the S23 | **Added 8 Dec 2026 (A35):** look before porting; if it hides, the strip moves by MCQ |
 | Q25 | Does the free strip hold on other phone shapes (360 × 640, 412 × 915)? The scene is sliced, so its y moves with the screen's height | Claude, with Playwright at those sizes | **Added 8 Dec 2026 (A35):** check at 360 × 640, 360 × 740 and 412 × 915 |
 | Q26 | Which tall band is the heaviest for each place (D145)? | Claude, at each place's port, by counting elements | **Added 8 Dec 2026 (A35):** write the band and count into the checklist row |
+| Q27 | Does the beach's wide night (laptop, landscape) show the moon, or does the table hide it too? | Joshua, on the laptop or the S23 in landscape | **Added 9 Dec 2026 (A36):** if it hides, the wide night changes by its own MCQ |
 
 ## What's left to the builder
 
