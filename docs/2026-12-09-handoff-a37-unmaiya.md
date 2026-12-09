@@ -54,7 +54,7 @@ Checks at the last commit: rules 496, server 264, web 590, `pnpm e2e` passed.
 | Q27 (beach wide night) and W15 to W18 on the S23: PR #28 merged before they were done | Joshua |
 | Thirumbu rename (Q31) | Claude, after #30 merges |
 | Unreachable `honestCall` guard in `card-effects.ts` (defensive, no test pins it) | Claude, only if Joshua asks |
-| Server test logs print "uncaught exception: directory unreachable" lines though all 264 tests pass; never investigated | Claude, only if Joshua asks |
+| Server test logs print three "uncaught exception" blocks on a green run: investigated, expected (deliberate Durable Object failures in the A8 and D91 tests), documented in `.claude/rules/tests.md`; no action | none |
 | Cleaning up the `backup/*` branches | Joshua |
 
 ## Already settled (do not re-ask)
