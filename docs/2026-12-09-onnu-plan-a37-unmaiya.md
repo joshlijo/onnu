@@ -8,7 +8,7 @@
 
 **Tech Stack:** TypeScript, Vitest (rules, server, web on happy-dom), React 19, Playwright (one `pnpm e2e` run at the end).
 
-**Spec:** `docs/2026-11-27-onnu-design.md`, amendments A37 and A38: D150–D161, C37–C39, Q28–Q31 (D3, D6, D11, D19, D33, D51 revised or noted). Approved art: `docs/mockups/cards/unmaiya-faces-4.html` (face) and `docs/mockups/cards/unmaiya-corners.html` (corner symbol C, the side eye).
+**Spec:** `docs/2026-11-27-onnu-design.md`, amendments A37, A38, A39 and A40 (A39 and A40 came after the first build, from review and Joshua's play-feel doubt; they are built): D150–D161, C37–C39, Q28–Q31 (D3, D6, D11, D19, D33, D51 revised or noted). Approved art: `docs/mockups/cards/unmaiya-faces-4.html` (face) and `docs/mockups/cards/unmaiya-corners.html` (corner symbol C, the side eye).
 
 **Branch:** `feat/a37-unmaiya`, cut from `origin/main` after the docs branch `docs/a37-unmaiya` (spec, plan, mockups) merges (D161). One commit per task, only when Joshua asks, no co-author lines.
 
@@ -16,7 +16,7 @@
 
 - No `any`, no `as` casts (`as const` is fine), no non-null `!`, no `@ts-ignore`, no default exports, no `console`, files under about 200 lines, kebab-case names. No new dependency.
 - `packages/rules/src` stays pure (D29): no `Math.random`, `Date`, `crypto`, timers. Errors are returned codes, never thrown. The card kind id is the ASCII `"unmaiya"`; ids are `unmaiya-1` to `unmaiya-4`.
-- Numbers are named constants: `UNMAIYA_COPIES = 4` (in `deck.ts`, beside `WILD_COPIES`), `UNMAIYA_EXTRA_DRAW = 2` (in `constants.ts`; 4 + 2 = 6 in all, D154), `FULL_DECK_SIZE = 120`. `CLASSIC_DECK_SIZE` stays 108.
+- Numbers are named constants: two copies in the `WILD_COPIES` table in `deck.ts` (A40), `UNMAIYA_EXTRA_DRAW = 4` (in `constants.ts`; 4 + 4 = 8 in all, D154, A40), `FULL_DECK_SIZE = 118`. `CLASSIC_DECK_SIZE` stays 108.
 - Card ids encode faces: the stored `neraiyaBluff` is in no view, no frame and no event (D29, D152, `security.md`). A `challenged` event carries ids only of the public pile card.
 - Every rule test lives in a `describe("D1xx ...")` naming its D-number, written failing first. Player ids `"a"`, `"b"`, `"c"`; seeded rng only.
 - Personal words ("Unmaiya?", "Kallam!", "Sathyam!") only in `apps/web/src/content/words.ts`, read through `WORDS` keys; tests find controls by role or test id (D51, D156).
@@ -42,7 +42,7 @@
 
 | File | Change |
 |---|---|
-| `packages/rules/src/cards.ts`, `deck.ts`, `constants.ts` | kind `"unmaiya"`, four copies, signature switch, deck 120 |
+| `packages/rules/src/cards.ts`, `deck.ts`, `constants.ts` | kind `"unmaiya"`, two copies, signature switch, deck 118 |
 | `packages/rules/src/state.ts`, `setup.ts`, `clone-state.ts`, `parse-state.ts` | `neraiyaBluff: boolean \| null` |
 | `packages/rules/src/fresh-neraiya.ts` (new) | pure check at play time |
 | `packages/rules/src/playable.ts`, `errors.ts`, `moves/play-card.ts`, `moves/take-stack.ts`, `card-effects.ts` | refusal, field upkeep, the two outcomes |
@@ -57,13 +57,13 @@
 
 **Files:** Modify `packages/rules/src/cards.ts`, `deck.ts`, `constants.ts`, `index.ts`; Test `packages/rules/test/deck.test.ts`.
 
-**Interfaces:** Produces: `WildKind` gains `"unmaiya"`; `FULL_DECK_SIZE = 120`; `UNMAIYA_EXTRA_DRAW = 2` exported from the package.
+**Interfaces:** Produces: `WildKind` gains `"unmaiya"`; `FULL_DECK_SIZE = 118`; `UNMAIYA_EXTRA_DRAW = 4` exported from the package.
 
-- [ ] **Step 1: Failing tests** in `deck.test.ts`, `describe("D157 Unmaiya? in the deck")`: `it("has 120 cards with the signature cards")` (length and `FULL_DECK_SIZE` equal 120); `it("holds four Unmaiya? with ids unmaiya-1 to unmaiya-4")`; `it("drops Unmaiya? with the other signature cards when signatureCards is off")` (length 108, no `unmaiya` kind). Update the existing 116 test to 120.
+- [ ] **Step 1: Failing tests** in `deck.test.ts`, `describe("D157 Unmaiya? in the deck")`: `it("has 118 cards with the signature cards")` (length and `FULL_DECK_SIZE` equal 118); `it("holds two Unmaiya? with ids unmaiya-1 and unmaiya-2")`; `it("drops Unmaiya? with the other signature cards when signatureCards is off")` (length 108, no `unmaiya` kind). Update the existing 116 test to 118.
 - [ ] **Step 2:** Run `pnpm --filter @onnu/rules exec vitest run test/deck.test.ts`. Expected: FAIL.
 - [ ] **Step 3:** Add `"unmaiya"` to `WildKind`, `WILD_KINDS` with its own `UNMAIYA_COPIES`, and to `SIGNATURE_KINDS` (the existing filter then needs no change). Set the constants. Fix every compile error the new kind causes in `rules` (exhaustive `Record`s and switches), without adding behaviour.
 - [ ] **Step 4:** Run `pnpm --filter @onnu/rules test`. Expected: PASS (simulation and stacking tests read the constants).
-- [ ] **Step 5: Commit** `feat(rules): Unmaiya? joins the deck, 120 cards (A37 part 1, D157)`.
+- [ ] **Step 5: Commit** `feat(rules): Unmaiya? joins the deck, 118 cards (A37 part 1, D157, A40)`.
 
 ### Task 2: The stored yes or no
 
@@ -91,7 +91,7 @@
   - D151: refused with `unmaiya_not_now` with no stack; on a stack built by stacking (6); on a bounced stack; on a Konjo plus Konjo stack of 4; with stacking off after a Neraiya; and `playableCardIds` never lists it in those cases but lists it facing a fresh Neraiya.
   - D152: a Neraiya played with a coloured matching card left sets `neraiyaBluff` true; with only wilds left sets false; a D7 catch between the Neraiya and the answer leaves it unchanged; any stack-answering play, taking the stack or an Addi venuma bounce sets it back to `null`.
   - D153: bluff caught: the Neraiya player draws 4, the caller draws nothing, picks the colour, the turn goes to the seat after the caller (also with direction reversed, and in a two-player game); a caller whose last card it was wins and the Neraiya player still drew the 4; a caller left on one card opens the D7 window.
-  - D154: honest: the caller draws `NERAIYA_DRAW + UNMAIYA_EXTRA_DRAW` (6), picks the colour and the next seat plays; a caller holding only Unmaiya? draws 6 and does not win; with both piles empty the game does not end by this play and D40 counts it.
+  - D154: honest: the caller draws `NERAIYA_DRAW + UNMAIYA_EXTRA_DRAW` (8), picks the colour and the next seat plays; a caller holding only Unmaiya? draws 8 and does not win; when the cards run short it draws what exists and still does not win (D40 never applies here: the Neraiya and the card under it always reshuffle).
   - Colour: a play with no colour returns `colour_required`.
 - [ ] **Step 2:** Run `pnpm --filter @onnu/rules exec vitest run test/unmaiya.test.ts`. Expected: FAIL.
 - [ ] **Step 3: Implement.** In `playBlocker`, an `unmaiya` card returns `unmaiya_not_now` unless `state.neraiyaBluff !== null` (after the drawn-card check; the stack-answer branch must allow it only then). In `playCard`, capture the top card and active colour before the play, then after `applyCardEffect` set `draft.neraiyaBluff` to the `neraiyaHeldLegalCard` result when the card played was a Neraiya that left a fresh stack, else `null`. `takeStack` sets it `null`. In `card-effects.ts` add `case "unmaiya"`: bluff draws `stack.count` for `stack.from`; honest draws `stack.count + UNMAIYA_EXTRA_DRAW` for the caller; both clear the stack, set `neraiyaBluff` null and end the turn at `seatAfter(draft, playerId, 1)`. The existing win and Onnu check in `applyCardEffect` stays, except that the honest branch must never finish the game. Keep `card-effects.ts` under 200 lines, splitting `applyUnmaiya` into its own file if it does not fit.
