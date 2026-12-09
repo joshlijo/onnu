@@ -4,7 +4,7 @@ import { loadPlace } from "../src/places/load-place"
 import type { SceneShape } from "../src/places/scene-shape"
 import type { TimeBand } from "../src/places/time-band"
 
-// A32 Task 10, A35 D138-D144: the beach's four bands, each drawn wide and tall.
+// A32 Task 10, A35 D138-D144, A36 D147: the beach's four bands, each drawn wide and tall.
 
 async function draw(band: TimeBand, shape: SceneShape) {
   const Art = (await loadPlace("beach"))[band]
@@ -31,7 +31,7 @@ const MOVERS: Record<SceneShape, Record<TimeBand, readonly string[]>> = {
     morning: ["curtain", "kite", "wave", "cloud"],
     day: ["curtain", "kite", "wave", "fan", "cloud"],
     evening: ["curtain", "wave", "flame", "birds", "cloud"],
-    night: ["curtain", "wave", "bulb", "star"],
+    night: ["curtain", "wave", "star"],
   },
 }
 
@@ -63,5 +63,23 @@ describe("D123 D138 the beach's four bands", () => {
         unmount()
       }
     }
+  })
+
+  it("D147 the tall night hangs no bulb, so the moon is the night's only light", async () => {
+    const { container } = await draw("night", "tall")
+    expect(movers(container)).not.toContain("bulb")
+  })
+
+  it("D147 the tall night's moon sits beside the opponent panel, where the glow was", async () => {
+    const { container } = await draw("night", "tall")
+    const moons = container.querySelectorAll('[data-part="moon"]')
+    expect(moons.length).toBe(1)
+    expect(moons[0]?.getAttribute("data-cx")).toBe("305")
+    expect(moons[0]?.getAttribute("data-cy")).toBe("118")
+  })
+
+  it("D148 the wide night keeps its bulb", async () => {
+    const { container } = await draw("night", "wide")
+    expect(movers(container)).toContain("bulb")
   })
 })
