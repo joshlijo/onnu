@@ -203,6 +203,10 @@ A35 (D138-D146) replaces the phone's arch stamp with a full-bleed tall scene dra
 - **Task 14** keeps the table part already built (the table draws `PlaceScene`, `now` prop, its tests) and still deletes `src/scene/` and the A25 places.
 - **Task 15** shoots 56 images with the table; every tall one is looked at for the hero in the strip with 2, 4 and 6 players (Q24) and at 360 x 640, 360 x 740 and 412 x 915 (Q25).
 
+### A36 change to Task 10 (9 Dec 2026)
+
+A36 (D147-D149) changes the beach's tall night only: delete the `Bulb` and its glow from `src/places/beach/tall-night.tsx`, move the moon to x 305, y 118, radius 20 with its track under it (source `docs/mockups/places/beach-night-moon.js`, option A). Test first: the tall night has no bulb mover and its moon sits at that place. Then W10 is run again on the S23 (D149).
+
 ### Task 10: The beach
 
 **Files:** create `src/places/beach/` (window, sea, ledge with two tender coconuts and striped straws, the four bands, `bands.ts`, `beach.css`). Source: `a.js`, `a2.js` (the coconut versions). Movers: the curtain, the kite, the rolling wave line; the ceiling fan in the day band. No tumblers, no steam.
