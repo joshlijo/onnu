@@ -55,10 +55,32 @@ describe("D42 stored game state", () => {
     expect(parseGameState(roundTrip(finished))).toEqual(finished)
   })
 
+  // A fresh Neraiya from "b" faces "a": a stack of 4, not bounced, on a Neraiya.
+  function facingFreshNeraiya(flag: boolean | null): GameState {
+    return stateWith({
+      hands: { a: ["red-3-1", "blue-7-1"], b: ["green-1-1"] },
+      top: "neraiya-1",
+      activeColour: "blue",
+      stack: { count: 4, from: "b", bounced: false },
+      ...(flag === null ? {} : { neraiyaBluff: flag }),
+    })
+  }
+
   it("D159 keeps the stored Neraiya flag as true, false or null", () => {
     for (const flag of [true, false, null]) {
-      const state = { ...sample(), neraiyaBluff: flag }
+      const state = facingFreshNeraiya(flag)
       expect(parseGameState(roundTrip(state))).toEqual(state)
+    }
+  })
+
+  it("D152 rejects a flag that no fresh Neraiya backs", () => {
+    const fresh = facingFreshNeraiya(true)
+    const noStack = { ...fresh, stack: null }
+    const bounced = { ...fresh, stack: { count: 4, from: "b", bounced: true } }
+    const bigger = { ...fresh, stack: { count: 8, from: "b", bounced: false } }
+    const notNeraiya = { ...sample(), neraiyaBluff: false }
+    for (const state of [noStack, bounced, bigger, notNeraiya]) {
+      expect(parseGameState(roundTrip(state))).toBeNull()
     }
   })
 

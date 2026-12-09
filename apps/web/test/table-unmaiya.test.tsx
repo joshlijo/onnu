@@ -76,6 +76,7 @@ describe("D151 Unmaiya? on the table", () => {
         card: UNMAIYA,
         colour: "green",
         count: 4,
+        called: false,
       },
     }
     renderTable(state)
