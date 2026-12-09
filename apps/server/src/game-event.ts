@@ -12,6 +12,25 @@ function gained(before: GameState, after: GameState, playerId: PlayerId): number
   return handSize(after, playerId) - handSize(before, playerId)
 }
 
+// D155: the Unmaiya? answer to the fresh Neraiya `before` held. The loser is the Neraiya player
+// on a bluff and the caller otherwise; the caller's own played card is added back to its gain.
+function challengeEvent(before: GameState, after: GameState, by: PlayerId): GameEvent | null {
+  const top = after.discardPile.at(-1)
+  if (top === undefined || before.stack === null || before.neraiyaBluff === null) return null
+  const target = before.stack.from
+  const bluff = before.neraiyaBluff
+  const count = bluff ? gained(before, after, target) : gained(before, after, by) + 1
+  return {
+    kind: "challenged",
+    by,
+    target,
+    bluff,
+    card: { ...top },
+    colour: after.activeColour,
+    count,
+  }
+}
+
 // `after` is the state applyMove returned for `move` from `before`. Null only for a pair
 // applyMove never returns (a play with no top card, a catch with no Onnu window).
 export function eventFor(before: GameState, after: GameState, move: Move): GameEvent | null {
@@ -20,6 +39,7 @@ export function eventFor(before: GameState, after: GameState, move: Move): GameE
     case "play": {
       const top = after.discardPile.at(-1)
       if (top === undefined) return null
+      if (top.kind === "unmaiya" && before.stack !== null) return challengeEvent(before, after, by)
       return {
         kind: "played",
         by,

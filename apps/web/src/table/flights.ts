@@ -89,6 +89,13 @@ export function flightsFor(event: GameEvent | null, viewer: PlayerId | null): Fl
       return drawFlight(event.by, event.count, viewer)
     case "caught":
       return drawFlight(event.target, event.count, viewer)
+    case "challenged":
+      return [
+        { from: seatAnchor(event.by, viewer), to: { kind: "pile" }, card: event.card, count: 1 },
+        ...(event.count === 0
+          ? []
+          : drawFlight(event.bluff ? event.target : event.by, event.count, viewer)),
+      ]
     case "dealt":
     case "passed":
     case "called-onnu":
