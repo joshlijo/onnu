@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Ummaiya? card face, round 4 (A37, Q28)</title>
+<title>Unmaiya? card face, round 4 (A37, Q28)</title>
 <style>
   body { margin: 0; padding: 32px; font-family: "Fredoka", system-ui, sans-serif; background: #f6f1e7; color: #3a2d57; }
   h1 { font-size: 22px; margin: 0 0 4px; }
@@ -18,7 +18,7 @@
 </style>
 </head>
 <body>
-<h1>Ummaiya? card face, round 4: Joshua's part choices applied</h1>
+<h1>Unmaiya? card face, round 4: Joshua's part choices applied</h1>
 <p>Spec A37, Q28. Mouth: pursed dot, higher. Fingers: three fingertips. Brows: one raised, one flat, clear of the head outline. Blush: small round dots. Name: smaller (9.5), pill higher. The "?" corner symbol is still a placeholder.</p>
 <div class="row big" id="big"></div>
 <p>Hand size, then pile-count size, on the table colour.</p>
@@ -69,10 +69,10 @@ const card = (face, corner, name, font = 9.5) => {
   </svg>`;
 };
 const neraiyaCard = card(neraiya, `<text x="12" y="17" text-anchor="middle" font-size="14" fill="${ORANGE}">+4</text>`, "Neraiya", 12);
-const U = card(doubter, corner, "Ummaiya?");
+const U = card(doubter, corner, "Unmaiya?");
 const fig = (svg, title, text) => `<figure>${svg}<figcaption><b>${title}</b>${text}</figcaption></figure>`;
 document.getElementById("big").innerHTML =
-  fig(neraiyaCard, "Neraiya (real)", "The card Ummaiya? answers.") +
+  fig(neraiyaCard, "Neraiya (real)", "The card Unmaiya? answers.") +
   fig(U, "The doubter", "Round the corner, pursed lips, one raised brow, fingertips on the wall.");
 document.getElementById("hand").innerHTML = neraiyaCard + U;
 document.getElementById("small").innerHTML = neraiyaCard + U;

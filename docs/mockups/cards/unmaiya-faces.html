@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Ummaiya? card faces (A37, Q28)</title>
+<title>Unmaiya? card faces (A37, Q28)</title>
 <style>
   body { margin: 0; padding: 32px; font-family: "Fredoka", system-ui, sans-serif; background: #f6f1e7; color: #3a2d57; }
   h1 { font-size: 22px; margin: 0 0 4px; }
@@ -18,7 +18,7 @@
 </style>
 </head>
 <body>
-<h1>Ummaiya? card faces</h1>
+<h1>Unmaiya? card faces</h1>
 <p>Spec A37, Q28. Same card frame as the others (D18): pale body, burnt orange trim for a wild, flat lip, no gradients. Pick one face and one corner symbol. The Neraiya on the left is the real one, for comparison.</p>
 <div class="row big" id="big"></div>
 <p>The same cards at hand size, then at the pile-count size, on the table colour.</p>
@@ -105,13 +105,13 @@ const card = (face, corner, name, wild = true) => {
 };
 
 const neraiyaCard = card(neraiya, `<text x="12" y="17" text-anchor="middle" font-size="14" fill="${ORANGE}">+4</text>`, "Neraiya");
-const A = card(faceA, cornerA, "Ummaiya?");
-const B = card(faceB, cornerB, "Ummaiya?");
-const C = card(faceC, cornerC, "Ummaiya?");
+const A = card(faceA, cornerA, "Unmaiya?");
+const B = card(faceB, cornerB, "Unmaiya?");
+const C = card(faceC, cornerC, "Unmaiya?");
 
 const fig = (svg, title, text) => `<figure>${svg}<figcaption><b>${title}</b>${text}</figcaption></figure>`;
 document.getElementById("big").innerHTML =
-  fig(neraiyaCard, "Neraiya (real)", "The card Ummaiya? answers.") +
+  fig(neraiyaCard, "Neraiya (real)", "The card Unmaiya? answers.") +
   fig(A, "A. Side-eye detective", "One eye through a magnifier, a raised brow, a floating ?. Corner: ? in a ring.") +
   fig(B, "B. The accuser", "A raised brow, a smug smile, a pointing finger and a ? bubble. Corner: a magnifier.") +
   fig(C, "C. The gift that peeks", "The Neraiya gift opens a crack, eyes peek out, a lens asks. No person. Corner: 4?.");

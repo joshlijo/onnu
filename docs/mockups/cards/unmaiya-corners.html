@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Ummaiya? corner symbol options (A37, Q28)</title>
+<title>Unmaiya? corner symbol options (A37, Q28)</title>
 <style>
   body { margin: 0; padding: 32px; font-family: "Fredoka", system-ui, sans-serif; background: #f6f1e7; color: #3a2d57; }
   h1 { font-size: 22px; margin: 0 0 4px; }
@@ -19,7 +19,7 @@
 </style>
 </head>
 <body>
-<h1>Ummaiya? corner symbol options</h1>
+<h1>Unmaiya? corner symbol options</h1>
 <p>Spec A37, Q28. Real corner symbols are bare line icons in the card colour, no circle (see corner-symbol.tsx). On a wild they are burnt orange. The same icon is turned upside down in the bottom-right corner, so every option is shown both ways. The face is the approved round-4 face.</p>
 <h2>The wild symbols that exist now</h2><div class="row icon" id="ref"></div>
 <h2>The options, large (24 by 24 box)</h2><div class="row icon" id="big"></div>
@@ -86,8 +86,8 @@ const card = (face, inner, name, font, vb = "0 0 24 24") => {
     <text x="50" y="${102 + 8.5 + font * 0.35}" text-anchor="middle" font-size="${font}" fill="${ORANGE}">${name}</text></svg>`;
 };
 const nCard = card(neraiya, ref["Neraiya"], "Neraiya", 12);
-document.getElementById("cards").innerHTML = Object.entries(opts).map(([k, [v, t]]) => fig(card(doubter, v, "Ummaiya?", 9.5), k, "")).join("");
-document.getElementById("mat").innerHTML = nCard + Object.values(opts).map(([v]) => card(doubter, v, "Ummaiya?", 9.5)).join("");
+document.getElementById("cards").innerHTML = Object.entries(opts).map(([k, [v, t]]) => fig(card(doubter, v, "Unmaiya?", 9.5), k, "")).join("");
+document.getElementById("mat").innerHTML = nCard + Object.values(opts).map(([v]) => card(doubter, v, "Unmaiya?", 9.5)).join("");
 </script>
 </body>
 </html>
