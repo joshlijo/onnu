@@ -3,7 +3,7 @@ import { at, Band, Fill, path, Stroke } from "../draw/paint"
 import { blob, marks, pts, rough, wob } from "../draw/paths"
 import { Stars } from "../draw/scenery"
 import { Roofs, Windows } from "./city"
-import type { CoffeeScene } from "./coffee-band"
+import type { SceneArt } from "../place-band"
 import { PairSteam, STEEL, SteelPair } from "./steel"
 import { Ledge } from "./window-parts"
 
@@ -159,7 +159,7 @@ function movers(): ReactNode {
   )
 }
 
-export const NIGHT: CoffeeScene = {
+export const NIGHT: SceneArt = {
   edge: 2,
   grain: 0.28,
   art,

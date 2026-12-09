@@ -8,7 +8,6 @@ import type { TimeBand } from "../src/places/time-band"
 
 async function draw(band: TimeBand, shape: SceneShape) {
   const Art = (await loadPlace("metro"))[band]
-  if (Art === undefined) throw new Error(`metro ${band} is not drawn`)
   return render(<Art shape={shape} />)
 }
 

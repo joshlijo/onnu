@@ -22,17 +22,9 @@ type LayersProps = {
 
 /**
  * One scene's layers without the <svg>: filters, the wobbled art, the movers outside the wobble,
- * then the grain on top. A tall scene can draw a wide one's layers inside its own frame.
+ * then the grain on top.
  */
-export function SceneLayers({
-  sceneId,
-  shape,
-  defs,
-  art,
-  movers,
-  edge,
-  grain,
-}: LayersProps): ReactNode {
+function SceneLayers({ sceneId, shape, defs, art, movers, edge, grain }: LayersProps): ReactNode {
   const edgeId = `${sceneId}-edge`
   const grainId = `${sceneId}-grain`
   const { width, height } = SCENE_SIZE[shape]

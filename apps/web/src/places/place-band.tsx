@@ -5,7 +5,7 @@ import type { BandArt } from "./place-types"
 import type { TimeBand } from "./time-band"
 
 /** One band as a mockup draws it: its edge wobble, its grain, the still art and the movers. */
-export type PlaceScene = {
+export type SceneArt = {
   edge: number
   grain: number
   art: (sceneId: string) => ReactNode
@@ -13,12 +13,7 @@ export type PlaceScene = {
 }
 
 /** A band drawn wide for a laptop and, separately, tall for the phone (D138, D140). */
-export function placeBand(
-  place: PlaceId,
-  band: TimeBand,
-  wide: PlaceScene,
-  tall: PlaceScene
-): BandArt {
+export function placeBand(place: PlaceId, band: TimeBand, wide: SceneArt, tall: SceneArt): BandArt {
   return function Band({ shape }) {
     const scene = shape === "wide" ? wide : tall
     const sceneId = `${place}-${band}-${shape}`

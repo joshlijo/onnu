@@ -32,7 +32,7 @@ function LoadedBand({
   loaders,
 }: SceneProps & { loaders: PlaceLoaders }): ReactNode {
   const Art = use(loadPlace(place, loaders))[band]
-  return Art === undefined ? null : <Art shape={shape} />
+  return <Art shape={shape} />
 }
 
 /**

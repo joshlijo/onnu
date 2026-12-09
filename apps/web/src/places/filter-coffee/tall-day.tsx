@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import { at, Fill, Stroke } from "../draw/paint"
 import { blob, marks, pts, wob } from "../draw/paths"
 import { Crown } from "./city"
-import type { CoffeeScene } from "./coffee-band"
+import type { SceneArt } from "../place-band"
 import { Bench, BARK, CANOPY, FallingLeaves, FarTrees } from "./day"
 import { OldTrunk, SunSpots } from "./park"
 import { PairSteam, STEEL, SteelPair } from "./steel"
@@ -93,4 +93,4 @@ function movers(): ReactNode {
   )
 }
 
-export const DAY_TALL: CoffeeScene = { edge: TALL_EDGE, grain: TALL_GRAIN, art, movers }
+export const DAY_TALL: SceneArt = { edge: TALL_EDGE, grain: TALL_GRAIN, art, movers }

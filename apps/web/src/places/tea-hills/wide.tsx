@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import { Band, Fill, Stroke } from "../draw/paint"
 import { blob, marks, pts } from "../draw/paths"
 import { Cloud, Stars, Tree } from "../draw/scenery"
-import type { PlaceScene } from "../place-band"
+import type { SceneArt } from "../place-band"
 import type { TimeBand } from "../time-band"
 import { TEA_PALETTES, type TeaPalette } from "./palettes"
 import { CloudShadows, Hut, Plucker } from "./parts"
@@ -97,7 +97,7 @@ function MiddayPluckers({ id }: { id: string }): ReactNode {
   )
 }
 
-export function wideScene(band: TimeBand): PlaceScene {
+export function wideScene(band: TimeBand): SceneArt {
   const p = TEA_PALETTES[band]
   const night = band === "night"
   return {

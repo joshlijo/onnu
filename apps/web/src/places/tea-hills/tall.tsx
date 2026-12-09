@@ -3,7 +3,7 @@ import { Band, Fill, Stroke, at } from "../draw/paint"
 import { blob, pts } from "../draw/paths"
 import { Cloud, Stars, Tree } from "../draw/scenery"
 import { TALL_EDGE, TALL_GRAIN, TALL_HEIGHT, TALL_WIDTH } from "../filter-coffee/tall-shared"
-import type { PlaceScene } from "../place-band"
+import type { SceneArt } from "../place-band"
 import type { TimeBand } from "../time-band"
 import { TEA_PALETTES, type TeaPalette } from "./palettes"
 import { CloudShadows, Hut, Plucker } from "./parts"
@@ -97,7 +97,7 @@ function MiddayPluckers({ id }: { id: string }): ReactNode {
   )
 }
 
-export function tallScene(band: TimeBand): PlaceScene {
+export function tallScene(band: TimeBand): SceneArt {
   const p = TEA_PALETTES[band]
   const night = band === "night"
   const hutY = band === "morning" ? HUT.y - DAWN_HUT_RISE : HUT.y

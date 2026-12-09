@@ -3,7 +3,7 @@ import { Fill, Stroke } from "../draw/paint"
 import { blob, marks, pts, rough } from "../draw/paths"
 import { Stars } from "../draw/scenery"
 import { Jasmine } from "../filter-coffee/window-parts"
-import type { PlaceScene } from "../place-band"
+import type { SceneArt } from "../place-band"
 import { COCONUT_DIM } from "./coconuts"
 import {
   HeroCoconuts,
@@ -112,4 +112,4 @@ function movers(): ReactNode {
   )
 }
 
-export const NIGHT_TALL: PlaceScene = { edge: TALL_EDGE, grain: TALL_GRAIN, art, movers }
+export const NIGHT_TALL: SceneArt = { edge: TALL_EDGE, grain: TALL_GRAIN, art, movers }

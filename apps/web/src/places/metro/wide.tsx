@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import { Band, Fill } from "../draw/paint"
 import { blob, pts } from "../draw/paths"
 import { Cloud, Stars } from "../draw/scenery"
-import type { PlaceScene } from "../place-band"
+import type { SceneArt } from "../place-band"
 import type { TimeBand } from "../time-band"
 import { City, Train } from "./city"
 import { Hedge, Lights, Road, Viaduct } from "./ground"
@@ -43,7 +43,7 @@ export function Sky({ p, night }: { p: MetroPalette; night: boolean }): ReactNod
   )
 }
 
-export function wideScene(band: TimeBand): PlaceScene {
+export function wideScene(band: TimeBand): SceneArt {
   const p = METRO_PALETTES[band]
   const night = band === "night"
   return {

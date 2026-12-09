@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { at, Fill } from "../draw/paint"
 import { blob, pts, rough } from "../draw/paths"
-import type { CoffeeScene } from "./coffee-band"
+import type { SceneArt } from "../place-band"
 import { Bulb, NightCity, Plane, type Tower } from "./night"
 import { PairSteam, STEEL, SteelPair } from "./steel"
 import { HERO, Sill, STRIP_BASE, TALL_EDGE, TALL_GRAIN } from "./tall-shared"
@@ -58,4 +58,4 @@ function movers(): ReactNode {
   )
 }
 
-export const NIGHT_TALL: CoffeeScene = { edge: TALL_EDGE, grain: TALL_GRAIN, art, movers }
+export const NIGHT_TALL: SceneArt = { edge: TALL_EDGE, grain: TALL_GRAIN, art, movers }

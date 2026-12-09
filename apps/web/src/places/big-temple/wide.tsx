@@ -2,12 +2,13 @@ import type { ReactNode } from "react"
 import { Band, Fill, Stroke } from "../draw/paint"
 import { blob, marks, pts, rough } from "../draw/paths"
 import { Cloud, Stars } from "../draw/scenery"
-import type { PlaceScene } from "../place-band"
+import type { SceneArt } from "../place-band"
 import type { TimeBand } from "../time-band"
 import { LampRow } from "./lamps"
 import { TEMPLE_PALETTES, type TemplePalette } from "./palettes"
 import { StandingPilgrims, Stroll, type StrollSpec } from "./pilgrims"
-import { Arcade, Gopuram, Tower, type ArcadeShape } from "./tower"
+import { Gopuram } from "./gopuram"
+import { Arcade, Tower, type ArcadeShape } from "./tower"
 
 // D123 Big Temple, wide (p3.js tmWide): the thirteen-tier tower on the right, the gopuram on the
 // left, a long wall and arcade, and pilgrims walking the courtyard.
@@ -115,7 +116,7 @@ function Sky({ p, night }: { p: TemplePalette; night: boolean }): ReactNode {
   )
 }
 
-export function wideScene(band: TimeBand): PlaceScene {
+export function wideScene(band: TimeBand): SceneArt {
   const p = TEMPLE_PALETTES[band]
   const night = band === "night"
   return {

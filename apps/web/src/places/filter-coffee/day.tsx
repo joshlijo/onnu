@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import { Fill, path, Stroke } from "../draw/paint"
 import { blob, marks, pts, rng, rough, wob } from "../draw/paths"
 import { Crown } from "./city"
-import type { CoffeeScene } from "./coffee-band"
+import type { SceneArt } from "../place-band"
 import { Gazebo, OldTrunk, Squirrel, SunSpots } from "./park"
 import { PairSteam, STEEL, SteelPair } from "./steel"
 import { Person } from "./street"
@@ -176,7 +176,7 @@ function movers(): ReactNode {
   )
 }
 
-export const DAY: CoffeeScene = {
+export const DAY: SceneArt = {
   edge: 3,
   grain: 0.22,
   art,

@@ -5,8 +5,8 @@ import { marks, pts, rough } from "../draw/paths"
 // What the four wide scenes share: the painted wall behind the window, the sea's layers, the
 // ledge's edge (a.js, a2.js).
 
-export const WIDE_WIDTH = 1600
-export const WIDE_HEIGHT = 900
+const WIDE_WIDTH = 1600
+const WIDE_HEIGHT = 900
 const SEA_BOTTOM = 700
 /** The two layers the night keeps; the others add a third nearer one. */
 const NEAR_LAYER = 505

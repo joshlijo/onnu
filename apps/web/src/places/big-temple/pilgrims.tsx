@@ -9,7 +9,7 @@ import { blob, f, pts, rough, wob } from "../draw/paths"
 const SKIN = "#6b4a2e"
 const LEG = "#3a2a20"
 
-export type PilgrimSpec = {
+type PilgrimSpec = {
   cloth: string
   top: string
   basket: boolean

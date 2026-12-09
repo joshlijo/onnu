@@ -1,7 +1,7 @@
 import { Fill, Stroke, seconds } from "../draw/paint"
 import { blob, marks } from "../draw/paths"
 import { Cloud, Palm } from "../draw/scenery"
-import type { PlaceScene } from "../place-band"
+import type { SceneArt } from "../place-band"
 import type { TimeBand } from "../time-band"
 import { Stall, Torch } from "./buildings"
 import { Elephant } from "./elephant"
@@ -27,7 +27,7 @@ const BIRDS = [
   [770, 214],
 ] as const
 
-export function wideScene(band: TimeBand): PlaceScene {
+export function wideScene(band: TimeBand): SceneArt {
   const c = PROC_PALETTES[band]
   const night = band === "night"
   const birdInk = band === "day" ? "#3a3a40" : "#4a3048"

@@ -44,7 +44,7 @@ describe("D128 the check page", () => {
     expect(scene.dataset).toMatchObject({ place: "bar", band: "evening", shape: "wide" })
   })
 
-  it("loads no other place while it is measuring, so they cannot slow the count", async () => {
+  it("lists no scene while it is measuring, so building the list cannot slow the count", async () => {
     timing.shownMs = 900
     await openAt("")
     await act(async () => {
@@ -56,7 +56,7 @@ describe("D128 the check page", () => {
   // The list waits on the dynamic import of all seven places, which a cold CI runner transforms
   // slowly, so this wait and the test get more time than the 1 s and 5 s defaults.
   it(
-    "lists only ported scenes, by their names, once the count is done",
+    "lists every scene by its name once the count is done",
     async () => {
       timing.shownMs = 900
       timing.fps = 58
