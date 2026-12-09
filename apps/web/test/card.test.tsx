@@ -102,8 +102,22 @@ describe("D158 Unmaiya? card", () => {
     expect(container.querySelector("svg svg[aria-hidden='true']")).not.toBeNull()
   })
 
-  it("sets only its own name smaller", () => {
-    expect(nameText(unmaiya)?.getAttribute("font-size")).toBe("9.5")
+  it("sets only its own name at 10.5", () => {
+    expect(nameText(unmaiya)?.getAttribute("font-size")).toBe("10.5")
     expect(nameText(neraiya)?.getAttribute("font-size")).toBe("12")
+  })
+
+  it("keeps every other pill exactly as before", () => {
+    const pillWidth = (card: CardData): number =>
+      Number(
+        [...renderCard(card).querySelectorAll("rect")]
+          .find(
+            (rect) =>
+              rect.getAttribute("fill") === "#ffffff" && Number(rect.getAttribute("y")) > 100
+          )
+          ?.getAttribute("width")
+      )
+    expect(pillWidth(neraiya)).toBeCloseTo(60.8, 1)
+    expect(pillWidth(unmaiya)).toBeCloseTo(64.4, 1)
   })
 })
