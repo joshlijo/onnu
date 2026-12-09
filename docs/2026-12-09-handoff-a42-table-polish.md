@@ -25,7 +25,7 @@ This note replaces `docs/2026-12-09-handoff-a37-unmaiya.md`.
 | PR for A42 | none yet |
 | PR #30 | `feat/a37-unmaiya`, draft, CI green on `4dad936` (`check` 1m52s, `e2e` 1m20s) |
 | Main | `fdaef8f` |
-| Deployed | Joshua deployed `feat/a37-unmaiya` as version `592808a8`; nothing from A42 |
+| Deployed | Joshua deployed `feat/a42-table-polish` at `b0cdf72` as version `84d71d8b` (A42 and the A37 to A41 work are live); rows R1 to R4 are not run |
 
 ## Done (this session)
 
