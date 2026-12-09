@@ -59,6 +59,11 @@ test.describe("D30 two-player game", () => {
     await pageA.getByTestId("start").click()
     await skipDeal(pageA)
     await skipDeal(pageB)
+    // D121: the real table draws the day's real place chunk. Unit tests give the table an empty
+    // loader map, and a failed chunk is hidden by design, so only this run can see it go wrong.
+    for (const page of [pageA, pageB]) {
+      await expect(page.getByTestId("place-scene").getByTestId("scene-frame")).toBeAttached()
+    }
 
     const counts: Record<TurnResult, number> = { played: 0, drew: 0, took: 0, none: 0 }
     let moves = 0

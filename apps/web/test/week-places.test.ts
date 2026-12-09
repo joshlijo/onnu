@@ -101,4 +101,16 @@ describe("D121 D122 the clock crossing 05:00 while a table is open", () => {
     }
     expect(result.current.band).toBe("evening")
   })
+
+  it("turns at once when the page shows again after a sleep, without waiting for the minute", () => {
+    let clock = new Date(2026, 11, 10, 15, 59)
+    const { result } = renderHook(() => useSceneClock(() => clock))
+    expect(result.current.band).toBe("day")
+    clock = new Date(2026, 11, 10, 16, 30)
+    act(() => {
+      Object.defineProperty(document, "hidden", { configurable: true, value: false })
+      document.dispatchEvent(new Event("visibilitychange"))
+    })
+    expect(result.current.band).toBe("evening")
+  })
 })

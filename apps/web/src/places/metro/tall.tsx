@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import { Band, Fill, at } from "../draw/paint"
 import { blob, pts } from "../draw/paths"
 import { Cloud, Stars } from "../draw/scenery"
-import type { PlaceScene } from "../place-band"
+import type { SceneArt } from "../place-band"
 import { STRIP_BASE, TALL_EDGE, TALL_GRAIN } from "../filter-coffee/tall-shared"
 import type { TimeBand } from "../time-band"
 import { City, Train } from "./city"
@@ -53,7 +53,7 @@ function Sky({ p, band }: { p: MetroPalette; band: TimeBand }): ReactNode {
   )
 }
 
-export function tallScene(band: TimeBand): PlaceScene {
+export function tallScene(band: TimeBand): SceneArt {
   const p = METRO_PALETTES[band]
   const night = band === "night"
   return {

@@ -3,12 +3,14 @@ import { Band, Fill, Stroke, at } from "../draw/paint"
 import { blob, marks, pts, rough } from "../draw/paths"
 import { Cloud, Stars } from "../draw/scenery"
 import { STRIP_BASE, TALL_EDGE, TALL_GRAIN, TALL_HEIGHT } from "../filter-coffee/tall-shared"
-import type { PlaceScene } from "../place-band"
+import type { SceneArt } from "../place-band"
 import type { TimeBand } from "../time-band"
 import { LampRow } from "./lamps"
 import { TEMPLE_PALETTES, type TemplePalette } from "./palettes"
-import { Stroll, type StrollSpec } from "./pilgrims"
-import { Arcade, Gopuram, Tower, type ArcadeShape } from "./tower"
+import { Stroll } from "./pilgrims"
+import { Gopuram } from "./gopuram"
+import { PILGRIMS, SUNS } from "./tall-data"
+import { Arcade, Tower, type ArcadeShape } from "./tower"
 
 // D140 Big Temple, drawn tall (temple-tall-four.js): the tower rising behind the piles, the gopuram
 // small on the left, and the wall, arcade and walking pilgrims in the free strip under the piles
@@ -32,59 +34,6 @@ const ARCADE: ArcadeShape = {
   width: 15,
   mid: 7,
 }
-const SUNS: Record<TimeBand, { x: number; y: number; r: number }> = {
-  morning: { x: 74, y: 330, r: 40 },
-  day: { x: 70, y: 96, r: 36 },
-  evening: { x: 84, y: 372, r: 58 },
-  night: { x: 0, y: 0, r: 0 },
-}
-const PILGRIMS: readonly StrollSpec[] = [
-  {
-    x: 60,
-    y: STRIP_BASE + 36,
-    scale: 0.62,
-    dir: 1,
-    duration: 60,
-    cloth: "#f4efe6",
-    top: "#f4efe6",
-    basket: false,
-    seed: 1,
-  },
-  {
-    x: 150,
-    y: STRIP_BASE + 44,
-    scale: 0.64,
-    dir: 1,
-    duration: 66,
-    cloth: "#c0392b",
-    top: "#e8a33a",
-    basket: true,
-    seed: 2,
-  },
-  {
-    x: 300,
-    y: STRIP_BASE + 52,
-    scale: 0.7,
-    dir: -1,
-    duration: 70,
-    cloth: "#2e6fa3",
-    top: "#f4efe6",
-    basket: false,
-    seed: 3,
-  },
-  {
-    x: 380,
-    y: STRIP_BASE + 40,
-    scale: 0.62,
-    dir: -1,
-    duration: 58,
-    cloth: "#7a3b95",
-    top: "#e85a9a",
-    basket: true,
-    seed: 4,
-  },
-]
-
 function Sky({ p, band }: { p: TemplePalette; band: TimeBand }): ReactNode {
   const { x, y, r } = SUNS[band]
   return (
@@ -144,7 +93,7 @@ function Courtyard({ p }: { p: TemplePalette }): ReactNode {
   )
 }
 
-export function tallScene(band: TimeBand): PlaceScene {
+export function tallScene(band: TimeBand): SceneArt {
   const p = TEMPLE_PALETTES[band]
   const night = band === "night"
   return {

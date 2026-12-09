@@ -8,7 +8,7 @@ import { MistBand, RidgeRows, RidgeTrees } from "./ridge-parts"
 // D140 Munnar tea hills, drawn tall (tea-hills-tall-four.js): the five ridges and the dawn's sea of
 // mist, with the hilltops standing out of it.
 
-export const BASES = [250, 310, 370, 430, 490] as const
+const BASES = [250, 310, 370, 430, 490] as const
 const AMPS = [10, 14, 16, 20, 22] as const
 const ROW_XS = Array.from({ length: 7 }, (_, k) => -20 + k * 70)
 const MIST_PUFF = { gap: 44, spread: 40, wide: 36, wideSpread: 40 }

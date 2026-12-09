@@ -2,7 +2,7 @@ import { Fill, Stroke, at, seconds } from "../draw/paint"
 import { blob, marks } from "../draw/paths"
 import { Cloud, Palm } from "../draw/scenery"
 import { STRIP_BASE, TALL_EDGE, TALL_GRAIN } from "../filter-coffee/tall-shared"
-import type { PlaceScene } from "../place-band"
+import type { SceneArt } from "../place-band"
 import type { TimeBand } from "../time-band"
 import { Torch } from "./buildings"
 import { Elephant } from "./elephant"
@@ -29,7 +29,7 @@ const BIRDS = [
   [102, 226],
 ] as const
 
-export function tallScene(band: TimeBand): PlaceScene {
+export function tallScene(band: TimeBand): SceneArt {
   const c = PROC_PALETTES[band]
   const night = band === "night"
   const birdInk = band === "day" ? "#3a3a40" : "#4a3048"

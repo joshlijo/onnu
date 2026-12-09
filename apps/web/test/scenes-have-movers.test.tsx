@@ -1,6 +1,6 @@
 import { render } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
-import { loadPlace, portedScenes } from "../src/places/load-place"
+import { allScenes, loadPlace } from "../src/places/load-place"
 import type { SceneShape } from "../src/places/scene-shape"
 import { TIME_BANDS } from "../src/places/time-band"
 
@@ -8,7 +8,7 @@ const SHAPES: readonly SceneShape[] = ["wide", "tall"]
 
 describe("D123 D125 every ported scene has a mover and no words", () => {
   it("draws a frame with at least one mover and no text, wide and tall", async () => {
-    const scenes = await portedScenes()
+    const scenes = allScenes()
     expect(scenes.filter(({ place }) => place === "filter-coffee")).toHaveLength(4)
     expect(scenes.filter(({ place }) => place === "bar")).toHaveLength(4)
     expect(scenes.filter(({ place }) => place === "beach")).toHaveLength(4)
@@ -18,8 +18,6 @@ describe("D123 D125 every ported scene has a mover and no words", () => {
     expect(scenes.filter(({ place }) => place === "procession")).toHaveLength(4)
     for (const { place, band } of scenes) {
       const Art = (await loadPlace(place))[band]
-      expect(Art, `${place} ${band}`).toBeDefined()
-      if (Art === undefined) continue
       for (const shape of SHAPES) {
         const { container, unmount } = render(<Art shape={shape} />)
         const label = `${place} ${band} ${shape}`
@@ -35,8 +33,6 @@ describe("D123 D125 every ported scene has a mover and no words", () => {
     const bar = await loadPlace("bar")
     for (const band of TIME_BANDS) {
       const Art = bar[band]
-      expect(Art, band).toBeDefined()
-      if (Art === undefined) continue
       for (const shape of SHAPES) {
         const { container, unmount } = render(<Art shape={shape} />)
         const waiter = container.querySelector('[data-mover="waiter"]')

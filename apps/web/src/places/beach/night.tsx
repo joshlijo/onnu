@@ -3,7 +3,7 @@ import { Band, Clip, Fill, Stroke } from "../draw/paint"
 import { blob, marks, pts, rough } from "../draw/paths"
 import { Stars } from "../draw/scenery"
 import { Jasmine, WINDOW_EDGE } from "../filter-coffee/window-parts"
-import type { PlaceScene } from "../place-band"
+import type { SceneArt } from "../place-band"
 import { COCONUT_DIM, Coconuts } from "./coconuts"
 import { Bulb, StillCurtain, WaveLine } from "./parts"
 import { LedgeEdge, SeaLayers, VESSELS_SHIFT, Wall, WIDE_WAVE } from "./wide-shared"
@@ -120,4 +120,4 @@ function movers(): ReactNode {
   )
 }
 
-export const NIGHT: PlaceScene = { edge: 2, grain: 0.28, art, movers }
+export const NIGHT: SceneArt = { edge: 2, grain: 0.28, art, movers }

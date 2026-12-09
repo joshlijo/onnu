@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { at, Clip, path, Stroke } from "../draw/paint"
 import { pts, rough } from "../draw/paths"
-import type { CoffeeScene } from "./coffee-band"
+import type { SceneArt } from "../place-band"
 import { Bananas, Boiler, SteelCounter, TumblerStack } from "./counter"
 import { MorningStreet } from "./morning-street"
 import { PairSteam, STEEL, SteelPair } from "./steel"
@@ -81,4 +81,4 @@ function movers(): ReactNode {
   )
 }
 
-export const MORNING_TALL: CoffeeScene = { edge: TALL_EDGE, grain: TALL_GRAIN, art, movers }
+export const MORNING_TALL: SceneArt = { edge: TALL_EDGE, grain: TALL_GRAIN, art, movers }

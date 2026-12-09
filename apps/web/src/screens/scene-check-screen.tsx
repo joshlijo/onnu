@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
+import { useCallback, useRef, useState, type ReactNode } from "react"
 import { BAND_NAMES, WEEK_PLACE_NAMES } from "../content/words"
 import { fpsWords, SCENE_CHECK, shownInWords } from "../content/scene-check"
 import { passesGate } from "../places/frame-rate"
-import { portedScenes } from "../places/load-place"
+import { allScenes } from "../places/load-place"
 import { PlaceScene } from "../places/place-scene"
 import type { PlaceId } from "../places/place-ids"
 import { readSceneQuery, sceneQueryPath } from "../places/scene-query"
@@ -25,7 +25,6 @@ export function SceneCheckScreen(): ReactNode {
   const deviceShape = useSceneShape()
   const shape = query.shape ?? deviceShape
   const { place, band } = query
-  const [scenes, setScenes] = useState<readonly Scene[]>([])
   const stage = useRef<HTMLDivElement>(null)
   const isShown = useCallback(
     () => stage.current?.querySelector('[data-testid="scene-frame"]') != null,
@@ -34,19 +33,9 @@ export function SceneCheckScreen(): ReactNode {
   const { shownMs, fps } = useSceneTiming(isShown)
   const still = useMediaQuery(REDUCE_MOTION_QUERY)
 
-  // The list loads the other places only once the count is done, so they slow neither the
-  // first draw nor the frames being counted.
-  const counted = fps !== null
-  useEffect(() => {
-    if (!counted) return
-    let live = true
-    void portedScenes().then((found) => {
-      if (live) setScenes(found)
-    })
-    return () => {
-      live = false
-    }
-  }, [counted])
+  // The list fills in only once the count is done, so building it cannot slow the frames
+  // being counted.
+  const scenes: readonly Scene[] = fps === null ? [] : allScenes()
 
   const passed = shownMs !== null && fps !== null && passesGate({ shownMs, fps, still })
   return (

@@ -2,10 +2,14 @@ import { PLACE_IDS, type PlaceId } from "./place-ids"
 import type { PlaceBands } from "./place-types"
 import { TIME_BANDS, type TimeBand } from "./time-band"
 
-export type PlaceLoaders = Partial<Record<PlaceId, () => Promise<PlaceBands>>>
+type PlaceLoader = () => Promise<PlaceBands>
 
-// D127: one lazy chunk per place, so a device downloads only today's place.
-export const PLACE_LOADERS: PlaceLoaders = {
+// Partial only so a test can hand in the one place it needs; the real map below is complete.
+export type PlaceLoaders = Partial<Record<PlaceId, PlaceLoader>>
+
+// D127: one lazy chunk per place, so a device downloads only today's place. `satisfies` makes the
+// typecheck fail for a place without a loader.
+export const PLACE_LOADERS = {
   metro: () => import("./metro/bands").then((module) => module.BANDS),
   "big-temple": () => import("./big-temple/bands").then((module) => module.BANDS),
   "tea-hills": () => import("./tea-hills/bands").then((module) => module.BANDS),
@@ -13,9 +17,8 @@ export const PLACE_LOADERS: PlaceLoaders = {
   beach: () => import("./beach/bands").then((module) => module.BANDS),
   bar: () => import("./bar/bands").then((module) => module.BANDS),
   "filter-coffee": () => import("./filter-coffee/bands").then((module) => module.BANDS),
-}
+} satisfies Record<PlaceId, PlaceLoader>
 
-const NOTHING_DRAWN: PlaceBands = {}
 const loaded = new WeakMap<PlaceLoaders, Map<PlaceId, Promise<PlaceBands>>>()
 
 /** The same promise for the same place, so React's `use` can wait on it across renders. */
@@ -31,7 +34,9 @@ export function loadPlace(
   const cached = byPlace.get(place)
   if (cached !== undefined) return cached
   const loader = loaders[place]
-  const promise = loader === undefined ? Promise.resolve(NOTHING_DRAWN) : loader()
+  // PlaceScene and allScenes check for a loader first, so this is only a misuse guard.
+  const promise =
+    loader === undefined ? Promise.reject(new Error(`no loader for ${place}`)) : loader()
   byPlace.set(place, promise)
   return promise
 }
@@ -45,15 +50,11 @@ export function forgetFailedPlace(place: PlaceId, loaders: PlaceLoaders = PLACE_
   loaded.get(loaders)?.delete(place)
 }
 
-/** Every place and band drawn so far, for the scene tests and the check page. */
-export async function portedScenes(
+/** Every place and band, for the scene tests and the check page. */
+export function allScenes(
   loaders: PlaceLoaders = PLACE_LOADERS
-): Promise<readonly { place: PlaceId; band: TimeBand }[]> {
-  const scenes: { place: PlaceId; band: TimeBand }[] = []
-  for (const place of PLACE_IDS) {
-    if (loaders[place] === undefined) continue
-    const bands = await loadPlace(place, loaders)
-    for (const band of TIME_BANDS) if (bands[band] !== undefined) scenes.push({ place, band })
-  }
-  return scenes
+): readonly { place: PlaceId; band: TimeBand }[] {
+  return PLACE_IDS.filter((place) => loaders[place] !== undefined).flatMap((place) =>
+    TIME_BANDS.map((band) => ({ place, band }))
+  )
 }

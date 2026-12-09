@@ -22,15 +22,22 @@ export function useSceneClock(now: () => Date = deviceNow): SceneClock {
     latestNow.current = now
   })
   useEffect(() => {
-    const id = window.setInterval(() => {
+    const check = (): void => {
       const next = readClock(latestNow.current())
       // Same object while nothing changed, so the scene does not re-render every minute.
       setClock((current) =>
         current.place === next.place && current.band === next.band ? current : next
       )
-    }, SCENE_CHECK_MS)
+    }
+    const id = window.setInterval(check, SCENE_CHECK_MS)
+    // A sleeping phone holds the interval back; read the clock the moment the page shows again.
+    const onVisible = (): void => {
+      if (!document.hidden) check()
+    }
+    document.addEventListener("visibilitychange", onVisible)
     return () => {
       window.clearInterval(id)
+      document.removeEventListener("visibilitychange", onVisible)
     }
   }, [])
   return clock

@@ -2,15 +2,19 @@ import { act, render, screen, type RenderResult } from "@testing-library/react"
 import type { ReactElement } from "react"
 import { describe, expect, it } from "vitest"
 import { SceneFrame } from "../src/places/draw/scene-frame"
-import type { PlaceBands } from "../src/places/place-types"
+import type { BandArt, PlaceBands } from "../src/places/place-types"
 import type { PlaceLoaders } from "../src/places/load-place"
 import { PlaceScene } from "../src/places/place-scene"
 import { BAND_BASE } from "../src/places/time-band"
 
+const drawnBand: BandArt = ({ shape }) => (
+  <SceneFrame sceneId="t" shape={shape} art={<rect />} movers={<g data-mover="m" />} />
+)
 const drawnBands: PlaceBands = {
-  evening: ({ shape }) => (
-    <SceneFrame sceneId="t" shape={shape} art={<rect />} movers={<g data-mover="m" />} />
-  ),
+  morning: drawnBand,
+  day: drawnBand,
+  evening: drawnBand,
+  night: drawnBand,
 }
 
 // React retries a component waiting on `use` only inside an async act in tests; a browser
@@ -38,13 +42,7 @@ describe("D127 one place loads lazily behind the band's colour", () => {
     expect(await screen.findByTestId("scene-frame")).toBeDefined()
   })
 
-  it("shows only the colour for a band that is not drawn yet", async () => {
-    await renderSettled(<PlaceScene place="bar" band="morning" shape="wide" loaders={working} />)
-    expect(screen.getByTestId("place-scene").style.background).toBe(BAND_BASE.morning)
-    expect(screen.queryByTestId("scene-frame")).toBeNull()
-  })
-
-  it("shows only the colour for a place that is not ported yet", () => {
+  it("shows only the colour when no loader is given (the table tests rely on it)", () => {
     render(<PlaceScene place="metro" band="day" shape="wide" loaders={working} />)
     expect(screen.getByTestId("place-scene").style.background).toBe(BAND_BASE.day)
     expect(screen.queryByTestId("scene-frame")).toBeNull()
@@ -76,6 +74,7 @@ describe("D127 one place loads lazily behind the band's colour", () => {
     const counted: PlaceLoaders = {
       bar: () =>
         Promise.resolve({
+          ...drawnBands,
           evening: () => {
             draws += 1
             return <svg data-testid="scene-frame" />
