@@ -32,23 +32,42 @@ const FACES: Record<PowerCard["kind"], (props: FaceProps) => ReactNode> = {
 // Wild drawings stay in the table ink, as in the mockup; only their trim is burnt orange.
 const WILD_ART_INK = "#3a2d57"
 const NAME_PILL_FILL = "#ffffff"
-const NAME_PADDING = 16
-
-type NameStyle = { fontSize: number; pillY: number; pillHeight: number; baselineY: number }
-
-// Every name is 12; D158 sets only Unmaiya?'s smaller so it clears the corner symbol.
-const DEFAULT_NAME: NameStyle = { fontSize: 12, pillY: 104, pillHeight: 20, baselineY: 118 }
-const NAME_STYLES: Partial<Record<PowerCard["kind"], NameStyle>> = {
-  unmaiya: { fontSize: 9.5, pillY: 102, pillHeight: 17, baselineY: 114 },
+type NameStyle = {
+  fontSize: number
+  pillY: number
+  pillHeight: number
+  baselineY: number
+  padding: number
+  // A letter is about this share of the font size wide.
+  charRatio: number
 }
-// A letter is about this share of the font size wide (6.4 at size 12).
-const NAME_CHAR_RATIO = 6.4 / 12
+
+// Every name is 12 with a 6.4-wide letter; D164 gives Unmaiya? 10.5 and its own letter width,
+// because the shared ratio is narrower than the bold font measures at that size.
+const DEFAULT_NAME: NameStyle = {
+  fontSize: 12,
+  pillY: 104,
+  pillHeight: 20,
+  baselineY: 118,
+  padding: 16,
+  charRatio: 6.4 / 12,
+}
+const NAME_STYLES: Partial<Record<PowerCard["kind"], NameStyle>> = {
+  unmaiya: {
+    fontSize: 10.5,
+    pillY: 102,
+    pillHeight: 18,
+    baselineY: 114.5,
+    padding: 14,
+    charRatio: 0.6,
+  },
+}
 
 function PowerFace({ card }: { card: PowerCard }): ReactNode {
   const Face = FACES[card.kind]
   const name = POWER_NAME[card.kind]
   const style = NAME_STYLES[card.kind] ?? DEFAULT_NAME
-  const pillWidth = name.length * style.fontSize * NAME_CHAR_RATIO + NAME_PADDING
+  const pillWidth = name.length * style.fontSize * style.charRatio + style.padding
   return (
     <>
       <CornerSymbol kind={card.kind} x={8} y={8} size={18} />
