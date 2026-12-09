@@ -115,6 +115,24 @@ describe("D15 rematch", () => {
   })
 })
 
+describe("D162 win tally", () => {
+  it("the room frame after a game carries the winner's win, and a rematch keeps it", async () => {
+    const { seats, players, watcherPlayer } = await finishedTable(2)
+    const [winner, other] = players
+    const tally = { [winner?.playerId ?? ""]: 1, [other?.playerId ?? ""]: 0 }
+    const newestWins = () =>
+      field(
+        seats[1]?.log.findLast((frame) => frame.type === "room"),
+        "wins"
+      )
+    expect(newestWins()).toEqual(tally)
+    seats[0]?.send({ type: "rematch" })
+    await dealtAgain(seats)
+    // The watcher is dealt in at the rematch (D39) and starts at 0.
+    expect(newestWins()).toEqual({ ...tally, [watcherPlayer.playerId]: 0 })
+  })
+})
+
 describe("D39 spectators", () => {
   it("a waiting member watches, then is dealt in at the rematch", async () => {
     const { seats, watcher, watcherPlayer, watching } = await finishedTable(2)

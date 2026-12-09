@@ -29,13 +29,15 @@ export function sendRoom(
       .members()
       .filter((member) => member.role === role)
       .map(({ id, name, avatar }) => ({ id, name, avatar, here: here.has(id) }))
+  const seats = summary("seat")
   const frame: ServerFrame = {
     type: "room",
     hostId: room.hostId,
-    seats: summary("seat"),
+    seats,
     waiting: summary("waiting"),
     rules: room.rules,
     phase: room.phase,
+    wins: store.wins(seats.map((seat) => seat.id)),
   }
   for (const { socket } of sessions(ctx, closing)) send(socket, frame)
 }

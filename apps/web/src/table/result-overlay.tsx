@@ -15,9 +15,9 @@ type Props = {
   onRematch: () => void
 }
 
-// D60: a flat card over the final table, which stays visible behind it.
+// D60: a flat card over the final table, which stays visible behind it. D162: it shows the
+// winner and each seat's wins in this room, not the cards left.
 export function ResultOverlay({ view, room, viewer, canRematch, onRematch }: Props): ReactNode {
-  const nameOf = (id: string) => room.seats.find((seat) => seat.id === id)?.name ?? UNKNOWN_NAME
   const winner = room.seats.find((seat) => seat.id === view.winner)
   const winLine =
     view.winner === viewer ? WORDS.youWin : `${winner?.name ?? UNKNOWN_NAME} ${WORDS.wins}`
@@ -39,11 +39,11 @@ export function ResultOverlay({ view, room, viewer, canRematch, onRematch }: Pro
             <h2 data-testid="winner">{winLine}</h2>
           </>
         )}
-        <ul className="cards-left">
-          {view.players.map((player) => (
-            <li key={player.id} data-testid="cards-left">
-              <span>{nameOf(player.id)}</span>
-              <b>{player.cardCount}</b>
+        <ul className="wins">
+          {room.seats.map((seat) => (
+            <li key={seat.id} data-testid="wins">
+              <span>{seat.name}</span>
+              <b>{room.wins[seat.id] ?? 0}</b>
             </li>
           ))}
         </ul>

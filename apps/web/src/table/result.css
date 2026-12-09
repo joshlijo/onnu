@@ -43,7 +43,7 @@
   margin: 0;
 }
 
-.cards-left {
+.wins {
   display: grid;
   gap: 0.25rem;
   width: 100%;
@@ -52,7 +52,7 @@
   list-style: none;
 }
 
-.cards-left li {
+.wins li {
   display: flex;
   justify-content: space-between;
 }

@@ -8,6 +8,7 @@ export type Phase = "lobby" | "playing" | "finished"
 export type MemberSummary = { id: PlayerId; name: string; avatar: string; here: boolean }
 
 // D41: names, avatars and seating; sent on join and on any change.
+// D162: wins counts the room's finished games per seated player, zero included.
 export type RoomFrame = {
   type: "room"
   hostId: PlayerId
@@ -15,6 +16,7 @@ export type RoomFrame = {
   waiting: MemberSummary[]
   rules: RoomRules
   phase: Phase
+  wins: Record<PlayerId, number>
 }
 
 // D29, D39: a seat gets its own PlayerView, everyone else the SpectatorView. Never GameState.

@@ -16,6 +16,7 @@ export function roomFrame(overrides: Partial<RoomFrame> = {}): RoomFrame {
     waiting: [],
     rules: { ...DEFAULT_ROOM_RULES },
     phase: "lobby",
+    wins: {},
     ...overrides,
   }
 }
