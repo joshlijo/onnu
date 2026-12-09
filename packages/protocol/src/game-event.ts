@@ -20,4 +20,5 @@ export type GameEvent =
       card: Card
       colour: Colour
       count: number
+      called: boolean // a call-play that left the caller on one card (A39)
     }

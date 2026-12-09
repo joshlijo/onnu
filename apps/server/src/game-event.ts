@@ -28,6 +28,7 @@ function challengeEvent(before: GameState, after: GameState, by: PlayerId): Game
     card: { ...top },
     colour: after.activeColour,
     count,
+    called: after.onnu?.playerId === by && after.onnu.called,
   }
 }
 

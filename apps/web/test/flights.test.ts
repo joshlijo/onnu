@@ -120,6 +120,7 @@ describe("D155 a challenge flies the card, then the draw", () => {
     card: unmaiya,
     colour: "green",
     count,
+    called: false,
   })
 
   it("on a bluff, the card goes to the pile and the Neraiya player draws", () => {

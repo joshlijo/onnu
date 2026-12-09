@@ -1,5 +1,5 @@
 import { isColour, type Card } from "./cards"
-import { MAX_PLAYERS, MIN_PLAYERS } from "./constants"
+import { MAX_PLAYERS, MIN_PLAYERS, NERAIYA_DRAW } from "./constants"
 import { hasExactKeys, isNonNegativeInteger, isRecord } from "./json-shape"
 import { cardChecker, parseCards, type CardChecker } from "./parse-card"
 import { parseRoomRules } from "./parse-rules"
@@ -98,6 +98,11 @@ function parseEndReason(input: unknown): Parsed<EndReason | null> {
   return INVALID
 }
 
+// D152: the stored answer exists only while a fresh Neraiya (4, not bounced) faces the turn.
+function backsNeraiyaFlag(stack: StackState | null, top: Card | undefined): boolean {
+  return stack !== null && !stack.bounced && stack.count === NERAIYA_DRAW && top?.kind === "neraiya"
+}
+
 // D42: every read from storage goes through here, so a bad row is refused, never cast.
 export function parseGameState(saved: unknown): GameState | null {
   // D159: a game saved before the Neraiya flag existed has no such key; it reads as null.
@@ -139,6 +144,7 @@ export function parseGameState(saved: unknown): GameState | null {
   ) {
     return null
   }
+  if (neraiyaBluff !== null && !backsNeraiyaFlag(stack, discardPile.at(-1))) return null
   return {
     rules,
     players,

@@ -74,6 +74,13 @@ describe("D151 when Unmaiya? can be played", () => {
     expect(playableCardIds(facingB(), "b")).toContain("unmaiya-1")
   })
 
+  it("is refused for a seat whose turn it is not, even while the flag is set", () => {
+    const facing = facingB()
+    expect(facing.neraiyaBluff).not.toBeNull()
+    expect(play(facing, "a", "unmaiya-1", "red")).toEqual({ ok: false, error: "not_your_turn" })
+    expect(play(facing, "c", "unmaiya-1", "red")).toEqual({ ok: false, error: "not_your_turn" })
+  })
+
   it("needs a colour like any wild", () => {
     expect(play(facingB(), "b", "unmaiya-1")).toEqual({ ok: false, error: "colour_required" })
   })

@@ -85,7 +85,8 @@ describe("D155 D156 the challenge line", () => {
     bluff,
     card: unmaiya,
     colour: "green",
-    count: bluff ? 4 : 6,
+    count: bluff ? 4 : 8,
+    called: false,
   })
 
   it("ends a caught bluff with the bluff word", () => {
@@ -97,6 +98,13 @@ describe("D155 D156 the challenge line", () => {
   it("ends an honest Neraiya with the honest word", () => {
     expect(text(challenged(false))).toBe(
       `Player B played ${WORDS.unmaiyaName} and picked Green: ${WORDS.unmaiyaHonest}`
+    )
+  })
+
+  it("adds the called word when the caught bluff carried a call", () => {
+    const event = { ...challenged(true), called: true }
+    expect(text(event)).toBe(
+      `Player B played ${WORDS.unmaiyaName} and picked Green and called ${WORDS.callLastCard}: ${WORDS.unmaiyaBluff}`
     )
   })
 

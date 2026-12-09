@@ -141,6 +141,7 @@ describe("D155 the challenged event", () => {
       card: { id: "unmaiya-1", kind: "unmaiya" },
       colour: "green",
       count: 4,
+      called: false,
     })
   })
 
@@ -182,6 +183,43 @@ describe("A40 Unmaiya? as a last card", () => {
       by: "a",
       card: { id: "unmaiya-1", kind: "unmaiya" },
       colour: "blue",
+      called: false,
+    })
+  })
+})
+
+describe("A39 the challenged event and a call", () => {
+  function challengeWithCall(aHand: string[]) {
+    const start = stateWith({
+      hands: { a: aHand, b: ["unmaiya-1", "green-1-1"], c: ["yellow-1-1", "yellow-2-1"] },
+      top: "red-7-1",
+    })
+    const facing = after(start, {
+      type: "play",
+      playerId: "a",
+      cardId: "neraiya-1",
+      colour: "blue",
+    })
+    const move: Move = {
+      type: "play",
+      playerId: "b",
+      cardId: "unmaiya-1",
+      colour: "red",
+      call: true,
+    }
+    return eventOf(facing, move)
+  }
+
+  it("says called when a caught bluff leaves the caller on one called card", () => {
+    expect(challengeWithCall(["neraiya-1", "red-2-1", "blue-9-1"])).toMatchObject({
+      bluff: true,
+      called: true,
+    })
+  })
+
+  it("says not called when the call falls away on an honest Neraiya", () => {
+    expect(challengeWithCall(["neraiya-1", "addi-venuma-1", "blue-9-1"])).toMatchObject({
+      bluff: false,
       called: false,
     })
   })
