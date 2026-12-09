@@ -123,6 +123,18 @@ describe("D57 table", () => {
     expect(sent).toEqual([{ type: "move", move: { type: "take-stack" } }])
   })
 
+  it("a stack facing someone else shows a greyed Draw, not Take", () => {
+    const stacked = playerView({
+      ...myHand,
+      turn: "b",
+      stack: { count: 2, from: "a", bounced: false },
+    })
+    renderTable(stateFrame(1, stacked))
+    expect(screen.queryByTestId("take-stack")).toBeNull()
+    expect(screen.getByTestId("draw").hasAttribute("disabled")).toBe(true)
+    expect(screen.getByTestId("stack-count").textContent).toContain("2")
+  })
+
   it("the last-card and catch buttons send their moves", () => {
     const mine = renderTable(
       stateFrame(1, playerView({ ...myHand, onnu: { playerId: "a", called: false } }))

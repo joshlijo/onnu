@@ -13,7 +13,7 @@ type Props = {
 }
 
 // D1, D5, D7: Draw or Take stack, Pass, and the last-card and catch calls while the window is
-// open. Labels for the calls come only from content/words.ts (D51).
+// open. D163: Take N shows only to the player the stack faces; everyone else keeps a greyed Draw. Labels for the calls come only from content/words.ts (D51).
 export function ActionBar({
   actions,
   stackCount,
@@ -24,7 +24,7 @@ export function ActionBar({
 }: Props): ReactNode {
   return (
     <div className="action-bar">
-      {stackCount === null ? (
+      {stackCount === null || !actions.canTakeStack ? (
         <button
           type="button"
           className="button"
@@ -40,7 +40,7 @@ export function ActionBar({
         <button
           type="button"
           className="button"
-          disabled={locked || !actions.canTakeStack}
+          disabled={locked}
           onClick={() => {
             onMove({ type: "take-stack" })
           }}
