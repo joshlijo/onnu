@@ -20,6 +20,7 @@ export type StateSpec = {
   drawnCardId?: CardId
   onnu?: OnnuWindow
   emptyDraws?: number
+  neraiyaBluff?: boolean // D152: set when a fresh Neraiya faces the turn player
   rules?: Partial<RoomRules>
 }
 
@@ -59,6 +60,7 @@ export function stateWith(spec: StateSpec): GameState {
     drawnCardId: spec.drawnCardId ?? null,
     onnu: spec.onnu ?? null,
     emptyDraws: spec.emptyDraws ?? 0,
+    neraiyaBluff: spec.neraiyaBluff ?? null,
     status: "playing",
     winner: null,
     endReason: null,

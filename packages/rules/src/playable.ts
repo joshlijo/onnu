@@ -1,13 +1,18 @@
-import { isWild, type Card, type CardId } from "./cards"
+import { isWild, type Card, type CardId, type Colour } from "./cards"
 import type { RuleErrorCode } from "./errors"
 import type { GameState, PlayerId } from "./state"
 
-function matchesTop(state: GameState, card: Card): boolean {
-  const top = state.discardPile.at(-1)
-  if (top === undefined || isWild(card)) return false
-  if (card.colour === state.activeColour) return true
+// D152 reuses this: whether a coloured `card` matches `top` under `activeColour`.
+export function matchesFace(top: Card, activeColour: Colour, card: Card): boolean {
+  if (isWild(card)) return false
+  if (card.colour === activeColour) return true
   if (card.kind === "number") return top.kind === "number" && top.value === card.value
   return top.kind === card.kind
+}
+
+function matchesTop(state: GameState, card: Card): boolean {
+  const top = state.discardPile.at(-1)
+  return top !== undefined && matchesFace(top, state.activeColour, card)
 }
 
 // D5, D8: facing a stack, only a card that answers it. Colour does not matter here.
@@ -17,6 +22,11 @@ function stackAnswers(state: GameState): readonly Card["kind"][] {
   return top?.kind === "konjo" ? ["konjo", "neraiya", "addi-venuma"] : ["neraiya", "addi-venuma"]
 }
 
+function isLastCardWild(state: GameState, playerId: PlayerId): boolean {
+  const hand = state.players.find((player) => player.id === playerId)?.hand ?? []
+  return hand.length === 1 && state.stack === null
+}
+
 // The single source of truth for whether `card` can be played now.
 export function playBlocker(
   state: GameState,
@@ -24,6 +34,13 @@ export function playBlocker(
   card: Card
 ): RuleErrorCode | null {
   if (state.drawnCardId !== null && card.id !== state.drawnCardId) return "only_drawn_card"
+  if (card.kind === "unmaiya") {
+    // D151: the answer to a fresh Neraiya, which the stored flag marks (D152).
+    if (state.neraiyaBluff !== null) return null
+    // A40: as your only card, with no stack facing you, it goes out as a plain wild, so it
+    // never strands you. Any other time it is refused.
+    if (!isLastCardWild(state, playerId)) return "unmaiya_not_now"
+  }
   if (state.stack !== null && state.turn === playerId) {
     return stackAnswers(state).includes(card.kind) ? null : "card_not_playable"
   }

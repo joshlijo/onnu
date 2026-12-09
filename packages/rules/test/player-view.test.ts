@@ -12,6 +12,24 @@ function midGame() {
   return stateWith({ hands: HANDS, top: "red-7-2", drawPile: ["blue-1-1", "red-9-1"] })
 }
 
+describe("D159 the stored Neraiya flag stays server-side", () => {
+  it("is in no player view, whether true or false", () => {
+    for (const flag of [true, false]) {
+      const state = stateWith({
+        hands: HANDS,
+        top: "neraiya-2",
+        activeColour: "red",
+        stack: { count: 4, from: "a", bounced: false },
+        turn: "b",
+        neraiyaBluff: flag,
+      })
+      for (const seat of ["a", "b", "c"]) {
+        expect(Object.keys(toPlayerView(state, seat) ?? {})).not.toContain("neraiyaBluff")
+      }
+    }
+  })
+})
+
 describe("D29 player view", () => {
   it("shows your own hand and everyone's card counts", () => {
     const view = toPlayerView(midGame(), "a")

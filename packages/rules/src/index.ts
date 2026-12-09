@@ -8,9 +8,10 @@ export {
   MIN_PLAYERS,
   NERAIYA_DRAW,
   SMACK_DRAW,
+  UNMAIYA_EXTRA_DRAW,
 } from "./constants"
 export { DEFAULT_ROOM_RULES, isColour, isWild } from "./cards"
-export type { Card, CardId, Colour, RoomRules } from "./cards"
+export type { Card, CardId, Colour, RoomRules, WildKind } from "./cards"
 export { buildDeck } from "./deck"
 export { shuffle } from "./rng"
 export type { Rng } from "./rng"

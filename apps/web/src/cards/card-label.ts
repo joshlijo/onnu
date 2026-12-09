@@ -1,4 +1,5 @@
 import { isWild, type Card, type Colour } from "@onnu/rules"
+import { WORDS } from "../content/words"
 
 export const COLOUR_NAME: Record<Colour, string> = {
   red: "Red",
@@ -16,6 +17,7 @@ export const POWER_NAME: Record<Exclude<Card["kind"], "number">, string> = {
   "rainbow-da": "Rainbow da",
   neraiya: "Neraiya",
   "addi-venuma": "Addi venuma",
+  unmaiya: WORDS.unmaiyaName,
 }
 
 // "Red 5", "Blue Poda", "Neraiya".

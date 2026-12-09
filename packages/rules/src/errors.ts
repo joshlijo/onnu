@@ -20,6 +20,7 @@ export type RuleErrorCode =
   | "onnu_already_called"
   | "cannot_catch_self"
   | "call_needs_one_card"
+  | "unmaiya_not_now"
 
 export type MoveResult = { ok: true; state: GameState } | { ok: false; error: RuleErrorCode }
 

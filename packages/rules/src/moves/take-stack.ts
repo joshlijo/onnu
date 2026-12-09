@@ -9,6 +9,7 @@ export function takeStack(draft: GameState, playerId: PlayerId, rng: Rng): RuleE
   if (draft.stack === null) return "no_stack"
   drawCards(draft, playerId, draft.stack.count, rng)
   draft.stack = null
+  draft.neraiyaBluff = null
   endTurn(draft, seatAfter(draft, playerId, 1))
   return null
 }

@@ -12,9 +12,9 @@ function countKind(deck: Card[], kind: Card["kind"]): number {
 }
 
 describe("D3 deck", () => {
-  it("has 116 cards with the signature cards", () => {
+  it("has 118 cards with the signature cards", () => {
     expect(buildDeck(DEFAULT_ROOM_RULES)).toHaveLength(FULL_DECK_SIZE)
-    expect(FULL_DECK_SIZE).toBe(116)
+    expect(FULL_DECK_SIZE).toBe(118)
   })
 
   it("has 108 cards without the signature cards", () => {
@@ -23,6 +23,7 @@ describe("D3 deck", () => {
     expect(CLASSIC_DECK_SIZE).toBe(108)
     expect(countKind(deck, "kovam")).toBe(0)
     expect(countKind(deck, "addi-venuma")).toBe(0)
+    expect(countKind(deck, "unmaiya")).toBe(0)
   })
 
   it("has one 0 and two each of 1 to 9 per colour", () => {
@@ -66,6 +67,19 @@ describe("D3 deck", () => {
       expect(ids).toContain(id)
     }
     expect(ids).not.toContain("red-0-2")
+  })
+})
+
+describe("D157 Unmaiya? in the deck", () => {
+  it("holds two Unmaiya? with ids unmaiya-1 and unmaiya-2 (A40)", () => {
+    const deck = buildDeck(DEFAULT_ROOM_RULES)
+    expect(countKind(deck, "unmaiya")).toBe(2)
+    const ids = deck.filter((card) => card.kind === "unmaiya").map((card) => card.id)
+    expect(ids).toEqual(["unmaiya-1", "unmaiya-2"])
+  })
+
+  it("drops Unmaiya? with the other signature cards when signatureCards is off", () => {
+    expect(countKind(buildDeck(NO_SIGNATURE), "unmaiya")).toBe(0)
   })
 })
 

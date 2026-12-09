@@ -55,6 +55,29 @@ describe("D42 stored game state", () => {
     expect(parseGameState(roundTrip(finished))).toEqual(finished)
   })
 
+  it("D159 keeps the stored Neraiya flag as true, false or null", () => {
+    for (const flag of [true, false, null]) {
+      const state = { ...sample(), neraiyaBluff: flag }
+      expect(parseGameState(roundTrip(state))).toEqual(state)
+    }
+  })
+
+  it("D159 rejects a Neraiya flag that is not a boolean or null", () => {
+    expect(parseGameState(roundTrip({ ...sample(), neraiyaBluff: "yes" }))).toBeNull()
+    expect(parseGameState(roundTrip({ ...sample(), neraiyaBluff: 1 }))).toBeNull()
+  })
+
+  it("D159 reads a saved game without the Neraiya flag as null", () => {
+    const older = Object.fromEntries(
+      Object.entries(sample()).filter(([key]) => key !== "neraiyaBluff")
+    )
+    expect(parseGameState(roundTrip(older))).toEqual(sample())
+  })
+
+  it("D159 still rejects an unknown key", () => {
+    expect(parseGameState(roundTrip({ ...sample(), extra: 1 }))).toBeNull()
+  })
+
   it("rejects a card that is not in the deck", () => {
     const state = sample()
     state.drawPile.push({ id: "red-11-1", kind: "number", colour: "red", value: 11 })

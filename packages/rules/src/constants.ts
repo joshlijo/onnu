@@ -7,6 +7,8 @@ export const MAX_PLAYERS = 6
 export const KONJO_DRAW = 2
 export const NERAIYA_DRAW = 4
 export const SMACK_DRAW = 1
+// D154: an honest Neraiya costs the caller the 4 and these on top.
+export const UNMAIYA_EXTRA_DRAW = 4
 
-export const FULL_DECK_SIZE = 116
+export const FULL_DECK_SIZE = 118
 export const CLASSIC_DECK_SIZE = 108

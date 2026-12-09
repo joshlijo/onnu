@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest"
 import { Card } from "../src/cards/card"
 import { CardBack } from "../src/cards/card-back"
 import { cardLabel } from "../src/cards/card-label"
+import { WORDS } from "../src/content/words"
 
 const DECK = buildDeck(DEFAULT_ROOM_RULES)
 
@@ -79,5 +80,30 @@ describe("D18 D19 card art", () => {
     const { container } = render(<CardBack />)
     expect(container.textContent).toContain("Onnu")
     expect(container.textContent).toContain("ஒன்று")
+  })
+})
+
+describe("D158 Unmaiya? card", () => {
+  const unmaiya: CardData = { id: "unmaiya-1", kind: "unmaiya" }
+  const neraiya: CardData = { id: "neraiya-1", kind: "neraiya" }
+
+  function nameText(card: CardData): SVGTextElement | undefined {
+    const texts = [...renderCard(card).querySelectorAll("text")]
+    return texts.find((text) => text.textContent === cardLabel(card))
+  }
+
+  it("is labelled with its word from the words file", () => {
+    expect(cardLabel(unmaiya)).toBe(WORDS.unmaiyaName)
+  })
+
+  it("shows a face and both corner symbols", () => {
+    const container = renderCard(unmaiya)
+    expect(container.querySelectorAll("[data-testid='corner-symbol']").length).toBe(2)
+    expect(container.querySelector("svg svg[aria-hidden='true']")).not.toBeNull()
+  })
+
+  it("sets only its own name smaller", () => {
+    expect(nameText(unmaiya)?.getAttribute("font-size")).toBe("9.5")
+    expect(nameText(neraiya)?.getAttribute("font-size")).toBe("12")
   })
 })

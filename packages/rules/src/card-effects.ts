@@ -1,5 +1,5 @@
 import type { Card } from "./cards"
-import { KONJO_DRAW, NERAIYA_DRAW, SMACK_DRAW } from "./constants"
+import { KONJO_DRAW, NERAIYA_DRAW, SMACK_DRAW, UNMAIYA_EXTRA_DRAW } from "./constants"
 import { drawCards } from "./draw-pile"
 import type { Rng } from "./rng"
 import type { GameState, PlayerId } from "./state"
@@ -30,6 +30,18 @@ function applyAddiVenuma(draft: GameState, playerId: PlayerId, rng: Rng): void {
   endTurn(draft, next)
 }
 
+// D153, D154: a caught bluff makes the Neraiya player draw the stack; an honest Neraiya makes the
+// caller draw it and more. Either way the stack is gone and the seat after the caller plays.
+function applyUnmaiya(draft: GameState, playerId: PlayerId, rng: Rng): void {
+  const stack = draft.stack
+  if (stack !== null) {
+    if (draft.neraiyaBluff === true) drawCards(draft, stack.from, stack.count, rng)
+    else drawCards(draft, playerId, stack.count + UNMAIYA_EXTRA_DRAW, rng)
+  }
+  draft.stack = null
+  endTurn(draft, seatAfter(draft, playerId, 1))
+}
+
 function applyEffect(draft: GameState, playerId: PlayerId, card: Card, rng: Rng): void {
   switch (card.kind) {
     case "poda":
@@ -50,6 +62,9 @@ function applyEffect(draft: GameState, playerId: PlayerId, card: Card, rng: Rng)
       return
     case "addi-venuma":
       applyAddiVenuma(draft, playerId, rng)
+      return
+    case "unmaiya":
+      applyUnmaiya(draft, playerId, rng)
       return
     case "kovam": {
       // D9: the silence lasts for the next player's one turn; endTurn clears it.
@@ -79,8 +94,10 @@ function finishGame(draft: GameState, playerId: PlayerId, rng: Rng): void {
 
 // Mutates the draft after `card` has gone on the discard pile.
 export function applyCardEffect(draft: GameState, playerId: PlayerId, card: Card, rng: Rng): void {
+  // D154: calling an honest Neraiya a lie can never win the game.
+  const honestCall = card.kind === "unmaiya" && draft.neraiyaBluff === false
   applyEffect(draft, playerId, card, rng)
   const cardsLeft = draft.players.find((player) => player.id === playerId)?.hand.length
-  if (cardsLeft === 0) finishGame(draft, playerId, rng)
+  if (cardsLeft === 0 && !honestCall) finishGame(draft, playerId, rng)
   else if (cardsLeft === 1) draft.onnu = { playerId, called: false }
 }
