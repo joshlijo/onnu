@@ -1,3 +1,5 @@
+import { watchInstaller, type Installer } from "./install-prompt"
+
 // D72, D75: what the browser can do for pings, narrowed to the calls the app makes, so tests
 // can stand in for it (like SocketLike for the WebSocket).
 export type PushSubscriptionLike = {
@@ -21,6 +23,8 @@ export type PushPlatform = {
   registration: () => Promise<PushRegistrationLike | undefined>
   permission: () => NotificationPermission
   requestPermission: () => Promise<NotificationPermission>
+  // D190: the browser's own way of installing the app.
+  install: Installer
 }
 
 // The parts of navigator.serviceWorker used here.
@@ -68,6 +72,7 @@ export function isStandalone(win: Window): boolean {
 export function browserPlatform(): PushPlatform {
   const hasNotification = "Notification" in window
   return {
+    install: watchInstaller(window),
     ios: isIos(navigator),
     standalone: isStandalone(window),
     hasPushManager: "PushManager" in window,

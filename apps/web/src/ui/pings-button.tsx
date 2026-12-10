@@ -8,11 +8,19 @@ type Props = {
   platform: PushPlatform
   fetchFn: typeof fetch
   onInstall: () => void
+  // D169: Home's form, a slim strip that goes away once pings are on.
+  strip?: boolean
 }
 
 // D72: "Turn on pings" until this device is subscribed, then "Pings on", which turns them off.
 // Hidden where the browser cannot push; on iOS outside the home-screen app it opens D75's steps.
-export function PingsButton({ token, platform, fetchFn, onInstall }: Props): ReactNode {
+export function PingsButton({
+  token,
+  platform,
+  fetchFn,
+  onInstall,
+  strip = false,
+}: Props): ReactNode {
   const [state, setState] = useState<PingsState | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -28,7 +36,7 @@ export function PingsButton({ token, platform, fetchFn, onInstall }: Props): Rea
     }
   }, [platform, token, fetchFn])
 
-  if (state === null || state === "unsupported") return null
+  if (state === null || state === "unsupported" || (strip && state === "on")) return null
 
   async function toggle(): Promise<void> {
     if (state === "install") {
@@ -43,13 +51,13 @@ export function PingsButton({ token, platform, fetchFn, onInstall }: Props): Rea
 
   const label = state === "on" ? PINGS_BUTTON.on : PINGS_BUTTON.turnOn
   return state === "blocked" ? (
-    <p className="pings-blocked" data-testid="pings-button">
+    <p className={strip ? "pings-blocked pings-strip" : "pings-blocked"} data-testid="pings-button">
       {PINGS_BUTTON.blocked}
     </p>
   ) : (
     <button
       type="button"
-      className="button button-quiet"
+      className={strip ? "pings-strip" : "button button-quiet"}
       aria-pressed={state === "on"}
       disabled={busy}
       onClick={() => void toggle()}

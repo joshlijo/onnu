@@ -1,3 +1,139 @@
+/* D167: today's place fills Home, and your games sit in a sheet you reach with your thumb. */
+.home {
+  position: relative;
+  isolation: isolate;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.home > .place-scene {
+  z-index: -1;
+}
+
+.home-top {
+  position: absolute;
+  inset: max(1rem, env(safe-area-inset-top)) 1rem auto;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.home-tag {
+  padding: 0.15rem 1rem;
+  font-size: 1.6rem;
+  background: #ffffff;
+  border: 3px solid var(--ink);
+  border-radius: 0.8rem;
+  box-shadow: var(--lip);
+  rotate: -3deg;
+}
+
+/* A round white button: Home's avatar and the profile's back (D167, D170). */
+.round-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  background: #ffffff;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: var(--lip);
+  cursor: pointer;
+}
+
+.home-avatar {
+  width: 56px;
+  height: 56px;
+  pointer-events: auto;
+}
+
+/* The list scrolls inside the sheet, so New game never leaves the screen. */
+.home-sheet {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: 70dvh;
+  padding: 1.1rem 1rem max(1rem, env(safe-area-inset-bottom));
+  background: var(--paper);
+  border-top: 3px solid var(--ink);
+  border-radius: 1.5rem 1.5rem 0 0;
+}
+
+.home-sheet .your-games {
+  grid-auto-rows: max-content;
+  align-content: start;
+  min-height: 0;
+  padding-bottom: 0.2rem;
+  overflow-y: auto;
+}
+
+.new-game-error {
+  text-align: center;
+}
+
+.new-game {
+  flex: none;
+  width: 100%;
+  margin-top: auto;
+  padding-block: 0.75rem;
+  font-size: 1.15rem;
+}
+
+/* D187: dashed, so it reads as the way to more rows rather than one more game. */
+.all-games {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.45rem 0.7rem;
+  font-weight: 700;
+  text-align: left;
+  background: none;
+  border: 2px dashed var(--ink);
+  border-radius: 0.9rem;
+  cursor: pointer;
+}
+
+.all-games-mine {
+  color: #1f7a4d;
+}
+
+/* D169: slim, and mint so it does not read as one of the game rows. */
+.pings-strip {
+  flex: none;
+  width: 100%;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.95rem;
+  text-align: center;
+  background: #d6f3e6;
+  border: 3px solid var(--ink);
+  border-radius: 0.9rem;
+}
+
+button.pings-strip {
+  box-shadow: var(--lip);
+  cursor: pointer;
+}
+
+/* D168: on a laptop the sheet is a panel on the right, and the avatar sits at its top. */
+@media (min-width: 701px) {
+  .home-sheet {
+    inset: 0 0 0 auto;
+    width: 340px;
+    max-height: none;
+    padding-top: 6rem;
+    border-top: 0;
+    border-left: 3px solid var(--ink);
+    border-radius: 0;
+  }
+}
+
 /* D92: "Your games" on Home. Flat rows, one per open game (D18). */
 .your-games {
   display: grid;

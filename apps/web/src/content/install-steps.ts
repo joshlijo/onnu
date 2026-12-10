@@ -10,3 +10,13 @@ export const INSTALL_STEPS = {
   skip: "Play in Safari instead",
   back: "Back",
 } as const
+
+// D190: the same, for a browser that is not on an iPhone and offers no install box of its own.
+export const INSTALL_OTHER = {
+  title: "Install Onnu",
+  steps: [
+    "Open your browser's menu.",
+    "Choose Install app or Add to Home screen.",
+    "Open Onnu from its new icon.",
+  ],
+} as const

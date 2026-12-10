@@ -1,78 +1,46 @@
-import { useState, type ReactNode } from "react"
-import type { ErrorCode, Me, RoomCreated } from "@onnu/protocol"
-import type { ApiResult } from "../api"
+import type { ReactNode } from "react"
+import type { Me } from "@onnu/protocol"
 import { Avatar } from "../avatars/avatar"
-import { LINKING } from "../content/linking"
-import { apiErrorText } from "../room/error-text"
+import { PROFILE } from "../content/profile"
+import { PlaceScene } from "../places/place-scene"
+import { useSceneShape } from "../places/scene-shape"
+import { useSceneClock } from "../places/use-scene-clock"
+import { NewGameButton, type NewGameProps } from "../ui/new-game-button"
 
-const AVATAR_SIZE = 72
+const AVATAR_SIZE = 34
 
-type Props = {
+type Props = NewGameProps & {
   me: Me
-  newRoom: () => Promise<ApiResult<RoomCreated>>
-  onRoom: (roomId: string) => void
-  onUnknownToken: () => void
-  // D76: opens the link screen, to add this player's other device.
-  onLinkDevice?: () => void
-  // D92: "Your games", built by App, which knows the token.
-  games?: ReactNode
-  // D72: the pings button, built by App, which knows the token and the platform.
-  pings?: ReactNode
+  onProfile: () => void
+  // D92: "Your games", built by the caller, which knows the token.
+  games: ReactNode
+  // D169: the pings strip, built by the caller, which knows the token and the platform.
+  pings: ReactNode
 }
 
-export function HomeScreen({
-  me,
-  newRoom,
-  onRoom,
-  onUnknownToken,
-  onLinkDevice,
-  games,
-  pings,
-}: Props): ReactNode {
-  const [sending, setSending] = useState(false)
-  const [error, setError] = useState<ErrorCode | "network" | null>(null)
-
-  async function create(): Promise<void> {
-    setSending(true)
-    setError(null)
-    const result = await newRoom()
-    setSending(false)
-    if (result.ok) onRoom(result.value.roomId)
-    else if (result.code === "unknown_token") onUnknownToken()
-    else setError(result.code)
-  }
-
+// D167, D168: today's place, with your games in a sheet (a right-hand panel on a laptop).
+export function HomeScreen({ me, onProfile, games, pings, ...newGame }: Props): ReactNode {
+  const { place, band } = useSceneClock()
+  const shape = useSceneShape()
   return (
-    <main className="screen" data-testid="home">
-      <section className="panel">
-        <Avatar id={me.avatar} size={AVATAR_SIZE} />
-        <h1>{me.name}</h1>
-        {error === null ? null : (
-          <p role="alert" className="alert">
-            {apiErrorText(error)}
-          </p>
-        )}
+    <main className="home" data-testid="home">
+      <PlaceScene place={place} band={band} shape={shape} />
+      <header className="home-top">
+        <h1 className="home-tag">{PROFILE.tag}</h1>
         <button
           type="button"
-          className="button"
-          disabled={sending}
-          onClick={() => void create()}
-          data-testid="new-room"
+          className="round-button home-avatar"
+          aria-label={PROFILE.open(me.name)}
+          onClick={onProfile}
+          data-testid="open-profile"
         >
-          New room
+          <Avatar id={me.avatar} size={AVATAR_SIZE} />
         </button>
-        {games}
+      </header>
+      <section className="home-sheet">
         {pings}
-        {onLinkDevice === undefined ? null : (
-          <button
-            type="button"
-            className="link-button"
-            onClick={onLinkDevice}
-            data-testid="link-device-open"
-          >
-            {LINKING.linkDevice}
-          </button>
-        )}
+        {games}
+        <NewGameButton {...newGame} />
       </section>
     </main>
   )

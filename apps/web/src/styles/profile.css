@@ -1,0 +1,192 @@
+/* D170-D173: the profile and its screens. Flat only (D18), one column, phone width. */
+.profile {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: min(26rem, 100%);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+}
+
+/* The title is centred on the screen, not on the space beside the back button. */
+.screen-header {
+  display: grid;
+  grid-template-columns: 46px 1fr 46px;
+  align-items: center;
+}
+
+.screen-header h1 {
+  font-size: 1.35rem;
+  text-align: center;
+}
+
+.profile-you {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: center;
+}
+
+.profile-you h2 {
+  margin: 0;
+  font-size: 1.7rem;
+  overflow-wrap: anywhere;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+}
+
+.tile {
+  display: grid;
+  justify-items: center;
+  padding: 0.8rem 0.5rem;
+  background: #ffffff;
+  border: 3px solid var(--ink);
+  border-radius: 1rem;
+  box-shadow: var(--lip);
+  cursor: pointer;
+}
+
+.tile-album {
+  background: #e8defa;
+}
+
+.tile-art {
+  display: flex;
+  align-items: center;
+  height: 5.5rem;
+  margin-bottom: 0.4rem;
+  font-size: 2.8rem;
+  font-weight: 700;
+}
+
+.tile-art .card {
+  width: 3.2rem;
+  height: auto;
+  rotate: -8deg;
+}
+
+.tile-art .card + .card {
+  margin-left: -1.1rem;
+  rotate: 8deg;
+}
+
+.tile-note {
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+/* One bordered list; each setting is a row with a dashed rule above it. The pings switch
+   arrives as a button of its own, so every child is stripped back to a plain row. */
+.settings-list {
+  display: grid;
+  padding: 0 0.9rem;
+  background: #ffffff;
+  border: 3px solid var(--ink);
+  border-radius: 1rem;
+  box-shadow: var(--lip);
+}
+
+.settings-list > * {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.8rem 0;
+  font-weight: 600;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.settings-list > button {
+  cursor: pointer;
+}
+
+.settings-list > .button-quiet[aria-pressed="true"] {
+  color: #1f7a4d;
+  background: none;
+}
+
+.settings-list > * + * {
+  border-top: 2px dashed #c9bfdc;
+}
+
+/* D172: three to a row. */
+.album {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.9rem 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.album li {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+}
+
+.album .card {
+  width: 100%;
+  height: auto;
+}
+
+.album p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.rule {
+  padding: 0.6rem 0.9rem;
+  background: #ffffff;
+  border: 3px solid var(--ink);
+  border-radius: 1rem;
+  box-shadow: var(--lip);
+}
+
+.rule h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.rule p {
+  margin: 0.2rem 0 0;
+  font-size: 0.9rem;
+}
+
+/* D188: the list scrolls between the header and New game. */
+.games-page {
+  height: 100dvh;
+}
+
+.games-page .your-games {
+  flex: 1;
+  grid-auto-rows: max-content;
+  align-content: start;
+  min-height: 0;
+  padding-bottom: 0.2rem;
+  overflow-y: auto;
+}
+
+/* The page's title already says "Your games"; the list's own heading is for screen readers. */
+.games-page .your-games h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.games-page .new-game {
+  margin-top: 0;
+}

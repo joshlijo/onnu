@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest"
-import { parseRoute, roomPath } from "../src/route"
+import { describe, expect, it, vi } from "vitest"
+import { goBack, navigate, parseRoute, roomPath } from "../src/route"
 
 const ROOM_ID = "abcdefghijklmnopqrstuv"
 
@@ -35,5 +35,55 @@ describe("D47 routes", () => {
   it("/scenes is the D128 check page", () => {
     expect(parseRoute("/scenes")).toEqual({ name: "scenes" })
     expect(parseRoute("/scenes/extra")).toEqual({ name: "home" })
+  })
+})
+
+describe("D171 profile routes", () => {
+  it("parses the profile and its screens", () => {
+    expect(parseRoute("/me")).toEqual({ name: "me" })
+    expect(parseRoute("/me/album")).toEqual({ name: "album" })
+    expect(parseRoute("/me/rules")).toEqual({ name: "rules" })
+    expect(parseRoute("/me/score")).toEqual({ name: "home" })
+  })
+
+  it("D188: all games has its own address", () => {
+    expect(parseRoute("/games")).toEqual({ name: "games" })
+  })
+
+  it("D191: Link a device has an address, apart from the scanned /link", () => {
+    expect(parseRoute("/me/link")).toEqual({ name: "device" })
+    expect(parseRoute("/link")).toEqual({ name: "link" })
+  })
+
+  it("goBack steps back through a page the app pushed", () => {
+    const back = vi.spyOn(window.history, "back").mockImplementation(() => undefined)
+    navigate("/me")
+    goBack("/")
+    expect(back).toHaveBeenCalledOnce()
+    window.dispatchEvent(new PopStateEvent("popstate"))
+    back.mockRestore()
+  })
+
+  it("a double tap steps back once, so the second tap cannot leave the app", () => {
+    const back = vi.spyOn(window.history, "back").mockImplementation(() => undefined)
+    navigate("/me")
+    goBack("/")
+    goBack("/")
+    expect(back).toHaveBeenCalledOnce()
+    // Once the browser has moved, the next tap works again.
+    window.dispatchEvent(new PopStateEvent("popstate"))
+    goBack("/")
+    expect(back).toHaveBeenCalledTimes(2)
+    window.dispatchEvent(new PopStateEvent("popstate"))
+    back.mockRestore()
+  })
+
+  it("goBack on a page opened directly goes to its parent without leaving the app", () => {
+    window.history.replaceState(null, "", "/me/album")
+    const back = vi.spyOn(window.history, "back")
+    goBack("/me")
+    expect(back).not.toHaveBeenCalled()
+    expect(window.location.pathname).toBe("/me")
+    back.mockRestore()
   })
 })
