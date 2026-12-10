@@ -185,12 +185,12 @@ After deploying, with `WELCOME_KEY` set. Use a test link before reveal day; the 
 
 | # | Check | Pass | Fail | Notes |
 |---|---|---|---|---|
-| WL1 | `pnpm --filter @onnu/server welcome` gives a link and never shows the key. Opened on a device with no player: the envelope, then on a tap the letter, both reading well (D176, D177) | [ ] | [ ] | |
-| WL2 | Continue, name and avatar: the new player lands in a lobby the sender hosts, and it is in the sender's Your games (D177) | [ ] | [ ] | |
-| WL3 | Pet names show on Home, the lobby, the table, the result card and the turn notification, on both phones. The sender's app, left open, picks them up on return (D175, D195) | [ ] | [ ] | |
-| WL4 | Edit your name mid-game: the other phone shows it without reloading (D174) | [ ] | [ ] | |
+| WL1 | `pnpm --filter @onnu/server welcome` gives a link and never shows the key. Opened on a device with no player: the envelope, then on a tap the letter, both reading well (D176, D177) | [x] | [ ] | 10 Dec 2026, laptop private window and S23 (Joshua) |
+| WL2 | Continue, name and avatar: the new player lands in a lobby the sender hosts, and it is in the sender's Your games (D177) | [x] | [ ] | 10 Dec 2026, laptop private window and S23 (Joshua) |
+| WL3 | Pet names show on Home, the lobby, the table, the result card and the turn notification, on both phones. The sender's app, left open, picks them up on return (D175, D195) | [x] | [ ] | 10 Dec 2026, laptop private window and S23 (Joshua) |
+| WL4 | Edit **What you call them** on one phone: the new pet name shows at once on that phone. A rename by your pair does not show to you, because the pet name wins (D175). A third player's rename shows without reloading (D174) | [ ] | [ ] | 10 Dec: the first wording expected a pair's rename to show, which D175 rules out. Third-player rename checked in two local browsers (Claude) |
 | WL5 | Profile, A note: the letter again; Android's Back returns to the profile (D178) | [ ] | [ ] | |
-| WL6 | The used link, opened on the phone that used it, goes straight Home; opened on another device with no player it says the link has been used (D192) | [ ] | [ ] | |
+| WL6 | The used link, opened on the phone that used it, goes straight Home; opened on another device with no player it says the link has been used (D192) | [x] | [ ] | 10 Dec 2026, laptop private window and S23 (Joshua) |
 
 ## 3. iPhone, if a test iPhone is available
 
