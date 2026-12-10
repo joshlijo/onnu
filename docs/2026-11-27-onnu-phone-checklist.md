@@ -208,6 +208,20 @@ Phone and laptop in the same game, after the deploy.
 | F8 | Play a wild as the last card: it goes straight down with no colour asked | [x] | [ ] | |
 | F9 | A game left open from before the deploy loads and plays on, old Kovam cards included | [x] | [ ] | |
 
+### Scores (A45 Part 3 and A50, D179-D181, D212-D218)
+
+Phone and laptop in the same game, after the deploy.
+
+| # | Check | Pass | Fail | Notes |
+|---|---|---|---|---|
+| SC1 | The profile's Score tile shows a score, and a tap opens the Score screen; Android's Back returns to the profile | [ ] | [ ] | |
+| SC2 | Finish a game with the laptop, open Score: the winner's number is one higher | [ ] | [ ] | |
+| SC3 | Win twice in a row: "You have won 2 in a row" appears | [ ] | [ ] | |
+| SC4 | End a game from the menu: no number changes | [ ] | [ ] | |
+| SC5 | Catch the laptop with Deiiii!, then finish that game: its "times caught" is one higher on the laptop | [ ] | [ ] | |
+| SC6 | A game left open from before the deploy finishes and counts | [ ] | [ ] | |
+| SC7 | Nothing on the Score screen or the tile touches or runs off at the phone's width | [ ] | [ ] | |
+
 ## 3. iPhone, if a test iPhone is available
 
 | # | Check | Pass | Fail | Notes |

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test"
+import { SCORE } from "../src/content/score"
 import { WORDS } from "../src/content/words"
 import { playTurn, skipDeal, type TurnResult } from "./play-turn"
 
@@ -40,6 +41,22 @@ async function turnState(page: Page): Promise<string> {
     .textContent()
     .catch(() => "")
   return `seq ${String(seq)}, last move "${String(lastMove)}"`
+}
+
+// D180: the finished game is on A's Score screen. A second page, so the table stays open.
+async function checkScore(table: Page, winnerA: string | null): Promise<void> {
+  const page = await table.context().newPage()
+  await page.goto("/me/score")
+  if (winnerA === null) {
+    await expect(page.getByText(SCORE.empty)).toBeVisible()
+  } else {
+    const card = page.getByTestId("score-card")
+    await expect(card).toHaveCount(1)
+    await expect(card).toContainText(SCORE.versus("Player B"))
+    await expect(card).toContainText(winnerA === WORDS.youWin ? "1 : 0" : "0 : 1")
+    await expect(page.getByTestId("fun-stats")).toBeVisible()
+  }
+  await page.close()
 }
 
 test.describe("D30 two-player game", () => {
@@ -99,6 +116,8 @@ test.describe("D30 two-player game", () => {
     expect(agreed, `A: ${String(winnerA)}; B: ${String(winnerB)}`).toBe(true)
     // D162: a finished game with a winner is the room's first win, so exactly one row reads 1.
     if (winnerA !== null) expect(rowsA.filter((row) => row.endsWith("1"))).toHaveLength(1)
+
+    await checkScore(pageA, winnerA)
 
     await pageA.getByTestId("rematch").click()
     await expect(pageA.getByTestId("result")).toBeHidden()
