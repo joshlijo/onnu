@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react"
 import type { ErrorCode, GameSummary, GamesList } from "@onnu/protocol"
 import type { ApiResult } from "../api"
 import { Avatar } from "../avatars/avatar"
+import { PROFILE } from "../content/profile"
 import { theirTurn, WORDS } from "../content/words"
 import { apiErrorText } from "../room/error-text"
 
@@ -11,7 +12,12 @@ type Props = {
   load: () => Promise<ApiResult<GamesList>>
   onRoom: (roomId: string) => void
   onUnknownToken: () => void
+  // D187: given on the phone Home, which shows the next game and this way to the rest.
+  onAll?: () => void
 }
+
+// D187: two rows take about the room of one row and the button, so both just show.
+const MOST_SHOWN_IN_FULL = 2
 
 function statusLine(game: GameSummary): string {
   switch (game.status) {
@@ -27,7 +33,7 @@ function statusLine(game: GameSummary): string {
 }
 
 // D92: loads when Home opens and again whenever the page comes back into view. No socket.
-export function YourGames({ load, onRoom, onUnknownToken }: Props): ReactNode {
+export function YourGames({ load, onRoom, onUnknownToken, onAll }: Props): ReactNode {
   const [games, setGames] = useState<GameSummary[] | null>(null)
   const [error, setError] = useState<ErrorCode | "network" | null>(null)
   // Each load takes a number; an answer older than the newest load is dropped.
@@ -64,6 +70,12 @@ export function YourGames({ load, onRoom, onUnknownToken }: Props): ReactNode {
     }
   }, [])
 
+  const all = games ?? []
+  const short = onAll !== undefined && all.length > MOST_SHOWN_IN_FULL
+  // D92 puts a game waiting on you first, so the one shown is the one to play.
+  const shown = short ? all.slice(0, 1) : all
+  const moreYourTurn = all.slice(shown.length).filter((game) => game.status === "your-turn").length
+
   return (
     <section className="your-games" aria-labelledby="your-games-heading">
       <h2 id="your-games-heading">{WORDS.yourGames}</h2>
@@ -75,7 +87,7 @@ export function YourGames({ load, onRoom, onUnknownToken }: Props): ReactNode {
       {games !== null && games.length === 0 ? (
         <p className="your-games-empty">{WORDS.noGames}</p>
       ) : null}
-      {(games ?? []).map((game) => (
+      {shown.map((game) => (
         <button
           key={game.roomId}
           type="button"
@@ -104,6 +116,20 @@ export function YourGames({ load, onRoom, onUnknownToken }: Props): ReactNode {
           </span>
         </button>
       ))}
+      {short ? (
+        <button type="button" className="all-games" onClick={onAll} data-testid="all-games">
+          <span>
+            {PROFILE.allGames(all.length)}
+            {moreYourTurn === 0 ? null : (
+              <>
+                {" · "}
+                <span className="all-games-mine">{PROFILE.moreYourTurn(moreYourTurn)}</span>
+              </>
+            )}
+          </span>
+          <span aria-hidden="true">›</span>
+        </button>
+      ) : null}
     </section>
   )
 }

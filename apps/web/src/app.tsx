@@ -1,17 +1,13 @@
 import { useEffect, useState, type ReactNode } from "react"
-import { createPlayer, createRoom, readGames, redeemLinkCode } from "./api"
+import { createPlayer, redeemLinkCode } from "./api"
 import { forgetToken, readInstallSkipped, saveInstallSkipped, saveToken } from "./device-token"
 import { browserPlatform, type PushPlatform } from "./platform"
-import { HOME_PATH, navigate, roomPath, useRoute, type Route } from "./route"
-import { HomeScreen } from "./screens/home-screen"
+import { HOME_PATH, useRoute, type Route } from "./route"
 import { IdentityScreen } from "./screens/identity-screen"
 import { InstallStepsScreen } from "./screens/install-steps-screen"
-import { LinkDeviceScreen } from "./screens/link-device-screen"
 import { MeRetryScreen } from "./screens/me-retry-screen"
-import { RoomRoute } from "./screens/room-screen"
 import { SceneCheckScreen } from "./screens/scene-check-screen"
-import { YourGames } from "./screens/your-games"
-import { PingsButton } from "./ui/pings-button"
+import { SignedIn } from "./signed-in"
 import { useLinkArrival } from "./use-link-arrival"
 import { NEW_IDENTITY, useSession } from "./use-session"
 
@@ -39,10 +35,11 @@ function PlayerApp({
   const [gate, setGate] = useState(
     () => platform.ios && !platform.standalone && !readInstallSkipped(storage)
   )
-  // D72: the pings button on iOS opens the same steps, with a way back.
-  const [showSteps, setShowSteps] = useState(false)
-  // D76: Home's "Link a device".
-  const [showLink, setShowLink] = useState(false)
+  // D72, D190: the pings button and the profile's row open the same steps, with a way back.
+  // They are remembered with the page they opened over.
+  const [stepsOver, setStepsOver] = useState<Route["name"] | null>(null)
+  // Android's Back changes the page under them, so they close with it.
+  if (stepsOver !== null && stepsOver !== route.name) setStepsOver(null)
   useLinkArrival(route, session, setSession, storage, fetchFn)
 
   // D47: any other path goes to /, in the address bar too.
@@ -57,23 +54,12 @@ function PlayerApp({
     setSession(NEW_IDENTITY)
   }
 
-  if (showSteps) {
+  if (stepsOver !== null) {
     const close = (): void => {
-      setShowSteps(false)
+      setStepsOver(null)
     }
-    return <InstallStepsScreen onSkip={close} onBack={close} />
+    return <InstallStepsScreen onSkip={close} onBack={close} other={!platform.ios} />
   }
-
-  const pings = (token: string): ReactNode => (
-    <PingsButton
-      token={token}
-      platform={platform}
-      fetchFn={fetchFn}
-      onInstall={() => {
-        setShowSteps(true)
-      }}
-    />
-  )
 
   switch (session.kind) {
     case "identity":
@@ -115,49 +101,17 @@ function PlayerApp({
         />
       )
     case "ready":
-      if (route.name === "room") {
-        return (
-          <RoomRoute
-            roomId={route.roomId}
-            token={session.token}
-            me={session.me}
-            onUnknownToken={unknownToken}
-            pings={pings(session.token)}
-          />
-        )
-      }
-      if (showLink) {
-        return (
-          <LinkDeviceScreen
-            token={session.token}
-            fetchFn={fetchFn}
-            onBack={() => {
-              setShowLink(false)
-            }}
-          />
-        )
-      }
       return (
-        <HomeScreen
+        <SignedIn
+          route={route}
+          token={session.token}
           me={session.me}
-          newRoom={() => createRoom(session.token, fetchFn)}
-          onRoom={(roomId) => {
-            navigate(roomPath(roomId))
-          }}
+          platform={platform}
+          fetchFn={fetchFn}
           onUnknownToken={unknownToken}
-          onLinkDevice={() => {
-            setShowLink(true)
+          onShowSteps={() => {
+            setStepsOver(route.name)
           }}
-          games={
-            <YourGames
-              load={() => readGames(session.token, fetchFn)}
-              onRoom={(roomId) => {
-                navigate(roomPath(roomId))
-              }}
-              onUnknownToken={unknownToken}
-            />
-          }
-          pings={pings(session.token)}
         />
       )
   }

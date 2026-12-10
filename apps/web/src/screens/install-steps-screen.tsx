@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { INSTALL_STEPS } from "../content/install-steps"
+import { INSTALL_OTHER, INSTALL_STEPS } from "../content/install-steps"
 
 const INK = "#3a2d57"
 
@@ -26,21 +26,23 @@ function ShareIcon(): ReactNode {
   )
 }
 
-type Props = { onSkip: () => void; onBack?: () => void }
+// D190: `other` is any browser that is not on an iPhone or iPad.
+type Props = { onSkip: () => void; onBack?: () => void; other?: boolean }
 
 // D75: before the name on an iPhone, so the one identity is made inside the home-screen app.
-export function InstallStepsScreen({ onSkip, onBack }: Props): ReactNode {
+export function InstallStepsScreen({ onSkip, onBack, other = false }: Props): ReactNode {
+  const words = other ? INSTALL_OTHER : INSTALL_STEPS
   return (
     <main className="screen" data-testid="install-steps">
       <section className="panel">
-        <ShareIcon />
-        <h1>{INSTALL_STEPS.title}</h1>
+        {other ? null : <ShareIcon />}
+        <h1>{words.title}</h1>
         <ol className="install-steps">
-          {INSTALL_STEPS.steps.map((step) => (
+          {words.steps.map((step) => (
             <li key={step}>{step}</li>
           ))}
         </ol>
-        <p className="install-other">{INSTALL_STEPS.otherBrowsers}</p>
+        {other ? null : <p className="install-other">{INSTALL_STEPS.otherBrowsers}</p>}
         {onBack === undefined ? (
           <button type="button" className="link-button" onClick={onSkip} data-testid="install-skip">
             {INSTALL_STEPS.skip}

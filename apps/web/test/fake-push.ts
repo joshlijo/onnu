@@ -1,3 +1,4 @@
+import type { Installer } from "../src/install-prompt"
 import type { PushPlatform, PushRegistrationLike, PushSubscriptionLike } from "../src/platform"
 
 export const PUBLIC_KEY =
@@ -38,6 +39,16 @@ export class FakePushManager {
   }
 }
 
+// A browser that offers no install box and has installed nothing.
+export function fakeInstaller(overrides: Partial<Installer> = {}): Installer {
+  return {
+    prompt: () => Promise.resolve(false),
+    installed: () => false,
+    subscribe: () => () => undefined,
+    ...overrides,
+  }
+}
+
 export function fakePlatform(overrides: Partial<PushPlatform> = {}): PushPlatform & {
   push: FakePushManager
   asked: number
@@ -55,6 +66,7 @@ export function fakePlatform(overrides: Partial<PushPlatform> = {}): PushPlatfor
       platform.asked++
       return Promise.resolve("granted")
     },
+    install: fakeInstaller(),
     ...overrides,
   }
   return platform

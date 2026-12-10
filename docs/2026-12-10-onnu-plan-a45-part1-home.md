@@ -218,3 +218,42 @@ export const RULES: readonly { title: string; text: string }[] = [
 - [ ] **Step 2:** Add phone checklist rows: **HP1** Home shows today's place behind the sheet and scrolls smoothly (Q34). **HP2** the avatar opens the profile; Android's Back returns to Home. **HP3** the strip turns pings on and disappears; the profile shows "Pings on". **HP4** Card album and How to play read well.
 - [ ] **Step 3:** `pnpm check`, then `pnpm e2e`. Show both outputs.
 - [ ] **Step 4:** Commit when Joshua says yes: `feat(web): Home as today's place, and a profile page (A45 Part 1, D167-D173)`.
+
+---
+
+## Added 10 Dec 2026: A47 (D187–D191), same branch and commit
+
+Joshua's changes after seeing the screenshots. Test first, as above. Mockups: `docs/mockups/home/phone-sheet-options.png` (B) and `all-games.png` (button 2, page X).
+
+### Task 9: Link a device has an address (D191)
+
+- `src/route.ts`: route `{ name: "device" }`, `LINK_DEVICE_PATH = "/me/link"`.
+- `src/signed-in.tsx`: the `showLink` state goes; the profile navigates there; its back is `goBack(ME_PATH)`.
+- Tests: the path parses; from the profile it opens, and both Back buttons return to the profile.
+
+### Task 10: Notifications (D189)
+
+- `src/content/pings.ts`: the three `PINGS_BUTTON` strings.
+- Test: the strings, pinned under D189.
+
+### Task 11: Next game on Home, all games on `/games` (D187, D188)
+
+- `src/screens/your-games.tsx`: takes `onAll?: () => void`. When given and there are three or more games, it shows the first and the "All games" button.
+- `src/content/profile.ts`: `allGames(total, moreYourTurn)`.
+- `src/ui/new-game-button.tsx` (create): the button and its error line, moved from Home.
+- `src/screens/games-screen.tsx` (create), route `{ name: "games" }`, `GAMES_PATH = "/games"`.
+- `src/signed-in.tsx`: Home passes `onAll` on a phone only (`PHONE_QUERY`).
+- Tests: 1, 2, 3 and 20 games; the count of your turns, and none; no `onAll` lists all; `/games` shows every row, New game and Back.
+
+### Task 12: The install row (D190)
+
+- `src/install-prompt.ts` (create): holds the browser's `beforeinstallprompt` event, started in `main.tsx` before the first render.
+- `src/platform.ts`: `promptInstall(): Promise<boolean>`, false when the browser offered nothing.
+- `src/content/install-steps.ts`: the "Install Onnu" title and three steps.
+- `src/screens/install-steps-screen.tsx`: the other-browser form.
+- Tests: iOS shows Safari's steps; an offered prompt is opened once and no screen shows; no prompt shows the written steps.
+
+### Task 13: Check and record
+
+- Screenshots again at the three sizes; phone checklist rows HP5 (All games, then Back) and HP6 (install row on the S23), HP3 reworded.
+- `pnpm check`, `pnpm e2e`, one reviewer on the new changes. Commit when Joshua says yes.

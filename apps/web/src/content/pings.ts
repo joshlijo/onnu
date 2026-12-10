@@ -7,9 +7,9 @@ export const PING_WORDS = {
   ending: (time: string) => `The game ends at ${time}`,
 } as const
 
-// D72: the pings button.
+// D72, D189: the pings button. On screen the word is "notifications".
 export const PINGS_BUTTON = {
-  turnOn: "Turn on pings",
-  on: "Pings on",
-  blocked: "Pings are blocked in this browser's settings",
+  turnOn: "Turn on notifications",
+  on: "Notifications on",
+  blocked: "Notifications are blocked in this browser's settings",
 } as const

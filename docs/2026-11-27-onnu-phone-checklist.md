@@ -165,6 +165,20 @@ Run on the S23 after the deploy that carries it, with the signature cards on.
 | CT1 | A hand holding Thirumbu, Rainbow da and Addi venuma: no name touches a corner symbol, and the tiny rainbow and Kovam's teeth read at hand size (D182, D183) | [ ] | [ ] | |
 | CT2 | The same cards on the pile and in the result screen look like `docs/mockups/cards/tidy-final.html` (D184, D185) | [ ] | [ ] | |
 
+### Home and your profile (A45 Part 1 and A47, D167–D173, D187–D191)
+
+After deploying A45 Part 1, in the installed app.
+
+| # | Check | Pass | Fail | Notes |
+|---|---|---|---|---|
+| HP1 | Home shows today's place behind the sheet, and it moves smoothly (Q34) | [ ] | [ ] | |
+| HP2 | Your avatar opens the profile; Android's Back returns to Home. From Card album, Back goes to the profile, then Home | [ ] | [ ] | |
+| HP3 | "Turn on notifications" on Home turns them on and the strip disappears; the profile shows "Notifications on" | [ ] | [ ] | |
+| HP4 | Card album and How to play read well | [ ] | [ ] | |
+| HP5 | With three or more games, Home shows one and "All N games", and the scene stays in view; the button opens the list, and Android's Back returns to Home (D187, D188) | [ ] | [ ] | |
+| HP6 | In Chrome, not the installed app: the profile's "Add to home screen" opens Chrome's install box, or the "Install Onnu" steps (D190) | [ ] | [ ] | |
+| HP7 | Profile, Link a device, then Android's Back: the profile, not Home (D191) | [ ] | [ ] | |
+
 ## 3. iPhone, if a test iPhone is available
 
 | # | Check | Pass | Fail | Notes |

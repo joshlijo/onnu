@@ -4,11 +4,12 @@ import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { App } from "./app"
 import { pointManifest } from "./manifest-link"
-import { isIos } from "./platform"
+import { browserPlatform, isIos } from "./platform"
 import { registerServiceWorker } from "./sw/register"
 import "./cards/card-tokens.css"
 import "./styles/base.css"
 import "./styles/home.css"
+import "./styles/profile.css"
 import "./styles/room.css"
 import "./styles/scene-check.css"
 import "./table/table.css"
@@ -23,11 +24,14 @@ import "./ui/corner-menu.css"
 // D93: before anything renders, so the browser reads the right manifest for an install.
 pointManifest(document, isIos(navigator))
 
+// D190: also before anything renders, so the browser's offer to install is not missed.
+const platform = browserPlatform()
+
 const root = document.getElementById("root")
 if (root !== null) {
   createRoot(root).render(
     <StrictMode>
-      <App />
+      <App platform={platform} />
     </StrictMode>
   )
 }
