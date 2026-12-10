@@ -1,6 +1,7 @@
 import type { GameStatus, GameSummary } from "@onnu/protocol"
 import { GAMES_LIST_LIMIT } from "./constants"
-import { directory, type Player } from "./directory"
+import type { Player } from "./directory"
+import { directory } from "./directory-calls"
 import type { RoomSummary } from "./room-summary"
 
 function statusOf(callerId: string, summary: RoomSummary): GameStatus {
@@ -25,6 +26,7 @@ export function toGames(callerId: string, summaries: RoomSummary[]): GameSummary
       roomId: summary.roomId,
       members: summary.members,
       status,
+      turnId: summary.turnPlayerId,
       turnName: summary.turnName,
     }))
     .slice(0, GAMES_LIST_LIMIT)

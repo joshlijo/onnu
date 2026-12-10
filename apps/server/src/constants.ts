@@ -19,6 +19,10 @@ export const GAMES_LIST_LIMIT = 20
 export const LOBBY_LISTED_DAYS = 7
 export const DAY_MS = 24 * 60 * 60 * 1000
 
+// D174: the rooms an edit tells at once, newest first. A free Worker may make 50 subrequests
+// per request; older rooms take the change at the player's next hello.
+export const EDIT_ROOMS_LIMIT = 40
+
 // WebSocket close codes in the application range (4000-4999).
 export const CLOSE_UNAUTHENTICATED = 4401
 export const CLOSE_ROOM_NOT_FOUND = 4404

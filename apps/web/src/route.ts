@@ -4,8 +4,11 @@ export type Route =
   | { name: "home" }
   | { name: "room"; roomId: string }
   | { name: "link" }
+  | { name: "hi" }
   | { name: "scenes" }
   | { name: "me" }
+  | { name: "edit" }
+  | { name: "note" }
   | { name: "album" }
   | { name: "rules" }
   | { name: "device" }
@@ -18,12 +21,16 @@ export const ROOM_ID_PATTERN = /^[A-Za-z0-9_-]{22}$/
 const ROOM_PREFIX = "/r/"
 // D76: a second device opens /link#<code>; the fragment never reaches the server.
 export const LINK_PATH = "/link"
+// D177: the welcome link is /hi#<token>; the fragment never reaches the server.
+export const HI_PATH = "/hi"
 export const HOME_PATH = "/"
 // D128: the unlinked check page for the places.
 export const SCENES_PATH = "/scenes"
 // D171: the profile and its screens have addresses, so Android's Back steps through them.
 export const ME_PATH = "/me"
 export const ALBUM_PATH = "/me/album"
+export const EDIT_PATH = "/me/edit"
+export const NOTE_PATH = "/me/note"
 export const RULES_PATH = "/me/rules"
 // D188: every open game, from the phone Home.
 export const GAMES_PATH = "/games"
@@ -34,9 +41,12 @@ const HOME: Route = { name: "home" }
 // D47, D76, D128, D171, D188, D191: anything not listed here is home.
 export function parseRoute(pathname: string): Route {
   if (pathname === LINK_PATH) return { name: "link" }
+  if (pathname === HI_PATH) return { name: "hi" }
   if (pathname === SCENES_PATH) return { name: "scenes" }
   if (pathname === ME_PATH) return { name: "me" }
   if (pathname === ALBUM_PATH) return { name: "album" }
+  if (pathname === EDIT_PATH) return { name: "edit" }
+  if (pathname === NOTE_PATH) return { name: "note" }
   if (pathname === RULES_PATH) return { name: "rules" }
   if (pathname === LINK_DEVICE_PATH) return { name: "device" }
   if (pathname === GAMES_PATH) return { name: "games" }

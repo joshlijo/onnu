@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest"
 import { WORDS } from "../src/content/words"
 import { ResultOverlay } from "../src/table/result-overlay"
 import { TableScreen } from "../src/table/table-screen"
-import { PLAYER_A, playerView, roomFrame, spectatorView, stateFrame } from "./frames"
+import { ME_A, playerView, roomFrame, spectatorView, stateFrame } from "./frames"
 import { alreadyDealt, ROOM_ID } from "./dealt"
 
 beforeEach(() => {
@@ -133,7 +133,7 @@ describe("D60 result", () => {
         roomId={ROOM_ID}
         room={FINISHED_ROOM}
         state={stateFrame(9, WON)}
-        me={PLAYER_A}
+        me={ME_A}
         send={(frame) => sent.push(frame)}
         pending={false}
       />
@@ -159,7 +159,7 @@ describe("D60 result", () => {
         roomId={ROOM_ID}
         room={roomFrame({ phase: "playing" })}
         state={stateFrame(2)}
-        me={PLAYER_A}
+        me={ME_A}
         send={() => undefined}
         pending={false}
       />
@@ -209,7 +209,7 @@ describe("D126 the result over the place", () => {
         roomId={ROOM_ID}
         room={FINISHED_ROOM}
         state={stateFrame(9, WON)}
-        me={PLAYER_A}
+        me={ME_A}
         send={() => undefined}
         pending={false}
         now={() => new Date(2026, 11, 10, 18, 0)}

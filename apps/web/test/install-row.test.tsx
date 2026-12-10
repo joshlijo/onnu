@@ -9,7 +9,7 @@ import { navigate, replaceRoute } from "../src/route"
 import { fakeFetch, jsonResponse } from "./fake-fetch"
 import { fakeInstaller, fakePlatform } from "./fake-push"
 
-const ME = { id: "a", name: "Player A", avatar: "cat" }
+const ME = { id: "a", name: "Player A", avatar: "cat", pair: null }
 
 async function tapInstallRow(platform: PushPlatform): Promise<void> {
   window.history.replaceState(null, "", "/me")

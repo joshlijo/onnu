@@ -1,5 +1,6 @@
 import { isRecord } from "@onnu/rules"
 import type {
+  EditMeBody,
   ErrorCode,
   GamesList,
   LinkCode,
@@ -10,6 +11,7 @@ import type {
   RoomCreated,
 } from "@onnu/protocol"
 import { readGamesBody } from "./read-games"
+import { readMeBody } from "./read-me"
 import { shaped } from "./shaped"
 import { isErrorCode } from "./room/error-text"
 
@@ -27,14 +29,6 @@ function readPlayerCreated(value: unknown): PlayerCreated | null {
   if (body === null) return null
   const { playerId, token } = body
   return typeof playerId === "string" && typeof token === "string" ? { playerId, token } : null
-}
-
-function readMeBody(value: unknown): Me | null {
-  const body = shaped(value, ["id", "name", "avatar"])
-  if (body === null) return null
-  const { id, name, avatar } = body
-  const valid = typeof id === "string" && typeof name === "string" && typeof avatar === "string"
-  return valid ? { id, name, avatar } : null
 }
 
 function readRoomCreated(value: unknown): RoomCreated | null {
@@ -56,9 +50,9 @@ function readPushKeyBody(value: unknown): PushKey | null {
 
 // A 204 has no body to read; success is all there is to know.
 const HTTP_NO_CONTENT = 204
-const NOTHING = (): true => true
+export const NOTHING = (): true => true
 
-async function call<T>(
+export async function call<T>(
   request: Request,
   read: (body: unknown) => T | null,
   fetchFn: Fetch
@@ -109,6 +103,20 @@ export function createPlayer(
 
 export function readMe(token: string, fetchFn: Fetch = browserFetch): Promise<ApiResult<Me>> {
   return call(new Request("/api/me", { headers: bearer(token) }), readMeBody, fetchFn)
+}
+
+// D174: your new name and avatar, saved everywhere, and what you call your partner.
+export function saveMe(
+  token: string,
+  change: EditMeBody,
+  fetchFn: Fetch = browserFetch
+): Promise<ApiResult<Me>> {
+  const request = new Request("/api/me", {
+    method: "PUT",
+    headers: { ...bearer(token), "content-type": "application/json" },
+    body: JSON.stringify(change),
+  })
+  return call(request, readMeBody, fetchFn)
 }
 
 // D91: the open games this player is in, the one waiting on them first.

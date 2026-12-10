@@ -27,6 +27,38 @@ function startSession(storage: Storage): Session {
   return code === null ? NEW_IDENTITY : { kind: "linking", code }
 }
 
+// D175: you can change without this page doing anything (a welcome link used elsewhere makes
+// a pair), so you are read again when the page comes back. A read that fails changes nothing.
+function useRefreshOnReturn(
+  session: Session,
+  setSession: (next: Session) => void,
+  storage: Storage,
+  fetchFn: typeof fetch
+): void {
+  useEffect(() => {
+    if (session.kind !== "ready") return
+    let live = true
+    const { token } = session
+    async function refresh(): Promise<void> {
+      const result = await readMe(token, fetchFn)
+      if (!live) return
+      if (result.ok) setSession({ kind: "ready", token, me: result.value })
+      else if (result.code === "unknown_token") {
+        forgetToken(storage)
+        setSession(NEW_IDENTITY)
+      }
+    }
+    function onVisible(): void {
+      if (document.visibilityState === "visible") void refresh()
+    }
+    document.addEventListener("visibilitychange", onVisible)
+    return () => {
+      live = false
+      document.removeEventListener("visibilitychange", onVisible)
+    }
+  }, [session, setSession, fetchFn, storage])
+}
+
 // D47: who this device is. A token is checked with GET /api/me before anything else.
 export function useSession(
   storage: Storage,
@@ -54,5 +86,6 @@ export function useSession(
     }
   }, [session, fetchFn, storage])
 
+  useRefreshOnReturn(session, setSession, storage, fetchFn)
   return [session, setSession]
 }

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import type { ErrorCode, GameSummary, GamesList } from "@onnu/protocol"
+import type { ErrorCode, GameSummary, GamesList, Pair } from "@onnu/protocol"
 import type { ApiResult } from "../api"
 import { Avatar } from "../avatars/avatar"
 import { PROFILE } from "../content/profile"
 import { theirTurn, WORDS } from "../content/words"
+import { renameGames } from "../pet-names"
 import { apiErrorText } from "../room/error-text"
 
 const ROW_AVATAR_SIZE = 32
@@ -14,6 +15,8 @@ type Props = {
   onUnknownToken: () => void
   // D187: given on the phone Home, which shows the next game and this way to the rest.
   onAll?: () => void
+  // D195: your partner, if you have one, goes by the name you call them.
+  pair?: Pair | null
 }
 
 // D187: two rows take about the room of one row and the button, so both just show.
@@ -33,7 +36,7 @@ function statusLine(game: GameSummary): string {
 }
 
 // D92: loads when Home opens and again whenever the page comes back into view. No socket.
-export function YourGames({ load, onRoom, onUnknownToken, onAll }: Props): ReactNode {
+export function YourGames({ load, onRoom, onUnknownToken, onAll, pair = null }: Props): ReactNode {
   const [games, setGames] = useState<GameSummary[] | null>(null)
   const [error, setError] = useState<ErrorCode | "network" | null>(null)
   // Each load takes a number; an answer older than the newest load is dropped.
@@ -70,7 +73,7 @@ export function YourGames({ load, onRoom, onUnknownToken, onAll }: Props): React
     }
   }, [])
 
-  const all = games ?? []
+  const all = renameGames(games ?? [], pair)
   const short = onAll !== undefined && all.length > MOST_SHOWN_IN_FULL
   // D92 puts a game waiting on you first, so the one shown is the one to play.
   const shown = short ? all.slice(0, 1) : all

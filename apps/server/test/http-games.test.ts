@@ -49,7 +49,7 @@ function summary(overrides: Partial<RoomSummary>): RoomSummary {
   return {
     roomId: "room",
     phase: "playing",
-    members: [{ name: "Player B", avatar: "cat" }],
+    members: [{ id: "b", name: "Player B", avatar: "cat" }],
     turnPlayerId: "b",
     turnName: "Player B",
     role: "seat",
@@ -77,7 +77,9 @@ describe("D91 GET /api/games", () => {
     expect(games.map((game) => field(game, "roomId"))).toEqual([yourTurn, theirTurn, lobby])
     expect(games.map((game) => field(game, "status"))).toEqual(["your-turn", "their-turn", "lobby"])
     expect(games.map((game) => field(game, "turnName"))).toEqual(["Player A", "Player B", null])
-    expect(field(games[0], "members")).toEqual([{ name: "Player C", avatar: "cat" }])
+    expect(field(games[0], "members")).toEqual([
+      { id: c.playerId, name: "Player C", avatar: "cat" },
+    ])
   })
 
   it("a room that reports finished is left out", async () => {
@@ -180,8 +182,9 @@ describe("D91 toGames", () => {
     const [game] = toGames("a", [summary({ roomId: "r1" })])
     expect(game).toEqual({
       roomId: "r1",
-      members: [{ name: "Player B", avatar: "cat" }],
+      members: [{ id: "b", name: "Player B", avatar: "cat" }],
       status: "their-turn",
+      turnId: "b",
       turnName: "Player B",
     })
   })

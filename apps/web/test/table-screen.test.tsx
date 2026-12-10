@@ -4,7 +4,16 @@ import type { ClientFrame, RoomFrame, StateFrame } from "@onnu/protocol"
 import { beforeEach, describe, expect, it } from "vitest"
 import { WORDS } from "../src/content/words"
 import { TableScreen } from "../src/table/table-screen"
-import { PLAYER_A, PLAYER_B, playerView, roomFrame, spectatorFrame, stateFrame } from "./frames"
+import {
+  ME_B,
+  ME_A,
+  PLAYER_A,
+  PLAYER_B,
+  playerView,
+  roomFrame,
+  spectatorFrame,
+  stateFrame,
+} from "./frames"
 import { alreadyDealt, ROOM_ID } from "./dealt"
 
 beforeEach(() => {
@@ -23,7 +32,7 @@ function renderTable(state: StateFrame, pending = false) {
       roomId={ROOM_ID}
       room={room}
       state={state}
-      me={PLAYER_A}
+      me={ME_A}
       send={(frame) => sent.push(frame)}
       pending={pending}
     />
@@ -167,7 +176,7 @@ describe("D57 table", () => {
 // D86, D87: the menu on the table, as the host or not, while playing or after the end.
 function renderMenuTable(phase: RoomFrame["phase"], meId: "a" | "b", pending = false) {
   const sent: ClientFrame[] = []
-  const me = meId === "a" ? PLAYER_A : PLAYER_B
+  const me = meId === "a" ? ME_A : ME_B
   render(
     <TableScreen
       roomId={ROOM_ID}
@@ -220,7 +229,7 @@ describe("D86 D87 the table menu", () => {
         roomId={ROOM_ID}
         room={roomFrame({ phase })}
         state={stateFrame(1, myHand)}
-        me={PLAYER_A}
+        me={ME_A}
         send={(frame) => sent.push(frame)}
         pending={false}
       />
@@ -260,7 +269,7 @@ describe("D118 armed call", () => {
         roomId={ROOM_ID}
         room={room}
         state={frame}
-        me={PLAYER_A}
+        me={ME_A}
         send={(out) => sent.push(out)}
         pending={false}
       />
@@ -356,13 +365,17 @@ describe("D121 D122 the table's place", () => {
   const WATCHER = { id: "w", name: "Watcher", avatar: "owl", here: true }
   const THURSDAY_EVENING = (): Date => new Date(2026, 11, 10, 18, 0)
 
-  function sceneOnTable(state: StateFrame, me = PLAYER_A, phase: RoomFrame["phase"] = "playing") {
+  function sceneOnTable(
+    state: StateFrame,
+    me: typeof WATCHER = PLAYER_A,
+    phase: RoomFrame["phase"] = "playing"
+  ) {
     render(
       <TableScreen
         roomId={ROOM_ID}
         room={roomFrame({ phase, waiting: me === WATCHER ? [WATCHER] : [] })}
         state={state}
-        me={me}
+        me={{ ...me, pair: null }}
         send={() => undefined}
         pending={false}
         now={THURSDAY_EVENING}

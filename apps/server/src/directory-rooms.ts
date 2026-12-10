@@ -53,3 +53,16 @@ export function listedRoomIds(sql: SqlStorage, playerId: string, now: number): s
     .toArray()
     .map((row) => row.room_id)
 }
+
+// D174: every room the player is in, whatever its phase, newest change first.
+export function roomsOf(sql: SqlStorage, playerId: string, limit: number): string[] {
+  return sql
+    .exec<{ room_id: string }>(
+      `SELECT rooms.room_id FROM room_members JOIN rooms ON rooms.room_id = room_members.room_id
+        WHERE room_members.player_id = ? ORDER BY rooms.changed_at DESC LIMIT ?`,
+      playerId,
+      limit
+    )
+    .toArray()
+    .map((row) => row.room_id)
+}

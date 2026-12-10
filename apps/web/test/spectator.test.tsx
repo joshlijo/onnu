@@ -1,7 +1,15 @@
 import { render, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it } from "vitest"
 import { TableScreen } from "../src/table/table-screen"
-import { PLAYER_A, PLAYER_B, roomFrame, spectatorFrame, spectatorView, stateFrame } from "./frames"
+import {
+  ME_A,
+  PLAYER_A,
+  PLAYER_B,
+  roomFrame,
+  spectatorFrame,
+  spectatorView,
+  stateFrame,
+} from "./frames"
 import { alreadyDealt, ROOM_ID } from "./dealt"
 
 beforeEach(() => {
@@ -24,7 +32,7 @@ describe("D39 spectators", () => {
         roomId={ROOM_ID}
         room={room}
         state={spectatorFrame(3)}
-        me={WATCHER}
+        me={{ ...WATCHER, pair: null }}
         send={() => undefined}
         pending={false}
       />
@@ -45,7 +53,7 @@ describe("D39 spectators", () => {
         roomId={ROOM_ID}
         room={room}
         state={spectatorFrame(3)}
-        me={WATCHER}
+        me={{ ...WATCHER, pair: null }}
         send={() => undefined}
         pending={false}
       />
@@ -59,7 +67,7 @@ describe("D39 spectators", () => {
         roomId={ROOM_ID}
         room={roomFrame({ phase: "playing", seats: [PLAYER_A, PLAYER_B] })}
         state={stateFrame(3)}
-        me={PLAYER_A}
+        me={ME_A}
         send={() => undefined}
         pending={false}
       />
@@ -74,7 +82,7 @@ describe("D39 spectators", () => {
         roomId={ROOM_ID}
         room={roomFrame({ phase: "playing", waiting: [WATCHER] })}
         state={spectatorFrame(3, spectatorView({ turn: "b" }))}
-        me={WATCHER}
+        me={{ ...WATCHER, pair: null }}
         send={() => undefined}
         pending={false}
       />
@@ -91,7 +99,7 @@ describe("D113 spectators see the deal", () => {
         roomId={ROOM_ID}
         room={roomFrame({ phase: "playing", waiting: [WATCHER] })}
         state={spectatorFrame(3)}
-        me={WATCHER}
+        me={{ ...WATCHER, pair: null }}
         send={() => undefined}
         pending={false}
       />

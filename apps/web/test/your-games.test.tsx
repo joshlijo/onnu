@@ -10,24 +10,27 @@ type Loaded = ApiResult<GamesList>
 const GAMES: GameSummary[] = [
   {
     roomId: "room-1",
-    members: [{ name: "Player B", avatar: "cat" }],
+    members: [{ id: "b", name: "Player B", avatar: "cat" }],
     status: "your-turn",
+    turnId: "a",
     turnName: "Player A",
   },
   {
     roomId: "room-2",
     members: [
-      { name: "Player B", avatar: "cat" },
-      { name: "Player C", avatar: "dog" },
+      { id: "b", name: "Player B", avatar: "cat" },
+      { id: "c", name: "Player C", avatar: "dog" },
     ],
     status: "their-turn",
+    turnId: "c",
     turnName: "Player C",
   },
-  { roomId: "room-3", members: [], status: "lobby", turnName: null },
+  { roomId: "room-3", members: [], status: "lobby", turnId: null, turnName: null },
   {
     roomId: "room-4",
-    members: [{ name: "Player B", avatar: "cat" }],
+    members: [{ id: "b", name: "Player B", avatar: "cat" }],
     status: "watching",
+    turnId: "b",
     turnName: "Player B",
   },
 ]
@@ -167,5 +170,27 @@ describe("D130 Home rows carry no place picture", () => {
     renderGames(() => Promise.resolve(ok(GAMES)))
     const rows = await screen.findAllByTestId("game-row")
     for (const row of rows) expect(row.querySelector("div")).toBeNull()
+  })
+})
+
+describe("D195 pet names in Your games", () => {
+  it("shows the partner by the name you call them", async () => {
+    const pair = {
+      partnerId: "b",
+      partnerName: "Player B",
+      youCall: "Pet B",
+      theyCall: "Pet A",
+      hasNote: false,
+    }
+    render(
+      <YourGames
+        load={() => Promise.resolve(ok(GAMES.slice(0, 1)))}
+        onRoom={() => undefined}
+        onUnknownToken={() => undefined}
+        pair={pair}
+      />
+    )
+    expect(await screen.findByText("Pet B")).not.toBeNull()
+    expect(screen.queryByText("Player B")).toBeNull()
   })
 })

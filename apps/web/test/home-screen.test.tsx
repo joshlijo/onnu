@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest"
 import { PROFILE } from "../src/content/profile"
 import { HomeScreen } from "../src/screens/home-screen"
 
-const ME = { id: "p1", name: "Player A", avatar: "cat" }
+const ME = { id: "p1", name: "Player A", avatar: "cat", pair: null }
 
 function renderHome(overrides: Partial<Parameters<typeof HomeScreen>[0]> = {}) {
   return render(

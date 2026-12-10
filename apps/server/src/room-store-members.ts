@@ -44,3 +44,19 @@ export function insertMember(sql: SqlStorage, player: Player, role: Role, joined
 export function latestJoinAt(sql: SqlStorage): number | null {
   return sql.exec<{ at: number | null }>("SELECT MAX(joined_at) AS at FROM members").one().at
 }
+
+// D174: true only when the stored name or avatar differed.
+export function updateMemberRow(sql: SqlStorage, player: Player): boolean {
+  const changed = sql
+    .exec(
+      `UPDATE members SET name = ?, avatar = ?
+        WHERE player_id = ? AND (name <> ? OR avatar <> ?) RETURNING player_id`,
+      player.name,
+      player.avatar,
+      player.id,
+      player.name,
+      player.avatar
+    )
+    .toArray()
+  return changed.length > 0
+}

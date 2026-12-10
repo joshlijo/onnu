@@ -1,6 +1,6 @@
 import { useSyncExternalStore, type ReactNode } from "react"
 import type { Me } from "@onnu/protocol"
-import { createRoom, readGames } from "./api"
+import { createRoom, readGames, saveMe } from "./api"
 import { PHONE_QUERY } from "./places/scene-shape"
 import { useMediaQuery } from "./places/use-media-query"
 import type { PushPlatform } from "./platform"
@@ -15,10 +15,12 @@ import {
   type Route,
 } from "./route"
 import { CardAlbumScreen } from "./screens/card-album-screen"
+import { EditScreen } from "./screens/edit-screen"
 import { GamesScreen } from "./screens/games-screen"
 import { HomeScreen } from "./screens/home-screen"
 import { HowToPlayScreen } from "./screens/how-to-play-screen"
 import { LinkDeviceScreen } from "./screens/link-device-screen"
+import { NoteScreen } from "./screens/note-screen"
 import { ProfileScreen } from "./screens/profile-screen"
 import { RoomRoute } from "./screens/room-screen"
 import { YourGames } from "./screens/your-games"
@@ -31,6 +33,8 @@ type Props = {
   platform: PushPlatform
   fetchFn: typeof fetch
   onUnknownToken: () => void
+  // D174: you, after an edit.
+  onMe: (me: Me) => void
   // D75: opens the add-to-home-screen steps over whatever is showing.
   onShowSteps: () => void
 }
@@ -52,6 +56,7 @@ export function SignedIn({
   fetchFn,
   onUnknownToken,
   onShowSteps,
+  onMe,
 }: Props): ReactNode {
   const phone = useMediaQuery(PHONE_QUERY)
   const installed = useSyncExternalStore(platform.install.subscribe, platform.install.installed)
@@ -61,6 +66,7 @@ export function SignedIn({
       load={() => readGames(token, fetchFn)}
       onRoom={toRoom}
       onUnknownToken={onUnknownToken}
+      pair={me.pair}
       {...(onAll === undefined ? {} : { onAll })}
     />
   )
@@ -111,6 +117,21 @@ export function SignedIn({
           pings={pings(false)}
         />
       )
+    case "edit":
+      return (
+        <EditScreen
+          me={me}
+          save={(change) => saveMe(token, change, fetchFn)}
+          onSaved={(saved) => {
+            onMe(saved)
+            backToProfile()
+          }}
+          onBack={backToProfile}
+          onUnknownToken={onUnknownToken}
+        />
+      )
+    case "note":
+      return <NoteScreen hasNote={me.pair?.hasNote === true} onBack={backToProfile} />
     case "device":
       return <LinkDeviceScreen token={token} fetchFn={fetchFn} onBack={backToProfile} />
     case "album":

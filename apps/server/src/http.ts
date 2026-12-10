@@ -1,85 +1,26 @@
-import { ID_BYTES, MAX_BODY_BYTES, ROOM_ID_PATTERN } from "./constants"
+import { ID_BYTES, ROOM_ID_PATTERN } from "./constants"
 import { randomId, sha256Hex } from "./crypto"
-import { directory, directoryCalls, playerFor, type Player } from "./directory"
-import type {
-  GamesList,
-  HttpError,
-  LinkCode,
-  Me,
-  PlayerCreated,
-  PushKey,
-  RoomCreated,
-  ServerErrorCode,
-} from "@onnu/protocol"
+import { directory } from "./directory-calls"
+import type { GamesList, LinkCode, PlayerCreated, PushKey, RoomCreated } from "@onnu/protocol"
 import { gamesFor } from "./http-games"
+import {
+  caller,
+  fail,
+  HTTP_BAD_REQUEST,
+  HTTP_CREATED,
+  HTTP_NO_CONTENT,
+  HTTP_NOT_FOUND,
+  HTTP_OK,
+  HTTP_SERVICE_UNAVAILABLE,
+  HTTP_UNAUTHORIZED,
+  json,
+  readJson,
+} from "./http-common"
+import { readMe, updateMe } from "./http-me"
+import { acceptWelcomeLink, checkWelcomeLink, createWelcomeLink } from "./http-welcome"
 import { bearerToken, parseDeviceBody, parsePlayerBody, parsePushBody } from "./http-bodies"
 
-const HTTP_OK = 200
-const HTTP_CREATED = 201
-const HTTP_NO_CONTENT = 204
-const HTTP_BAD_REQUEST = 400
-const HTTP_UNAUTHORIZED = 401
-const HTTP_NOT_FOUND = 404
-const HTTP_SERVICE_UNAVAILABLE = 503
-
 const ROOM_SOCKET_PATH = /^\/api\/rooms\/([^/]+)\/ws$/
-
-function json(status: number, body: unknown): Response {
-  return Response.json(body, { status })
-}
-
-function fail(status: number, code: ServerErrorCode): Response {
-  return json(status, { code } satisfies HttpError)
-}
-
-// The body's bytes, or null past MAX_BODY_BYTES. Stops reading there, so a large body is
-// never buffered whole.
-async function readCapped(request: Request): Promise<Uint8Array | null> {
-  const declared = Number(request.headers.get("content-length") ?? "0")
-  if (declared > MAX_BODY_BYTES || request.body === null) {
-    return declared > MAX_BODY_BYTES ? null : new Uint8Array()
-  }
-  const reader = request.body.getReader()
-  const chunks: Uint8Array[] = []
-  let size = 0
-  for (;;) {
-    const result: ReadableStreamReadResult<unknown> = await reader.read()
-    if (result.done) break
-    const value = result.value
-    if (!(value instanceof Uint8Array)) return null
-    size += value.length
-    if (size > MAX_BODY_BYTES) {
-      await reader.cancel()
-      return null
-    }
-    chunks.push(value)
-  }
-  const bytes = new Uint8Array(size)
-  let offset = 0
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset)
-    offset += chunk.length
-  }
-  return bytes
-}
-
-// Null for a body over MAX_BODY_BYTES or one that is not JSON.
-async function readJson(request: Request): Promise<{ value: unknown } | null> {
-  const bytes = await readCapped(request)
-  if (bytes === null) return null
-  const text = new TextDecoder().decode(bytes)
-  try {
-    const value: unknown = JSON.parse(text)
-    return { value }
-  } catch {
-    return null
-  }
-}
-
-async function caller(request: Request, env: Env): Promise<Player | null> {
-  const token = bearerToken(request)
-  return token === null ? null : playerFor(token, directoryCalls(env))
-}
 
 async function createPlayer(request: Request, env: Env): Promise<Response> {
   const body = await readJson(request)
@@ -88,13 +29,6 @@ async function createPlayer(request: Request, env: Env): Promise<Response> {
   if (typeof parsed === "string") return fail(HTTP_BAD_REQUEST, parsed)
   const created = await directory(env).createPlayer(parsed.name, parsed.avatar)
   return json(HTTP_CREATED, created satisfies PlayerCreated)
-}
-
-async function readMe(request: Request, env: Env): Promise<Response> {
-  const player = await caller(request, env)
-  return player === null
-    ? fail(HTTP_UNAUTHORIZED, "unknown_token")
-    : json(HTTP_OK, player satisfies Me)
 }
 
 // D36: a random room id the caller hosts. Only a room made here accepts sockets.
@@ -183,12 +117,16 @@ function routeApi(request: Request, env: Env): Promise<Response> | Response {
   const route = `${request.method} ${pathname}`
   if (route === "POST /api/players") return createPlayer(request, env)
   if (route === "GET /api/me") return readMe(request, env)
+  if (route === "PUT /api/me") return updateMe(request, env)
   if (route === "POST /api/rooms") return createRoom(request, env)
   if (route === "GET /api/games") return readGames(request, env)
   if (route === "GET /api/push-key") return readPushKey(env)
   if (route === "POST /api/link-codes") return createLinkCode(request, env)
   if (route === "POST /api/devices") return linkDevice(request, env)
   if (route === "PUT /api/push") return savePush(request, env)
+  if (route === "POST /api/welcome") return createWelcomeLink(request, env)
+  if (route === "POST /api/welcome/check") return checkWelcomeLink(request, env)
+  if (route === "POST /api/welcome/accept") return acceptWelcomeLink(request, env)
   if (route === "DELETE /api/push") return deletePush(request, env)
   const socketRoom = request.method === "GET" ? ROOM_SOCKET_PATH.exec(pathname)?.[1] : undefined
   if (socketRoom !== undefined) return openRoomSocket(request, env, socketRoom)

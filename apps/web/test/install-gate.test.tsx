@@ -35,7 +35,9 @@ describe("D75 the iPhone steps gate", () => {
 
   it("a device with a token never sees the steps", async () => {
     saveToken(window.localStorage, "good-token")
-    const fetchFn = fakeFetch(jsonResponse(200, { id: "a", name: "Player A", avatar: "cat" }))
+    const fetchFn = fakeFetch(
+      jsonResponse(200, { id: "a", name: "Player A", avatar: "cat", pair: null })
+    )
     render(
       <App fetchFn={fetchFn} storage={window.localStorage} platform={fakePlatform(IPHONE_SAFARI)} />
     )

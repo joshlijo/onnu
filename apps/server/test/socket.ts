@@ -2,7 +2,7 @@ import { env, exports } from "cloudflare:workers"
 import { runInDurableObject } from "cloudflare:test"
 import { isRecord } from "@onnu/rules"
 import { seededRng } from "@onnu/rules/testing"
-import { directoryCalls } from "../src/directory"
+import { directoryCalls } from "../src/directory-calls"
 
 const ORIGIN = "https://onnu.test"
 

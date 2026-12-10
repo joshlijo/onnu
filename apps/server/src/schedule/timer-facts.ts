@@ -12,7 +12,13 @@ export const EXPIRE_AFTER_MS = 72 * HOUR_MS
 export const OWED_RECHECK_MS = 5 * 60 * 1000
 
 // D68: a ping held through quiet hours. withEnding: an ending was held for this player too.
-export type HeldPing = { kind: PingKind; actorName: string | null; withEnding: boolean }
+export type HeldPing = {
+  kind: PingKind
+  actorName: string | null
+  // D195: whose move it was, so the Directory can use a pet name.
+  actorId: PlayerId | null
+  withEnding: boolean
+}
 
 // D65: the few facts a Room keeps per open game. Every due time is derived from them.
 export type TimerFacts = {
@@ -29,6 +35,7 @@ export type Ping = {
   playerId: PlayerId
   kind: PingKind
   actorName: string | null
+  actorId: PlayerId | null
   expiresAt: number | null
 }
 
@@ -46,7 +53,9 @@ const FACT_KEYS = [
   "endingSentTo",
   "held",
 ]
-const HELD_KEYS = ["kind", "actorName", "withEnding"]
+const HELD_KEYS = ["kind", "actorName", "actorId", "withEnding"]
+// A ping held before D195 has no actorId; losing it would lose the whole game's timers.
+const OLD_HELD_KEYS = ["kind", "actorName", "withEnding"]
 const KINDS: readonly unknown[] = ["turn", "reminder", "ending"]
 const REMINDER_STATES: readonly unknown[] = ["waiting", "owed", "done"]
 
@@ -59,11 +68,14 @@ function isReminderState(value: unknown): value is TimerFacts["reminder"] {
 }
 
 function parseHeldPing(input: unknown): HeldPing | null {
-  if (!isRecord(input) || !hasExactKeys(input, HELD_KEYS)) return null
+  if (!isRecord(input)) return null
+  if (!hasExactKeys(input, HELD_KEYS) && !hasExactKeys(input, OLD_HELD_KEYS)) return null
   const { kind, actorName, withEnding } = input
+  const actorId = input.actorId ?? null
   if (!isKind(kind) || typeof withEnding !== "boolean") return null
   if (actorName !== null && typeof actorName !== "string") return null
-  return { kind, actorName, withEnding }
+  if (actorId !== null && typeof actorId !== "string") return null
+  return { kind, actorName, actorId, withEnding }
 }
 
 function parseHeld(input: unknown): Record<PlayerId, HeldPing> | null {
