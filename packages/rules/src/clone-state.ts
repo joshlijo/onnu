@@ -18,6 +18,9 @@ export function cloneState(state: GameState): GameState {
     stack: state.stack === null ? null : { ...state.stack },
     take: state.take === null ? null : { ...state.take, held: cloneCards(state.take.held) },
     notices: state.notices.map((notice) => ({ ...notice })),
+    tallies: Object.fromEntries(
+      Object.entries(state.tallies).map(([id, tally]) => [id, { ...tally }])
+    ),
     onnu: state.onnu === null ? null : { ...state.onnu },
   }
 }

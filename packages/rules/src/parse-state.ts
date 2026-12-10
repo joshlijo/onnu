@@ -5,6 +5,7 @@ import { upgradeSaved } from "./legacy-state"
 import { cardChecker, parseCards, type CardChecker } from "./parse-card"
 import { parseNotices, parseTake } from "./parse-forced"
 import { parseRoomRules } from "./parse-rules"
+import { parseTallies } from "./parse-tallies"
 import { INVALID, seated, seatedOrNull, type Parsed } from "./parse-seat"
 import type { EndReason, GameState, OnnuWindow, PlayerId, StackState } from "./state"
 
@@ -19,6 +20,7 @@ const STATE_KEYS: readonly string[] = [
   "stack",
   "take",
   "notices",
+  "tallies",
   "silenced",
   "drawnCardId",
   "onnu",
@@ -115,6 +117,7 @@ export function parseGameState(saved: unknown): GameState | null {
   const stack = parseStack(input.stack, seats)
   const take = parseTake(input.take, seats, checker)
   const notices = parseNotices(input.notices, seats)
+  const tallies = parseTallies(input.tallies, seats)
   const silenced = seatedOrNull(input.silenced, seats)
   const onnu = parseOnnu(input.onnu, seats)
   const status = parseStatus(input.status)
@@ -127,6 +130,7 @@ export function parseGameState(saved: unknown): GameState | null {
     stack === INVALID ||
     take === INVALID ||
     notices === INVALID ||
+    tallies === INVALID ||
     silenced === INVALID ||
     onnu === INVALID ||
     status === INVALID ||
@@ -151,6 +155,7 @@ export function parseGameState(saved: unknown): GameState | null {
     stack,
     take,
     notices,
+    tallies,
     silenced,
     drawnCardId,
     onnu,

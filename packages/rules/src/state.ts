@@ -34,6 +34,9 @@ export type Notice = { playerId: PlayerId; reason: NoticeReason; count: number }
 // A notice as its own player sees it.
 export type NoticeView = Omit<Notice, "playerId">
 
+// D214: one seat's fun stats for this game. Never in a view.
+export type Tally = { biggestStack: number; mostDrawn: number; timesCaught: number }
+
 // D40: "dead" when every seat in a row drew nothing from two empty piles. D66: "expired"
 // when nobody moved for 72 hours. D87: "ended" when the host ended the game.
 export type EndReason = "won" | "dead" | "expired" | "ended"
@@ -49,6 +52,7 @@ export type GameState = {
   stack: StackState | null
   take: WaitingTake | null
   notices: Notice[] // unread, oldest first
+  tallies: Record<PlayerId, Tally> // one per seat (D214)
   silenced: PlayerId | null // D9: limited to numbers on their next turn
   drawnCardId: CardId | null // D1: drawn this turn and playable
   onnu: OnnuWindow | null // D7

@@ -7,6 +7,7 @@ import {
 } from "../src/cards"
 import { buildDeck } from "../src/deck"
 import type { GameState, OnnuWindow, PlayerId, StackState } from "../src/state"
+import { emptyTallies } from "../src/tally"
 
 export type StateSpec = {
   hands: Record<PlayerId, CardId[]> // seat order is key order
@@ -58,6 +59,7 @@ export function stateWith(spec: StateSpec): GameState {
     stack: spec.stack ?? null,
     take: null,
     notices: [],
+    tallies: emptyTallies(players.map((player) => player.id)),
     silenced: spec.silenced ?? null,
     drawnCardId: spec.drawnCardId ?? null,
     onnu: spec.onnu ?? null,

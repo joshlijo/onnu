@@ -4,6 +4,7 @@ import { drawCards } from "./draw-pile"
 import { deliverTake, drawWithNotice } from "./forced-take"
 import type { Rng } from "./rng"
 import type { ForcedReason, GameState, PlayerId } from "./state"
+import { noteStackDealt } from "./tally"
 import { endTurn, seatAfter } from "./turn-order"
 
 // D197: the turn moves to the target, who has to tap Take before anything else.
@@ -27,6 +28,7 @@ function applyDrawCard(draft: GameState, playerId: PlayerId, reason: "konjo" | "
     endTurn(draft, seatAfter(draft, playerId, 1))
     return
   }
+  noteStackDealt(draft, playerId, amount)
   forceTake(draft, seatAfter(draft, playerId, 1), reason, amount, false)
 }
 
@@ -112,6 +114,7 @@ function applyEffect(
 function finishGame(draft: GameState, playerId: PlayerId, rng: Rng): void {
   if (draft.stack !== null) {
     drawCards(draft, draft.turn, draft.stack.count, rng)
+    noteStackDealt(draft, draft.stack.from, draft.stack.count)
     draft.stack = null
   }
   deliverTake(draft, rng)

@@ -1,5 +1,6 @@
 import { COLOURS } from "./constants"
 import { isRecord } from "./json-shape"
+import { emptyTallies } from "./tally"
 
 // D210: before A49 there was one Kovam per colour. Each reads as one of the four wild ones.
 function upgradeId(id: unknown): unknown {
@@ -21,6 +22,14 @@ function upgradePlayer(player: unknown): unknown {
   return isRecord(player) ? { ...player, hand: upgradeCards(player.hand) } : player
 }
 
+// The ids the saved seats claim; a bad seat is left for the parser to refuse.
+function savedIds(players: unknown): string[] {
+  if (!Array.isArray(players)) return []
+  return players.flatMap((player) =>
+    isRecord(player) && typeof player.id === "string" ? [player.id] : []
+  )
+}
+
 // Brings a game saved by an older build to today's shape. Anything else passes through
 // unchanged, for the parser to refuse.
 export function upgradeSaved(saved: unknown): unknown {
@@ -32,6 +41,8 @@ export function upgradeSaved(saved: unknown): unknown {
     // D210: and one saved before A49 has no waiting take and no notices.
     take: null,
     notices: [],
+    // D214: and one saved before A50 has counted nothing yet.
+    tallies: emptyTallies(savedIds(players)),
     ...saved,
     players: Array.isArray(players) ? players.map(upgradePlayer) : players,
     drawPile: upgradeCards(drawPile),

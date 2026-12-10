@@ -27,6 +27,7 @@ export type {
   NoticeView,
   PlayerId,
   TakeView,
+  Tally,
 } from "./state"
 export type { CreateGameResult, MoveResult, RuleErrorCode, SetupErrorCode } from "./errors"
 export { applyMove } from "./apply-move"
@@ -39,5 +40,6 @@ export { toSpectatorView } from "./spectator-view"
 export type { SpectatorView } from "./spectator-view"
 export { parseRoomRules } from "./parse-rules"
 export { parseGameState } from "./parse-state"
+export { parseTally } from "./parse-tallies"
 export { isForcedReason } from "./parse-forced"
 export { hasExactKeys, isRecord } from "./json-shape"

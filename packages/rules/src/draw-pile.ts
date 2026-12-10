@@ -1,5 +1,6 @@
 import { shuffle, type Rng } from "./rng"
 import type { GameState, PlayerId } from "./state"
+import { noteDrawn } from "./tally"
 
 // D10: when the draw pile is empty, every discard but the top card is shuffled into a new pile.
 function refillDrawPile(draft: GameState, rng: Rng): void {
@@ -21,5 +22,6 @@ export function drawCards(draft: GameState, playerId: PlayerId, count: number, r
     player.hand.push(card)
     drawn += 1
   }
+  noteDrawn(draft, playerId, drawn)
   return drawn
 }

@@ -3,6 +3,7 @@ import { drawCards } from "./draw-pile"
 import type { RuleErrorCode } from "./errors"
 import type { Rng } from "./rng"
 import type { GameState, NoticeReason, PlayerId } from "./state"
+import { noteDrawn } from "./tally"
 
 // With Kovam gone you keep at least one card, so a throw needs two others (D204).
 const HAND_SIZE_THAT_THROWS = 3
@@ -26,6 +27,7 @@ export function releaseHeld(draft: GameState): void {
   const take = draft.take
   if (take === null) return
   draft.players.find((seat) => seat.id === take.playerId)?.hand.push(...take.held)
+  noteDrawn(draft, take.playerId, take.held.length)
   draft.take = null
 }
 

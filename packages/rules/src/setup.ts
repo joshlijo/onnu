@@ -4,6 +4,7 @@ import { buildDeck } from "./deck"
 import type { CreateGameResult, SetupErrorCode } from "./errors"
 import { shuffle, type Rng } from "./rng"
 import type { GameState, PlayerId } from "./state"
+import { emptyTallies } from "./tally"
 
 // Who goes first is the server's call (the loser in a rematch, D15).
 export type CreateGameInput = { playerIds: PlayerId[]; firstPlayerId: PlayerId; rules?: RoomRules }
@@ -54,6 +55,7 @@ export function setupGame(orderedDeck: Card[], input: CreateGameInput, rng: Rng)
     stack: null,
     take: null,
     notices: [],
+    tallies: emptyTallies(input.playerIds),
     silenced: null,
     drawnCardId: null,
     onnu: null,
