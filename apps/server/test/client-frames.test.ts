@@ -105,3 +105,21 @@ describe("D159 an Unmaiya? play is the ordinary play frame", () => {
     expect(parseClientFrame(frame({ type: "move", move }))).toBeNull()
   })
 })
+
+describe("D209 a Kovam throw frame", () => {
+  const move = { type: "play", cardId: "kovam-1", colour: "red", throwId: "red-1-1" }
+
+  it("passes the card to throw through", () => {
+    const value = { type: "move", move }
+    expect(parseClientFrame(frame(value))).toEqual(value)
+  })
+
+  it.each([1, null, true])("refuses a throwId of %s", (throwId) => {
+    expect(parseClientFrame(frame({ type: "move", move: { ...move, throwId } }))).toBeNull()
+  })
+
+  it("refuses a throwId on a draw", () => {
+    const draw = { type: "draw", throwId: "red-1-1" }
+    expect(parseClientFrame(frame({ type: "move", move: draw }))).toBeNull()
+  })
+})

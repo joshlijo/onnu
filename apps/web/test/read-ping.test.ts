@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest"
 import { readPing } from "../src/sw/read-ping"
 
-const PING = { kind: "ending", roomId: "room-1", actorName: null, expiresAt: 1_800_000_000_000 }
+const PING = {
+  kind: "ending",
+  roomId: "room-1",
+  actorName: null,
+  expiresAt: 1_800_000_000_000,
+  take: null,
+}
 
 describe("D71 ping payload", () => {
   it("accepts a ping payload", () => {
@@ -14,10 +20,27 @@ describe("D71 ping payload", () => {
     })
   })
 
+  it("D201 accepts what is waiting to be taken", () => {
+    const ping = { ...PING, kind: "turn", take: { reason: "kovam", count: 1 } }
+    expect(readPing(ping)).toEqual(ping)
+  })
+
+  it.each([
+    { reason: "luck", count: 1 },
+    { reason: "kovam", count: "1" },
+    { reason: "kovam", count: 1, cardId: "red-1-1" },
+    { reason: "kovam" },
+    "kovam",
+  ])("D201 refuses a take of %j", (take) => {
+    expect(readPing({ ...PING, take })).toBeNull()
+  })
+
   it("rejects an unknown kind, an extra key or a missing room id", () => {
     expect(readPing({ ...PING, kind: "card" })).toBeNull()
     expect(readPing({ ...PING, hand: [] })).toBeNull()
-    expect(readPing({ kind: PING.kind, actorName: null, expiresAt: PING.expiresAt })).toBeNull()
+    const { roomId, ...noRoom } = PING
+    expect(roomId).toBe("room-1")
+    expect(readPing(noRoom)).toBeNull()
     expect(readPing({ ...PING, roomId: "" })).toBeNull()
     expect(readPing({ ...PING, expiresAt: "soon" })).toBeNull()
     expect(readPing("text")).toBeNull()

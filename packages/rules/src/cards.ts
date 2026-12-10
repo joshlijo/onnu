@@ -5,10 +5,10 @@ export type CardId = string
 
 export type NumberCard = { id: CardId; kind: "number"; colour: Colour; value: number }
 
-export type ColouredPowerKind = "poda" | "thirumbu" | "konjo" | "kovam"
+export type ColouredPowerKind = "poda" | "thirumbu" | "konjo"
 export type ColouredPowerCard = { id: CardId; kind: ColouredPowerKind; colour: Colour }
 
-export type WildKind = "rainbow-da" | "neraiya" | "addi-venuma" | "unmaiya"
+export type WildKind = "rainbow-da" | "neraiya" | "addi-venuma" | "kovam" | "unmaiya"
 export type WildCard = { id: CardId; kind: WildKind }
 
 export type Card = NumberCard | ColouredPowerCard | WildCard

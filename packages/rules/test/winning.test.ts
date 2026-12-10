@@ -64,8 +64,8 @@ describe("D10 winning", () => {
   })
 
   it("leaves no one silenced when a Kovam wins", () => {
-    const state = stateWith({ hands: { a: ["red-kovam-1"], ...OTHERS }, top: "red-7-1" })
-    const won = ok(play(state, "a", "red-kovam-1"))
+    const state = stateWith({ hands: { a: ["kovam-1"], ...OTHERS }, top: "red-7-1" })
+    const won = ok(play(state, "a", "kovam-1", "red"))
     expect(won.winner).toBe("a")
     expect(won.silenced).toBeNull()
     expect(won.drawnCardId).toBeNull()
@@ -76,5 +76,33 @@ describe("D10 winning", () => {
       play(stateWith({ hands: { a: ["red-1-1"], ...OTHERS }, top: "red-7-1" }), "a", "red-1-1")
     )
     expect(won.onnu).toBeNull()
+  })
+})
+
+describe("D208 a wild that wins asks no colour", () => {
+  const OTHER_HAND = ["red-2-1", "red-3-1"]
+  const LAST_WILDS = ["rainbow-da-1", "neraiya-1", "addi-venuma-1", "kovam-1", "unmaiya-1"]
+
+  it.each(LAST_WILDS)("wins with %s and leaves the colour as it was", (id) => {
+    const state = stateWith({ hands: { a: [id], b: OTHER_HAND }, top: "red-7-1" })
+    const won = ok(play(state, "a", id))
+    expect(won.winner).toBe("a")
+    expect(won.activeColour).toBe("red")
+  })
+
+  it.each(LAST_WILDS)("still asks when %s is not the last card", (id) => {
+    const state = stateWith({ hands: { a: [id, "red-1-1"], b: OTHER_HAND }, top: "red-7-1" })
+    expect(play(state, "a", id)).toEqual({ ok: false, error: "colour_required" })
+  })
+
+  it("still asks when the last Unmaiya? answers a fresh Neraiya", () => {
+    const state = stateWith({
+      hands: { a: ["unmaiya-1"], b: OTHER_HAND },
+      top: "neraiya-1",
+      activeColour: "red",
+      stack: { count: 4, from: "b", bounced: false },
+      neraiyaBluff: true,
+    })
+    expect(play(state, "a", "unmaiya-1")).toEqual({ ok: false, error: "colour_required" })
   })
 })

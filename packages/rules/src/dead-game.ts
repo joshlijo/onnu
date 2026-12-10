@@ -19,6 +19,7 @@ function finishDeadGame(draft: GameState): void {
   draft.onnu = null
   draft.drawnCardId = null
   draft.silenced = null
+  draft.notices = []
 }
 
 // D40: called after a turn move succeeds. A draw or take-stack that leaves the mover's hand

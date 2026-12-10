@@ -31,15 +31,23 @@ export function list(value: unknown): unknown[] {
   return Array.isArray(value) ? value : []
 }
 
-// What a careful player would do with this view: play the first playable card, else answer
-// a stack, else pass a kept card, else draw.
+function playOf(view: unknown, cardId: string): Frame {
+  const hand = list(field(view, "hand"))
+  const card = hand.find((held) => field(held, "id") === cardId)
+  if (field(card, "colour") !== undefined) return { type: "play", cardId }
+  const wild = { type: "play", cardId, colour: "red" }
+  // D204: a Kovam with two or more other cards held throws one of them.
+  if (field(card, "kind") !== "kovam" || hand.length < 3) return wild
+  const other = hand.find((held) => field(held, "id") !== cardId)
+  return { ...wild, throwId: field(other, "id") }
+}
+
+// What a careful player would do with this view: take waiting cards, else play the first
+// playable card, else answer a stack, else pass a kept card, else draw.
 export function moveFrom(view: unknown): Frame {
+  if (field(view, "take") !== null) return { type: "take" }
   const [first] = list(field(view, "playableCardIds"))
-  if (typeof first === "string") {
-    const card = list(field(view, "hand")).find((held) => field(held, "id") === first)
-    const wild = field(card, "colour") === undefined
-    return wild ? { type: "play", cardId: first, colour: "red" } : { type: "play", cardId: first }
-  }
+  if (typeof first === "string") return playOf(view, first)
   if (field(view, "stack") !== null) return { type: "take-stack" }
   if (field(view, "drawnCardId") !== null) return { type: "pass" }
   return { type: "draw" }

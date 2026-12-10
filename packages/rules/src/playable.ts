@@ -33,6 +33,8 @@ export function playBlocker(
   playerId: PlayerId,
   card: Card
 ): RuleErrorCode | null {
+  // D197: nothing is played while cards wait to be taken.
+  if (state.take !== null) return "must_take"
   if (state.drawnCardId !== null && card.id !== state.drawnCardId) return "only_drawn_card"
   if (card.kind === "unmaiya") {
     // D151: the answer to a fresh Neraiya, which the stored flag marks (D152).

@@ -9,7 +9,7 @@ describe("D56 sortHand", () => {
     const hand: Card[] = [
       { id: "addi", kind: "addi-venuma" },
       { id: "blue-3", kind: "number", colour: "blue", value: 3 },
-      { id: "red-kovam", kind: "kovam", colour: "red" },
+      { id: "kovam", kind: "kovam" },
       { id: "neraiya", kind: "neraiya" },
       { id: "red-9", kind: "number", colour: "red", value: 9 },
       { id: "yellow-konjo", kind: "konjo", colour: "yellow" },
@@ -26,13 +26,13 @@ describe("D56 sortHand", () => {
       "red-poda",
       "red-thirumbu",
       "red-konjo",
-      "red-kovam",
       "yellow-konjo",
       "green-0",
       "blue-3",
       "rainbow",
       "neraiya",
       "addi",
+      "kovam",
     ])
   })
 

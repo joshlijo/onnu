@@ -30,6 +30,7 @@ export function playerView(overrides: Partial<PlayerView> = {}): PlayerView {
     me: "a",
     hand: [],
     playableCardIds: [],
+    notices: [],
     drawnCardId: null,
     players: [
       { id: "a", cardCount: 7 },
@@ -41,6 +42,7 @@ export function playerView(overrides: Partial<PlayerView> = {}): PlayerView {
     turn: "a",
     direction: 1,
     stack: null,
+    take: null,
     silenced: null,
     onnu: null,
     rules: { ...DEFAULT_ROOM_RULES },
@@ -69,6 +71,7 @@ export function spectatorView(overrides: Partial<SpectatorView> = {}): Spectator
     turn: seat.turn,
     direction: seat.direction,
     stack: seat.stack,
+    take: seat.take,
     silenced: seat.silenced,
     onnu: seat.onnu,
     rules: seat.rules,

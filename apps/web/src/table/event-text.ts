@@ -27,6 +27,7 @@ export function eventText(event: GameEvent, viewer: PlayerId | null, nameOf: Nam
     case "passed":
       return `${who(event.by)} passed`
     case "took-stack":
+    case "took":
       return `${who(event.by)} took ${String(event.count)}`
     case "called-onnu":
       return `${who(event.by)} called ${WORDS.callLastCard}`

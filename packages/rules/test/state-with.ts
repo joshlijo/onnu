@@ -56,6 +56,8 @@ export function stateWith(spec: StateSpec): GameState {
     turn: spec.turn ?? firstSeat,
     direction: spec.direction ?? 1,
     stack: spec.stack ?? null,
+    take: null,
+    notices: [],
     silenced: spec.silenced ?? null,
     drawnCardId: spec.drawnCardId ?? null,
     onnu: spec.onnu ?? null,
@@ -72,6 +74,7 @@ export function allIds(state: GameState): CardId[] {
     ...state.players.flatMap((player) => player.hand),
     ...state.drawPile,
     ...state.discardPile,
+    ...(state.take?.held ?? []),
   ].map((card) => card.id)
 }
 

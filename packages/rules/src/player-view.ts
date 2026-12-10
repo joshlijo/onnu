@@ -2,12 +2,21 @@ import type { Card, CardId, Colour, RoomRules } from "./cards"
 import { cloneCards } from "./clone-state"
 import { playableCardIds } from "./playable"
 import { toSpectatorView } from "./spectator-view"
-import type { EndReason, GameState, OnnuWindow, PlayerId, StackState } from "./state"
+import type {
+  EndReason,
+  GameState,
+  NoticeView,
+  OnnuWindow,
+  PlayerId,
+  StackState,
+  TakeView,
+} from "./state"
 
 export type PlayerView = {
   me: PlayerId
   hand: Card[]
   playableCardIds: CardId[]
+  notices: NoticeView[] // your own, unread (D198)
   drawnCardId: CardId | null
   players: { id: PlayerId; cardCount: number }[]
   topCard: Card
@@ -16,6 +25,7 @@ export type PlayerView = {
   turn: PlayerId
   direction: 1 | -1
   stack: StackState | null
+  take: TakeView | null
   silenced: PlayerId | null
   onnu: OnnuWindow | null
   rules: RoomRules
@@ -33,6 +43,9 @@ export function toPlayerView(state: GameState, playerId: PlayerId): PlayerView |
     me: playerId,
     hand: cloneCards(me.hand),
     playableCardIds: playableCardIds(state, playerId),
+    notices: state.notices
+      .filter((notice) => notice.playerId === playerId)
+      .map(({ reason, count }) => ({ reason, count })),
     drawnCardId: state.turn === playerId ? state.drawnCardId : null,
     ...shared,
   }

@@ -65,7 +65,8 @@ describe("D151 when Unmaiya? can be played", () => {
   it("is refused when stacking is off, because a Neraiya then hits the next seat at once", () => {
     const hands = { a: A_LEGAL, b: ["green-1-1", "green-2-1"], c: ["unmaiya-1", "yellow-1-1"] }
     const start = stateWith({ hands, top: "red-7-1", rules: { stacking: false } })
-    const after = ok(play(start, "a", "neraiya-1", "blue"))
+    const hit = ok(play(start, "a", "neraiya-1", "blue"))
+    const after = ok(apply(hit, { type: "take", playerId: "b" }))
     expect(after.stack).toBeNull()
     expect(play(after, "c", "unmaiya-1", "red")).toEqual(NOT_NOW)
   })

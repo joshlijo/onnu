@@ -13,15 +13,22 @@ export function listLegalMoves(state: GameState): Move[] {
 
   for (const cardId of playableCardIds(state, playerId)) {
     const card = hand.find((candidate) => candidate.id === cardId)
-    if (card !== undefined && isWild(card)) {
+    if (card?.kind === "kovam" && hand.length >= 3) {
+      for (const other of hand.filter((candidate) => candidate.id !== cardId)) {
+        moves.push({ type: "play", playerId, cardId, colour: "red", throwId: other.id })
+      }
+    } else if (card !== undefined && isWild(card)) {
       for (const colour of COLOURS) moves.push({ type: "play", playerId, cardId, colour })
     } else {
       moves.push({ type: "play", playerId, cardId })
     }
   }
-  if (state.stack !== null) moves.push({ type: "take-stack", playerId })
+  if (state.take !== null) moves.push({ type: "take", playerId })
+  else if (state.stack !== null) moves.push({ type: "take-stack", playerId })
   else if (state.drawnCardId === null) moves.push({ type: "draw", playerId })
   else moves.push({ type: "pass", playerId })
+
+  for (const notice of state.notices) moves.push({ type: "ok", playerId: notice.playerId })
 
   // A called Onnu! is safe (D7), so neither a second call nor a catch is legal then.
   if (state.onnu !== null && !state.onnu.called) {

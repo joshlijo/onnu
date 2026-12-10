@@ -10,5 +10,5 @@ export const SMACK_DRAW = 1
 // D154: an honest Neraiya costs the caller the 4 and these on top.
 export const UNMAIYA_EXTRA_DRAW = 4
 
-export const FULL_DECK_SIZE = 118
+export const FULL_DECK_SIZE = 120
 export const CLASSIC_DECK_SIZE = 108

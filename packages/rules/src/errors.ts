@@ -21,6 +21,12 @@ export type RuleErrorCode =
   | "cannot_catch_self"
   | "call_needs_one_card"
   | "unmaiya_not_now"
+  | "must_take"
+  | "nothing_to_take"
+  | "no_notice"
+  | "throw_required"
+  | "throw_not_allowed"
+  | "bad_throw"
 
 export type MoveResult = { ok: true; state: GameState } | { ok: false; error: RuleErrorCode }
 

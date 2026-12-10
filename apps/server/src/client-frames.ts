@@ -17,6 +17,7 @@ function toIntent(move: Move): MoveIntent {
   const intent: Extract<MoveIntent, { type: "play" }> = { type: "play", cardId: move.cardId }
   if (move.colour !== undefined) intent.colour = move.colour
   if (move.call === true) intent.call = true
+  if (move.throwId !== undefined) intent.throwId = move.throwId
   return intent
 }
 

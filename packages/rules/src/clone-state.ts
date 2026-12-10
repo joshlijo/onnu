@@ -16,6 +16,8 @@ export function cloneState(state: GameState): GameState {
     drawPile: cloneCards(state.drawPile),
     discardPile: cloneCards(state.discardPile),
     stack: state.stack === null ? null : { ...state.stack },
+    take: state.take === null ? null : { ...state.take, held: cloneCards(state.take.held) },
+    notices: state.notices.map((notice) => ({ ...notice })),
     onnu: state.onnu === null ? null : { ...state.onnu },
   }
 }
