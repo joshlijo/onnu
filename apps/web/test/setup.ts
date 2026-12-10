@@ -1,4 +1,4 @@
-import { cleanup } from "@testing-library/react"
+import { act, cleanup, configure, getConfig } from "@testing-library/react"
 import { afterEach, vi } from "vitest"
 
 // Vitest runs without globals, so Testing Library cannot clean up between tests by itself.
@@ -6,6 +6,19 @@ afterEach(() => {
   cleanup()
   window.localStorage.clear()
   window.history.replaceState(null, "", "/")
+})
+
+// findBy and waitFor return after one zero timer, but React runs effects on setImmediate, and
+// on a busy machine the timer wins. A test then acts before the screen is listening or loading,
+// and fails now and then. So effects are let run before either returns.
+const config = getConfig()
+const wrapAsync = config.asyncWrapper.bind(config)
+configure({
+  asyncWrapper: async (callback) => {
+    const result: unknown = await wrapAsync(callback)
+    await act(() => new Promise<void>((resolve) => setImmediate(resolve)))
+    return result
+  },
 })
 
 // The table shows today's place (D121), so a table test that reads the real clock would load that

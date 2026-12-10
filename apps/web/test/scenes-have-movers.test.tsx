@@ -1,23 +1,28 @@
 import { render } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import { allScenes, loadPlace } from "../src/places/load-place"
+import { PLACE_IDS } from "../src/places/place-ids"
 import type { SceneShape } from "../src/places/scene-shape"
 import { TIME_BANDS } from "../src/places/time-band"
 
 const SHAPES: readonly SceneShape[] = ["wide", "tall"]
 
 describe("D123 D125 every ported scene has a mover and no words", () => {
-  it("draws a frame with at least one mover and no text, wide and tall", async () => {
+  it("has four bands for every place", () => {
     const scenes = allScenes()
-    expect(scenes.filter(({ place }) => place === "filter-coffee")).toHaveLength(4)
-    expect(scenes.filter(({ place }) => place === "bar")).toHaveLength(4)
-    expect(scenes.filter(({ place }) => place === "beach")).toHaveLength(4)
-    expect(scenes.filter(({ place }) => place === "metro")).toHaveLength(4)
-    expect(scenes.filter(({ place }) => place === "big-temple")).toHaveLength(4)
-    expect(scenes.filter(({ place }) => place === "tea-hills")).toHaveLength(4)
-    expect(scenes.filter(({ place }) => place === "procession")).toHaveLength(4)
-    for (const { place, band } of scenes) {
-      const Art = (await loadPlace(place))[band]
+    for (const id of PLACE_IDS) {
+      expect(
+        scenes.filter(({ place }) => place === id),
+        id
+      ).toHaveLength(TIME_BANDS.length)
+    }
+  })
+
+  // One test a place: all of them in one passed the 5 second limit on a busy CI runner.
+  it.each(PLACE_IDS)("%s draws a mover and no text, wide and tall", async (place) => {
+    const bands = await loadPlace(place)
+    for (const band of TIME_BANDS) {
+      const Art = bands[band]
       for (const shape of SHAPES) {
         const { container, unmount } = render(<Art shape={shape} />)
         const label = `${place} ${band} ${shape}`
