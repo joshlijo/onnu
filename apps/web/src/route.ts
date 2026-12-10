@@ -13,6 +13,7 @@ export type Route =
   | { name: "rules" }
   | { name: "device" }
   | { name: "games" }
+  | { name: "score" }
 
 // A copy of the server's D36 pattern (apps/server/src/constants.ts). D44 keeps
 // @onnu/protocol types-only, so the value cannot be shared from there.
@@ -32,6 +33,7 @@ export const ALBUM_PATH = "/me/album"
 export const EDIT_PATH = "/me/edit"
 export const NOTE_PATH = "/me/note"
 export const RULES_PATH = "/me/rules"
+export const SCORE_PATH = "/me/score"
 // D188: every open game, from the phone Home.
 export const GAMES_PATH = "/games"
 // D191: showing a code to another device. LINK_PATH above is where that code lands.
@@ -48,6 +50,7 @@ export function parseRoute(pathname: string): Route {
   if (pathname === EDIT_PATH) return { name: "edit" }
   if (pathname === NOTE_PATH) return { name: "note" }
   if (pathname === RULES_PATH) return { name: "rules" }
+  if (pathname === SCORE_PATH) return { name: "score" }
   if (pathname === LINK_DEVICE_PATH) return { name: "device" }
   if (pathname === GAMES_PATH) return { name: "games" }
   if (!pathname.startsWith(ROOM_PREFIX)) return HOME

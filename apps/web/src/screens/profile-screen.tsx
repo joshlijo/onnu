@@ -6,6 +6,7 @@ import { LINKING } from "../content/linking"
 import { EDIT, PROFILE } from "../content/profile"
 import { ALBUM_PATH, EDIT_PATH, NOTE_PATH, RULES_PATH } from "../route"
 import { ScreenHeader } from "../ui/screen-header"
+import { Tile } from "../ui/tile"
 
 const AVATAR_SIZE = 92
 
@@ -18,21 +19,8 @@ type Props = {
   onAddToHome: (() => void) | null
   // D72: the pings switch, built by the caller, which knows the token and the platform.
   pings: ReactNode
-}
-
-type TileProps = { name: string; note: string; tone: string; art: ReactNode; onOpen: () => void }
-
-function Tile({ name, note, tone, art, onOpen }: TileProps): ReactNode {
-  return (
-    <button type="button" className={`tile ${tone}`} onClick={onOpen}>
-      {/* The picture is decoration: the tile is named by its words. */}
-      <span className="tile-art" aria-hidden="true">
-        {art}
-      </span>
-      <span>{name}</span>
-      <span className="tile-note">{note}</span>
-    </button>
-  )
+  // D216: the first tile, built by the caller, which knows the token.
+  scoreTile: ReactNode
 }
 
 function SettingsRow({ label, id, onClick }: { label: string; id: string; onClick: () => void }) {
@@ -52,6 +40,7 @@ export function ProfileScreen({
   onLinkDevice,
   onAddToHome,
   pings,
+  scoreTile,
 }: Props): ReactNode {
   return (
     <main className="profile" data-testid="profile">
@@ -78,6 +67,7 @@ export function ProfileScreen({
         )}
       </div>
       <div className="tiles" data-testid="tiles">
+        {scoreTile}
         {me.pair?.hasNote === true ? (
           <Tile
             name={PROFILE.note}

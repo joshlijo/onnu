@@ -6,6 +6,7 @@ import { saveToken } from "../src/device-token"
 import { NETWORK_TEXT } from "../src/room/error-text"
 import { EditScreen } from "../src/screens/edit-screen"
 import { fakeFetch, jsonResponse } from "./fake-fetch"
+import { scoreOf } from "./score-fixtures"
 
 const ME = { id: "a", name: "Player A", avatar: "cat", pair: null }
 const EDITED = { id: "a", name: "New A", avatar: "fox", pair: null }
@@ -90,14 +91,19 @@ describe("D174 editing in the app", () => {
   it("goes from the profile to Edit and back with the new name", async () => {
     window.history.replaceState(null, "", "/me")
     saveToken(window.localStorage, "good-token")
-    const fetchFn = fakeFetch(jsonResponse(200, ME), jsonResponse(200, EDITED))
+    // The profile asks for the score too, before Save does anything.
+    const fetchFn = fakeFetch(
+      jsonResponse(200, ME),
+      jsonResponse(200, scoreOf()),
+      jsonResponse(200, EDITED)
+    )
     render(<App fetchFn={fetchFn} storage={window.localStorage} />)
     fireEvent.click(await screen.findByTestId("edit-me"))
     expect(window.location.pathname).toBe("/me/edit")
     fireEvent.change(nameField(), { target: { value: "New A" } })
     fireEvent.click(saveButton())
     expect(await screen.findByRole("heading", { name: "New A" })).not.toBeNull()
-    expect(fetchFn.requests[1]?.method).toBe("PUT")
+    expect(fetchFn.requests[2]?.method).toBe("PUT")
   })
 })
 

@@ -1,4 +1,4 @@
-import type { GameSummary, Pair, RoomFrame } from "@onnu/protocol"
+import type { GameSummary, Pair, RoomFrame, Score } from "@onnu/protocol"
 
 // D175, D195: on screen your partner goes by the name you call them. The server sends real
 // names; the swap is by player id.
@@ -23,4 +23,16 @@ export function renameGames(games: GameSummary[], pair: Pair | null): GameSummar
     })),
     turnName: game.turnName === null ? null : shown(pair, game.turnId, game.turnName),
   }))
+}
+
+export function renameScore(score: Score, pair: Pair | null): Score {
+  if (pair === null) return score
+  const cards = score.cards.map((card) => ({
+    ...card,
+    players: card.players.map((player) => ({
+      ...player,
+      name: shown(pair, player.id, player.name),
+    })),
+  }))
+  return { ...score, cards }
 }

@@ -14,6 +14,7 @@ function renderProfile(overrides: Partial<Parameters<typeof ProfileScreen>[0]> =
       onLinkDevice={() => undefined}
       onAddToHome={() => undefined}
       pings={null}
+      scoreTile={null}
       {...overrides}
     />
   )
@@ -54,6 +55,14 @@ describe("D170 profile", () => {
     renderProfile({ onBack })
     fireEvent.click(screen.getByTestId("back"))
     expect(onBack).toHaveBeenCalledOnce()
+  })
+})
+
+describe("D216 the Score tile on the profile", () => {
+  it("comes first", () => {
+    renderProfile({ scoreTile: <button type="button">the score</button> })
+    const [first] = within(screen.getByTestId("tiles")).getAllByRole("button")
+    expect(first?.textContent).toBe("the score")
   })
 })
 

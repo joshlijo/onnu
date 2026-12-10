@@ -43,7 +43,7 @@ describe("D171 profile routes", () => {
     expect(parseRoute("/me")).toEqual({ name: "me" })
     expect(parseRoute("/me/album")).toEqual({ name: "album" })
     expect(parseRoute("/me/rules")).toEqual({ name: "rules" })
-    expect(parseRoute("/me/score")).toEqual({ name: "home" })
+    expect(parseRoute("/me/score")).toEqual({ name: "score" })
   })
 
   it("D188: all games has its own address", () => {

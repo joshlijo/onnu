@@ -1,0 +1,110 @@
+/* D179, D215: the Score screen, from mockups inner-screens.html and score/score-cards.png. */
+.score-card,
+.fun-stats p {
+  margin: 0;
+  background: #ffffff;
+  border: 3px solid var(--ink);
+  border-radius: 1rem;
+  box-shadow: var(--lip);
+  text-align: center;
+}
+
+.score-card {
+  padding: 0.7rem 0.9rem;
+}
+
+.score-card h2 {
+  margin: 0 0 0.3rem;
+  font-size: 1.1rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.score-pair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+}
+
+.score-pair b {
+  font-size: 2.2rem;
+  white-space: nowrap;
+}
+
+.score-table {
+  display: grid;
+  margin: 0 0 0.4rem;
+  padding: 0;
+  text-align: left;
+  list-style: none;
+}
+
+.score-table li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.25rem 0.1rem;
+}
+
+.score-table li + li {
+  border-top: 2px dashed #c9bfdc;
+}
+
+/* A long name wraps and never pushes the number off the card. */
+.score-table span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.score-table b {
+  font-size: 1.5rem;
+}
+
+.score-foot {
+  margin: 0.3rem 0 0;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.fun-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.fun-stats p {
+  display: grid;
+  align-content: start;
+  padding: 0.5rem 0.25rem;
+}
+
+.fun-stats b {
+  font-size: 1.5rem;
+}
+
+.fun-stats span {
+  font-size: 0.85rem;
+  line-height: 1.2;
+  opacity: 0.75;
+}
+
+.score-empty {
+  text-align: center;
+}
+
+/* D216: the profile's first tile. */
+.tile-score {
+  background: #d6f4e7;
+}
+
+.tile-score .tile-art {
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* Three-figure scores are drawn smaller so they stay inside the tile. */
+.tile-score .tile-long {
+  font-size: 2rem;
+}

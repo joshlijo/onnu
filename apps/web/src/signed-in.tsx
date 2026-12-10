@@ -12,6 +12,7 @@ import {
   ME_PATH,
   navigate,
   roomPath,
+  SCORE_PATH,
   type Route,
 } from "./route"
 import { CardAlbumScreen } from "./screens/card-album-screen"
@@ -23,7 +24,10 @@ import { LinkDeviceScreen } from "./screens/link-device-screen"
 import { NoteScreen } from "./screens/note-screen"
 import { ProfileScreen } from "./screens/profile-screen"
 import { RoomRoute } from "./screens/room-screen"
+import { ScoreScreen } from "./screens/score-screen"
 import { YourGames } from "./screens/your-games"
+import { readScore } from "./score/score-api"
+import { ScoreTile } from "./score/score-tile"
 import { PingsButton } from "./ui/pings-button"
 
 type Props = {
@@ -76,6 +80,8 @@ export function SignedIn({
     onUnknownToken,
   }
 
+  const loadScore = () => readScore(token, fetchFn)
+
   // D190: the browser's own install box where there is one, written steps where not.
   async function addToHome(): Promise<void> {
     if (platform.ios || !(await platform.install.prompt())) onShowSteps()
@@ -115,6 +121,16 @@ export function SignedIn({
           }}
           onAddToHome={platform.standalone || installed ? null : () => void addToHome()}
           pings={pings(false)}
+          scoreTile={
+            <ScoreTile
+              me={me}
+              load={loadScore}
+              onOpen={() => {
+                navigate(SCORE_PATH)
+              }}
+              onUnknownToken={onUnknownToken}
+            />
+          }
         />
       )
     case "edit":
@@ -134,6 +150,15 @@ export function SignedIn({
       return <NoteScreen hasNote={me.pair?.hasNote === true} onBack={backToProfile} />
     case "device":
       return <LinkDeviceScreen token={token} fetchFn={fetchFn} onBack={backToProfile} />
+    case "score":
+      return (
+        <ScoreScreen
+          pair={me.pair}
+          load={loadScore}
+          onBack={backToProfile}
+          onUnknownToken={onUnknownToken}
+        />
+      )
     case "album":
       return <CardAlbumScreen onBack={backToProfile} />
     case "rules":

@@ -6,6 +6,7 @@ import { PROFILE } from "../src/content/profile"
 import { readToken, saveToken } from "../src/device-token"
 import { renameGames, renameRoom } from "../src/pet-names"
 import { fakeFetch, jsonResponse } from "./fake-fetch"
+import { scoreOf } from "./score-fixtures"
 import { PLAYER_A, PLAYER_B, roomFrame } from "./frames"
 
 const PAIR: Pair = {
@@ -71,7 +72,12 @@ describe("D175 an app already open", () => {
   it("learns it is in a pair when the page comes back into view", async () => {
     window.history.replaceState(null, "", "/me")
     saveToken(window.localStorage, "good-token")
-    const fetchFn = fakeFetch(jsonResponse(200, ME), jsonResponse(200, { ...ME, pair: PAIR }))
+    // The profile's second request is the score.
+    const fetchFn = fakeFetch(
+      jsonResponse(200, ME),
+      jsonResponse(200, scoreOf()),
+      jsonResponse(200, { ...ME, pair: PAIR })
+    )
     render(<App fetchFn={fetchFn} storage={window.localStorage} />)
     await screen.findByTestId("profile")
     expect(screen.queryByText(PROFILE.petLine("Pet B", "Pet A"))).toBeNull()
@@ -82,7 +88,11 @@ describe("D175 an app already open", () => {
   it("stays signed in as before when that read fails", async () => {
     window.history.replaceState(null, "", "/me")
     saveToken(window.localStorage, "good-token")
-    const fetchFn = fakeFetch(jsonResponse(200, ME), new TypeError("offline"))
+    const fetchFn = fakeFetch(
+      jsonResponse(200, ME),
+      jsonResponse(200, scoreOf()),
+      new TypeError("offline")
+    )
     render(<App fetchFn={fetchFn} storage={window.localStorage} />)
     await screen.findByTestId("profile")
     await comeBack()

@@ -24,10 +24,10 @@ function visit(path: string, me: unknown) {
 const noteTile = () => screen.queryByRole("button", { name: new RegExp(PROFILE.note) })
 
 describe("D178 the note again", () => {
-  it("has the first tile for the one who opened the link", async () => {
+  it("has the tile after the score for the one who opened the link", async () => {
     visit("/me", ME)
-    const [first] = within(await screen.findByTestId("tiles")).getAllByRole("button")
-    expect(first).toBe(noteTile())
+    const [, second] = within(await screen.findByTestId("tiles")).getAllByRole("button")
+    expect(second).toBe(noteTile())
   })
 
   it("has no tile for the one who sent it", async () => {
