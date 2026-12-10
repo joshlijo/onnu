@@ -1,6 +1,6 @@
-import { recordSchemaVersion } from "./schema-meta"
+import { readSchemaVersion, recordSchemaVersion } from "./schema-meta"
 
-const SCHEMA_VERSION = 2
+const SCHEMA_VERSION = 3
 
 // D42: the Room's tables. Idempotent, so it runs on every start of the object.
 export function migrateRoom(sql: SqlStorage): void {
@@ -40,5 +40,9 @@ export function migrateRoom(sql: SqlStorage): void {
     id INTEGER PRIMARY KEY CHECK (id = 1),
     facts_json TEXT NOT NULL
   )`)
+  // Version 3, D214: each result keeps the game's tallies. Empty for the rows before it.
+  if (readSchemaVersion(sql) < SCHEMA_VERSION) {
+    sql.exec("ALTER TABLE results ADD COLUMN tallies_json TEXT")
+  }
   recordSchemaVersion(sql, SCHEMA_VERSION)
 }

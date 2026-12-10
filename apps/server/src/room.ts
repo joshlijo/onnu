@@ -18,6 +18,7 @@ import { joinOnce } from "./room-join"
 import { herePlayers, samePlayers, saveSession, sessionOf } from "./room-presence"
 import { send, sendError, sendRoom, stateFrameFor } from "./room-send"
 import { RoomStore } from "./room-store"
+import { roomScore, type RoomScore } from "./room-score"
 import { roomSummary, type RoomSummary } from "./room-summary"
 import { runAlarm, timersAfterPresence } from "./room-timers"
 
@@ -62,6 +63,11 @@ export class Room extends DurableObject<Env> {
   // D90: "Your games" asks each listed room about one player.
   summaryFor(playerId: string): RoomSummary | null {
     return roomSummary(this.store, playerId)
+  }
+
+  // D180: the score asks each dealt room for one player's finished games.
+  scoreFor(playerId: string, since: number): RoomScore {
+    return roomScore(this.store, this.ctx.storage.sql, playerId, since)
   }
 
   // D174: the player edited themselves. A room that never had them changes nothing.

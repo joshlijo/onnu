@@ -1,4 +1,4 @@
-import { isRecord, type EndReason, type GameState, type PlayerId } from "@onnu/rules"
+import { isRecord, type EndReason, type GameState, type PlayerId, type Tally } from "@onnu/rules"
 import type { LastResult } from "./first-player"
 import { setKeyFor } from "./set-key"
 
@@ -10,20 +10,22 @@ export type ResultRow = {
   cardsLeft: Record<PlayerId, number>
   endReason: EndReason
   finishedAt: number
+  tallies: Record<PlayerId, Tally>
 }
 
 // The game number comes from the room row, so it is the game that just finished.
 export function insertResult(sql: SqlStorage, result: ResultRow): void {
   sql.exec(
     `INSERT INTO results (game_number, set_key, seat_ids_json, winner, cards_left_json,
-       end_reason, finished_at)
-     SELECT game_number, ?, ?, ?, ?, ?, ? FROM room WHERE id = 1`,
+       end_reason, finished_at, tallies_json)
+     SELECT game_number, ?, ?, ?, ?, ?, ?, ? FROM room WHERE id = 1`,
     result.setKey,
     JSON.stringify(result.seatIds),
     result.winner,
     JSON.stringify(result.cardsLeft),
     result.endReason,
-    result.finishedAt
+    result.finishedAt,
+    JSON.stringify(result.tallies)
   )
 }
 
@@ -77,5 +79,6 @@ export async function resultOf(game: GameState, finishedAt: number): Promise<Res
     cardsLeft: Object.fromEntries(game.players.map((player) => [player.id, player.hand.length])),
     endReason: game.endReason ?? "won",
     finishedAt,
+    tallies: game.tallies,
   }
 }

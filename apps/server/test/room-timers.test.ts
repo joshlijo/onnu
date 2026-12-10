@@ -278,11 +278,13 @@ describe("D65 D67 timers on the Room", () => {
     expect(await alarmAt(roomId)).toBe(rematchAt + 4 * HOUR_MS)
   })
 
-  it("the room schema migrates from v1 to v2", async () => {
+  it("the room schema migrates a v1 room, adding the timers", async () => {
     const { roomId } = await dealtGame(["a", "b"])
     const result = await runInDurableObject(roomStub(roomId), (_room, state) => {
       const sql = state.storage.sql
+      // Version 1 had neither the timers table nor the tally column.
       sql.exec("DROP TABLE timers")
+      sql.exec("ALTER TABLE results DROP COLUMN tallies_json")
       sql.exec("UPDATE schema_meta SET version = 1")
       migrateRoom(sql)
       return {
@@ -290,6 +292,6 @@ describe("D65 D67 timers on the Room", () => {
         timers: sql.exec("SELECT name FROM sqlite_master WHERE name = 'timers'").toArray().length,
       }
     })
-    expect(result).toEqual({ version: 2, timers: 1 })
+    expect(result).toEqual({ version: 3, timers: 1 })
   })
 })

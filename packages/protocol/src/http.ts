@@ -52,6 +52,13 @@ export type GameSummary = {
 }
 export type GamesList = { games: GameSummary[] }
 
+// GET /api/score (D179, D180): one card per set of players. `players[0]` is the caller.
+export type ScorePlayer = { id: string; name: string; avatar: string; wins: number }
+export type ScoreCard = { players: ScorePlayer[]; streak: number; since: number }
+export type FunStats = { biggestStack: number; mostDrawn: number; timesCaught: number }
+// `stats` are the first card's (D213); `partnerAvatar` is for the empty tile (D216).
+export type Score = { cards: ScoreCard[]; stats: FunStats; partnerAvatar: string | null }
+
 // POST /api/welcome (D176): the key and a link code from the sender's profile.
 export type WelcomeKeyBody = { key: string; code: string }
 // The path of the new link, "/hi#<token>".

@@ -21,6 +21,10 @@ export type {
   WelcomeCheckBody,
   WelcomeAcceptBody,
   WelcomeAccepted,
+  ScorePlayer,
+  ScoreCard,
+  FunStats,
+  Score,
 } from "./http"
 export type { PingKind, PingPayload } from "./ping"
 export type {

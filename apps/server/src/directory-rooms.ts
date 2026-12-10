@@ -54,6 +54,19 @@ export function listedRoomIds(sql: SqlStorage, playerId: string, now: number): s
     .map((row) => row.room_id)
 }
 
+// D212: every room of theirs that has been dealt, so may hold a result. No limit: the
+// score is all time.
+export function dealtRoomsOf(sql: SqlStorage, playerId: string): string[] {
+  return sql
+    .exec<{ room_id: string }>(
+      `SELECT rooms.room_id FROM room_members JOIN rooms ON rooms.room_id = room_members.room_id
+        WHERE room_members.player_id = ? AND rooms.phase <> 'lobby'`,
+      playerId
+    )
+    .toArray()
+    .map((row) => row.room_id)
+}
+
 // D174: every room the player is in, whatever its phase, newest change first.
 export function roomsOf(sql: SqlStorage, playerId: string, limit: number): string[] {
   return sql

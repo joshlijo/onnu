@@ -3,6 +3,7 @@ import { randomId, sha256Hex } from "./crypto"
 import { directory } from "./directory-calls"
 import type { GamesList, LinkCode, PlayerCreated, PushKey, RoomCreated } from "@onnu/protocol"
 import { gamesFor } from "./http-games"
+import { readScore } from "./http-score"
 import {
   caller,
   fail,
@@ -120,6 +121,7 @@ function routeApi(request: Request, env: Env): Promise<Response> | Response {
   if (route === "PUT /api/me") return updateMe(request, env)
   if (route === "POST /api/rooms") return createRoom(request, env)
   if (route === "GET /api/games") return readGames(request, env)
+  if (route === "GET /api/score") return readScore(request, env)
   if (route === "GET /api/push-key") return readPushKey(env)
   if (route === "POST /api/link-codes") return createLinkCode(request, env)
   if (route === "POST /api/devices") return linkDevice(request, env)

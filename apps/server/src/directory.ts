@@ -21,8 +21,8 @@ import {
   type WelcomeUse,
 } from "./directory-welcome"
 import { claimSet, releaseSet, type ClaimResult } from "./directory-claims"
-import { pairFor, pingName, setPetName } from "./directory-pair"
-import { listedRoomIds, recordMembership, roomsOf } from "./directory-rooms"
+import { pairedAt, pairFor, partnerOf, pingName, setPetName } from "./directory-pair"
+import { dealtRoomsOf, listedRoomIds, recordMembership, roomsOf } from "./directory-rooms"
 import { logPush, pushLogLine } from "./push/push-log"
 
 export type Player = { id: string; name: string; avatar: string }
@@ -155,6 +155,16 @@ export class Directory extends DurableObject<Env> {
 
   listedRooms(playerId: string): string[] {
     return listedRoomIds(this.ctx.storage.sql, playerId, this.now())
+  }
+
+  // D180: what GET /api/score needs: which rooms to ask, from when, and your partner.
+  scoreRooms(playerId: string) {
+    const sql = this.ctx.storage.sql
+    return {
+      roomIds: dealtRoomsOf(sql, playerId),
+      since: pairedAt(sql),
+      partner: partnerOf(sql, playerId),
+    }
   }
 
   // D36: succeeds when the set is free or already held by this room, so a retry is harmless.

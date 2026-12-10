@@ -1,7 +1,12 @@
 import { runInDurableObject } from "cloudflare:test"
-import type { PlayerId } from "@onnu/rules"
+import { type PlayerId } from "@onnu/rules"
+import { stateWith } from "@onnu/rules/testing"
 import { describe, expect, it } from "vitest"
-import { insertResult, readWins, type ResultRow } from "../src/room-results"
+import { insertResult, readWins, resultOf, type ResultRow } from "../src/room-results"
+import { migrateRoom } from "../src/room-schema"
+import { roomScore } from "../src/room-score"
+import { RoomStore } from "../src/room-store"
+import { readSchemaVersion, recordSchemaVersion } from "../src/schema-meta"
 import { createPlayer, createRoom, roomStub } from "./socket"
 
 function row(winner: PlayerId | null): ResultRow {
@@ -12,6 +17,7 @@ function row(winner: PlayerId | null): ResultRow {
     cardsLeft: { a: 0, b: 2 },
     endReason: winner === null ? "expired" : "won",
     finishedAt: 1,
+    tallies: {},
   }
 }
 
@@ -46,5 +52,44 @@ describe("D162 readWins", () => {
 
   it("a winner who is not in seatIds is left out", async () => {
     expect(await winsAfter(["a", "gone", "gone"], ["a", "b"])).toEqual({ a: 1, b: 0 })
+  })
+})
+
+describe("D214 the tally in a result", () => {
+  it("is stored with the finished game", async () => {
+    const state = stateWith({ hands: { a: ["red-1-1"], b: ["red-2-1"] }, top: "red-7-1" })
+    state.tallies.a = { biggestStack: 4, mostDrawn: 2, timesCaught: 1 }
+    expect((await resultOf(state, 1)).tallies).toEqual(state.tallies)
+  })
+
+  it("upgrades a room from before it, whose old games count with no tally", async () => {
+    const { token } = await createPlayer("Player A")
+    const roomId = await createRoom(token)
+    const result = await runInDurableObject(roomStub(roomId), (_room, state) => {
+      const sql = state.storage.sql
+      // The results table as version 2 made it.
+      sql.exec("DROP TABLE results")
+      sql.exec(`CREATE TABLE results (
+        game_number INTEGER PRIMARY KEY,
+        set_key TEXT NOT NULL,
+        seat_ids_json TEXT NOT NULL,
+        winner TEXT,
+        cards_left_json TEXT NOT NULL,
+        end_reason TEXT NOT NULL,
+        finished_at INTEGER NOT NULL
+      )`)
+      sql.exec(`INSERT INTO results VALUES (1, 'a,b', '["a","b"]', 'a', '{}', 'won', 5)`)
+      recordSchemaVersion(sql, 2)
+      migrateRoom(sql)
+      migrateRoom(sql)
+      return {
+        version: readSchemaVersion(sql),
+        games: roomScore(new RoomStore(state.storage), sql, "a", 0).games,
+      }
+    })
+    expect(result.version).toBe(3)
+    expect(result.games).toEqual([
+      { setKey: "a,b", seatIds: ["a", "b"], winner: "a", finishedAt: 5, tally: null },
+    ])
   })
 })

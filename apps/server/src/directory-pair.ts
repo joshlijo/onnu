@@ -76,3 +76,25 @@ export function pingName(
   const side = sideOf(sql, recipientId)
   return side !== null && side.partnerId === actorId ? side.youCall : actorName
 }
+
+// D180, D194: the moment the pair was made, which scores count from. 0 with no pair.
+export function pairedAt(sql: SqlStorage): number {
+  const [row] = sql.exec<{ paired_at: number }>("SELECT paired_at FROM pair WHERE id = 1").toArray()
+  return row?.paired_at ?? 0
+}
+
+// D216: who your partner is and how they look, or null outside the pair.
+export function partnerOf(
+  sql: SqlStorage,
+  playerId: string
+): { id: string; avatar: string } | null {
+  const side = sideOf(sql, playerId)
+  if (side === null) return null
+  const [partner] = sql
+    .exec<{ id: string; avatar: string }>(
+      "SELECT id, avatar FROM players WHERE id = ?",
+      side.partnerId
+    )
+    .toArray()
+  return partner ?? null
+}
