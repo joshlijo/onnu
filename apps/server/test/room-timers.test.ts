@@ -294,4 +294,16 @@ describe("D65 D67 timers on the Room", () => {
     })
     expect(result).toEqual({ version: 3, timers: 1 })
   })
+
+  // A rollback to the version 2 build writes 2 back and leaves the tally column in place.
+  it("starts a room again after a rollback lowered its version", async () => {
+    const { roomId } = await dealtGame(["a", "b"])
+    const version = await runInDurableObject(roomStub(roomId), (_room, state) => {
+      const sql = state.storage.sql
+      sql.exec("UPDATE schema_meta SET version = 2")
+      migrateRoom(sql)
+      return sql.exec<{ version: number }>("SELECT version FROM schema_meta").one().version
+    })
+    expect(version).toBe(3)
+  })
 })

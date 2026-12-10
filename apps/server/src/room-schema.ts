@@ -1,6 +1,13 @@
-import { readSchemaVersion, recordSchemaVersion } from "./schema-meta"
+import { recordSchemaVersion } from "./schema-meta"
 
 const SCHEMA_VERSION = 3
+
+// Asked of the table itself: a rollback to an older build lowers the recorded version and
+// leaves the column, and adding it twice would stop the Room from ever starting again.
+function hasColumn(sql: SqlStorage, table: string, column: string): boolean {
+  const found = sql.exec("SELECT 1 FROM pragma_table_info(?) WHERE name = ?", table, column)
+  return found.toArray().length > 0
+}
 
 // D42: the Room's tables. Idempotent, so it runs on every start of the object.
 export function migrateRoom(sql: SqlStorage): void {
@@ -41,7 +48,7 @@ export function migrateRoom(sql: SqlStorage): void {
     facts_json TEXT NOT NULL
   )`)
   // Version 3, D214: each result keeps the game's tallies. Empty for the rows before it.
-  if (readSchemaVersion(sql) < SCHEMA_VERSION) {
+  if (!hasColumn(sql, "results", "tallies_json")) {
     sql.exec("ALTER TABLE results ADD COLUMN tallies_json TEXT")
   }
   recordSchemaVersion(sql, SCHEMA_VERSION)
