@@ -156,6 +156,15 @@ Run on the S23 and one other seat (the laptop), in a two-player game.
 | R3 | Rematch and win again: the tally goes up by one for the winner and the other count stays; both screens show the same numbers (D162) | [x] | [ ] | 9 Dec 2026, S23 and laptop, version `84d71d8b` |
 | R4 | Unmaiya? at the phone hand size: the name reads clearly at 10.5 and clears both corner symbols. Compare with `docs/mockups/cards/unmaiya-name-size.html`, option A (D164) | [x] | [ ] | 9 Dec 2026, S23 and laptop, version `84d71d8b` |
 
+### The cards tidied (A46, D182-D186)
+
+Run on the S23 after the deploy that carries it, with the signature cards on.
+
+| # | Check | Pass | Fail | Notes |
+|---|---|---|---|---|
+| CT1 | A hand holding Thirumbu, Rainbow da and Addi venuma: no name touches a corner symbol, and the tiny rainbow and Kovam's teeth read at hand size (D182, D183) | [ ] | [ ] | |
+| CT2 | The same cards on the pile and in the result screen look like `docs/mockups/cards/tidy-final.html` (D184, D185) | [ ] | [ ] | |
+
 ## 3. iPhone, if a test iPhone is available
 
 | # | Check | Pass | Fail | Notes |

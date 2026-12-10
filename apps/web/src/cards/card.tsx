@@ -32,69 +32,48 @@ const FACES: Record<PowerCard["kind"], (props: FaceProps) => ReactNode> = {
 // Wild drawings stay in the table ink, as in the mockup; only their trim is burnt orange.
 const WILD_ART_INK = "#3a2d57"
 const NAME_PILL_FILL = "#ffffff"
-type NameStyle = {
-  fontSize: number
-  pillY: number
-  pillHeight: number
-  baselineY: number
-  padding: number
-  // A letter is about this share of the font size wide.
-  charRatio: number
-}
-
-// Every name is 12 with a 6.4-wide letter; D164 gives Unmaiya? 10.5 and its own letter width,
-// because the shared ratio is narrower than the bold font measures at that size.
-const DEFAULT_NAME: NameStyle = {
-  fontSize: 12,
-  pillY: 104,
-  pillHeight: 20,
-  baselineY: 118,
-  padding: 16,
-  charRatio: 6.4 / 12,
-}
-const NAME_STYLES: Partial<Record<PowerCard["kind"], NameStyle>> = {
-  unmaiya: {
-    fontSize: 10.5,
-    pillY: 102,
-    pillHeight: 18,
-    baselineY: 114.5,
-    padding: 14,
-    charRatio: 0.6,
-  },
-}
+// D182: one name box and one letter size on all eight, so no name reaches a corner symbol.
+const NAME_BOX = { x: 13, y: 100, width: 74, height: 19 } as const
+const NAME_FONT_SIZE = 10.5
+const NAME_BASELINE_Y = 113.2
+const ART = { x: 10.5, y: 17.75, size: 79 } as const
+const CORNER = { inset: 7, size: 18 } as const
 
 function PowerFace({ card }: { card: PowerCard }): ReactNode {
   const Face = FACES[card.kind]
-  const name = POWER_NAME[card.kind]
-  const style = NAME_STYLES[card.kind] ?? DEFAULT_NAME
-  const pillWidth = name.length * style.fontSize * style.charRatio + style.padding
+  const corner = (
+    <CornerSymbol kind={card.kind} x={CORNER.inset} y={CORNER.inset} size={CORNER.size} />
+  )
   return (
     <>
-      <CornerSymbol kind={card.kind} x={8} y={8} size={18} />
-      <g transform={OPPOSITE_CORNER}>
-        <CornerSymbol kind={card.kind} x={8} y={8} size={18} />
-      </g>
-      <svg x="12" y="20" width="76" height="76" viewBox="0 0 100 100" aria-hidden="true">
+      {corner}
+      <g transform={OPPOSITE_CORNER}>{corner}</g>
+      <svg
+        x={ART.x}
+        y={ART.y}
+        width={ART.size}
+        height={ART.size}
+        viewBox="0 0 100 100"
+        aria-hidden="true"
+      >
         <Face ink={isWild(card) ? WILD_ART_INK : "var(--cink)"} tint="var(--tint)" />
       </svg>
       <rect
-        x={50 - pillWidth / 2}
-        y={style.pillY}
-        width={pillWidth}
-        height={style.pillHeight}
-        rx={style.pillHeight / 2}
+        data-testid="name-box"
+        {...NAME_BOX}
+        rx={NAME_BOX.height / 2}
         fill={NAME_PILL_FILL}
         stroke="var(--cink)"
         strokeWidth="2.5"
       />
       <text
         x="50"
-        y={style.baselineY}
+        y={NAME_BASELINE_Y}
         textAnchor="middle"
-        fontSize={style.fontSize}
+        fontSize={NAME_FONT_SIZE}
         fill="var(--cink)"
       >
-        {name}
+        {POWER_NAME[card.kind]}
       </text>
     </>
   )
