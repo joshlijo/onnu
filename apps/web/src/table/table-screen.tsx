@@ -1,19 +1,10 @@
-import { useState, type ReactNode } from "react"
-import {
-  isWild,
-  MAX_PLAYERS,
-  type Card,
-  type Colour,
-  type PlayerView,
-  type SpectatorView,
-} from "@onnu/rules"
-import type { ClientFrame, GameEvent, Me, MoveIntent, RoomFrame, StateFrame } from "@onnu/protocol"
+import type { ReactNode } from "react"
+import { MAX_PLAYERS, type SpectatorView } from "@onnu/rules"
+import type { ClientFrame, GameEvent, Me, RoomFrame, StateFrame } from "@onnu/protocol"
 import { PlaceScene } from "../places/place-scene"
 import { useSceneShape } from "../places/scene-shape"
 import { useSceneClock } from "../places/use-scene-clock"
 import { CornerMenu } from "../ui/corner-menu"
-import { ActionBar } from "./action-bar"
-import { ColourPicker } from "./colour-picker"
 import { deckHint } from "./deck"
 import { DealLayer } from "./deal-layer"
 import { dealDurationMs, dealLandedMs, dealOrder } from "./deal-order"
@@ -23,11 +14,11 @@ import { useSkipTap } from "./use-skip-tap"
 import { ChappalMarker } from "./chappal-marker"
 import { FlightLayer } from "./flight-layer"
 import type { Anchor } from "./flights"
-import { Hand } from "./hand"
 import { LastMove } from "./last-move"
 import { Opponents } from "./opponents"
 import { Piles } from "./piles"
 import { ResultOverlay } from "./result-overlay"
+import { SeatControls } from "./seat-controls"
 import { SpectatorPill } from "./spectator-pill"
 import { tableActions } from "./table-actions"
 
@@ -40,79 +31,6 @@ type Props = {
   pending: boolean
   /** The device clock unless a test fixes the day and hour. */
   now?: () => Date
-}
-
-type SeatProps = Omit<Props, "state" | "roomId" | "now"> & {
-  view: PlayerView
-  dealing: boolean
-  arriving: ReadonlySet<string>
-}
-
-const NO_PLAYABLE: ReadonlySet<string> = new Set()
-
-// The seat's own controls: the hand, the action bar and the colour picker for a wild (D57).
-function SeatControls({ view, send, pending, dealing, arriving }: SeatProps): ReactNode {
-  const [choosingFor, setChoosingFor] = useState<Card | null>(null)
-  const [callArmed, setCallArmed] = useState(false)
-  const actions = tableActions(view)
-  // D118: a hand that is no longer two cards, or a turn that left, drops the arming.
-  if (callArmed && !actions.canArmCall) setCallArmed(false)
-  const locked = pending || dealing || choosingFor !== null
-  const playable = actions.myTurn ? new Set(view.playableCardIds) : NO_PLAYABLE
-
-  function move(intent: MoveIntent): void {
-    send({ type: "move", move: intent })
-  }
-
-  // D118: an armed toggle rides on the next play, wild or not. It is not cleared here: an
-  // accepted play moves the turn on, which drops it above, and a refused play keeps it.
-  function play(cardId: string, colour?: Colour): void {
-    const intent: Extract<MoveIntent, { type: "play" }> = { type: "play", cardId }
-    if (colour !== undefined) intent.colour = colour
-    if (callArmed) intent.call = true
-    move(intent)
-  }
-
-  return (
-    <>
-      {actions.myTurn ? (
-        <p className="turn-pill" data-testid="my-turn">
-          Your turn
-        </p>
-      ) : null}
-      <Hand
-        arriving={arriving}
-        cards={view.hand}
-        playable={playable}
-        locked={locked}
-        onPlay={(card) => {
-          if (isWild(card)) setChoosingFor(card)
-          else play(card.id)
-        }}
-      />
-      <ActionBar
-        actions={actions}
-        stackCount={view.stack?.count ?? null}
-        locked={locked}
-        callArmed={callArmed}
-        onToggleCall={() => {
-          setCallArmed((armed) => !armed)
-        }}
-        onMove={move}
-      />
-      {choosingFor === null ? null : (
-        <ColourPicker
-          onPick={(colour) => {
-            setChoosingFor(null)
-            play(choosingFor.id, colour)
-          }}
-          onCancel={() => {
-            setChoosingFor(null)
-          }}
-        />
-      )}
-    </>
-  )
 }
 
 // D103: the chappal stands by the player whose turn it is; a finished game has none.
@@ -194,7 +112,6 @@ export function TableScreen({ roomId, room, state, me, send, pending, now }: Pro
         <SeatControls
           room={room}
           view={seat}
-          me={me}
           send={send}
           pending={pending}
           dealing={dealing}

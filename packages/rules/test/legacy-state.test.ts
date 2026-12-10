@@ -33,6 +33,18 @@ describe("D210 a game saved before A49", () => {
     expect(loaded?.discardPile).toEqual([{ id: "kovam-4", kind: "kovam" }])
   })
 
+  it("keeps a just-drawn Kovam playable", () => {
+    const saved = {
+      ...savedGame(),
+      players: [
+        { id: "a", hand: [oldKovam("yellow")] },
+        { id: "b", hand: [] },
+      ],
+      drawnCardId: "yellow-kovam-1",
+    }
+    expect(parseGameState(saved)?.drawnCardId).toBe("kovam-2")
+  })
+
   it("still refuses a card that was never in the deck", () => {
     const saved = { ...savedGame(), drawPile: [{ id: "red-kovam-2", kind: "kovam" }] }
     expect(parseGameState(saved)).toBeNull()

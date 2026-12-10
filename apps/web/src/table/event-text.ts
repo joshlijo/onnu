@@ -1,7 +1,7 @@
 import type { PlayerId, PlayerView, SpectatorView } from "@onnu/rules"
 import type { GameEvent } from "@onnu/protocol"
 import { cardLabel, COLOUR_NAME } from "../cards/card-label"
-import { WORDS } from "../content/words"
+import { hasToTake, pickedUpLine, WORDS } from "../content/words"
 
 const YOU = "You"
 
@@ -28,7 +28,7 @@ export function eventText(event: GameEvent, viewer: PlayerId | null, nameOf: Nam
       return `${who(event.by)} passed`
     case "took-stack":
     case "took":
-      return `${who(event.by)} took ${String(event.count)}`
+      return pickedUpLine(who(event.by), event.count)
     case "called-onnu":
       return `${who(event.by)} called ${WORDS.callLastCard}`
     case "challenged": {
@@ -49,6 +49,10 @@ export function statusChips(
   nameOf: NameOf
 ): string[] {
   const chips: string[] = []
+  // D200: the one who has to take sees their own pill instead.
+  if (view.take !== null && view.take.playerId !== viewer) {
+    chips.push(hasToTake(nameOf(view.take.playerId), view.take.count))
+  }
   if (view.silenced !== null) {
     chips.push(`${view.silenced === viewer ? YOU : nameOf(view.silenced)}: numbers only`)
   }

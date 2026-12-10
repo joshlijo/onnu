@@ -1,3 +1,4 @@
+import type { NoticeReason } from "@onnu/rules"
 import type { PlaceId } from "../places/place-ids"
 import type { TimeBand } from "../places/time-band"
 
@@ -15,9 +16,11 @@ export const WORDS = {
   home: "Home",
   menu: "Menu",
   noGames: "No games yet",
+  ok: "OK",
   rematch: "Play again",
   sleeping: "z z",
   theirTurnMarker: "Their turn",
+  throwCard: "Throw",
   unmaiyaBluff: "Kallam!",
   unmaiyaHonest: "Sathyam!",
   unmaiyaName: "Unmaiya?",
@@ -28,6 +31,41 @@ export const WORDS = {
   yourGames: "Your games",
   yourTurn: "Your turn",
 } as const
+
+// D197: the pill over a hand with cards waiting.
+export function forcedPill(card: string, count: number): string {
+  return `${card}! Take ${cards(count)}`
+}
+
+// D200: what everyone else sees meanwhile.
+export function hasToTake(name: string, count: number): string {
+  return `${name} has to take ${String(count)}`
+}
+
+// D198: the heading of the pop-up for cards that arrived while your turn was not next.
+export const NOTICE_HEADINGS: Record<NoticeReason, string> = {
+  caught: "You got caught!",
+  "bluff-caught": "Your bluff was caught!",
+  "honest-call": "It wasn't a bluff!",
+}
+
+function cards(count: number): string {
+  return `${String(count)} ${count === 1 ? "card" : "cards"}`
+}
+
+export function pickedUp(count: number): string {
+  return `You picked up ${cards(count)}`
+}
+
+// D61: the same, for the line under the piles.
+export function pickedUpLine(who: string, count: number): string {
+  return `${who} picked up ${count === 0 ? "nothing" : cards(count)}`
+}
+
+// D206: the pop-up for picking the card a Kovam throws.
+export function throwHeading(name: string): string {
+  return `Throw a card at ${name}`
+}
 
 // D92: the status line of a game whose turn is someone else's.
 export function theirTurn(name: string): string {

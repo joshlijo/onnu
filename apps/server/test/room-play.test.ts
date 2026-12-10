@@ -251,3 +251,26 @@ describe("D37 results", () => {
     expect(field(await rejoin[0]?.next("state"), "event", "kind")).toBe("dealt")
   })
 })
+
+describe("D198 an OK on the server", () => {
+  it("answers only the reader, so the others keep the line under their piles", async () => {
+    const { roomId, seats, watcher, players } = await dealtTable(21)
+    const [a, b] = players
+    if (a === undefined || b === undefined) throw new Error("no players")
+    await runInDurableObject(roomStub(roomId), (_room, state) => {
+      const game = stateWith({
+        hands: { [a.playerId]: ["red-1-1", "red-2-1"], [b.playerId]: ["green-1-1", "green-2-1"] },
+        top: "red-7-1",
+      })
+      const notices = [{ playerId: b.playerId, reason: "caught" as const, count: 4 }]
+      new RoomStore(state.storage).commit({ game: { ...game, notices } })
+    })
+    seats[1]?.send({ type: "move", move: { type: "ok" } })
+    expect(field(await seats[1]?.next("state"), "view", "notices")).toEqual([])
+    // The next frame everyone else gets is the play that follows, not one for the OK.
+    seats[0]?.send({ type: "move", move: { type: "play", cardId: "red-1-1" } })
+    for (const socket of [seats[0], watcher]) {
+      expect(field(await socket?.next("state"), "event", "kind")).toBe("played")
+    }
+  })
+})

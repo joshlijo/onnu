@@ -82,6 +82,54 @@
   cursor: pointer;
 }
 
+/* D206: the card to throw, four to a row at full face. A big hand scrolls inside the box. */
+.thrower {
+  width: min(22rem, calc(100% - 1.5rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+}
+
+.thrower h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  text-align: center;
+}
+
+.thrower-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.thrower-card {
+  padding: 0.15rem;
+  background: none;
+  border: 3px solid transparent;
+  border-radius: 0.8rem;
+  cursor: pointer;
+}
+
+.thrower-card .card {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The chosen card reads by outline and lift, not colour. */
+.thrower-card[aria-pressed="true"] {
+  border-color: var(--ink);
+  box-shadow: var(--lip);
+  transform: translateY(-0.2rem);
+}
+
+.thrower-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+}
+
 /* D99: on phones the hand is a fan, 1.5 times today's phone card. A playable card gets a slice
    three times a dimmed card's (fan-slots.ts), so it is always a big target. D117: a slice is the
    room left over divided by the weights, but never more than --cap card widths per weight unit,

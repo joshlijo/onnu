@@ -147,3 +147,10 @@ describe("D183 even corner symbols", () => {
     expect(painted({ id: "unmaiya-1", kind: "unmaiya" })).toBeCloseTo(2.9, 1)
   })
 })
+
+describe("D203 the wild Kovam face", () => {
+  it("is red-faced", () => {
+    const card = renderCard({ id: "kovam-1", kind: "kovam" })
+    expect(card.querySelector("circle[r='28']")?.getAttribute("fill")).toBe("#ff8a70")
+  })
+})

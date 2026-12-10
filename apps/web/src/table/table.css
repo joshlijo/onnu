@@ -91,6 +91,57 @@
   box-shadow: var(--lip);
 }
 
+/* D197: peach, so it reads apart from the yellow "Your turn" under it. */
+.forced-pill {
+  margin: 0;
+  padding: 0.3rem 1rem;
+  background: #ffc4a8;
+  border: 3px solid var(--ink);
+  border-radius: 99px;
+  box-shadow: var(--lip);
+}
+
+/* D197: the one thing to tap, so it is bigger than the buttons beside it. */
+.button.take {
+  padding: 0.7rem 2.6rem;
+  font-size: 1.2rem;
+}
+
+/* D198, D206: a pop-up sits over a shaded table, so nothing else is tapped first. It borrows
+   the colour picker's box. */
+.table-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  background: var(--ink);
+  opacity: 0.4;
+}
+
+/* A notice can arrive while another pop-up is open, so it goes above them all. */
+.table-shade:has(+ .notice) {
+  z-index: 29;
+}
+
+/* Two classes, to beat .picker's z-index in hand.css, which loads later. */
+.picker.notice {
+  z-index: 30;
+}
+
+.notice {
+  width: min(18rem, calc(100% - 2rem));
+  text-align: center;
+}
+
+.notice h2,
+.notice p {
+  margin: 0;
+}
+
+.notice-face {
+  width: 6rem;
+  height: 6rem;
+}
+
 .action-bar {
   display: flex;
   flex-wrap: wrap;
