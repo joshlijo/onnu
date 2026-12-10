@@ -1,3 +1,4 @@
+import type { GameState } from "../src/state"
 import { describe, expect, it } from "vitest"
 import { DEFAULT_ROOM_RULES } from "../src/cards"
 import { FULL_DECK_SIZE } from "../src/constants"
@@ -97,18 +98,19 @@ describe("D5 stacking", () => {
 
   describe("stacking off", () => {
     const rules = { stacking: false }
+    const taken = (state: GameState) => ok(apply(state, { type: "take", playerId: "b" }))
 
-    it("makes the next player draw 2 at once and lose the turn", () => {
+    it("makes the next player take 2 and lose the turn", () => {
       const state = stateWith({ hands: HANDS, top: "red-7-1", rules })
-      const next = ok(play(state, "a", "red-konjo-1"))
+      const next = taken(ok(play(state, "a", "red-konjo-1")))
       expect(handOf(next, "b")).toHaveLength(HANDS.b.length + 2)
       expect(next.turn).toBe("c")
       expect(next.stack).toBeNull()
     })
 
-    it("makes the next player draw 4 on a Neraiya", () => {
+    it("makes the next player take 4 on a Neraiya", () => {
       const state = stateWith({ hands: HANDS, top: "red-7-1", rules })
-      const next = ok(play(state, "a", "neraiya-1", "blue"))
+      const next = taken(ok(play(state, "a", "neraiya-1", "blue")))
       expect(handOf(next, "b")).toHaveLength(HANDS.b.length + 4)
       expect(next.turn).toBe("c")
       expect(next.stack).toBeNull()
@@ -116,7 +118,7 @@ describe("D5 stacking", () => {
 
     it("gives you another turn with two players", () => {
       const state = stateWith({ hands: { a: HANDS.a, b: HANDS.b }, top: "red-7-1", rules })
-      const next = ok(play(state, "a", "red-konjo-1"))
+      const next = taken(ok(play(state, "a", "red-konjo-1")))
       expect(handOf(next, "b")).toHaveLength(HANDS.b.length + 2)
       expect(next.turn).toBe("a")
     })

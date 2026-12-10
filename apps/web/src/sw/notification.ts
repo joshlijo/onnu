@@ -14,6 +14,10 @@ const IST_TIME = new Intl.DateTimeFormat("en-GB", {
 function mainLine(payload: PingPayload): string | null {
   switch (payload.kind) {
     case "turn":
+      // D201: cards waiting matter more than who moved.
+      if (payload.take !== null) {
+        return PING_WORDS.forced(PING_WORDS.forcedBy[payload.take.reason], payload.take.count)
+      }
       return payload.actorName === null ? PING_WORDS.turn : PING_WORDS.turnBy(payload.actorName)
     case "reminder":
       return PING_WORDS.reminder

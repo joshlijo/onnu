@@ -224,3 +224,24 @@ describe("A39 the challenged event and a call", () => {
     })
   })
 })
+
+describe("D197 the took event", () => {
+  it("says who took, why and how many, with no card", () => {
+    const start = stateWith({
+      hands: { a: ["addi-venuma-1", "red-2-1"], ...OTHERS },
+      top: "red-7-1",
+    })
+    const waiting = after(start, {
+      type: "play",
+      playerId: "a",
+      cardId: "addi-venuma-1",
+      colour: "red",
+    })
+    expect(eventOf(waiting, { type: "take", playerId: "b" })).toEqual({
+      kind: "took",
+      by: "b",
+      reason: "addi-venuma",
+      count: 1,
+    })
+  })
+})

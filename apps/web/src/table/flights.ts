@@ -86,6 +86,7 @@ export function flightsFor(event: GameEvent | null, viewer: PlayerId | null): Fl
       ]
     case "drew":
     case "took-stack":
+    case "took":
       return drawFlight(event.by, event.count, viewer)
     case "caught":
       return drawFlight(event.target, event.count, viewer)

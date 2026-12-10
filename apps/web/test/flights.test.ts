@@ -147,3 +147,11 @@ describe("D155 a challenge flies the card, then the draw", () => {
     expect(flightsFor(challenged(true, 0), "a")).toHaveLength(1)
   })
 })
+
+describe("D197 a forced take", () => {
+  it("flies the taken cards from the deck", () => {
+    expect(flightsFor({ kind: "took", by: "b", reason: "konjo", count: 2 }, "a")).toEqual([
+      { from: { kind: "deck" }, to: { kind: "seat", playerId: "b" }, card: null, count: 2 },
+    ])
+  })
+})

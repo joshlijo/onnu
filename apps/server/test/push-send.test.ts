@@ -13,12 +13,19 @@ import {
   theDirectory,
 } from "./push"
 
-const TURN: PingPayload = { kind: "turn", roomId: "room-1", actorName: "Player B", expiresAt: null }
+const TURN: PingPayload = {
+  kind: "turn",
+  roomId: "room-1",
+  actorName: "Player B",
+  expiresAt: null,
+  take: null,
+}
 const REMINDER: PingPayload = {
   kind: "reminder",
   roomId: "room-1",
   actorName: null,
   expiresAt: null,
+  take: null,
 }
 // salt, record size, key id length, a 65-byte key, then at least the 16-byte tag.
 const MIN_BODY_BYTES = 16 + 4 + 1 + 65 + 16

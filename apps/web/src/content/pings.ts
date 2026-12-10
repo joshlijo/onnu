@@ -3,6 +3,15 @@ export const PING_WORDS = {
   title: "Onnu",
   turn: "Your turn",
   turnBy: (name: string) => `${name} played. Your turn`,
+  // D201: a turn that starts with cards waiting.
+  forced: (card: string, count: number) =>
+    `${card}! You have ${String(count)} ${count === 1 ? "card" : "cards"} to take`,
+  forcedBy: {
+    "addi-venuma": "Addi venuma",
+    konjo: "Konjo",
+    neraiya: "Neraiya",
+    kovam: "Kovam",
+  },
   reminder: "Still your turn",
   ending: (time: string) => `The game ends at ${time}`,
 } as const

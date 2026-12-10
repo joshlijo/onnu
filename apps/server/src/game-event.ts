@@ -33,7 +33,7 @@ function challengeEvent(before: GameState, after: GameState, by: PlayerId): Game
 }
 
 // `after` is the state applyMove returned for `move` from `before`. Null only for a pair
-// applyMove never returns (a play with no top card, a catch with no Onnu window).
+// applyMove never returns (a play with no top card, a catch with no Onnu window), and for an OK.
 export function eventFor(before: GameState, after: GameState, move: Move): GameEvent | null {
   const by = move.playerId
   switch (move.type) {
@@ -55,6 +55,12 @@ export function eventFor(before: GameState, after: GameState, move: Move): GameE
       return { kind: "passed", by }
     case "take-stack":
       return { kind: "took-stack", by, count: gained(before, after, by) }
+    case "take":
+      if (before.take === null) return null
+      return { kind: "took", by, reason: before.take.reason, count: gained(before, after, by) }
+    // D198: reading a notice changes nothing anyone else can see.
+    case "ok":
+      return null
     case "call-onnu":
       return { kind: "called-onnu", by }
     case "catch": {

@@ -41,6 +41,10 @@ describe("D61 last move", () => {
     expect(text({ kind: "dealt", firstPlayerId: "b" })).toBe("Player B goes first")
   })
 
+  it("D197 says who took their forced cards", () => {
+    expect(text({ kind: "took", by: "b", reason: "kovam", count: 1 })).toBe("Player B took 1")
+  })
+
   it("counts draws in plain words", () => {
     expect(text({ kind: "drew", by: "b", count: 1 })).toBe("Player B drew a card")
     expect(text({ kind: "drew", by: "b", count: 0 })).toBe("Player B drew nothing")

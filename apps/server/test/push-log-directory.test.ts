@@ -8,6 +8,7 @@ const REMINDER: PingPayload = {
   roomId: "room-1",
   actorName: null,
   expiresAt: null,
+  take: null,
 }
 
 describe("D83 the Directory logs each ping", () => {

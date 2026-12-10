@@ -38,7 +38,7 @@ export const CARD_LINES: Record<Exclude<Card["kind"], "number">, string> = {
   poda: "Skips the next player",
   thirumbu: "Turns play around",
   konjo: "Next player draws 2",
-  kovam: "Next turn: numbers only",
+  kovam: "Throw a card at them; next turn they play numbers only",
   "rainbow-da": "Choose the colour",
   neraiya: "Choose the colour; next player draws 4",
   "addi-venuma": "Bounces a pile back, or makes the next player draw 1",

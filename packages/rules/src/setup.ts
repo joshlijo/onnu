@@ -52,6 +52,8 @@ export function setupGame(orderedDeck: Card[], input: CreateGameInput, rng: Rng)
     turn: input.firstPlayerId,
     direction: 1,
     stack: null,
+    take: null,
+    notices: [],
     silenced: null,
     drawnCardId: null,
     onnu: null,

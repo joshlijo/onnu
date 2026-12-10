@@ -143,7 +143,7 @@ describe("D183 even corner symbols", () => {
       return Number(width) * scale
     }
     expect(painted({ id: "red-poda-1", kind: "poda", colour: "red" })).toBeCloseTo(2.9, 1)
-    expect(painted({ id: "red-kovam-1", kind: "kovam", colour: "red" })).toBeCloseTo(2.9, 1)
+    expect(painted({ id: "kovam-1", kind: "kovam" })).toBeCloseTo(2.9, 1)
     expect(painted({ id: "unmaiya-1", kind: "unmaiya" })).toBeCloseTo(2.9, 1)
   })
 })

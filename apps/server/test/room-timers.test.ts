@@ -101,9 +101,30 @@ describe("D65 D67 timers on the Room", () => {
     expect(sent).toEqual([
       {
         playerId: ids[other],
-        payload: { kind: "turn", roomId: game.roomId, actorName, expiresAt: null },
+        payload: { kind: "turn", roomId: game.roomId, actorName, expiresAt: null, take: null },
       },
     ])
+  })
+
+  it("D201 a turn ping says what hit the player and how many", async () => {
+    const game = await dealtGame(["a", "b"])
+    const { seats, sent, turn, other, ids } = game
+    await runInDurableObject(roomStub(game.roomId), (_room, state) => {
+      const hands = {
+        [ids[turn]]: ["kovam-1", "red-2-1", "red-3-1"],
+        [ids[other]]: ["green-1-1", "blue-2-1"],
+      }
+      new RoomStore(state.storage).commit({
+        game: stateWith({ hands, top: "red-7-1", turn: ids[turn] }),
+      })
+    })
+    seats[other].send({ type: "presence", visible: false })
+    await seats[turn].next("room")
+    const move = { type: "play", cardId: "kovam-1", colour: "red", throwId: "red-2-1" }
+    seats[turn].send({ type: "move", move })
+    await seats[turn].next("state")
+    expect(sent.map((ping) => ping.payload.take)).toEqual([{ reason: "kovam", count: 1 }])
+    expect(JSON.stringify(sent)).not.toContain("red-2-1")
   })
 
   it("D63 a socket that closes makes its player away, and the next turn pings them", async () => {
@@ -137,7 +158,7 @@ describe("D65 D67 timers on the Room", () => {
     expect(sent).toEqual([
       {
         playerId: ids[turn],
-        payload: { kind: "reminder", roomId, actorName: null, expiresAt: null },
+        payload: { kind: "reminder", roomId, actorName: null, expiresAt: null, take: null },
       },
     ])
   })
@@ -159,7 +180,7 @@ describe("D65 D67 timers on the Room", () => {
     expect(sent).toEqual([
       {
         playerId: ids[turn],
-        payload: { kind: "reminder", roomId, actorName: null, expiresAt: null },
+        payload: { kind: "reminder", roomId, actorName: null, expiresAt: null, take: null },
       },
     ])
   })
@@ -178,7 +199,7 @@ describe("D65 D67 timers on the Room", () => {
     expect(sent).toEqual([
       {
         playerId: ids[turn],
-        payload: { kind: "reminder", roomId, actorName: null, expiresAt: null },
+        payload: { kind: "reminder", roomId, actorName: null, expiresAt: null, take: null },
       },
     ])
   })

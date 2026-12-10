@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import type { GameState } from "../src/state"
 import { apply, handOf, ok, play } from "./moves-helpers"
 import { stateWith } from "./state-with"
 
@@ -59,9 +60,11 @@ describe("D8 Addi venuma", () => {
   })
 
   describe("with no stack", () => {
-    it("makes the next player draw 1 and then take their turn", () => {
+    const taken = (state: GameState) => ok(apply(state, { type: "take", playerId: "b" }))
+
+    it("makes the next player take 1 and then have their turn", () => {
       const state = stateWith({ hands: THREE, top: "blue-9-1" })
-      const next = ok(play(state, "a", "addi-venuma-3", "red"))
+      const next = taken(ok(play(state, "a", "addi-venuma-3", "red")))
       expect(handOf(next, "b")).toHaveLength(THREE.b.length + 1)
       expect(next.turn).toBe("b")
       expect(next.activeColour).toBe("red")
@@ -69,7 +72,7 @@ describe("D8 Addi venuma", () => {
 
     it("cannot be stacked on or bounced", () => {
       const state = stateWith({ hands: THREE, top: "blue-9-1" })
-      const next = ok(play(state, "a", "addi-venuma-3", "blue"))
+      const next = taken(ok(play(state, "a", "addi-venuma-3", "blue")))
       expect(next.stack).toBeNull()
       expect(play(next, "b", "green-1-1")).toEqual({ ok: false, error: "card_not_playable" })
       expect(ok(play(next, "b", "blue-konjo-1")).stack?.count).toBe(2)

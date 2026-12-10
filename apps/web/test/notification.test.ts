@@ -8,7 +8,7 @@ const ROOM = "abcdefghijklmnopqrstuv"
 const EXPIRES = Date.parse("2026-11-28T09:00:00Z")
 
 function payload(overrides: Partial<PingPayload>): PingPayload {
-  return { kind: "turn", roomId: ROOM, actorName: null, expiresAt: null, ...overrides }
+  return { kind: "turn", roomId: ROOM, actorName: null, expiresAt: null, take: null, ...overrides }
 }
 
 describe("D71 ping words", () => {
@@ -17,6 +17,13 @@ describe("D71 ping words", () => {
     expect(shown.title).toBe(PING_WORDS.title)
     expect(shown.body).toBe(PING_WORDS.turnBy("Player A"))
     expect(notificationFor(payload({})).body).toBe(PING_WORDS.turn)
+  })
+
+  it("D201 a turn ping with cards waiting names the card and the count", () => {
+    const kovam = payload({ actorName: "Player A", take: { reason: "kovam", count: 1 } })
+    expect(notificationFor(kovam).body).toBe("Kovam! You have 1 card to take")
+    const konjo = payload({ take: { reason: "konjo", count: 2 } })
+    expect(notificationFor(konjo).body).toBe("Konjo! You have 2 cards to take")
   })
 
   it("a reminder has no name", () => {

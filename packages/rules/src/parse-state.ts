@@ -1,8 +1,11 @@
 import { isColour, type Card } from "./cards"
 import { MAX_PLAYERS, MIN_PLAYERS, NERAIYA_DRAW } from "./constants"
 import { hasExactKeys, isNonNegativeInteger, isRecord } from "./json-shape"
+import { upgradeSaved } from "./legacy-state"
 import { cardChecker, parseCards, type CardChecker } from "./parse-card"
+import { parseNotices, parseTake } from "./parse-forced"
 import { parseRoomRules } from "./parse-rules"
+import { INVALID, seated, seatedOrNull, type Parsed } from "./parse-seat"
 import type { EndReason, GameState, OnnuWindow, PlayerId, StackState } from "./state"
 
 const STATE_KEYS: readonly string[] = [
@@ -14,6 +17,8 @@ const STATE_KEYS: readonly string[] = [
   "turn",
   "direction",
   "stack",
+  "take",
+  "notices",
   "silenced",
   "drawnCardId",
   "onnu",
@@ -26,10 +31,6 @@ const STATE_KEYS: readonly string[] = [
 const PLAYER_KEYS: readonly string[] = ["id", "hand"]
 const STACK_KEYS: readonly string[] = ["count", "from", "bounced"]
 const ONNU_KEYS: readonly string[] = ["playerId", "called"]
-
-// Marks a field that failed its check; null is a valid value for many fields.
-const INVALID = Symbol("invalid")
-type Parsed<T> = T | typeof INVALID
 
 type Seat = { id: PlayerId; hand: Card[] }
 
@@ -47,14 +48,6 @@ function parsePlayers(input: unknown, checker: CardChecker): Seat[] | null {
     players.push({ id: item.id, hand })
   }
   return new Set(players.map((player) => player.id)).size === players.length ? players : null
-}
-
-function seated(value: unknown, seats: readonly PlayerId[]): Parsed<PlayerId> {
-  return typeof value === "string" && seats.includes(value) ? value : INVALID
-}
-
-function seatedOrNull(value: unknown, seats: readonly PlayerId[]): Parsed<PlayerId | null> {
-  return value === null ? null : seated(value, seats)
 }
 
 function parseStack(input: unknown, seats: readonly PlayerId[]): Parsed<StackState | null> {
@@ -105,9 +98,7 @@ function backsNeraiyaFlag(stack: StackState | null, top: Card | undefined): bool
 
 // D42: every read from storage goes through here, so a bad row is refused, never cast.
 export function parseGameState(saved: unknown): GameState | null {
-  // D159: a game saved before the Neraiya flag existed has no such key; it reads as null.
-  const input =
-    isRecord(saved) && !("neraiyaBluff" in saved) ? { ...saved, neraiyaBluff: null } : saved
+  const input = upgradeSaved(saved)
   if (!isRecord(input) || !hasExactKeys(input, STATE_KEYS)) return null
   const rules = parseRoomRules(input.rules)
   if (rules === null) return null
@@ -122,6 +113,8 @@ export function parseGameState(saved: unknown): GameState | null {
   const turn = seated(input.turn, seats)
   const direction = parseDirection(input.direction)
   const stack = parseStack(input.stack, seats)
+  const take = parseTake(input.take, seats, checker)
+  const notices = parseNotices(input.notices, seats)
   const silenced = seatedOrNull(input.silenced, seats)
   const onnu = parseOnnu(input.onnu, seats)
   const status = parseStatus(input.status)
@@ -132,6 +125,8 @@ export function parseGameState(saved: unknown): GameState | null {
     turn === INVALID ||
     direction === INVALID ||
     stack === INVALID ||
+    take === INVALID ||
+    notices === INVALID ||
     silenced === INVALID ||
     onnu === INVALID ||
     status === INVALID ||
@@ -154,6 +149,8 @@ export function parseGameState(saved: unknown): GameState | null {
     turn,
     direction,
     stack,
+    take,
+    notices,
     silenced,
     drawnCardId,
     onnu,

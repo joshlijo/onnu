@@ -1,4 +1,5 @@
 import { endWithoutWinner, type NoWinnerReason, type PlayerId } from "@onnu/rules"
+import type { PingPayload } from "@onnu/protocol"
 import { resultOf } from "./room-results"
 import type { RoomDeps } from "./room-lobby"
 import { herePlayers } from "./room-presence"
@@ -12,11 +13,19 @@ export function seenNow(deps: RoomDeps, closing?: WebSocket): Seen {
   return { seats, here: herePlayers(deps.ctx, deps.now(), closing), now: deps.now() }
 }
 
+// D201: read at send time, so a ping held through quiet hours says what still waits.
+function waitingFor(deps: RoomDeps, ping: Ping): PingPayload["take"] {
+  const take = deps.store.readGame()?.take
+  if (ping.kind !== "turn" || take?.playerId !== ping.playerId) return null
+  return { reason: take.reason, count: take.count }
+}
+
 // D69: best effort. A Directory or push failure, thrown or rejected, never reaches the move.
 function sendPing(deps: RoomDeps, roomId: string, ping: Ping): void {
   const { playerId, kind, actorName, actorId, expiresAt } = ping
   try {
-    const sent = deps.directory.ping(playerId, { kind, roomId, actorName, expiresAt }, actorId)
+    const payload = { kind, roomId, actorName, expiresAt, take: waitingFor(deps, ping) }
+    const sent = deps.directory.ping(playerId, payload, actorId)
     deps.ctx.waitUntil(sent.catch(() => undefined))
   } catch {
     // Dropped: a ping is never worth failing the action that caused it.

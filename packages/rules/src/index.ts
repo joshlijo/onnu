@@ -19,7 +19,15 @@ export { createGame } from "./setup"
 export { endWithoutWinner } from "./end-without-winner"
 export type { NoWinnerReason } from "./end-without-winner"
 export type { CreateGameInput } from "./setup"
-export type { EndReason, GameState, PlayerId } from "./state"
+export type {
+  EndReason,
+  ForcedReason,
+  GameState,
+  NoticeReason,
+  NoticeView,
+  PlayerId,
+  TakeView,
+} from "./state"
 export type { CreateGameResult, MoveResult, RuleErrorCode, SetupErrorCode } from "./errors"
 export { applyMove } from "./apply-move"
 export { parseMove } from "./moves"
@@ -31,4 +39,5 @@ export { toSpectatorView } from "./spectator-view"
 export type { SpectatorView } from "./spectator-view"
 export { parseRoomRules } from "./parse-rules"
 export { parseGameState } from "./parse-state"
+export { isForcedReason } from "./parse-forced"
 export { hasExactKeys, isRecord } from "./json-shape"

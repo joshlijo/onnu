@@ -11,10 +11,10 @@ describe("D172 card album", () => {
       "Red Poda",
       "Blue Thirumbu",
       "Green Konjo",
-      "Yellow Kovam",
       "Rainbow da",
       "Neraiya",
       "Addi venuma",
+      "Kovam",
       "Unmaiya?",
     ])
   })

@@ -6,15 +6,15 @@ import { ScreenHeader } from "../ui/screen-header"
 
 type SignatureCard = Exclude<CardData, { kind: "number" }>
 
-// D172: the four colour cards, one in each colour, then the four wilds.
+// D172, D203: the three colour cards, then the five wilds.
 const ALBUM: readonly SignatureCard[] = [
   { id: "album-poda", kind: "poda", colour: "red" },
   { id: "album-thirumbu", kind: "thirumbu", colour: "blue" },
   { id: "album-konjo", kind: "konjo", colour: "green" },
-  { id: "album-kovam", kind: "kovam", colour: "yellow" },
   { id: "album-rainbow-da", kind: "rainbow-da" },
   { id: "album-neraiya", kind: "neraiya" },
   { id: "album-addi-venuma", kind: "addi-venuma" },
+  { id: "album-kovam", kind: "kovam" },
   { id: "album-unmaiya", kind: "unmaiya" },
 ]
 

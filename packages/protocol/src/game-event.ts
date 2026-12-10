@@ -1,4 +1,4 @@
-import type { Card, Colour, PlayerId } from "@onnu/rules"
+import type { Card, Colour, ForcedReason, PlayerId } from "@onnu/rules"
 
 // D41: a safe summary of what just happened. Only `played` names a card, and that card is
 // public on the pile; draws carry counts only.
@@ -8,6 +8,8 @@ export type GameEvent =
   | { kind: "drew"; by: PlayerId; count: number }
   | { kind: "passed"; by: PlayerId }
   | { kind: "took-stack"; by: PlayerId; count: number }
+  // D197: `by` tapped Take on the cards a card forced on them.
+  | { kind: "took"; by: PlayerId; reason: ForcedReason; count: number }
   | { kind: "called-onnu"; by: PlayerId }
   | { kind: "caught"; by: PlayerId; target: PlayerId; count: number }
   // D155, A38: `by` played Unmaiya? against the Neraiya `target` played. `card` is the public

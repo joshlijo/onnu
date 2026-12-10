@@ -12,9 +12,9 @@ function countKind(deck: Card[], kind: Card["kind"]): number {
 }
 
 describe("D3 deck", () => {
-  it("has 118 cards with the signature cards", () => {
+  it("has 120 cards with the signature cards", () => {
     expect(buildDeck(DEFAULT_ROOM_RULES)).toHaveLength(FULL_DECK_SIZE)
-    expect(FULL_DECK_SIZE).toBe(118)
+    expect(FULL_DECK_SIZE).toBe(120)
   })
 
   it("has 108 cards without the signature cards", () => {
@@ -38,14 +38,14 @@ describe("D3 deck", () => {
     }
   })
 
-  it("has two Poda, Thirumbu and Konjo and one Kovam per colour", () => {
+  it("has two each of Poda, Thirumbu and Konjo per colour", () => {
     const deck = buildDeck(DEFAULT_ROOM_RULES)
     for (const colour of COLOURS) {
       const ofColour = deck.filter((card) => "colour" in card && card.colour === colour)
       expect(countKind(ofColour, "poda")).toBe(2)
       expect(countKind(ofColour, "thirumbu")).toBe(2)
       expect(countKind(ofColour, "konjo")).toBe(2)
-      expect(countKind(ofColour, "kovam")).toBe(1)
+      expect(countKind(ofColour, "kovam")).toBe(0)
     }
   })
 
@@ -56,6 +56,12 @@ describe("D3 deck", () => {
     expect(countKind(deck, "addi-venuma")).toBe(4)
   })
 
+  it("has four wild Kovams with no colour (D203)", () => {
+    const kovams = buildDeck(DEFAULT_ROOM_RULES).filter((card) => card.kind === "kovam")
+    expect(kovams.map((card) => card.id)).toEqual(["kovam-1", "kovam-2", "kovam-3", "kovam-4"])
+    expect(kovams.some((card) => "colour" in card)).toBe(false)
+  })
+
   it("gives every card a unique id", () => {
     const ids = buildDeck(DEFAULT_ROOM_RULES).map((card) => card.id)
     expect(new Set(ids).size).toBe(ids.length)
@@ -63,7 +69,7 @@ describe("D3 deck", () => {
 
   it("names cards by colour, face and copy", () => {
     const ids = buildDeck(DEFAULT_ROOM_RULES).map((card) => card.id)
-    for (const id of ["red-0-1", "red-5-2", "blue-konjo-2", "green-kovam-1", "neraiya-4"]) {
+    for (const id of ["red-0-1", "red-5-2", "blue-konjo-2", "kovam-1", "neraiya-4"]) {
       expect(ids).toContain(id)
     }
     expect(ids).not.toContain("red-0-2")
@@ -71,11 +77,11 @@ describe("D3 deck", () => {
 })
 
 describe("D157 Unmaiya? in the deck", () => {
-  it("holds two Unmaiya? with ids unmaiya-1 and unmaiya-2 (A40)", () => {
+  it("holds four Unmaiya? again (D207)", () => {
     const deck = buildDeck(DEFAULT_ROOM_RULES)
-    expect(countKind(deck, "unmaiya")).toBe(2)
+    expect(countKind(deck, "unmaiya")).toBe(4)
     const ids = deck.filter((card) => card.kind === "unmaiya").map((card) => card.id)
-    expect(ids).toEqual(["unmaiya-1", "unmaiya-2"])
+    expect(ids).toEqual(["unmaiya-1", "unmaiya-2", "unmaiya-3", "unmaiya-4"])
   })
 
   it("drops Unmaiya? with the other signature cards when signatureCards is off", () => {

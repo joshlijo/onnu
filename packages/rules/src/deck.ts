@@ -8,14 +8,14 @@ const WILD_COPIES: readonly { kind: WildKind; copies: number }[] = [
   { kind: "rainbow-da", copies: 4 },
   { kind: "neraiya", copies: 4 },
   { kind: "addi-venuma", copies: 4 },
-  { kind: "unmaiya", copies: 2 }, // A40: fewer dead cards in hands
+  { kind: "kovam", copies: 4 },
+  { kind: "unmaiya", copies: 4 },
 ]
 
 const COLOURED_POWER_COPIES: readonly { kind: ColouredPowerKind; copies: number }[] = [
   { kind: "poda", copies: 2 },
   { kind: "thirumbu", copies: 2 },
   { kind: "konjo", copies: 2 },
-  { kind: "kovam", copies: 1 },
 ]
 
 // D3, D11, D157: Kovam, Addi venuma and Unmaiya? are the signature cards.
