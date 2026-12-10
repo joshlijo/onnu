@@ -11,6 +11,14 @@ import type { LastResult } from "./first-player"
 import { insertResult, readLastResult, readWins, type ResultRow } from "./room-results"
 import type { Phase } from "@onnu/protocol"
 import type { TimerFacts } from "./schedule/timer-facts"
+import {
+  insertMember,
+  latestJoinAt,
+  readMembers,
+  seatCount,
+  type MemberRow,
+  type Role,
+} from "./room-store-members"
 import { readTimerRow, saveTimerRow } from "./room-store-timers"
 
 type RoomRow = {
@@ -21,10 +29,6 @@ type RoomRow = {
   seq: number
   gameNumber: number
 }
-
-type Role = "seat" | "waiting"
-
-type MemberRow = { id: PlayerId; name: string; avatar: string; role: Role }
 
 type RoomChange = {
   game?: GameState
@@ -102,40 +106,17 @@ export class RoomStore {
     }
   }
 
-  // Seats in seat order, then waiting members in join order (rowid, since the clock does
-  // not move within one request).
   members(): MemberRow[] {
-    return this.sql
-      .exec<{ player_id: string; name: string; avatar: string; role: string }>(
-        `SELECT player_id, name, avatar, role FROM members
-         ORDER BY role = 'waiting', seat_index, rowid`
-      )
-      .toArray()
-      .map((row) => ({
-        id: row.player_id,
-        name: row.name,
-        avatar: row.avatar,
-        role: row.role === "seat" ? "seat" : "waiting",
-      }))
+    return readMembers(this.sql)
   }
 
   addMember(player: Player, role: Role, joinedAt: number): void {
-    const seatIndex = role === "seat" ? this.seatCount() : null
-    this.sql.exec(
-      `INSERT INTO members (player_id, role, seat_index, name, avatar, joined_at)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-      player.id,
-      role,
-      seatIndex,
-      player.name,
-      player.avatar,
-      joinedAt
-    )
+    insertMember(this.sql, player, role, joinedAt)
   }
 
   // D90: the time the newest member joined, or null with no members.
   latestJoinAt(): number | null {
-    return this.sql.exec<{ at: number | null }>("SELECT MAX(joined_at) AS at FROM members").one().at
+    return latestJoinAt(this.sql)
   }
 
   lastResult(): LastResult | null {
@@ -172,7 +153,7 @@ export class RoomStore {
       for (const playerId of change.promote ?? []) {
         sql.exec(
           "UPDATE members SET role = 'seat', seat_index = ? WHERE player_id = ?",
-          this.seatCount(),
+          seatCount(sql),
           playerId
         )
       }
@@ -193,11 +174,5 @@ export class RoomStore {
         .exec<{ seq: number }>("UPDATE room SET seq = seq + 1 WHERE id = 1 RETURNING seq")
         .one().seq
     })
-  }
-
-  private seatCount(): number {
-    return this.sql
-      .exec<{ n: number }>("SELECT COUNT(*) AS n FROM members WHERE role = 'seat'")
-      .one().n
   }
 }
