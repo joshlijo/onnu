@@ -2,8 +2,6 @@ import type { Page } from "@playwright/test"
 
 export type TurnResult = "played" | "drew" | "took" | "none"
 
-// Card ids encode the face (D29), so a wild is known before its picker opens.
-const WILD_PREFIXES = ["rainbow-da-", "neraiya-", "addi-venuma-", "kovam-", "unmaiya-"]
 const ANSWER_TIMEOUT_MS = 10_000
 
 async function seqOf(page: Page): Promise<number> {
@@ -40,20 +38,44 @@ export async function skipDeal(page: Page): Promise<void> {
   await page.locator(DEALING).waitFor({ state: "detached" })
 }
 
-// D54: plays what the UI offers on this page's turn, once new cards have landed. The first raised card (the first colour if
-// the picker opens); otherwise Take stack; otherwise Draw. After a play, the last-card call if
-// it shows (D7).
+// D57, D206: the pop-ups a play opens. A wild that wins asks no colour (D208), and a Kovam
+// with nothing to spare throws nothing (D204).
+async function answerPickers(page: Page): Promise<void> {
+  const colours = page.getByTestId("colour-picker")
+  if (await colours.isVisible()) await colours.getByRole("button").first().click()
+  const thrower = page.getByTestId("throw-picker")
+  if (await thrower.isVisible()) {
+    await thrower.locator(".thrower-card").first().click()
+    await thrower.getByTestId("throw-confirm").click()
+  }
+}
+
+// D198: a notice covers the table until it is read.
+async function readNotices(page: Page): Promise<void> {
+  const ok = page.getByTestId("notice-ok")
+  while (await ok.isVisible()) {
+    await clickAndWait(page, () => ok.click())
+  }
+}
+
+// D54: plays what the UI offers on this page's turn, once new cards have landed. Notices are
+// read first, then waiting cards are taken (D197), else the first raised card is played;
+// otherwise Take stack; otherwise Draw. After a play, the last-card call if it shows (D7).
 export async function playTurn(page: Page): Promise<TurnResult> {
+  await readNotices(page)
   // D116: a card just drawn is hidden (and cannot be tapped) until its back lands; looking
   // before then finds nothing to do.
   await page.waitForFunction(() => document.querySelector(".hand-card.arriving") === null)
+  const forced = page.getByTestId("take")
+  if ((await forced.count()) > 0 && (await forced.isEnabled())) {
+    await clickAndWait(page, () => forced.click())
+    return "took"
+  }
   const card = page.getByTestId("hand").locator("button:enabled").first()
   if ((await card.count()) > 0) {
-    const cardId = (await card.getAttribute("data-card-id")) ?? ""
-    const wild = WILD_PREFIXES.some((prefix) => cardId.startsWith(prefix))
     await clickAndWait(page, async () => {
       await card.click()
-      if (wild) await page.getByTestId("colour-picker").getByRole("button").first().click()
+      await answerPickers(page)
     })
     const call = page.getByTestId("call-last-card")
     if (await call.isVisible()) {
