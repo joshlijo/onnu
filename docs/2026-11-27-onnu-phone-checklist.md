@@ -192,6 +192,22 @@ After deploying, with `WELCOME_KEY` set. Use a test link before reveal day; the 
 | WL5 | Profile, A note: the letter again; Android's Back returns to the profile (D178) | [ ] | [ ] | |
 | WL6 | The used link, opened on the phone that used it, goes straight Home; opened on another device with no player it says the link has been used (D192) | [x] | [ ] | 10 Dec 2026, laptop private window and S23 (Joshua) |
 
+### Forced cards, wild Kovam and the pop-ups (A49, D197-D211)
+
+Phone and laptop in the same game, after the deploy.
+
+| # | Check | Pass | Fail | Notes |
+|---|---|---|---|---|
+| F1 | Play Addi venuma with no stack at the phone: the phone shows "Addi venuma! Take 1 card" and a Take 1 button, nothing else can be tapped, and the card flies in on the tap. It is still the phone's turn | [ ] | [ ] | |
+| F2 | The laptop shows "<name> has to take 1" until the phone takes | [ ] | [ ] | |
+| F3 | Kovam from the laptop: colour first, then the pop-up; the chosen card is outlined; Cancel takes back the whole play. The phone takes the card and can then play numbers only | [ ] | [ ] | |
+| F4 | Kovam from the phone with a big hand: every card is easy to tap and the pop-up scrolls if it is taller than the screen | [ ] | [ ] | |
+| F5 | Kovam with three cards: the pop-up has the Onnu! toggle, and using it leaves nothing to catch | [ ] | [ ] | |
+| F6 | Close the app on the phone, catch it from the laptop, open it again: the "You got caught!" pop-up is there and goes on OK | [ ] | [ ] | |
+| F7 | With the app closed, throw a Kovam at the phone: the ping says "Kovam! You have 1 card to take" | [ ] | [ ] | |
+| F8 | Play a wild as the last card: it goes straight down with no colour asked | [ ] | [ ] | |
+| F9 | A game left open from before the deploy loads and plays on, old Kovam cards included | [ ] | [ ] | |
+
 ## 3. iPhone, if a test iPhone is available
 
 | # | Check | Pass | Fail | Notes |
