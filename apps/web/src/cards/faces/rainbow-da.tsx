@@ -1,14 +1,23 @@
 import type { ReactNode } from "react"
-import { WHITE, type FaceProps } from "./face-parts"
+import { BLUSH, WHITE, lines, type FaceProps } from "./face-parts"
+import { RainbowSun } from "./rainbow-sun"
 
-const ARCS: [radius: number, colour: string][] = [
-  [38, "#ff6b6b"],
+const BANDS: [radius: number, colour: string][] = [
+  [36, "#ff6b6b"],
   [30, "#ffbf3f"],
-  [22, "#37c28a"],
-  [14, "#6a8bff"],
+  [24, "#37c28a"],
+  [18, "#6a8bff"],
 ]
+const BAND_WIDTH = 6
+// One wide ink arc behind all four bands is their shared outline.
+const OUTLINE = { radius: 27, width: 30 } as const
 const CENTRE_X = 50
-const BASE_Y = 66
+const BASE_Y = 68
+// Moves the rainbow and clouds down to make room for the sun.
+const RAINBOW_DROP = 11
+const CLOUD_XS = [23, 77] as const
+const CLOUD_Y = 71
+const CLOUD_SHAPE = "M-13 11C-23 11-23-5-12-5-11-18 10-19 11-6 23-8 24 11 13 11Z"
 
 function arc(radius: number): string {
   const from = String(CENTRE_X - radius)
@@ -16,54 +25,45 @@ function arc(radius: number): string {
   return `M${from} ${String(BASE_Y)}A${String(radius)} ${String(radius)} 0 0 1 ${to} ${String(BASE_Y)}`
 }
 
-function Cloud({
-  ink,
-  x,
-  y,
-  face,
-}: {
-  ink: string
-  x: number
-  y: number
-  face: boolean
-}): ReactNode {
+function CloudFace({ ink, x }: { ink: string; x: number }): ReactNode {
   return (
     <>
-      <g fill={WHITE} stroke={ink} strokeWidth="3.2">
-        <circle cx={x - 8} cy={y + 2} r="8" />
-        <circle cx={x + 8} cy={y + 2} r="8" />
-        <circle cx={x} cy={y - 5} r="10" />
-      </g>
-      <rect x={x - 14} y={y - 2} width="28" height="10" fill={WHITE} />
-      {face ? (
-        <>
-          <circle cx={x - 4} cy={y - 1} r="1.9" fill={ink} />
-          <circle cx={x + 4} cy={y - 1} r="1.9" fill={ink} />
-          <path
-            d={`M${String(x - 3)} ${String(y + 3)}q3 3 6 0`}
-            fill="none"
-            stroke={ink}
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        </>
-      ) : null}
+      <circle cx={x - 5} cy="70" r="2.4" fill={ink} />
+      <circle cx={x + 5} cy="70" r="2.4" fill={ink} />
+      <path d={`M${String(x - 4)} 75q4 4 8 0`} {...lines(ink, 2.4)} />
+      <ellipse cx={x - 10} cy="75" rx="3.2" ry="2" fill={BLUSH} />
+      <ellipse cx={x + 10} cy="75" rx="3.2" ry="2" fill={BLUSH} />
     </>
   )
 }
 
-// D19 Rainbow da: a flat four-colour rainbow between two clouds. Solid bands, no gradient.
+// D184 Rainbow da: four solid bands in one outline, a smiling cloud at each foot, a small sun.
+// No gradient (docs/mockups/cards/tidy-final.html).
 export function RainbowDaFace({ ink }: FaceProps): ReactNode {
   return (
     <>
-      {ARCS.map(([radius, colour]) => (
-        <g key={radius} fill="none">
-          <path d={arc(radius)} stroke={ink} strokeWidth="10" />
-          <path d={arc(radius)} stroke={colour} strokeWidth="5" />
-        </g>
-      ))}
-      <Cloud ink={ink} x={14} y={70} face />
-      <Cloud ink={ink} x={86} y={70} face={false} />
+      <g transform={`translate(0 ${String(RAINBOW_DROP)})`}>
+        <path d={arc(OUTLINE.radius)} fill="none" stroke={ink} strokeWidth={OUTLINE.width} />
+        {BANDS.map(([radius, colour]) => (
+          <path key={radius} d={arc(radius)} fill="none" stroke={colour} strokeWidth={BAND_WIDTH} />
+        ))}
+        <path d="M8 68h30M62 68h30" {...lines(ink, 3.4)} />
+        {CLOUD_XS.map((x) => (
+          <path
+            key={x}
+            d={CLOUD_SHAPE}
+            transform={`translate(${String(x)} ${String(CLOUD_Y)})`}
+            fill={WHITE}
+            stroke={ink}
+            strokeWidth="3.4"
+            strokeLinejoin="round"
+          />
+        ))}
+        {CLOUD_XS.map((x) => (
+          <CloudFace key={x} ink={ink} x={x} />
+        ))}
+      </g>
+      <RainbowSun ink={ink} />
     </>
   )
 }

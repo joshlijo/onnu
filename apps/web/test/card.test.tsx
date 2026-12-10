@@ -85,12 +85,6 @@ describe("D18 D19 card art", () => {
 
 describe("D158 Unmaiya? card", () => {
   const unmaiya: CardData = { id: "unmaiya-1", kind: "unmaiya" }
-  const neraiya: CardData = { id: "neraiya-1", kind: "neraiya" }
-
-  function nameText(card: CardData): SVGTextElement | undefined {
-    const texts = [...renderCard(card).querySelectorAll("text")]
-    return texts.find((text) => text.textContent === cardLabel(card))
-  }
 
   it("is labelled with its word from the words file", () => {
     expect(cardLabel(unmaiya)).toBe(WORDS.unmaiyaName)
@@ -101,23 +95,55 @@ describe("D158 Unmaiya? card", () => {
     expect(container.querySelectorAll("[data-testid='corner-symbol']").length).toBe(2)
     expect(container.querySelector("svg svg[aria-hidden='true']")).not.toBeNull()
   })
+})
 
-  it("sets only its own name at 10.5", () => {
-    expect(nameText(unmaiya)?.getAttribute("font-size")).toBe("10.5")
-    expect(nameText(neraiya)?.getAttribute("font-size")).toBe("12")
+describe("D182 one name box", () => {
+  it("every power card has the same box and letter size", () => {
+    for (const card of DECK) {
+      if (card.kind === "number") continue
+      const container = renderCard(card)
+      const box = container.querySelector("[data-testid='name-box']")
+      expect(["x", "y", "width", "height"].map((name) => box?.getAttribute(name))).toEqual([
+        "13",
+        "100",
+        "74",
+        "19",
+      ])
+      const label = [...container.querySelectorAll("text")].find(
+        (text) => text.getAttribute("y") === "113.2"
+      )
+      expect(label?.getAttribute("font-size")).toBe("10.5")
+      container.remove()
+    }
   })
 
-  it("keeps every other pill exactly as before", () => {
-    const pillWidth = (card: CardData): number =>
-      Number(
-        [...renderCard(card).querySelectorAll("rect")]
-          .find(
-            (rect) =>
-              rect.getAttribute("fill") === "#ffffff" && Number(rect.getAttribute("y")) > 100
-          )
-          ?.getAttribute("width")
-      )
-    expect(pillWidth(neraiya)).toBeCloseTo(60.8, 1)
-    expect(pillWidth(unmaiya)).toBeCloseTo(64.4, 1)
+  it("corner symbols sit 7 in from their corners", () => {
+    const symbol = renderCard({ id: "neraiya-1", kind: "neraiya" }).querySelector(
+      "[data-testid='corner-symbol']"
+    )
+    expect([symbol?.getAttribute("x"), symbol?.getAttribute("y")]).toEqual(["7", "7"])
+  })
+})
+
+describe("D183 even corner symbols", () => {
+  const symbolOf = (card: CardData): Element | null =>
+    renderCard(card).querySelector("[data-testid='corner-symbol']")
+
+  it("Rainbow da shows a tiny rainbow, not dots", () => {
+    const symbol = symbolOf({ id: "rainbow-da-1", kind: "rainbow-da" })
+    expect(symbol?.querySelectorAll("circle").length).toBe(0)
+    expect(symbol?.querySelectorAll("path").length).toBe(4)
+  })
+
+  it("lined symbols paint the same line weight", () => {
+    const painted = (card: CardData): number => {
+      const group = symbolOf(card)?.querySelector("g")
+      const scale = Number(/scale\(([\d.]+)\)/.exec(group?.getAttribute("transform") ?? "")?.[1])
+      const width = group?.querySelector("[stroke-width]")?.getAttribute("stroke-width")
+      return Number(width) * scale
+    }
+    expect(painted({ id: "red-poda-1", kind: "poda", colour: "red" })).toBeCloseTo(2.9, 1)
+    expect(painted({ id: "red-kovam-1", kind: "kovam", colour: "red" })).toBeCloseTo(2.9, 1)
+    expect(painted({ id: "unmaiya-1", kind: "unmaiya" })).toBeCloseTo(2.9, 1)
   })
 })

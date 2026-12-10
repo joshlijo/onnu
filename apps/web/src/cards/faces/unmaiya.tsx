@@ -3,7 +3,7 @@ import { BLUSH, Head, WHITE, lines, type FaceProps } from "./face-parts"
 
 const WALL = "#efe3cf"
 const SWEAT = "#bfe3ff"
-const FINGERTIP_ROWS = [68, 78, 88] as const
+const FINGERTIP_ROWS = [60, 70, 80] as const
 
 function Eye({ ink, x, y }: { ink: string; x: number; y: number }): ReactNode {
   return (
@@ -42,8 +42,8 @@ export function UnmaiyaFace({ ink }: FaceProps): ReactNode {
         strokeWidth="2.4"
         strokeLinejoin="round"
       />
-      <rect x="6" y="12" width="38" height="96" rx="6" fill={WALL} stroke={ink} strokeWidth="4" />
-      <path d="M36 20v70" stroke={WHITE} strokeWidth="3" strokeLinecap="round" opacity=".7" />
+      <rect x="6" y="12" width="38" height="80" rx="6" fill={WALL} stroke={ink} strokeWidth="4" />
+      <path d="M36 20v62" stroke={WHITE} strokeWidth="3" strokeLinecap="round" opacity=".7" />
       {FINGERTIP_ROWS.map((y) => (
         <Fingertip key={y} ink={ink} y={y} />
       ))}

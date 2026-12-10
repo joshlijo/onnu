@@ -7,9 +7,11 @@ export function ThirumbuFace({ ink }: FaceProps): ReactNode {
     <>
       <g {...lines(ink, 4)} strokeLinejoin="round">
         <path d="M18 40A34 34 0 0 1 76 26" />
-        <path d="M68 18l9 8-11 4" />
         <path d="M82 70A34 34 0 0 1 24 84" />
-        <path d="M32 92l-9-8 11-4" />
+      </g>
+      <g fill={ink} stroke={ink} strokeWidth="3" strokeLinejoin="round">
+        <path d="M80 30.4L65.4 26.2L77.2 15.4Z" />
+        <path d="M20 79.6L34.6 83.8L22.8 94.6Z" />
       </g>
       <Head ink={ink} cx={50} cy={56} r={23} />
       <path d="M38 53q5 4 9 0M53 53q5 4 9 0M43 67q7-6 14 0" {...lines(ink, 3.4)} />

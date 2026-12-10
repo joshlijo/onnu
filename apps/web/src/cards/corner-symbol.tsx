@@ -3,11 +3,28 @@ import type { Card } from "@onnu/rules"
 
 type PowerKind = Exclude<Card["kind"], "number">
 
+type ScaledKind = Exclude<PowerKind, "rainbow-da">
+
 const ICON_VIEW_BOX = "0 0 24 24"
 const BOUNCE_VIEW_BOX = "0 0 24 28"
-const RAINBOW_DOTS = ["#ff6b6b", "#ffbf3f", "#37c28a", "#6a8bff"]
-const DOT_RADIUS = 2.2
-const DOT_STEP = DOT_RADIUS * 2.6
+const CENTRE = 12
+const BOUNCE_CENTRE_Y = 14
+// D183: every symbol paints this line weight, whatever its scale.
+const LINE_WEIGHT = 2.9
+// D183: scaled by what each symbol paints, so they look the same size.
+const SCALE: Record<ScaledKind, number> = {
+  poda: 0.84,
+  thirumbu: 0.86,
+  konjo: 1.12,
+  neraiya: 1.12,
+  kovam: 0.94,
+  "addi-venuma": 0.9,
+  unmaiya: 0.9,
+}
+const RAINBOW_BANDS = ["#ff6b6b", "#ffbf3f", "#37c28a", "#6a8bff"]
+const BAND_WIDTH = 2.7
+const OUTER_RADIUS = 10.5
+const RAINBOW_BASE_Y = 17.5
 const LINE = {
   fill: "none",
   stroke: "var(--cink)",
@@ -23,33 +40,49 @@ function DrawCount({ count }: { count: number }): ReactNode {
   )
 }
 
+function TinyRainbow(): ReactNode {
+  return RAINBOW_BANDS.map((colour, index) => {
+    const radius = OUTER_RADIUS - BAND_WIDTH * index
+    const from = String(CENTRE - radius)
+    const to = String(CENTRE + radius)
+    const base = String(RAINBOW_BASE_Y)
+    const arc = `M${from} ${base}A${String(radius)} ${String(radius)} 0 0 1 ${to} ${base}`
+    return <path key={colour} d={arc} fill="none" stroke={colour} strokeWidth={BAND_WIDTH} />
+  })
+}
+
 // D19: the rule at a glance on every power card, whatever its drawing.
-const SYMBOL: Record<PowerKind, ReactNode> = {
+const SYMBOL: Record<ScaledKind, ReactNode> = {
   poda: (
     <>
-      <circle cx="12" cy="12" r="8" {...LINE} strokeWidth="3" />
-      <path d="M6.5 17.5l11-11" {...LINE} strokeWidth="3" />
+      <circle cx="12" cy="12" r="8" {...LINE} />
+      <path d="M6.5 17.5l11-11" {...LINE} />
     </>
   ),
-  thirumbu: <path d="M5 9h12l-3-3M19 15H7l3 3" {...LINE} strokeWidth="2.6" />,
+  thirumbu: <path d="M5 8h13M14.5 4.5L18 8l-3.5 3.5M19 16H6M9.5 12.5L6 16l3.5 3.5" {...LINE} />,
   konjo: <DrawCount count={2} />,
   neraiya: <DrawCount count={4} />,
-  kovam: <path d="M4 12h16M8 9v6M12 9v6M16 9v6" {...LINE} strokeWidth="2.6" />,
-  "rainbow-da": (
-    <g transform="translate(3 12)">
-      {RAINBOW_DOTS.map((fill, index) => (
-        <circle key={fill} cx={index * DOT_STEP} cy="0" r={DOT_RADIUS} fill={fill} />
-      ))}
-    </g>
-  ),
-  "addi-venuma": <path d="M9 6L4 11l5 5M4 11h9a6 6 0 0 1 0 12h-2" {...LINE} strokeWidth="2.6" />,
+  kovam: <path d="M5 12h14M8.5 7v10M12 7v10M15.5 7v10" {...LINE} />,
+  "addi-venuma": <path d="M9 6L4 11l5 5M4 11h9a6 6 0 0 1 0 12h-2" {...LINE} />,
   // D158: the side eye, matching the face (docs/mockups/cards/unmaiya-corners.html, option C).
   unmaiya: (
     <>
-      <path d="M2.6 12q9.4-9.4 18.8 0q-9.4 9.4-18.8 0z" {...LINE} strokeWidth="2.6" />
+      <path d="M2.6 12q9.4-9.4 18.8 0q-9.4 9.4-18.8 0z" {...LINE} />
       <circle cx="15" cy="12" r="3" fill="var(--cink)" />
     </>
   ),
+}
+
+function ScaledSymbol({ kind }: { kind: ScaledKind }): ReactNode {
+  const scale = SCALE[kind]
+  const centreY = kind === "addi-venuma" ? BOUNCE_CENTRE_Y : CENTRE
+  const around = `${String(CENTRE)} ${String(centreY)}`
+  const back = `${String(-CENTRE)} ${String(-centreY)}`
+  return (
+    <g transform={`translate(${around}) scale(${String(scale)}) translate(${back})`}>
+      <g strokeWidth={LINE_WEIGHT / scale}>{SYMBOL[kind]}</g>
+    </g>
+  )
 }
 
 type Props = { kind: PowerKind; x: number; y: number; size: number }
@@ -65,7 +98,7 @@ export function CornerSymbol({ kind, x, y, size }: Props): ReactNode {
       data-testid="corner-symbol"
       aria-hidden="true"
     >
-      {SYMBOL[kind]}
+      {kind === "rainbow-da" ? <TinyRainbow /> : <ScaledSymbol kind={kind} />}
     </svg>
   )
 }
