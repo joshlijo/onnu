@@ -30,7 +30,9 @@ export function handleMove(
     const event = eventFor(game, after, move)
     if (after.status !== "finished") {
       deps.store.commit({ game: after })
-      sendState(deps.ctx, deps.store, event)
+      // D198: an OK changes only its reader's view. A frame to the others would wipe the
+      // line under their piles (D61) just when it says what happened.
+      sendState(deps.ctx, deps.store, event, move.type === "ok" ? playerId : undefined)
       await timersAfterMove(deps, room.roomId, after.turn, playerId)
       return null
     }

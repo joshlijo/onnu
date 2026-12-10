@@ -60,15 +60,18 @@ export function stateFrameFor(
     : { type: "state", seq, game: gameNumber, event, role: "spectator", view: spectator }
 }
 
+// `only` limits the frame to one player, for a change nobody else can see.
 export function sendState(
   ctx: DurableObjectState,
   store: RoomStore,
-  event: GameEvent | null
+  event: GameEvent | null,
+  only?: PlayerId
 ): void {
   const game = store.readGame()
   const room = store.readRoom()
   if (game === null || room === null) return
   for (const { socket, session } of sessions(ctx)) {
+    if (only !== undefined && session.playerId !== only) continue
     const frame = stateFrameFor(game, room.seq, room.gameNumber, session.playerId, event)
     if (frame !== null) send(socket, frame)
   }

@@ -80,3 +80,20 @@ describe("D118 canArmCall", () => {
     expect(tableActions(playerView({ hand: [...two], turn: "b" })).canArmCall).toBe(false)
   })
 })
+
+describe("D197 canTake", () => {
+  const take = { playerId: "a", reason: "konjo", count: 2, keepsTurn: false } as const
+
+  it("is true when cards wait for me, and nothing can be drawn", () => {
+    const actions = tableActions(playerView({ take }))
+    expect(actions.canTake).toBe(true)
+    expect(actions.canDraw).toBe(false)
+  })
+
+  it("is false when they wait for someone else, or the game is over", () => {
+    expect(tableActions(playerView({ turn: "b", take: { ...take, playerId: "b" } })).canTake).toBe(
+      false
+    )
+    expect(tableActions(playerView({ take, status: "finished" })).canTake).toBe(false)
+  })
+})
