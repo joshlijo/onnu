@@ -55,6 +55,7 @@ Status: approved by Joshua, 27 Nov 2026 · decisions made in a brainstorming ses
 | A47 | 10 Dec 2026 | New D187–D191: the phone Home shows your next game and an "All games" button; all games get a page at `/games`; "pings" reads "notifications" on screen; the install row works on Android and laptops; Link a device gets its own address. D72, D75, D167, D170 and D171 are revised in place. New C47–C48 | Joshua, 10 Dec 2026, looking at screenshots of A45 Part 1 before its commit: with many games the sheet hid the scene. Every choice by MCQ, with mockups (`docs/mockups/home/phone-sheet-options.png`, `all-games.png`) |
 | A48 | 10 Dec 2026 | New D192–D196. D192–D195 were settled before the A45 Part 2 plan, D196 after its review: a signed-in device opening the welcome link goes Home; the device that used the link can retry; the newest used link decides the pair; pet names are swapped in the app and in the Directory; the welcome path's iPhone steps say to finish in the app. D175–D177 are revised in place. New C49–C52 | Joshua, 10 Dec 2026, by MCQ, after D174–D178 were read against the server and web code |
 | A49 | 10 Dec 2026 | New D197–D211, C50–C56, Q35–Q37: forced cards wait for a tap or a notice; Kovam becomes a wild that throws one card; Unmaiya? back to four copies; a winning wild asks no colour. D3, D8, D9, D10, D56, D57, D71, D118, D150, D151 and D157 are revised in place. The phone table layout is parked (Q35) | Joshua, 10 Dec 2026, after playing |
+| A50 | 10 Dec 2026 | New D212–D218, C57–C59, Q38: scores settled against the code before the A45 Part 3 plan. D179, D180 and D181 are revised in place | Planning Part 3, 10 Dec 2026: the free plan's request limit, what the fun stats count, and the looks the approved mockup does not cover. Joshua chose each by MCQ, looks from `docs/mockups/score/` |
 
 ## Bottom line
 
@@ -126,6 +127,9 @@ Onnu is a private web card game for Joshua and Kanmani (and up to four friends) 
 | C54 | D118 shows the early Onnu! toggle only with two cards. Kovam can take a hand from three cards to one (A49) | D206 (Joshua) |
 | C55 | D157 (revised by A40) puts two Unmaiya? in the deck, because it could strand you. It can now go out as a last card (D151) (A49) | D207 (Joshua) |
 | C56 | D57 asks a colour for every wild, and the engine refuses a wild without one, even when the game is already won (A49) | D208 (Joshua) |
+| C57 | D180 asks every room you are in, but a free Worker may make 50 ordinary subrequests (or 1,000 to Cloudflare's own services) per request, the docs do not say which a Room call is, and every New game makes a new room (A50) | D212 (Joshua) |
+| C58 | D181 puts the fun stats under your partner's card, but before the welcome link is used there is no partner (A50) | D213 (Joshua) |
+| C59 | The approved Score mockup draws two and three players; a game holds up to six (D2) (A50) | D215 (Joshua) |
 | C50 | The link works once (D177), but if the reply to the request that uses it is lost, the new player has no device token and the link is dead (A48) | D193 (Joshua) |
 | C51 | D176 cancels only an unused link and says nothing about a second used one, so a test before reveal day would leave the test player as the pair (A48) | D194 (Joshua) |
 | C52 | D175 swaps the partner's name on Home and in the ping, but the Home list carries names with no player ids (D91) and the ping carries only the mover's name (D71) (A48) | D195 (Joshua) |
@@ -782,11 +786,11 @@ Approaches for the scores (Joshua chose A): **A.** opening Score asks each of yo
 
 #### Part 3: scores
 
-**D179. The Score screen (revises D27).** At `/me/score`, one card per set of players you have finished a game with (D37): your partner first, then by the latest game. Each card shows wins per player, your current streak when it is 2 or more, and "playing since" with the date of the first counted game. All time only: no week or month. The tile shows the top card's score. Mockup: `docs/mockups/home/inner-screens.html`. · Options: only the pair; add wins this week and month. · Provisional. (Joshua)
+**D179. The Score screen (revises D27).** At `/me/score`, one card per set of players you have finished a game with (D37): your partner first, then by the latest game. Each card shows wins per player, your current streak when it is 2 or more, and "playing since" with the date of the first counted game. All time only: no week or month. The tile shows the top card's score. Mockup: `docs/mockups/home/inner-screens.html`. · Options: only the pair; add wins this week and month. · Provisional. (Joshua) **Revised by A50 (10 Dec 2026):** three or more players get a league table (D215), and the tile and the page's other states are settled (D216, D217).
 
-**D180. What counts, and where it comes from.** `GET /api/score` asks the Directory for every room you are in, any phase, and each Room for its result rows with you in them; the Worker adds them up by set key. A game counts only if it has a winner (as D162), so expired and ended games count for nobody. Once the welcome link has been used, only games finished after that moment count, for the pair and everyone else in it; before that, everything counts, so Joshua can test. If any room fails to answer, the request fails with `try_again`: a wrong score is worse than none. Rooms made before A21 and never reopened are not in the index and are not counted. · Why: no second copy of results to drift. · Options: a ledger in the Directory. · Provisional. (Joshua for the approach and the start date; failing whole is Claude's call)
+**D180. What counts, and where it comes from.** `GET /api/score` asks the Directory for every room you are in, any phase, and each Room for its result rows with you in them; the Worker adds them up by set key. A game counts only if it has a winner (as D162), so expired and ended games count for nobody. Once the welcome link has been used, only games finished after that moment count, for the pair and everyone else in it; before that, everything counts, so Joshua can test. If any room fails to answer, the request fails with `try_again`: a wrong score is worse than none. Rooms made before A21 and never reopened are not in the index and are not counted. · Why: no second copy of results to drift. · Options: a ledger in the Directory. · Provisional. (Joshua for the approach and the start date; failing whole is Claude's call) **Revised by A50 (10 Dec 2026):** only rooms that have been dealt are asked (D212).
 
-**D181. Fun stats.** Three numbers for you, under your partner's card: biggest stack dealt (the largest stack someone had to take after your card was the last on it), most drawn in one hit (the most cards you took at once), and times caught (Deiiii! against you). The game counts them as it goes and the results row stores them (Room schema version 3, empty for older rows), so they start from zero at this deploy. · Provisional. (Joshua; the definitions are Claude's reading of D27)
+**D181. Fun stats.** Three numbers for you, under your partner's card: biggest stack dealt (the largest stack someone had to take after your card was the last on it), most drawn in one hit (the most cards you took at once), and times caught (Deiiii! against you). The game counts them as it goes and the results row stores them (Room schema version 3, empty for older rows), so they start from zero at this deploy. · Provisional. (Joshua; the definitions are Claude's reading of D27) **Revised by A50 (10 Dec 2026):** they count the top card's games (D213), as D214 defines them.
 
 **Checks for A45.** Unit tests in `pnpm check` for each part: the new routes; the strip's states; tiles hidden by part and by pair; edit reaching a live room; the link's one use, wrong key, wrong code and replaced link; score counting with a no-winner game, the start date and a failing room; each fun stat. The two-browser game (`pnpm e2e`) still passes. New S23 rows per part, including Home's frame rate with the scene behind it (Q34).
 
@@ -876,6 +880,26 @@ Approaches for the waiting cards: (1) the game state holds a waiting take until 
 
 **D211. Checks.** Rules tests for each way of being forced to draw, a Kovam with and without a card to throw, a winning wild, and an old saved game loading. A test that no held card id appears in any view. `pnpm check`, `pnpm e2e`, and new phone checklist rows. · Provisional. (Claude's call)
 
+### Scores, settled (A50)
+
+Status: written and approved 10 Dec 2026 (Joshua).
+
+Bottom line: scores are built as D179–D181 say, with the points the code raised now settled: which rooms are asked, what the fun stats count, and how the screen looks where the first mockup was silent.
+
+**D212. Score asks every room that has been dealt (revises D180).** The Directory lists your rooms whose phase is not `lobby`, with no limit, and the Worker asks them all at once. One failure fails the request with `try_again`. · Why: a room still in the lobby has no results. Cloudflare's limits page gives 50 subrequests per request and 1,000 to internal services, and does not say which a Durable Object call is (read 10 Dec 2026); at worst Score shows "try again" past about 47 rooms, never a wrong number (Q38). · Options: pages of 40 rooms from the start; the newest 40 only (older games drop out silently). · Provisional. (Joshua)
+
+**D213. The fun stats count the top card's games (revises D181).** Biggest stack and most drawn are the largest in those games; times caught is their total. The top card is your partner's once you two have a counted game. · Why: the numbers describe the card they sit under, and they work before the welcome link for testing. · Options: the partner's card only; all your games. · Provisional. (Joshua)
+
+**D214. What each fun stat counts (revises D181).** The rules engine keeps a tally per seat in the saved game, never in any view. Biggest stack dealt: when a Konjo or Neraiya pile is taken, its size goes to whoever put the last card on it, an Addi venuma bounce and a winning card included; with stacking off, the 2 or 4 goes to the card's player. Unmaiya? penalties, a smack and a Kovam throw credit nobody. Most drawn: the most cards any one move put in your hand, however they came. Times caught: Deiiii! against you. An open game starts from zero at the deploy. · Options: Unmaiya? penalties as stacks dealt; counting in the Room from its events. · Provisional. (Joshua)
+
+**D215. A group's card is a league table (revises D179).** Two players: the mockup's "You vs <name>" and "7 : 5". Three or more: "With <names>", then one row per player (avatar, name, wins), most wins first, you before others on the same number and named "You". The streak and "playing since" lines are under both. Mockup: `docs/mockups/score/score-cards.png`, B. · Options: columns of three; an avatar strip with no names. · Provisional. (Joshua; the tie order is Claude's call)
+
+**D216. The Score tile (revises D179).** First of the profile's tiles. Two-player top card: "7:5" over "with <name>". Group top card: your wins alone over "your wins". No counted game: your avatar and your partner's (an empty circle with no partner) over "No games yet". While loading, or if the request failed: your avatar and an empty circle over "See who's winning". Mockups: `docs/mockups/score/score-tiles.png`, G2 and E2, and `score-no-partner.png`, N1. · Options: all of a group's numbers; "0:0" when empty; your avatar alone. · Provisional. (Joshua)
+
+**D217. The Score page's other words (revises D179).** With no counted game, one line: "Finish a game and the score shows up here." A failed load shows the app's usual error line. "playing since 6 Dec" gains the year once it is not this year ("6 Dec 2026"), in the device's own time zone. · Options: "No finished games yet."; always or never the year. · Provisional. (Joshua; the error line is Claude's call)
+
+**D218. Checks.** Rules tests for each tally, an old saved game, and that no view holds a tally. Server tests for the route: a no-winner game, the start date, a failing room, an unstarted room, results from before the deploy. Web tests for both card shapes, every tile state and pet names. `pnpm check`, `pnpm e2e` ending on the Score screen, and new phone rows. · Provisional. (Claude's call)
+
 ## Welcome note (Joshua's text, 27 Nov)
 
 > Hi kanmani ❤️
@@ -931,6 +955,7 @@ Approaches for the waiting cards: (1) the game state holds a waiting take until 
 | Q35 | Should the phone table move the piles up so the scene's hero shows? Today the deck and pile cover the coffee tumblers | Joshua, when he wants it | **Added 10 Dec 2026 (A49), parked by Joshua.** Layouts drawn in `docs/mockups/table/phone-piles.png`; Claude recommends C (piles up, slim opponent box) |
 | Q36 | How do the OK notice (D198) and the wild Kovam card face (D203) look? | Joshua, from mockups before they are built | **Added 10 Dec 2026 (A49):** Claude recommends the same peach pill with OK where Draw sits, and Kovam's drawing in the wild frame **Answered 10 Dec 2026:** pop-up (not the recommended pill), heading and line; red face. |
 | Q37 | Do a wild Kovam that throws one, and four Unmaiya?, feel right in play? | Joshua, after playing | **Added 10 Dec 2026 (A49):** reopens Q29, which was answered with two copies. **Answered 10 Dec 2026:** both feel right, after the deploy |
+| Q38 | Does a Room call count against the free plan's 50 subrequests or its 1,000? | Claude, if Score ever says "try again" | **Added 10 Dec 2026 (A50).** If it is 50, Score moves to pages of rooms (D212) |
 
 ## What's left to the builder
 
