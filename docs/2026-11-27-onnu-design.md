@@ -930,7 +930,7 @@ Approaches for the waiting cards: (1) the game state holds a waiting take until 
 | Q34 | Does Home hold its frame rate on the S23 with a full scene behind it (D167)? | Joshua, on the S23 after Part 1 | **Added 10 Dec 2026 (A45):** expected yes; the table already runs the same scenes (Q20) **Answered 10 Dec 2026:** yes. Checklist HP1 passed on the S23 (Joshua) |
 | Q35 | Should the phone table move the piles up so the scene's hero shows? Today the deck and pile cover the coffee tumblers | Joshua, when he wants it | **Added 10 Dec 2026 (A49), parked by Joshua.** Layouts drawn in `docs/mockups/table/phone-piles.png`; Claude recommends C (piles up, slim opponent box) |
 | Q36 | How do the OK notice (D198) and the wild Kovam card face (D203) look? | Joshua, from mockups before they are built | **Added 10 Dec 2026 (A49):** Claude recommends the same peach pill with OK where Draw sits, and Kovam's drawing in the wild frame **Answered 10 Dec 2026:** pop-up (not the recommended pill), heading and line; red face. |
-| Q37 | Do a wild Kovam that throws one, and four Unmaiya?, feel right in play? | Joshua, after playing | **Added 10 Dec 2026 (A49):** reopens Q29, which was answered with two copies |
+| Q37 | Do a wild Kovam that throws one, and four Unmaiya?, feel right in play? | Joshua, after playing | **Added 10 Dec 2026 (A49):** reopens Q29, which was answered with two copies. **Answered 10 Dec 2026:** both feel right, after the deploy |
 
 ## What's left to the builder
 

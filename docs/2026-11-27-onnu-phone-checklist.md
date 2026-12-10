@@ -198,15 +198,15 @@ Phone and laptop in the same game, after the deploy.
 
 | # | Check | Pass | Fail | Notes |
 |---|---|---|---|---|
-| F1 | Play Addi venuma with no stack at the phone: the phone shows "Addi venuma! Take 1 card" and a Take 1 button, nothing else can be tapped, and the card flies in on the tap. It is still the phone's turn | [ ] | [ ] | |
-| F2 | The laptop shows "<name> has to take 1" until the phone takes | [ ] | [ ] | |
-| F3 | Kovam from the laptop: colour first, then the pop-up; the chosen card is outlined; Cancel takes back the whole play. The phone takes the card and can then play numbers only | [ ] | [ ] | |
-| F4 | Kovam from the phone with a big hand: every card is easy to tap and the pop-up scrolls if it is taller than the screen | [ ] | [ ] | |
-| F5 | Kovam with three cards: the pop-up has the Onnu! toggle, and using it leaves nothing to catch | [ ] | [ ] | |
-| F6 | Close the app on the phone, catch it from the laptop, open it again: the "You got caught!" pop-up is there and goes on OK | [ ] | [ ] | |
-| F7 | With the app closed, throw a Kovam at the phone: the ping says "Kovam! You have 1 card to take" | [ ] | [ ] | |
-| F8 | Play a wild as the last card: it goes straight down with no colour asked | [ ] | [ ] | |
-| F9 | A game left open from before the deploy loads and plays on, old Kovam cards included | [ ] | [ ] | |
+| F1 | Play Addi venuma with no stack at the phone: the phone shows "Addi venuma! Take 1 card" and a Take 1 button, nothing else can be tapped, and the card flies in on the tap. It is still the phone's turn | [x] | [ ] | |
+| F2 | The laptop shows "<name> has to take 1" until the phone takes | [x] | [ ] | |
+| F3 | Kovam from the laptop: colour first, then the pop-up; the chosen card is outlined; Cancel takes back the whole play. The phone takes the card and can then play numbers only | [x] | [ ] | |
+| F4 | Kovam from the phone with a big hand: every card is easy to tap and the pop-up scrolls if it is taller than the screen | [x] | [ ] | |
+| F5 | Kovam with three cards: the pop-up has the Onnu! toggle, and using it leaves nothing to catch | [x] | [ ] | |
+| F6 | Close the app on the phone, catch it from the laptop, open it again: the "You got caught!" pop-up is there and goes on OK | [x] | [ ] | |
+| F7 | With the app closed, throw a Kovam at the phone: the ping says "Kovam! You have 1 card to take" | [x] | [ ] | |
+| F8 | Play a wild as the last card: it goes straight down with no colour asked | [x] | [ ] | |
+| F9 | A game left open from before the deploy loads and plays on, old Kovam cards included | [x] | [ ] | |
 
 ## 3. iPhone, if a test iPhone is available
 
@@ -231,4 +231,5 @@ Phone and laptop in the same game, after the deploy.
 | 3 Dec 2026 | Samsung Galaxy S23, Android 17, Chrome, installed Onnu app, version `460c0a13` | M1–M8 (A18's menu and End game) | None. A9 not rerun, by choice (A20) | — |
 | 9 Dec 2026 | Samsung Galaxy S23, Android 17, Chrome, and the laptop, version `592808a8` | U1–U7 (Unmaiya?, A37) | None. Q29 answered: feels right | — |
 | 9 Dec 2026 | Samsung Galaxy S23, Android 17, Chrome, and the laptop, version `84d71d8b` | R1–R4 (A42 table polish) | None | — |
+| 10 Dec 2026 | Phone and laptop, after the A49 deploy | F1–F9 (A49) | None | — |
 | — | iPhone | Not run (I1–I8) | — | Open (Q6) |
