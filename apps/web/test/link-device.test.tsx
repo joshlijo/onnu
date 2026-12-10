@@ -14,8 +14,12 @@ const CODE = "K7QD92XM"
 const LINKED = { playerId: "a", token: "second-device-token" }
 const ME = { id: "a", name: "Player A", avatar: "cat", pair: null }
 
+const VALID_MS = 10 * 60_000
+
+// The expiry is relative to now: the screen puts it on a timer, and a browser fires a timer
+// of more than 24.8 days at once.
 function codeResponse(code = CODE): Response {
-  return jsonResponse(201, { code, expiresAt: 1_800_000_000_000 })
+  return jsonResponse(201, { code, expiresAt: Date.now() + VALID_MS })
 }
 
 function renderApp(fetchFn: typeof fetch) {
