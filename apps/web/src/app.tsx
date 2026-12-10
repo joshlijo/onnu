@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import { createPlayer, redeemLinkCode } from "./api"
 import { forgetToken, readInstallSkipped, saveInstallSkipped, saveToken } from "./device-token"
 import { browserPlatform, type PushPlatform } from "./platform"
-import { HOME_PATH, useRoute, type Route } from "./route"
+import { HOME_PATH, replaceRoute, roomPath, useRoute, type Route } from "./route"
 import { IdentityScreen } from "./screens/identity-screen"
 import { InstallStepsScreen } from "./screens/install-steps-screen"
 import { MeRetryScreen } from "./screens/me-retry-screen"
@@ -10,6 +10,7 @@ import { SceneCheckScreen } from "./screens/scene-check-screen"
 import { SignedIn } from "./signed-in"
 import { useLinkArrival } from "./use-link-arrival"
 import { NEW_IDENTITY, useSession } from "./use-session"
+import { WelcomeFlow } from "./welcome/welcome-flow"
 
 type Props = { fetchFn?: typeof fetch; storage?: Storage; platform?: PushPlatform }
 
@@ -49,6 +50,12 @@ function PlayerApp({
     }
   }, [route])
 
+  // D192: a device that already has a player goes Home, and the link is left unused. The
+  // iPhone home-screen app opens that address every time.
+  useEffect(() => {
+    if (route.name === "hi" && session.kind === "ready") replaceRoute(HOME_PATH)
+  }, [route, session])
+
   function unknownToken(): void {
     forgetToken(storage)
     setSession(NEW_IDENTITY)
@@ -59,6 +66,25 @@ function PlayerApp({
       setStepsOver(null)
     }
     return <InstallStepsScreen onSkip={close} onBack={close} other={!platform.ios} />
+  }
+
+  if (route.name === "hi" && session.kind === "identity") {
+    return (
+      <WelcomeFlow
+        storage={storage}
+        platform={platform}
+        fetchFn={fetchFn}
+        onDead={(reason) => {
+          replaceRoute(HOME_PATH)
+          setSession({ kind: "identity", error: reason })
+        }}
+        onJoined={(token, roomId) => {
+          saveToken(storage, token)
+          replaceRoute(roomPath(roomId))
+          setSession({ kind: "checking", token })
+        }}
+      />
+    )
   }
 
   switch (session.kind) {
@@ -109,6 +135,9 @@ function PlayerApp({
           platform={platform}
           fetchFn={fetchFn}
           onUnknownToken={unknownToken}
+          onMe={(me) => {
+            setSession({ kind: "ready", token: session.token, me })
+          }}
           onShowSteps={() => {
             setStepsOver(route.name)
           }}

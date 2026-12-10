@@ -3,8 +3,8 @@ import type { Me } from "@onnu/protocol"
 import { Avatar } from "../avatars/avatar"
 import { Card } from "../cards/card"
 import { LINKING } from "../content/linking"
-import { PROFILE } from "../content/profile"
-import { ALBUM_PATH, RULES_PATH } from "../route"
+import { EDIT, PROFILE } from "../content/profile"
+import { ALBUM_PATH, EDIT_PATH, NOTE_PATH, RULES_PATH } from "../route"
 import { ScreenHeader } from "../ui/screen-header"
 
 const AVATAR_SIZE = 92
@@ -58,9 +58,37 @@ export function ProfileScreen({
       <ScreenHeader title={PROFILE.title} onBack={onBack} />
       <div className="profile-you">
         <Avatar id={me.avatar} size={AVATAR_SIZE} />
-        <h2>{me.name}</h2>
+        <div className="profile-name">
+          <h2>{me.name}</h2>
+          <button
+            type="button"
+            className="edit-button"
+            onClick={() => {
+              onOpen(EDIT_PATH)
+            }}
+            data-testid="edit-me"
+          >
+            {EDIT.open}
+          </button>
+        </div>
+        {me.pair === null ? null : (
+          <p className="pet-line" data-testid="pet-line">
+            {PROFILE.petLine(me.pair.youCall, me.pair.theyCall)}
+          </p>
+        )}
       </div>
       <div className="tiles" data-testid="tiles">
+        {me.pair?.hasNote === true ? (
+          <Tile
+            name={PROFILE.note}
+            note={PROFILE.noteNote}
+            tone="tile-letter"
+            art={<span className="mini-letter" />}
+            onOpen={() => {
+              onOpen(NOTE_PATH)
+            }}
+          />
+        ) : null}
         <Tile
           name={PROFILE.album}
           note={PROFILE.albumNote}

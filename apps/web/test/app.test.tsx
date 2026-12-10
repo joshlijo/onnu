@@ -8,7 +8,7 @@ import { navigate } from "../src/route"
 import { fakeFetch, jsonResponse } from "./fake-fetch"
 
 const ROOM_PATH = "/r/abcdefghijklmnopqrstuv"
-const ME = { id: "a", name: "Player A", avatar: "cat" }
+const ME = { id: "a", name: "Player A", avatar: "cat", pair: null }
 
 describe("D47 app", () => {
   it("no token shows the identity screen", () => {
@@ -95,8 +95,9 @@ describe("D171 app", () => {
 const THREE_GAMES = {
   games: [0, 1, 2].map((index) => ({
     roomId: `abcdefghijklmnopqrst0${String(index)}`,
-    members: [{ name: "Player B", avatar: "cat" }],
+    members: [{ id: "b", name: "Player B", avatar: "cat" }],
     status: "lobby",
+    turnId: null,
     turnName: null,
   })),
 }

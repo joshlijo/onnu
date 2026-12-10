@@ -17,9 +17,14 @@ describe("D35 api", () => {
   })
 
   it("readMe sends the bearer header", async () => {
-    const fetchFn = fakeFetch(jsonResponse(200, { id: "a", name: "Player A", avatar: "cat" }))
+    const fetchFn = fakeFetch(
+      jsonResponse(200, { id: "a", name: "Player A", avatar: "cat", pair: null })
+    )
     const result = await readMe(TOKEN, fetchFn)
-    expect(result).toEqual({ ok: true, value: { id: "a", name: "Player A", avatar: "cat" } })
+    expect(result).toEqual({
+      ok: true,
+      value: { id: "a", name: "Player A", avatar: "cat", pair: null },
+    })
     expect(fetchFn.requests[0]?.headers.get("authorization")).toBe(`Bearer ${TOKEN}`)
   })
 
@@ -67,8 +72,9 @@ describe("D91 readGames", () => {
     const games = [
       {
         roomId: "room-1",
-        members: [{ name: "Player B", avatar: "cat" }],
+        members: [{ id: "b", name: "Player B", avatar: "cat" }],
         status: "their-turn",
+        turnId: "b",
         turnName: "Player B",
       },
     ]
@@ -82,12 +88,19 @@ describe("D91 readGames", () => {
   })
 
   it("a game with an unknown status or an extra key is bad_message", async () => {
-    const bad = { roomId: "r", members: [], status: "winning", turnName: null }
+    const bad = { roomId: "r", members: [], status: "winning", turnId: null, turnName: null }
     expect(await readGames(TOKEN, fakeFetch(jsonResponse(200, { games: [bad] })))).toEqual({
       ok: false,
       code: "bad_message",
     })
-    const extra = { roomId: "r", members: [], status: "lobby", turnName: null, hand: [] }
+    const extra = {
+      roomId: "r",
+      members: [],
+      status: "lobby",
+      turnId: null,
+      turnName: null,
+      hand: [],
+    }
     expect(await readGames(TOKEN, fakeFetch(jsonResponse(200, { games: [extra] })))).toEqual({
       ok: false,
       code: "bad_message",
@@ -95,7 +108,13 @@ describe("D91 readGames", () => {
   })
 
   it("their-turn with no name is bad_message", async () => {
-    const nameless = { roomId: "r", members: [], status: "their-turn", turnName: null }
+    const nameless = {
+      roomId: "r",
+      members: [],
+      status: "their-turn",
+      turnId: null,
+      turnName: null,
+    }
     expect(await readGames(TOKEN, fakeFetch(jsonResponse(200, { games: [nameless] })))).toEqual({
       ok: false,
       code: "bad_message",

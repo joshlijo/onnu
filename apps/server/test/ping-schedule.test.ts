@@ -19,6 +19,7 @@ import { ist } from "./ist"
 
 const SEATS = ["a", "b"]
 const DEAL = ist("2026-11-27 10:00")
+const MOVER = { id: "a", name: "Player A" }
 
 function seen(now: number, here: string[] = []): Seen {
   return { seats: SEATS, here: new Set(here), now }
@@ -31,27 +32,27 @@ function dealt(at = DEAL): TimerFacts {
 
 describe("D67 which pings go when", () => {
   it("the turn passing to an away player pings them with the mover's name", () => {
-    const step = afterMove(dealt(), "b", "Player A", seen(DEAL + HOUR_MS, ["a"]))
+    const step = afterMove(dealt(), "b", MOVER, seen(DEAL + HOUR_MS, ["a"]))
     expect(step.pings).toEqual([
-      { playerId: "b", kind: "turn", actorName: "Player A", expiresAt: null },
+      { playerId: "b", kind: "turn", actorName: "Player A", actorId: "a", expiresAt: null },
     ])
     expect(step.expire).toBe(false)
   })
 
   it("the first player after a deal is pinged if away", () => {
     expect(afterDeal("a", seen(DEAL, ["b"])).pings).toEqual([
-      { playerId: "a", kind: "turn", actorName: null, expiresAt: null },
+      { playerId: "a", kind: "turn", actorName: null, actorId: null, expiresAt: null },
     ])
   })
 
   it("a turn passing to a here player sends nothing and owes nothing", () => {
-    const step = afterMove(dealt(), "b", "Player A", seen(DEAL + HOUR_MS, ["a", "b"]))
+    const step = afterMove(dealt(), "b", MOVER, seen(DEAL + HOUR_MS, ["a", "b"]))
     expect(step.pings).toEqual([])
     expect(afterPresence(step.facts, seen(DEAL + 2 * HOUR_MS, ["a"])).pings).toEqual([])
   })
 
   it("the same player keeping the turn does not restart the reminder", () => {
-    const moved = afterMove(dealt(), "a", "Player A", seen(DEAL + HOUR_MS, ["a"]))
+    const moved = afterMove(dealt(), "a", MOVER, seen(DEAL + HOUR_MS, ["a"]))
     expect(moved.facts.turnStartedAt).toBe(DEAL)
     expect(moved.pings).toEqual([])
     expect(nextDue(moved.facts, DEAL + HOUR_MS)).toBe(DEAL + 4 * HOUR_MS)
@@ -64,7 +65,7 @@ describe("D67 which pings go when", () => {
     expect(early.pings).toEqual([])
     const due = atAlarm(facts, seen(DEAL + 4 * HOUR_MS))
     expect(due.pings).toEqual([
-      { playerId: "a", kind: "reminder", actorName: null, expiresAt: null },
+      { playerId: "a", kind: "reminder", actorName: null, actorId: null, expiresAt: null },
     ])
     expect(atAlarm(due.facts, seen(DEAL + 5 * HOUR_MS)).pings).toEqual([])
   })
@@ -75,14 +76,14 @@ describe("D67 which pings go when", () => {
     expect(owed.facts.reminder).toBe("owed")
     const away = afterPresence(owed.facts, seen(DEAL + 5 * HOUR_MS))
     expect(away.pings).toEqual([
-      { playerId: "a", kind: "reminder", actorName: null, expiresAt: null },
+      { playerId: "a", kind: "reminder", actorName: null, actorId: null, expiresAt: null },
     ])
     expect(afterPresence(away.facts, seen(DEAL + 6 * HOUR_MS)).pings).toEqual([])
   })
 
   it("an owed reminder is dropped once the turn has passed", () => {
     const owed = atAlarm(dealt(), seen(DEAL + 4 * HOUR_MS, ["a"]))
-    const moved = afterMove(owed.facts, "b", "Player A", seen(DEAL + 5 * HOUR_MS, ["a", "b"]))
+    const moved = afterMove(owed.facts, "b", MOVER, seen(DEAL + 5 * HOUR_MS, ["a", "b"]))
     expect(afterPresence(moved.facts, seen(DEAL + 6 * HOUR_MS, ["b"])).pings).toEqual([])
   })
 
@@ -93,19 +94,31 @@ describe("D67 which pings go when", () => {
     expect(nextDue({ ...facts, reminder: "done" }, DEAL + 4 * HOUR_MS)).toBe(warningAt)
     const step = atAlarm(facts, seen(warningAt, ["a"]))
     expect(step.pings).toEqual([
-      { playerId: "b", kind: "ending", actorName: null, expiresAt: DEAL + EXPIRE_AFTER_MS },
+      {
+        playerId: "b",
+        kind: "ending",
+        actorName: null,
+        actorId: null,
+        expiresAt: DEAL + EXPIRE_AFTER_MS,
+      },
     ])
     // A, who was here, is owed it and gets it on leaving.
     expect(afterPresence(step.facts, seen(warningAt + HOUR_MS / 2)).pings).toEqual([
-      { playerId: "a", kind: "reminder", actorName: null, expiresAt: null },
-      { playerId: "a", kind: "ending", actorName: null, expiresAt: DEAL + EXPIRE_AFTER_MS },
+      { playerId: "a", kind: "reminder", actorName: null, actorId: null, expiresAt: null },
+      {
+        playerId: "a",
+        kind: "ending",
+        actorName: null,
+        actorId: null,
+        expiresAt: DEAL + EXPIRE_AFTER_MS,
+      },
     ])
   })
 
   it("a move after the warning resets it", () => {
     const warningAt = DEAL + 60 * HOUR_MS
     const warned = atAlarm(dealt(), seen(warningAt, ["a", "b"]))
-    const moved = afterMove(warned.facts, "b", "Player A", seen(warningAt + HOUR_MS, ["a", "b"]))
+    const moved = afterMove(warned.facts, "b", MOVER, seen(warningAt + HOUR_MS, ["a", "b"]))
     expect(moved.facts.endingDue).toBe(false)
     expect(moved.facts.endingSentTo).toEqual([])
     expect(nextDue(moved.facts, warningAt + HOUR_MS)).toBe(
@@ -119,7 +132,7 @@ describe("A15 owed pings and silence", () => {
     const owed = atAlarm(dealt(), seen(DEAL + 4 * HOUR_MS, ["a"]))
     expect(owed.facts.reminder).toBe("owed")
     expect(atAlarm(owed.facts, seen(DEAL + 4 * HOUR_MS + OWED_RECHECK_MS)).pings).toEqual([
-      { playerId: "a", kind: "reminder", actorName: null, expiresAt: null },
+      { playerId: "a", kind: "reminder", actorName: null, actorId: null, expiresAt: null },
     ])
   })
 
@@ -137,46 +150,46 @@ describe("A15 owed pings and silence", () => {
 
 describe("D68 quiet hours", () => {
   it("a ping at 05:00 is held until 08:00", () => {
-    const late = afterMove(dealt(), "b", "Player A", seen(ist("2026-11-28 05:00"), ["a"]))
+    const late = afterMove(dealt(), "b", MOVER, seen(ist("2026-11-28 05:00"), ["a"]))
     expect(late.pings).toEqual([])
     expect(nextDue(late.facts, ist("2026-11-28 05:00"))).toBe(ist("2026-11-28 08:00"))
     const morning = atAlarm(late.facts, seen(ist("2026-11-28 08:00")))
     expect(morning.pings).toEqual([
-      { playerId: "b", kind: "turn", actorName: "Player A", expiresAt: null },
+      { playerId: "b", kind: "turn", actorName: "Player A", actorId: "a", expiresAt: null },
     ])
     expect(morning.facts.held).toEqual({})
   })
 
   it("a turn ping held at 02:00 is replaced by the 06:00 reminder, so 08:00 buzzes once", () => {
-    const late = afterMove(dealt(), "b", "Player A", seen(ist("2026-11-28 02:00"), ["a"]))
+    const late = afterMove(dealt(), "b", MOVER, seen(ist("2026-11-28 02:00"), ["a"]))
     expect(nextDue(late.facts, ist("2026-11-28 02:00"))).toBe(ist("2026-11-28 06:00"))
     const reminded = atAlarm(late.facts, seen(ist("2026-11-28 06:00")))
     expect(nextDue(reminded.facts, ist("2026-11-28 06:00"))).toBe(ist("2026-11-28 08:00"))
     expect(atAlarm(reminded.facts, seen(ist("2026-11-28 08:00"))).pings).toEqual([
-      { playerId: "b", kind: "reminder", actorName: null, expiresAt: null },
+      { playerId: "b", kind: "reminder", actorName: null, actorId: null, expiresAt: null },
     ])
   })
 
   it("an alarm that fires late after quiet hours still buzzes once", () => {
-    const late = afterMove(dealt(), "b", "Player A", seen(ist("2026-11-28 02:00"), ["a"]))
+    const late = afterMove(dealt(), "b", MOVER, seen(ist("2026-11-28 02:00"), ["a"]))
     // The 06:00 reminder alarm never ran; the next one comes at 09:00.
     const morning = atAlarm(late.facts, seen(ist("2026-11-28 09:00"), ["a"]))
     expect(morning.pings).toEqual([
-      { playerId: "b", kind: "reminder", actorName: null, expiresAt: null },
+      { playerId: "b", kind: "reminder", actorName: null, actorId: null, expiresAt: null },
     ])
   })
 
   it("an event due before quiet hours that runs inside them is held", () => {
     // B's turn began at 18:30, so the reminder fell due at 22:30; the alarm runs at 23:30.
-    const facts = afterMove(
-      dealt(),
-      "b",
-      "Player A",
-      seen(ist("2026-11-27 18:30"), ["a", "b"])
-    ).facts
+    const facts = afterMove(dealt(), "b", MOVER, seen(ist("2026-11-27 18:30"), ["a", "b"])).facts
     const late = atAlarm(facts, seen(ist("2026-11-27 23:30"), ["a"]))
     expect(late.pings).toEqual([])
-    expect(late.facts.held.b).toEqual({ kind: "reminder", actorName: null, withEnding: false })
+    expect(late.facts.held.b).toEqual({
+      kind: "reminder",
+      actorName: null,
+      actorId: null,
+      withEnding: false,
+    })
   })
 
   it("a later held ping replaces an earlier one, and a held warning rides along", () => {
@@ -196,12 +209,17 @@ describe("D68 quiet hours", () => {
     expect(warned.facts.endingSentTo).toEqual(["a", "b"])
     expect(nextDue(warned.facts, ist("2026-11-28 02:00"))).toBe(ist("2026-11-28 02:30"))
     const reminded = atAlarm(warned.facts, seen(ist("2026-11-28 02:30")))
-    expect(reminded.facts.held.b).toEqual({ kind: "reminder", actorName: null, withEnding: true })
+    expect(reminded.facts.held.b).toEqual({
+      kind: "reminder",
+      actorName: null,
+      actorId: null,
+      withEnding: true,
+    })
     const morning = atAlarm(reminded.facts, seen(ist("2026-11-28 08:00")))
     const expiresAt = lastMoveAt + EXPIRE_AFTER_MS
     expect(morning.pings).toEqual([
-      { playerId: "a", kind: "ending", actorName: null, expiresAt },
-      { playerId: "b", kind: "reminder", actorName: null, expiresAt },
+      { playerId: "a", kind: "ending", actorName: null, actorId: null, expiresAt },
+      { playerId: "b", kind: "reminder", actorName: null, actorId: null, expiresAt },
     ])
   })
 
@@ -215,13 +233,14 @@ describe("D68 quiet hours", () => {
       reminder: "waiting",
       endingDue: true,
       endingSentTo: ["a", "b"],
-      held: { b: { kind: "turn", actorName: "Player A", withEnding: true } },
+      held: { b: { kind: "turn", actorName: "Player A", actorId: "a", withEnding: true } },
     }
     const morning = atAlarm(facts, seen(ist("2026-11-28 08:00"), ["a"]))
     expect(morning.pings).toContainEqual({
       playerId: "b",
       kind: "ending",
       actorName: null,
+      actorId: null,
       expiresAt: lastMoveAt + EXPIRE_AFTER_MS,
     })
     expect(morning.pings.some((ping) => ping.kind === "turn")).toBe(false)
@@ -247,7 +266,7 @@ describe("D65 next due time", () => {
     const held = {
       ...reminded,
       endingDue: true,
-      held: { b: { kind: "turn" as const, actorName: null, withEnding: false } },
+      held: { b: { kind: "turn" as const, actorName: null, actorId: null, withEnding: false } },
     }
     expect(nextDue(held, ist("2026-11-28 01:00"))).toBe(ist("2026-11-28 08:00"))
     // A held ping outside quiet hours (an alarm that ran late) is due at once.
@@ -258,12 +277,33 @@ describe("D65 next due time", () => {
     const facts: TimerFacts = {
       ...dealt(),
       endingSentTo: ["b"],
-      held: { a: { kind: "reminder", actorName: null, withEnding: true } },
+      held: { a: { kind: "reminder", actorName: null, actorId: null, withEnding: true } },
     }
     expect(parseTimerFacts(serialiseTimerFacts(facts))).toEqual(facts)
     expect(parseTimerFacts("{")).toBeNull()
     expect(parseTimerFacts(JSON.stringify({ ...facts, reminder: "maybe" }))).toBeNull()
     expect(parseTimerFacts(JSON.stringify({ ...facts, extra: 1 }))).toBeNull()
     expect(parseTimerFacts(JSON.stringify({ ...facts, held: { a: { kind: "x" } } }))).toBeNull()
+  })
+})
+
+describe("D195 a ping stored before the mover's id was kept", () => {
+  it("still parses, and goes out with no id", () => {
+    const old = {
+      ...dealt(),
+      held: { b: { kind: "turn", actorName: "Player A", withEnding: false } },
+    }
+    expect(parseTimerFacts(JSON.stringify(old))?.held.b).toEqual({
+      kind: "turn",
+      actorName: "Player A",
+      actorId: null,
+      withEnding: false,
+    })
+  })
+
+  it("keeps the id through quiet hours", () => {
+    const night = ist("2026-11-27 23:30")
+    const held = afterMove(dealt(night), "b", MOVER, seen(night, ["a"])).facts
+    expect(parseTimerFacts(serialiseTimerFacts(held))?.held.b?.actorId).toBe("a")
   })
 })

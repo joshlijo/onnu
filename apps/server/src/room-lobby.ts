@@ -6,7 +6,7 @@ import {
   type Rng,
   type RoomRules,
 } from "@onnu/rules"
-import type { DirectoryCalls } from "./directory"
+import type { DirectoryCalls } from "./directory-calls"
 import { firstPlayerFor, type LastResult } from "./first-player"
 import { sendRoom, sendState } from "./room-send"
 import type { RoomStore } from "./room-store"

@@ -3,7 +3,7 @@ import type { ReactNode } from "react"
 import type { Card } from "@onnu/rules"
 import type { ClientFrame, StateFrame } from "@onnu/protocol"
 import { TableScreen } from "../src/table/table-screen"
-import { PLAYER_A, PLAYER_B, playerView, roomFrame } from "./frames"
+import { ME_A, PLAYER_A, PLAYER_B, playerView, roomFrame } from "./frames"
 import { ROOM_ID } from "./dealt"
 
 export const PLAYER_C = { id: "c", name: "Player C", avatar: "fox", here: false }
@@ -30,7 +30,7 @@ export function tableOf(
       roomId={ROOM_ID}
       room={roomFrame({ phase: "playing", seats: [PLAYER_A, PLAYER_B, PLAYER_C] })}
       state={state}
-      me={PLAYER_A}
+      me={ME_A}
       send={send}
       pending={false}
     />

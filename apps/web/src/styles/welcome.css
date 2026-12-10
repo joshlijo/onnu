@@ -1,0 +1,97 @@
+/* D177: the envelope and the letter, from mockup note-screen.html. */
+.welcome {
+  min-height: 100dvh;
+}
+
+.envelope-screen {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: #fff3f6;
+}
+
+.envelope-button {
+  display: grid;
+  gap: 1.5rem;
+  justify-items: center;
+  padding: 0;
+  font-size: 1.25rem;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.envelope {
+  position: relative;
+  width: 290px;
+  height: 196px;
+  overflow: hidden;
+  background: #ffe3d1;
+  border: 4px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 0 7px 0 var(--ink);
+}
+
+.envelope-flap {
+  position: absolute;
+  top: -122px;
+  left: 41px;
+  width: 200px;
+  height: 200px;
+  background: #ffd2b8;
+  border: 4px solid var(--ink);
+  transform: rotate(45deg) skew(-8deg, -8deg);
+}
+
+.envelope-seal {
+  position: absolute;
+  top: 66px;
+  left: calc(50% - 29px);
+  width: 58px;
+  height: 58px;
+  padding: 11px;
+  background: #c4622d;
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+}
+
+/* The scene stays put behind; a long note on a short phone scrolls over it. */
+.letter-screen {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  min-height: 100dvh;
+  padding: max(1rem, env(safe-area-inset-top)) 1.4rem max(1.4rem, env(safe-area-inset-bottom));
+}
+
+.letter-screen > .place-scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+
+.letter {
+  width: min(24rem, 100%);
+  margin: auto;
+  padding: 22px 22px 4px;
+  font-size: 1.15rem;
+  line-height: 32px;
+  background: #fffdf5;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 0 6px 0 var(--ink);
+  rotate: -1.5deg;
+}
+
+/* Ruled lines: hard stops only, so the paper stays flat (D18). */
+.letter p {
+  margin: 0 0 32px;
+  background-image: repeating-linear-gradient(transparent 0 31px, #d8d0e8 31px 32px);
+}
+
+.letter-go {
+  width: min(24rem, 100%);
+  margin: 0 auto;
+}

@@ -1,13 +1,11 @@
 import { useState, type SubmitEvent, type ReactNode } from "react"
 import type { ErrorCode, Me, PlayerCreated } from "@onnu/protocol"
 import type { ApiResult } from "../api"
-import { Avatar } from "../avatars/avatar"
 import { AVATAR_IDS, type AvatarId } from "../avatars/avatar-art"
 import { LINKING } from "../content/linking"
 import { apiErrorText } from "../room/error-text"
+import { AvatarPicker } from "../ui/avatar-picker"
 import { CodeForm } from "./code-form"
-
-const AVATAR_SIZE = 56
 
 type Props = {
   create: (name: string, avatar: AvatarId) => Promise<ApiResult<PlayerCreated>>
@@ -53,8 +51,14 @@ export function IdentityScreen({
     setError(null)
     const result = await create(trimmed, avatar)
     setSending(false)
-    if (result.ok) onReady(result.value.token, { id: result.value.playerId, name: trimmed, avatar })
-    else setError(result.code)
+    if (result.ok) {
+      onReady(result.value.token, {
+        id: result.value.playerId,
+        name: trimmed,
+        avatar,
+        pair: null,
+      })
+    } else setError(result.code)
   }
 
   return (
@@ -71,23 +75,7 @@ export function IdentityScreen({
             autoFocus
           />
         </label>
-        <fieldset className="avatar-grid">
-          <legend>Pick an avatar</legend>
-          {AVATAR_IDS.map((id) => (
-            <label key={id} className="avatar-choice">
-              <input
-                type="radio"
-                name="avatar"
-                aria-label={id}
-                checked={avatar === id}
-                onChange={() => {
-                  setAvatar(id)
-                }}
-              />
-              <Avatar id={id} size={AVATAR_SIZE} />
-            </label>
-          ))}
-        </fieldset>
+        <AvatarPicker legend="Pick an avatar" value={avatar} onChange={setAvatar} />
         {error === null ? null : (
           <p role="alert" className="alert">
             {apiErrorText(error)}

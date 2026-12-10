@@ -28,6 +28,8 @@ async function seedVersionOne(name: string, tokenHash: string): Promise<void> {
       "link_codes",
       "room_members",
       "rooms",
+      "welcome_links",
+      "pair",
     ]) {
       sql.exec(`DROP TABLE IF EXISTS ${table}`)
     }
@@ -77,7 +79,7 @@ describe("D77 devices", () => {
         players: sql.exec("SELECT * FROM players").toArray().length,
       }
     })
-    expect(devices).toEqual({ version: 4, rows: 1, players: 1 })
+    expect(devices).toEqual({ version: 5, rows: 1, players: 1 })
   })
 
   it("players has no token_hash after the migration", async () => {
@@ -132,12 +134,14 @@ describe("D77 devices", () => {
 })
 
 describe("D89 room index tables", () => {
-  it("version 3 upgrades to 4 with empty room tables", async () => {
+  it("version 3 upgrades with empty room tables", async () => {
     // A fresh Directory is already on the latest version; rewind it to version 3.
     const found = await runInDurableObject(scratchDirectory("migrate-4"), (_instance, state) => {
       const sql = state.storage.sql
       sql.exec("DROP TABLE IF EXISTS room_members")
       sql.exec("DROP TABLE IF EXISTS rooms")
+      sql.exec("DROP TABLE IF EXISTS welcome_links")
+      sql.exec("DROP TABLE IF EXISTS pair")
       sql.exec("UPDATE schema_meta SET version = 3")
       migrateDirectory(state.storage)
       return {
@@ -151,10 +155,34 @@ describe("D89 room index tables", () => {
       }
     })
     expect(found).toEqual({
-      version: 4,
+      version: 5,
       members: ["room_id", "player_id", "joined_at"],
       rooms: ["room_id", "phase", "registered_at", "changed_at"],
       rows: [],
+    })
+  })
+
+  it("version 4 upgrades to 5 and keeps its players and rooms", async () => {
+    const found = await runInDurableObject(scratchDirectory("migrate-5"), (_instance, state) => {
+      const sql = state.storage.sql
+      sql.exec("INSERT INTO players (id, name, avatar, created_at) VALUES ('a', 'A', 'cat', 1)")
+      sql.exec("INSERT INTO room_members (room_id, player_id, joined_at) VALUES ('r', 'a', 1)")
+      sql.exec("DROP TABLE welcome_links")
+      sql.exec("DROP TABLE pair")
+      sql.exec("UPDATE schema_meta SET version = 4")
+      migrateDirectory(state.storage)
+      return {
+        version: sql.exec<{ version: number }>("SELECT version FROM schema_meta").one().version,
+        players: sql.exec("SELECT * FROM players").toArray().length,
+        rooms: sql.exec("SELECT * FROM room_members").toArray().length,
+        pair: columnsOf(sql, "pair"),
+      }
+    })
+    expect(found).toEqual({
+      version: 5,
+      players: 1,
+      rooms: 1,
+      pair: ["id", "sender_id", "guest_id", "sender_calls", "guest_calls", "paired_at"],
     })
   })
 })

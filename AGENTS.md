@@ -45,6 +45,7 @@ Onnu is a private web card game for two to six players in the "match colour or n
 | The two-browser game (not in `pnpm check`) | `pnpm e2e` |
 | Server binding types | `pnpm --filter @onnu/server types` (after any `wrangler.jsonc` change) |
 | VAPID keys (Joshua runs it; `--dev` for local) | `pnpm --filter @onnu/server vapid` |
+| Welcome link (Joshua runs it; asks for the site, key and a link code) | `pnpm --filter @onnu/server welcome` |
 | App icon PNGs (after changing `apps/web/src/icons/app-icon.svg`) | `pnpm --filter @onnu/web icons` |
 | Web build (the app, then `sw.js`) | `pnpm --filter @onnu/web build` |
 

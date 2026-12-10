@@ -10,7 +10,14 @@ const PLAYER_C = { id: "c", name: "Player C", avatar: "fox", here: false }
 function renderLobby(room: RoomFrame, meId: string) {
   const sent: ClientFrame[] = []
   const me = [...room.seats, ...room.waiting].find((member) => member.id === meId) ?? PLAYER_A
-  render(<LobbyScreen room={room} me={me} send={(frame) => sent.push(frame)} pending={false} />)
+  render(
+    <LobbyScreen
+      room={room}
+      me={{ ...me, pair: null }}
+      send={(frame) => sent.push(frame)}
+      pending={false}
+    />
+  )
   return sent
 }
 

@@ -12,7 +12,7 @@ import { fakePlatform } from "./fake-push"
 
 const CODE = "K7QD92XM"
 const LINKED = { playerId: "a", token: "second-device-token" }
-const ME = { id: "a", name: "Player A", avatar: "cat" }
+const ME = { id: "a", name: "Player A", avatar: "cat", pair: null }
 
 function codeResponse(code = CODE): Response {
   return jsonResponse(201, { code, expiresAt: 1_800_000_000_000 })

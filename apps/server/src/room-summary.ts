@@ -1,12 +1,12 @@
 import type { Phase } from "@onnu/protocol"
 import type { RoomStore } from "./room-store"
 
-// D90: what "Your games" needs from one Room, for one player. Names and avatars only:
+// D90: what "Your games" needs from one Room, for one player. Ids, names and avatars only:
 // no card, hand or card count leaves the Room (D29).
 export type RoomSummary = {
   roomId: string
   phase: Phase
-  members: { name: string; avatar: string }[]
+  members: { id: string; name: string; avatar: string }[]
   turnPlayerId: string | null
   turnName: string | null
   role: "seat" | "waiting"
@@ -27,7 +27,7 @@ export function roomSummary(store: RoomStore, playerId: string): RoomSummary | n
     phase: room.phase,
     members: members
       .filter((member) => member.id !== playerId)
-      .map((member) => ({ name: member.name, avatar: member.avatar })),
+      .map(({ id, name, avatar }) => ({ id, name, avatar })),
     turnPlayerId,
     turnName,
     role: caller.role,

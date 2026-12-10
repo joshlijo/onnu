@@ -9,7 +9,8 @@ import {
   HEARTBEAT_RESPONSE,
 } from "./constants"
 import { cryptoRng } from "./crypto"
-import { directoryCalls, enterRoomAs, type DirectoryCalls } from "./directory"
+import type { Player } from "./directory"
+import { directoryCalls, enterRoomAs, type DirectoryCalls } from "./directory-calls"
 import { handleMove } from "./room-game"
 import { endGame, rematch, setRules, start, type RoomDeps } from "./room-lobby"
 import { migrateRoom } from "./room-schema"
@@ -50,9 +51,24 @@ export class Room extends DurableObject<Env> {
     return { ok: this.store.createRoom(roomId, hostId) }
   }
 
+  // D177: a room made by a welcome link, with both of them already in their seats.
+  createPair(roomId: string, host: Player, guest: Player): void {
+    this.create(roomId, host.id)
+    const now = this.now()
+    this.store.addMember(host, "seat", now)
+    this.store.addMember(guest, "seat", now)
+  }
+
   // D90: "Your games" asks each listed room about one player.
   summaryFor(playerId: string): RoomSummary | null {
     return roomSummary(this.store, playerId)
+  }
+
+  // D174: the player edited themselves. A room that never had them changes nothing.
+  updateMember(player: Player): void {
+    if (this.store.isCreated() && this.store.updateMember(player)) {
+      sendRoom(this.ctx, this.store, this.now())
+    }
   }
 
   override fetch(): Response {
@@ -191,6 +207,8 @@ export class Room extends DurableObject<Env> {
         seenAt: this.now(),
       })
       joinOnce(this.store, room.hostId, room.phase, player, this.now())
+      // D174: a member who edited themselves while this room missed it.
+      this.store.updateMember(player)
       sendRoom(this.ctx, this.store, this.now())
       const game = this.store.readGame()
       const state =

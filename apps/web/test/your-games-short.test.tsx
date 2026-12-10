@@ -6,8 +6,9 @@ import { YourGames } from "../src/screens/your-games"
 function games(...statuses: GameStatus[]): GameSummary[] {
   return statuses.map((status, index) => ({
     roomId: `room-${String(index)}`,
-    members: [{ name: `Player ${String(index)}`, avatar: "cat" }],
+    members: [{ id: String(index), name: `Player ${String(index)}`, avatar: "cat" }],
     status,
+    turnId: status === "their-turn" ? "b" : null,
     turnName: status === "their-turn" ? "Player B" : null,
   }))
 }

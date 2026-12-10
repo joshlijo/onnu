@@ -16,6 +16,7 @@ import {
   latestJoinAt,
   readMembers,
   seatCount,
+  updateMemberRow,
   type MemberRow,
   type Role,
 } from "./room-store-members"
@@ -112,6 +113,10 @@ export class RoomStore {
 
   addMember(player: Player, role: Role, joinedAt: number): void {
     insertMember(this.sql, player, role, joinedAt)
+  }
+
+  updateMember(player: Player): boolean {
+    return updateMemberRow(this.sql, player)
   }
 
   // D90: the time the newest member joined, or null with no members.

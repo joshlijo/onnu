@@ -4,7 +4,7 @@ import { INITIAL_MODEL, type RoomModel } from "../src/room/room-model"
 import { errorText } from "../src/room/error-text"
 import { roomPath } from "../src/route"
 import { RoomScreen } from "../src/screens/room-screen"
-import { PLAYER_A, errorFrame, roomFrame, stateFrame } from "./frames"
+import { ME_A, errorFrame, roomFrame, stateFrame } from "./frames"
 
 const OTHER_ROOM = "zyxwvutsrqponmlkjihgfe"
 
@@ -13,7 +13,7 @@ function renderModel(model: Partial<RoomModel>) {
     <RoomScreen
       roomId="room-1"
       model={{ ...INITIAL_MODEL, ...model }}
-      me={PLAYER_A}
+      me={ME_A}
       send={() => undefined}
     />
   )

@@ -31,8 +31,8 @@ describe("D90 a room summary for one player", () => {
       roomId,
       phase: "lobby",
       members: [
-        { name: "Player B", avatar: "cat" },
-        { name: "Player C", avatar: "cat" },
+        { id: players[1]?.playerId, name: "Player B", avatar: "cat" },
+        { id: players[2]?.playerId, name: "Player C", avatar: "cat" },
       ],
       turnPlayerId: null,
       turnName: null,
@@ -81,7 +81,7 @@ describe("D90 a room summary for one player", () => {
     const summary = await roomStub(roomId).summaryFor(a.playerId)
     expect(Object.keys(summary ?? {}).sort()).toEqual(SUMMARY_KEYS)
     for (const member of summary?.members ?? []) {
-      expect(Object.keys(member).sort()).toEqual(["avatar", "name"])
+      expect(Object.keys(member).sort()).toEqual(["avatar", "id", "name"])
     }
   })
 })

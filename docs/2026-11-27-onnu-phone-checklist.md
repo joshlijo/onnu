@@ -162,8 +162,8 @@ Run on the S23 after the deploy that carries it, with the signature cards on.
 
 | # | Check | Pass | Fail | Notes |
 |---|---|---|---|---|
-| CT1 | A hand holding Thirumbu, Rainbow da and Addi venuma: no name touches a corner symbol, and the tiny rainbow and Kovam's teeth read at hand size (D182, D183) | [ ] | [ ] | |
-| CT2 | The same cards on the pile and in the result screen look like `docs/mockups/cards/tidy-final.html` (D184, D185) | [ ] | [ ] | |
+| CT1 | A hand holding Thirumbu, Rainbow da and Addi venuma: no name touches a corner symbol, and the tiny rainbow and Kovam's teeth read at hand size (D182, D183) | [x] | [ ] | 10 Dec 2026, S23 (Joshua) |
+| CT2 | The same cards on the pile and in the result screen look like `docs/mockups/cards/tidy-final.html` (D184, D185) | [x] | [ ] | 10 Dec 2026, S23 (Joshua) |
 
 ### Home and your profile (A45 Part 1 and A47, D167–D173, D187–D191)
 
@@ -171,13 +171,26 @@ After deploying A45 Part 1, in the installed app.
 
 | # | Check | Pass | Fail | Notes |
 |---|---|---|---|---|
-| HP1 | Home shows today's place behind the sheet, and it moves smoothly (Q34) | [ ] | [ ] | |
-| HP2 | Your avatar opens the profile; Android's Back returns to Home. From Card album, Back goes to the profile, then Home | [ ] | [ ] | |
-| HP3 | "Turn on notifications" on Home turns them on and the strip disappears; the profile shows "Notifications on" | [ ] | [ ] | |
-| HP4 | Card album and How to play read well | [ ] | [ ] | |
-| HP5 | With three or more games, Home shows one and "All N games", and the scene stays in view; the button opens the list, and Android's Back returns to Home (D187, D188) | [ ] | [ ] | |
-| HP6 | In Chrome, not the installed app: the profile's "Add to home screen" opens Chrome's install box, or the "Install Onnu" steps (D190) | [ ] | [ ] | |
-| HP7 | Profile, Link a device, then Android's Back: the profile, not Home (D191) | [ ] | [ ] | |
+| HP1 | Home shows today's place behind the sheet, and it moves smoothly (Q34) | [x] | [ ] | 10 Dec 2026, S23 (Joshua) |
+| HP2 | Your avatar opens the profile; Android's Back returns to Home. From Card album, Back goes to the profile, then Home | [x] | [ ] | 10 Dec 2026, S23 (Joshua) |
+| HP3 | "Turn on notifications" on Home turns them on and the strip disappears; the profile shows "Notifications on" | [x] | [ ] | 10 Dec 2026, S23 (Joshua) |
+| HP4 | Card album and How to play read well | [x] | [ ] | 10 Dec 2026, S23 (Joshua) |
+| HP5 | With three or more games, Home shows one and "All N games", and the scene stays in view; the button opens the list, and Android's Back returns to Home (D187, D188) | [x] | [ ] | 10 Dec 2026, S23 (Joshua) |
+| HP6 | In Chrome, not the installed app: the profile's "Add to home screen" opens Chrome's install box, or the "Install Onnu" steps (D190) | [x] | [ ] | 10 Dec 2026, S23 (Joshua) |
+| HP7 | Profile, Link a device, then Android's Back: the profile, not Home (D191) | [x] | [ ] | 10 Dec 2026, S23 (Joshua) |
+
+### Her note and pet names (A45 Part 2 and A48, D174–D178, D192–D195)
+
+After deploying, with `WELCOME_KEY` set. Use a test link before reveal day; the real one replaces it (D194).
+
+| # | Check | Pass | Fail | Notes |
+|---|---|---|---|---|
+| WL1 | `pnpm --filter @onnu/server welcome` gives a link and never shows the key. Opened on a device with no player: the envelope, then on a tap the letter, both reading well (D176, D177) | [ ] | [ ] | |
+| WL2 | Continue, name and avatar: the new player lands in a lobby the sender hosts, and it is in the sender's Your games (D177) | [ ] | [ ] | |
+| WL3 | Pet names show on Home, the lobby, the table, the result card and the turn notification, on both phones. The sender's app, left open, picks them up on return (D175, D195) | [ ] | [ ] | |
+| WL4 | Edit your name mid-game: the other phone shows it without reloading (D174) | [ ] | [ ] | |
+| WL5 | Profile, A note: the letter again; Android's Back returns to the profile (D178) | [ ] | [ ] | |
+| WL6 | The used link, opened on the phone that used it, goes straight Home; opened on another device with no player it says the link has been used (D192) | [ ] | [ ] | |
 
 ## 3. iPhone, if a test iPhone is available
 

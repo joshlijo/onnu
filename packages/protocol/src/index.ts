@@ -5,6 +5,8 @@ export type { GameEvent } from "./game-event"
 export type {
   PlayerCreated,
   Me,
+  Pair,
+  EditMeBody,
   RoomCreated,
   HttpError,
   PushKey,
@@ -14,6 +16,11 @@ export type {
   GameStatus,
   GameSummary,
   GamesList,
+  WelcomeKeyBody,
+  WelcomeLink,
+  WelcomeCheckBody,
+  WelcomeAcceptBody,
+  WelcomeAccepted,
 } from "./http"
 export type { PingKind, PingPayload } from "./ping"
 export type {

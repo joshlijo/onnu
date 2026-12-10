@@ -10,12 +10,27 @@ export const PROFILE = {
   // D187: the phone Home's way to the rest of your games.
   allGames: (total: number) => `All ${String(total)} games`,
   moreYourTurn: (count: number) => `${String(count)} more your turn`,
+  // D178: shown only to the one who was written to.
+  note: "A note",
+  noteNote: "Read it again",
   album: "Card album",
   albumNote: "8 cards",
   rules: "How to play",
   rulesNote: "The rules",
   addToHome: "Add to home screen",
+  // D170: the pet names, as each of the pair calls the other.
+  petLine: (youCall: string, theyCall: string) => `${youCall} calls you ${theyCall}`,
   back: "Back",
+} as const
+
+// D174: editing yourself.
+export const EDIT = {
+  title: "Edit",
+  open: "Edit",
+  name: "Your name",
+  petName: (partnerName: string) => `What you call ${partnerName}`,
+  avatar: "Your avatar",
+  save: "Save",
 } as const
 
 // D172: one line per signature card.

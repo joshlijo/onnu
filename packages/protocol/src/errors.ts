@@ -15,6 +15,8 @@ export type ServerErrorCode =
   | "game_already_open"
   | "try_again"
   | "invalid_code"
+  | "welcome_refused"
+  | "welcome_used"
 
 // Every code a client can receive, in an error frame or an HTTP body (D49).
 export type ErrorCode = RuleErrorCode | SetupErrorCode | ServerErrorCode

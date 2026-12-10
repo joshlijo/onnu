@@ -6,6 +6,10 @@ import type { PlayerView, SpectatorView } from "@onnu/rules"
 export const PLAYER_A = { id: "a", name: "Player A", avatar: "cat", here: false }
 export const PLAYER_B = { id: "b", name: "Player B", avatar: "dog", here: false }
 
+// The same two as the signed-in player: Me, outside a pair.
+export const ME_A = { ...PLAYER_A, pair: null }
+export const ME_B = { ...PLAYER_B, pair: null }
+
 export const RED_5: Card = { id: "red-5-1", kind: "number", colour: "red", value: 5 }
 
 export function roomFrame(overrides: Partial<RoomFrame> = {}): RoomFrame {

@@ -14,9 +14,9 @@ export function seenNow(deps: RoomDeps, closing?: WebSocket): Seen {
 
 // D69: best effort. A Directory or push failure, thrown or rejected, never reaches the move.
 function sendPing(deps: RoomDeps, roomId: string, ping: Ping): void {
-  const { playerId, kind, actorName, expiresAt } = ping
+  const { playerId, kind, actorName, actorId, expiresAt } = ping
   try {
-    const sent = deps.directory.ping(playerId, { kind, roomId, actorName, expiresAt })
+    const sent = deps.directory.ping(playerId, { kind, roomId, actorName, expiresAt }, actorId)
     deps.ctx.waitUntil(sent.catch(() => undefined))
   } catch {
     // Dropped: a ping is never worth failing the action that caused it.
@@ -56,8 +56,8 @@ export function timersAfterMove(
   const facts = deps.store.readTimers()
   const seen = seenNow(deps)
   if (facts === null) return applyStep(deps, roomId, afterDeal(turnPlayer, seen))
-  const mover = deps.store.members().find((member) => member.id === moverId)
-  return applyStep(deps, roomId, afterMove(facts, turnPlayer, mover?.name ?? "", seen))
+  const name = deps.store.members().find((member) => member.id === moverId)?.name ?? ""
+  return applyStep(deps, roomId, afterMove(facts, turnPlayer, { id: moverId, name }, seen))
 }
 
 // D67: someone arrived or left; owed pings go to whoever is now away.

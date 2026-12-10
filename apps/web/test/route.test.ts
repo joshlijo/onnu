@@ -87,3 +87,21 @@ describe("D171 profile routes", () => {
     back.mockRestore()
   })
 })
+
+describe("D171 the edit address", () => {
+  it("parses it", () => {
+    expect(parseRoute("/me/edit")).toEqual({ name: "edit" })
+  })
+})
+
+describe("D177 the welcome address", () => {
+  it("parses it", () => {
+    expect(parseRoute("/hi")).toEqual({ name: "hi" })
+  })
+})
+
+describe("D171 the note's address", () => {
+  it("parses it", () => {
+    expect(parseRoute("/me/note")).toEqual({ name: "note" })
+  })
+})

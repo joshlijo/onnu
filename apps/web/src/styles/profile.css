@@ -33,6 +33,46 @@
   overflow-wrap: anywhere;
 }
 
+/* The button sits beside the name and never squeezes it off the screen. */
+.profile-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  max-width: 100%;
+}
+
+.pet-line {
+  margin: 0;
+  font-size: 0.95rem;
+  text-align: center;
+  opacity: 0.75;
+  overflow-wrap: anywhere;
+}
+
+.edit-button {
+  flex: none;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: #ffffff;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* D174: Save sits at the foot of the screen, as in the mockup. */
+.edit-form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.edit-save {
+  margin-top: auto;
+}
+
 .tiles {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -52,6 +92,32 @@
 
 .tile-album {
   background: #e8defa;
+}
+
+.tile-letter {
+  background: #ffe3d1;
+}
+
+/* A small sealed envelope, as in mockup profile-layouts.html. */
+.mini-letter {
+  position: relative;
+  width: 4.4rem;
+  height: 3rem;
+  background: #fffdf5;
+  border: 3px solid var(--ink);
+  border-radius: 0.4rem;
+}
+
+.mini-letter::after {
+  position: absolute;
+  top: calc(50% - 0.55rem);
+  left: calc(50% - 0.55rem);
+  width: 1.1rem;
+  height: 1.1rem;
+  background: #c4622d;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  content: "";
 }
 
 .tile-art {

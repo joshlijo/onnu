@@ -27,10 +27,16 @@ function ShareIcon(): ReactNode {
 }
 
 // D190: `other` is any browser that is not on an iPhone or iPad.
-type Props = { onSkip: () => void; onBack?: () => void; other?: boolean }
+type Props = {
+  onSkip: () => void
+  onBack?: () => void
+  other?: boolean
+  // D196: one more line under the steps, on the welcome path.
+  after?: string
+}
 
 // D75: before the name on an iPhone, so the one identity is made inside the home-screen app.
-export function InstallStepsScreen({ onSkip, onBack, other = false }: Props): ReactNode {
+export function InstallStepsScreen({ onSkip, onBack, other = false, after }: Props): ReactNode {
   const words = other ? INSTALL_OTHER : INSTALL_STEPS
   return (
     <main className="screen" data-testid="install-steps">
@@ -42,6 +48,7 @@ export function InstallStepsScreen({ onSkip, onBack, other = false }: Props): Re
             <li key={step}>{step}</li>
           ))}
         </ol>
+        {after === undefined ? null : <p>{after}</p>}
         {other ? null : <p className="install-other">{INSTALL_STEPS.otherBrowsers}</p>}
         {onBack === undefined ? (
           <button type="button" className="link-button" onClick={onSkip} data-testid="install-skip">

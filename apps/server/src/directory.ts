@@ -1,54 +1,35 @@
 import { DurableObject } from "cloudflare:workers"
-import { DIRECTORY_NAME, ID_BYTES, TOKEN_BYTES } from "./constants"
+import { EDIT_ROOMS_LIMIT, ID_BYTES, TOKEN_BYTES } from "./constants"
 import { randomId, sha256Hex } from "./crypto"
 import { migrateDirectory } from "./directory-schema"
 import { deletePush, pingPlayer, pushConfigFrom, savePush, type PushConfig } from "./directory-push"
-import type { LinkCode, Phase, PingPayload, PushKey, PushSubscriptionBody } from "@onnu/protocol"
+import type {
+  LinkCode,
+  Pair,
+  Phase,
+  PingPayload,
+  PushKey,
+  PushSubscriptionBody,
+  WelcomeAccepted,
+} from "@onnu/protocol"
 import { createLinkCode, takeLinkCode } from "./directory-link"
+import {
+  createWelcome,
+  openWelcome,
+  useWelcome,
+  type OpenWelcome,
+  type WelcomeUse,
+} from "./directory-welcome"
 import { claimSet, releaseSet, type ClaimResult } from "./directory-claims"
-import { listedRoomIds, recordMembership } from "./directory-rooms"
+import { pairFor, pingName, setPetName } from "./directory-pair"
+import { listedRoomIds, recordMembership, roomsOf } from "./directory-rooms"
 import { logPush, pushLogLine } from "./push/push-log"
 
 export type Player = { id: string; name: string; avatar: string }
 
-// What a Room asks of the Directory. A field on Room holds it, so tests can swap in one
-// that fails (A8).
-export type DirectoryCalls = {
-  findPlayer(tokenHash: string): Promise<Player | null>
-  enterRoom(tokenHash: string, roomId: string, phase: Phase): Promise<Player | null>
-  claimSet(setKey: string, roomId: string): Promise<ClaimResult>
-  releaseSet(setKey: string, roomId: string): Promise<void>
-  ping(playerId: string, payload: PingPayload): Promise<void>
-}
-
-export function directory(env: Env) {
-  return env.DIRECTORY.get(env.DIRECTORY.idFromName(DIRECTORY_NAME))
-}
-
-export function directoryCalls(env: Env): DirectoryCalls {
-  const stub = directory(env)
-  return {
-    findPlayer: (tokenHash) => stub.findPlayer(tokenHash),
-    enterRoom: (tokenHash, roomId, phase) => stub.enterRoom(tokenHash, roomId, phase),
-    claimSet: (setKey, roomId) => stub.claimSet(setKey, roomId),
-    releaseSet: (setKey, roomId) => stub.releaseSet(setKey, roomId),
-    ping: (playerId, payload) => stub.ping(playerId, payload),
-  }
-}
-
-// D35: a token is looked up only by its hash.
-export async function playerFor(token: string, calls: DirectoryCalls): Promise<Player | null> {
-  return calls.findPlayer(await sha256Hex(token))
-}
-
-// D89: a Room's hello finds its player and records the membership in one call.
-export async function enterRoomAs(
-  token: string,
-  roomId: string,
-  phase: Phase,
-  calls: DirectoryCalls
-): Promise<Player | null> {
-  return calls.enterRoom(await sha256Hex(token), roomId, phase)
+function welcomeKeyFrom(env: Env): string | null {
+  const key: unknown = Reflect.get(env, "WELCOME_KEY")
+  return typeof key === "string" && key !== "" ? key : null
 }
 
 // D34: the one object for what spans rooms: players, hashed tokens and D36 claims.
@@ -58,6 +39,8 @@ export class Directory extends DurableObject<Env> {
   // D69: tests swap in their own keys and a fetch that records, so no real push goes out.
   push: () => PushConfig | null = () => pushConfigFrom(this.env)
   pushFetch: typeof fetch = (input, init) => fetch(input, init)
+  // D176: the Worker secret; null while it is not set, which refuses every link.
+  welcomeKey: () => string | null = () => welcomeKeyFrom(this.env)
   // D83: tests swap in a recorder to read each push line.
   log: (line: string) => void = logPush
 
@@ -114,6 +97,22 @@ export class Directory extends DurableObject<Env> {
     return playerId === null ? null : { playerId, token: await this.addDevice(playerId) }
   }
 
+  createWelcome(key: string, code: string): Promise<string | null> {
+    return createWelcome(
+      this.ctx.storage.sql,
+      { key, code, expected: this.welcomeKey() },
+      this.now()
+    )
+  }
+
+  openWelcome(token: string, claim: string): Promise<OpenWelcome | null> {
+    return openWelcome(this.ctx.storage.sql, token, claim)
+  }
+
+  useWelcome(input: WelcomeUse): Promise<WelcomeAccepted | null> {
+    return useWelcome(this.ctx.storage, input, this.now())
+  }
+
   findPlayer(tokenHash: string): Player | null {
     const [row] = this.ctx.storage.sql
       .exec<Player>(
@@ -123,6 +122,23 @@ export class Directory extends DurableObject<Env> {
       )
       .toArray()
     return row ?? null
+  }
+
+  // D174: callers validate input. Returns the rooms whose copy of this player is now old.
+  editPlayer(
+    playerId: string,
+    name: string,
+    avatar: string,
+    petName: string | null = null
+  ): string[] {
+    const sql = this.ctx.storage.sql
+    sql.exec("UPDATE players SET name = ?, avatar = ? WHERE id = ?", name, avatar, playerId)
+    if (petName !== null) setPetName(sql, playerId, petName)
+    return roomsOf(sql, playerId, EDIT_ROOMS_LIMIT)
+  }
+
+  pairFor(playerId: string): Pair | null {
+    return pairFor(this.ctx.storage.sql, playerId)
   }
 
   // D89: one transaction, so a known player always leaves a membership and an unknown
@@ -167,17 +183,24 @@ export class Directory extends DurableObject<Env> {
   }
 
   // D69: best effort. A Room never waits on a push service's failure. D83: one log line.
-  async ping(playerId: string, payload: PingPayload): Promise<void> {
+  async ping(playerId: string, payload: PingPayload, actorId: string | null = null): Promise<void> {
     const config = this.push()
     if (config === null) {
       this.log(pushLogLine(payload.kind, null))
       return
     }
-    const sends = await pingPlayer(this.ctx.storage.sql, playerId, payload, {
-      ...config,
-      now: this.now(),
-      fetchFn: this.pushFetch,
-    })
+    const sql = this.ctx.storage.sql
+    const actorName = pingName(sql, playerId, actorId, payload.actorName)
+    const sends = await pingPlayer(
+      sql,
+      playerId,
+      { ...payload, actorName },
+      {
+        ...config,
+        now: this.now(),
+        fetchFn: this.pushFetch,
+      }
+    )
     this.log(pushLogLine(payload.kind, sends))
   }
 }

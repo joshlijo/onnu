@@ -44,7 +44,12 @@ describe("D35 HTTP identity", () => {
     const { playerId, token } = await newPlayer("  Player A ")
     const response = await getMe(token)
     expect(response.status).toBe(200)
-    expect(await response.json()).toEqual({ id: playerId, name: "Player A", avatar: "cat" })
+    expect(await response.json()).toEqual({
+      id: playerId,
+      name: "Player A",
+      avatar: "cat",
+      pair: null,
+    })
   })
 
   it("answers 401 for a wrong token", async () => {

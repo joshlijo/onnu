@@ -16,6 +16,9 @@ import {
 
 type Draft = { facts: TimerFacts; pings: Ping[] }
 
+// Who made the move a turn ping tells about.
+export type Mover = { id: PlayerId; name: string }
+
 function draftOf(facts: TimerFacts): Draft {
   return {
     facts: { ...facts, endingSentTo: [...facts.endingSentTo], held: { ...facts.held } },
@@ -30,10 +33,16 @@ const endingAt = (facts: TimerFacts) => expiresAtOf(facts) - ENDING_BEFORE_MS
 function ping(
   playerId: PlayerId,
   kind: Ping["kind"],
-  actorName: string | null,
-  expiresAt: number | null
+  expiresAt: number | null,
+  mover: Mover | null = null
 ): Ping {
-  return { playerId, kind, actorName, expiresAt }
+  return {
+    playerId,
+    kind,
+    actorName: mover?.name ?? null,
+    actorId: mover?.id ?? null,
+    expiresAt,
+  }
 }
 
 // D68: outside quiet hours a ping goes now. Inside, it replaces that player's held ping,
@@ -49,6 +58,7 @@ function deliver(draft: Draft, seen: Seen, next: Ping, dueAt = seen.now): void {
   draft.facts.held[next.playerId] = {
     kind: next.kind,
     actorName: next.actorName,
+    actorId: next.actorId,
     withEnding: next.kind === "ending" || earlier?.withEnding === true,
   }
 }
@@ -59,7 +69,7 @@ function remind(draft: Draft, seen: Seen, dueAt = seen.now): void {
     facts.reminder = "owed"
     return
   }
-  deliver(draft, seen, ping(facts.turnPlayer, "reminder", null, null), dueAt)
+  deliver(draft, seen, ping(facts.turnPlayer, "reminder", null), dueAt)
   facts.reminder = "done"
 }
 
@@ -68,7 +78,7 @@ function sendEndings(draft: Draft, seen: Seen, dueAt = seen.now): void {
   const { facts } = draft
   for (const seat of seen.seats) {
     if (seen.here.has(seat) || facts.endingSentTo.includes(seat)) continue
-    deliver(draft, seen, ping(seat, "ending", null, expiresAtOf(facts)), dueAt)
+    deliver(draft, seen, ping(seat, "ending", expiresAtOf(facts)), dueAt)
     facts.endingSentTo.push(seat)
   }
 }
@@ -91,9 +101,10 @@ function release(draft: Draft, seen: Seen): void {
     const away = !seen.here.has(seat)
     const ending = waiting.withEnding && facts.endingDue ? expiresAtOf(facts) : null
     if (waiting.kind !== "ending" && seat === facts.turnPlayer && away) {
-      draft.pings.push(ping(seat, waiting.kind, waiting.actorName, ending))
+      const { kind, actorName, actorId } = waiting
+      draft.pings.push({ playerId: seat, kind, actorName, actorId, expiresAt: ending })
     } else if (ending !== null && away) {
-      draft.pings.push(ping(seat, "ending", null, ending))
+      draft.pings.push(ping(seat, "ending", ending))
     } else if (ending !== null) {
       facts.endingSentTo = facts.endingSentTo.filter((id) => id !== seat)
     }
@@ -114,18 +125,13 @@ export function afterDeal(turnPlayer: PlayerId, seen: Seen): Step {
     endingSentTo: [],
     held: {},
   })
-  if (!seen.here.has(turnPlayer)) deliver(draft, seen, ping(turnPlayer, "turn", null, null))
+  if (!seen.here.has(turnPlayer)) deliver(draft, seen, ping(turnPlayer, "turn", null))
   return step(draft)
 }
 
 // D67: a turn ping only when the turn passes to someone else who is away. A move resets the
 // expiry and its warning; a player who keeps the turn keeps their reminder clock.
-export function afterMove(
-  facts: TimerFacts,
-  turnPlayer: PlayerId,
-  actorName: string,
-  seen: Seen
-): Step {
+export function afterMove(facts: TimerFacts, turnPlayer: PlayerId, mover: Mover, seen: Seen): Step {
   const draft = draftOf(facts)
   draft.facts.lastMoveAt = seen.now
   draft.facts.endingDue = false
@@ -134,7 +140,7 @@ export function afterMove(
     draft.facts.turnPlayer = turnPlayer
     draft.facts.turnStartedAt = seen.now
     draft.facts.reminder = "waiting"
-    if (!seen.here.has(turnPlayer)) deliver(draft, seen, ping(turnPlayer, "turn", actorName, null))
+    if (!seen.here.has(turnPlayer)) deliver(draft, seen, ping(turnPlayer, "turn", null, mover))
   }
   return step(draft)
 }

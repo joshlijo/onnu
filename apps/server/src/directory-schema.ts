@@ -1,6 +1,6 @@
 import { readSchemaVersion, recordSchemaVersion } from "./schema-meta"
 
-const SCHEMA_VERSION = 4
+const SCHEMA_VERSION = 5
 
 // D42: version 1, as Plan 2 made it. A fresh Directory still starts here, so every
 // Directory takes the same path to the current version.
@@ -74,6 +74,27 @@ function upgradeToVersionFour(sql: SqlStorage): void {
   )`)
 }
 
+// D176: welcome links, kept only as hashes. D194: the one pair they make.
+function upgradeToVersionFive(sql: SqlStorage): void {
+  sql.exec(`CREATE TABLE welcome_links (
+    token_hash TEXT PRIMARY KEY,
+    sender_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    claim_hash TEXT,
+    guest_id TEXT,
+    room_id TEXT,
+    used_at INTEGER
+  )`)
+  sql.exec(`CREATE TABLE pair (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    sender_id TEXT NOT NULL,
+    guest_id TEXT NOT NULL,
+    sender_calls TEXT NOT NULL,
+    guest_calls TEXT NOT NULL,
+    paired_at INTEGER NOT NULL
+  )`)
+}
+
 // D42: runs on every start of the object. Each step runs once, in one transaction with
 // its version, so a failure leaves the Directory on the version before it.
 export function migrateDirectory(storage: DurableObjectStorage): void {
@@ -91,8 +112,12 @@ export function migrateDirectory(storage: DurableObjectStorage): void {
       upgradeToVersionThree(sql)
       recordSchemaVersion(sql, 3)
     }
-    if (readSchemaVersion(sql) < SCHEMA_VERSION) {
+    if (readSchemaVersion(sql) < 4) {
       upgradeToVersionFour(sql)
+      recordSchemaVersion(sql, 4)
+    }
+    if (readSchemaVersion(sql) < SCHEMA_VERSION) {
+      upgradeToVersionFive(sql)
       recordSchemaVersion(sql, SCHEMA_VERSION)
     }
   })
