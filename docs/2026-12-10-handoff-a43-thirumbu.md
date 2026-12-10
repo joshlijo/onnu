@@ -54,7 +54,7 @@ Evidence: `pnpm check` exit 0 (rules 496, server 269, web 595 tests) and `pnpm e
 | H8 (a 7-day-old lobby, from about 10 Dec 2026), Q10, Q12, Q16, T1 to T6 | Joshua |
 | Delete the merged remote branches `feat/a37-unmaiya` and `feat/a42-table-polish`, and the `backup/*` branches | Joshua |
 | Later: profile page brainstorm; 4 to 6 player 360 px phone table taller than the screen; app noticing a lost push subscription; Chrome's "Tap to copy the URL" notification; A28 draw-row watch-list | Joshua decides when |
-| Split `apps/server/src/room-store.ts` (203 lines, over the ~200 guide) | Joshua decides when |
+| ~~Split `apps/server/src/room-store.ts`~~ | Done: A44, D166, merged as `ee36967` (178 lines) |
 | Unreachable `honestCall` guard in `card-effects.ts` | Claude, only if Joshua asks |
 
 ## Already settled (do not re-ask)
