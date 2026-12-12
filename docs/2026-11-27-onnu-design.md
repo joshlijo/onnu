@@ -59,6 +59,7 @@ Status: approved by Joshua, 27 Nov 2026 · decisions made in a brainstorming ses
 | A51 | 12 Dec 2026 | New D219: the profile no longer shows what your partner calls you. D170 is revised in place | Phone check of scores, 12 Dec 2026: Joshua found the names confusing and chose this by MCQ |
 | A52 | 12 Dec 2026 | New D220–D223: no pet names; every screen and ping shows the profile name. D17, D175, D177, D195 and D219 are revised in place | Joshua, 12 Dec 2026: "only have a profile name, no pet names", scope chosen by MCQ |
 | A53 | 12 Dec 2026 | New D224–D227: review minors. The notice waits for its cards to land, a thrown card flies from the thrower, the Score tile's numbers are spoken and a very long pair score is smaller. D198, D100, D215 and D216 are revised in place | Joshua, 12 Dec 2026, picked from the leftover review list, every choice by MCQ |
+| A54 | 12 Dec 2026 | New D228–D236: new avatars. Eight painted little characters with five moods and small motion; away players sleep in the lobby; your own character sits above your hand. D18, D58, D111 and D126 are revised in place. New Q39, Q40 | Joshua, 12 Dec 2026, picked from mockups |
 
 ## Bottom line
 
@@ -223,7 +224,7 @@ Status legend: **provisional** unless evidence is cited.
 
 ### Look and feel
 
-**D18. Visual direction: Pastel ink, flat only.** Pale pastel cards with a deep outline and numbers in the same colour, Fredoka-style rounded type, hard flat "lip" shadows, no gradients and no blurred shadows. Number cards carry a doodle per colour (red heart, yellow star, green leaf, blue drop), so colour is never the only cue. Wild cards are trimmed in burnt orange (her favourite colour). The card back says "Onnu" with ஒன்று. · Why: "very, very cute" without looking AI-generated (Joshua's words). · Options: dark luxe, minimal light, glossy candy (all rejected). · Provisional. (Joshua) **Revised by A32 (5 Dec 2026):** the place backdrop (D123) may use grain (`feTurbulence`), wobbly edges (`feDisplacementMap`) and soft lamp glows (gradients), as in the approved mockups (D126). Everything else stays flat as above.
+**D18. Visual direction: Pastel ink, flat only.** Pale pastel cards with a deep outline and numbers in the same colour, Fredoka-style rounded type, hard flat "lip" shadows, no gradients and no blurred shadows. Number cards carry a doodle per colour (red heart, yellow star, green leaf, blue drop), so colour is never the only cue. Wild cards are trimmed in burnt orange (her favourite colour). The card back says "Onnu" with ஒன்று. · Why: "very, very cute" without looking AI-generated (Joshua's words). · Options: dark luxe, minimal light, glossy candy (all rejected). · Provisional. (Joshua) **Revised by A32 (5 Dec 2026):** the place backdrop (D123) may use grain (`feTurbulence`), wobbly edges (`feDisplacementMap`) and soft lamp glows (gradients), as in the approved mockups (D126). Everything else stays flat as above. **Revised 12 Dec 2026 (A54):** the avatar art is painted, with no outline (D228); its surroundings stay flat.
 
 **D19. Card characters (approved drawings in the mockup).** **Revised by A43 (10 Dec 2026):** the reverse card is named Thirumbu (was Venda); the drawing (eyes shut, arrows circling round) is unchanged. **Revised by A46 (10 Dec 2026):** Rainbow da is redrawn with a sun (D184); Thirumbu, Addi venuma and Unmaiya? are fixed (D185); corner symbols are evened (D183).
 
@@ -379,7 +380,7 @@ Facts from the 27 Nov 2026 local smoke test (9/9 checks passed against `wrangler
 
 **D57. Choosing a wild's colour.** Tapping a wild opens a small flat panel over the table with four buttons, each with its colour's doodle and name, plus Cancel. One tap sends the move. · Why: one tap, and colour is never the only cue. · Options: drag onto a colour zone (awkward on phones); colour chips picked first (clutter every turn). · Provisional. (Joshua) **Revised by A49 (10 Dec 2026):** a wild that wins the game asks no colour (D208), and Kovam asks for cards to throw after its colour (D206).
 
-**D58. Avatars.** Eight flat SVG animals in the card style: `cat`, `dog`, `fox`, `owl`, `frog`, `bear`, `bunny`, `panda` (all match D43's pattern). · Why: fits D18 and holds no personal content. · Options: system emoji (differ by phone, clash with the style); coloured initials. · Provisional. (Joshua)
+**D58. Avatars.** Eight flat SVG animals in the card style: `cat`, `dog`, `fox`, `owl`, `frog`, `bear`, `bunny`, `panda` (all match D43's pattern). · Why: fits D18 and holds no personal content. · Options: system emoji (differ by phone, clash with the style); coloured initials. · Provisional. (Joshua) **Revised 12 Dec 2026 (A54):** the same eight ids, redrawn as painted characters (D228, D229).
 
 **D59. Day or night.** The table reads the device's local hour on load and once a minute: 06:00–17:59 is day, otherwise night (D22). No manual toggle in Phase 1. · Why: an evening game turns to night at 18:00 without a reload. · Options: on load only; a manual toggle as well. · Provisional. (Joshua) **Revised by A25 (3 Dec 2026):** four times of day: dawn 06:00–06:59, day 07:00–16:59, golden hour 17:00–17:59, night 18:00–05:59 (D106). **Revised by A32 (5 Dec 2026):** four bands: morning 05:00–09:59, day 10:00–15:59, evening 16:00–20:59, night 21:00–04:59 (D122). Still read on load and once a minute.
 
@@ -528,7 +529,7 @@ Mockups (git-excluded, from this session): `.superpowers/brainstorm/53106-179628
 
 **D110. Big moments (D; part of D27 brought forward).** A stack (Konjo, Neraiya) builds a tower of cards beside the piles with a `+N` count. Poda, Thirumbu, Addi venuma and Kovam each get a banner with the card's name that swings in from the side and out again. The last-card call and a catch pop up large over the table. Number cards get nothing more than their flight (D100). On a laptop these use the side space; on a phone they show over the middle and clear. · Why: Joshua chose stacks, power banners and calls. · Options: stacks and calls only; a flourish for every play and draw. · Provisional. (Joshua) **Revised by A43 (10 Dec 2026):** the reverse card is named Thirumbu (was Venda); nothing else in this decision changes.
 
-**D111. Avatar moods (E).** Every avatar (D58) gets five faces: waiting (the default); eager on their turn; crying for about three seconds after taking a stack of four or more; asleep while away (`here` false, D63); a party hat on the winner, on the table and on the result card (D60). They show on the opponents' boxes and the result card. · Why: the table shows how everyone is doing. Nothing new is sent: the view, presence and the last event already carry it. · Options: a sixth face, shocked when caught. · Provisional. (Joshua)
+**D111. Avatar moods (E).** Every avatar (D58) gets five faces: waiting (the default); eager on their turn; crying for about three seconds after taking a stack of four or more; asleep while away (`here` false, D63); a party hat on the winner, on the table and on the result card (D60). They show on the opponents' boxes and the result card. · Why: the table shows how everyone is doing. Nothing new is sent: the view, presence and the last event already carry it. · Options: a sixth face, shocked when caught. · Provisional. (Joshua) **Revised 12 Dec 2026 (A54):** the triggers, the order, the places and the drawing are D230–D232.
 
 **D112. A win party (N).** When a game ends with a winner, flat confetti cut as small cards in the four colours, with their doodles, falls over the table, and the winner's avatar hops on the discard pile before the result card (D60) appears. No party for a game with no winner (expired, ended, or a dead game with no winner). · Why: a win should feel like one. D24's "Hehehehe 😏" and 💔 rain come in Phase 3 on top of it. · Provisional. (Joshua)
 
@@ -613,7 +614,7 @@ Filter coffee is only in Bangalore; the beach has none. Coffee is always the two
 
 **D125. Each scene's own movers (revises D107 and D98).** Every scene has at least one clear moving element (D123), and there is no shared layer of clouds, kites, birds, stars or fireflies. Movers never react to the game, never take a tap and sit behind the table. Only `transform` and `opacity` animate (D97). Idle loops pause while the page is hidden. With reduce motion, movers stand still and the scene still shows (D98). · Why: nothing generic on top of a designed scene. · Options: keep twinkling stars over every place at night. · Provisional. (Joshua)
 
-**D126. The backdrop's look (revises D18 and D50).** The place backdrop alone may use what the approved pages use: grain (`feTurbulence` with `feColorMatrix`), wobbly edges (`feDisplacementMap`) and soft lamp glows (gradients, the bar). Cards, the hand, piles, opponent chips, the chappal, banners and all UI stay flat under D18. · Why: the gouache look is what Joshua approved; the cards keep their own flat style on top. · Options: texture yes but glows as flat rings (changes the approved bar at night); strictly flat (loses the look). · Provisional. (Joshua)
+**D126. The backdrop's look (revises D18 and D50).** The place backdrop alone may use what the approved pages use: grain (`feTurbulence` with `feColorMatrix`), wobbly edges (`feDisplacementMap`) and soft lamp glows (gradients, the bar). Cards, the hand, piles, opponent chips, the chappal, banners and all UI stay flat under D18. · Why: the gouache look is what Joshua approved; the cards keep their own flat style on top. · Options: texture yes but glows as flat rings (changes the approved bar at night); strictly flat (loses the look). · Provisional. (Joshua) **Revised 12 Dec 2026 (A54):** the avatar art may also be painted (D228). The chips and boxes around it stay flat.
 
 **D127. Live SVG, today's scene only.** The mockup generators are ported to TypeScript and draw React SVG elements (D50; no HTML strings). Shared drawing helpers (seeded random numbers, wobbly paths, blobs, dry-brush marks, the grain and edge filters) live in `apps/web/src/places/draw/`. Each place is a folder under `apps/web/src/places/`, with its parts and one file per band, each under ~200 lines. Each place loads as its own lazy chunk (`import()`), so a device downloads only today's place. Fixed seeds keep every picture the same on every device. Only today's band is drawn. · Why: crisp at every size, and the approved art carries over exactly. · Options: bake each scene's still art to an image at build time with Playwright Chromium, as D74 does for icons, with live movers on top (Claude's recommendation; cheaper on a phone, images in the repo); static SVG files fetched per day. · Held on the S23 (D128 gate passed, A33, 5 Dec 2026). (Joshua; the folder corrected from `src/scene/` to `src/places/` on 5 Dec 2026, so the A25 `src/scene/` goes whole in the second pull request)
 
@@ -933,6 +934,43 @@ Bottom line: four small faults found in review are fixed. No rule changes.
 
 **D227. Closed with no change.** A blank name for a missing member (members never leave, D43); two draws in one winning move (no such move was found); a lost push subscription ("Turn on pings" shows again); Chrome's "Tap to copy the URL" notification (not made by the app). (Joshua)
 
+### New avatars (A54)
+
+Bottom line: the eight avatars become painted little characters that react to the game. The ids stay, so nothing saved changes. No server or protocol change.
+
+Context: today each avatar is one flat face (`apps/web/src/avatars/`). D111's moods were never built. Joshua asked for animals that are less plain and match the app's art. Mockups: `docs/mockups/avatars/` (`lineup.png`, `moods.png`, `own-seat.png`, `lobby.png`; `art.js` is the drawing they came from, for reference only).
+
+**D228. Painted characters.** Each avatar is an animal's head and shoulders on its own muted disc, with no outline, a shade side, hand-cut edges and a light grain, as the places are painted. One drawing at every size. · Why: Joshua liked the places' look best and wanted more charm in it. · Options: card family (outline and pastels); painted heads only; a slice of a place behind, or no backdrop; a face close-up at small sizes. · Provisional. (Joshua)
+
+**D229. Eight characters, eight resting looks.** No two share their eyes, so they differ at picking time. · Why: Joshua saw repeats and asked for eight distinct ones. · Options: one calm face for all. · Provisional. (Joshua)
+
+| Id | Eyes and mouth at rest | Wears |
+|---|---|---|
+| cat | wink | scarf |
+| dog | sparkly eyes, side blep with a smile, blush inside the ears | cap |
+| fox | bright almond eyes | headphones |
+| owl | amber eyes | bow tie |
+| frog | wide flat pupils | yellow raincoat |
+| bear | happy closed arcs | red beanie |
+| bunny | lashes, open smile with two teeth | red bow |
+| panda | looking up, open smile | one flower |
+
+**D230. Five moods.** Waiting is the resting look. Eager: open eyes, raised brows, open mouth, spark marks. Crying: squeezed eyes, frown, tears. Asleep: closed eyes, a grey disc, z marks. Party: happy eyes, party hat, confetti; the hat replaces the cap and the beanie. · Why: each reads by the face and one more sign. · Options: larger signs for small sizes; fewer moods. · Provisional. (Joshua)
+
+**D231. When each mood shows.** In this order, first match wins: party (that player won), crying (about three seconds after four or more forced cards: a stack, a forced take, a catch or a lost challenge; never a draw the player chose), asleep (away, D63), eager (their turn, game still on), else waiting. · Why: D111 predates the forced draws of A49. · Options: stacks only; any forced two or more; eager above asleep. · Provisional. (Joshua)
+
+**D232. Where moods show.** The opponents' boxes, your own character (D233), the result card (party) and the lobby, where an away player sleeps and everyone else rests. Home, the profile, the pickers, game rows and Score show the resting look. The presence dot stays (D64). · Options: D111's table and result card only. · Provisional. (Joshua)
+
+**D233. Your own character.** While you hold a seat it stands above your hand, beside where the chappal stands on your turn, about 56 px. A spectator has none. It covers no card, button, pill or the chappal. · Why: you see your own character react. · Options: small beside the "Your turn" pill; not shown. · Provisional; only a three-player table at 390×844 is drawn (Q40). (Joshua)
+
+**D234. Small motion.** A blink now and then, falling tears, drifting z marks and a short hop when it becomes eager. Only transform and opacity move (D97), and nothing moves under reduced motion (D98). · Options: still pictures; a gesture per animal. · Provisional. (Joshua)
+
+**D235. Drawn with hand-cut paths.** The edges are wobbled once with the places' seeded helpers (`places/draw/paths.ts`); no live filter on an avatar. · Why: several animate on the table at once, and a filter may be recomputed on each frame (not measured). · Options: the mockups' live filter; 40 image files. · Provisional until Q39. (Joshua)
+
+**D236. Three parts, one commit each.** 1: the new art at rest. 2: the moods, the lobby and your own character. 3: the motion. Each passes `pnpm check` and is reviewed before the next. · Options: two parts; one. · (Joshua)
+
+Unchanged: the eight ids and `AVATAR_PATTERN`, the plain circle for an unknown id, the accessible names, D64 and D103.
+
 ## Welcome note (Joshua's text, 27 Nov)
 
 > Hi kanmani ❤️
@@ -989,6 +1027,8 @@ Bottom line: four small faults found in review are fixed. No rule changes.
 | Q36 | How do the OK notice (D198) and the wild Kovam card face (D203) look? | Joshua, from mockups before they are built | **Added 10 Dec 2026 (A49):** Claude recommends the same peach pill with OK where Draw sits, and Kovam's drawing in the wild frame **Answered 10 Dec 2026:** pop-up (not the recommended pill), heading and line; red face. |
 | Q37 | Do a wild Kovam that throws one, and four Unmaiya?, feel right in play? | Joshua, after playing | **Added 10 Dec 2026 (A49):** reopens Q29, which was answered with two copies. **Answered 10 Dec 2026:** both feel right, after the deploy |
 | Q38 | Does a Room call count against the free plan's 50 subrequests or its 1,000? | Claude, if Score ever says "try again" | **Added 10 Dec 2026 (A50).** If it is 50, Score moves to pages of rooms (D212) |
+| Q39 | Do the hand-cut paths look close enough to the approved mockups, mainly the grain (D235)? | Joshua, side by side during Part 1 | **Added 12 Dec 2026 (A54):** Claude expects the edges to match and the grain to be lighter |
+| Q40 | Does your own character fit on a 360 px phone, a laptop and a full table with a long hand (D233)? | Claude measures in Part 2; Joshua decides if it does not fit | **Added 12 Dec 2026 (A54):** the 4 to 6 player phone table is already too tall at 360 px |
 
 ## What's left to the builder
 
