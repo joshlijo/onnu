@@ -73,9 +73,16 @@ const SYMBOL: Record<ScaledKind, ReactNode> = {
   ),
 }
 
+// Addi venuma's drawing is not centred like the others, so it has its own box.
+function boxOf(kind: PowerKind): { viewBox: string; centreY: number } {
+  return kind === "addi-venuma"
+    ? { viewBox: BOUNCE_VIEW_BOX, centreY: BOUNCE_CENTRE_Y }
+    : { viewBox: ICON_VIEW_BOX, centreY: CENTRE }
+}
+
 function ScaledSymbol({ kind }: { kind: ScaledKind }): ReactNode {
   const scale = SCALE[kind]
-  const centreY = kind === "addi-venuma" ? BOUNCE_CENTRE_Y : CENTRE
+  const { centreY } = boxOf(kind)
   const around = `${String(CENTRE)} ${String(centreY)}`
   const back = `${String(-CENTRE)} ${String(-centreY)}`
   return (
@@ -90,7 +97,7 @@ type Props = { kind: PowerKind; x: number; y: number; size: number }
 export function CornerSymbol({ kind, x, y, size }: Props): ReactNode {
   return (
     <svg
-      viewBox={kind === "addi-venuma" ? BOUNCE_VIEW_BOX : ICON_VIEW_BOX}
+      viewBox={boxOf(kind).viewBox}
       x={x}
       y={y}
       width={size}

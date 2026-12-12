@@ -131,7 +131,9 @@ h1 {
 }
 
 /* Read by screen readers, never drawn. */
-.visually-hidden {
+/* The second: the Games page title already says "Your games" (profile pages). */
+.visually-hidden,
+.games-page .your-games h2 {
   position: absolute;
   width: 1px;
   height: 1px;

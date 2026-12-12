@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client"
 import { App } from "./app"
 import { pointManifest } from "./manifest-link"
 import { browserPlatform, isIos } from "./platform"
+import { seedBackStack } from "./route"
 import { registerServiceWorker } from "./sw/register"
 import "./cards/card-tokens.css"
 import "./avatars/avatar.css"
@@ -27,6 +28,9 @@ import "./ui/corner-menu.css"
 
 // D93: before anything renders, so the browser reads the right manifest for an install.
 pointManifest(document, isIos(navigator))
+
+// D238: before anything renders, so the first route already has its pages behind it.
+seedBackStack()
 
 // D190: also before anything renders, so the browser's offer to install is not missed.
 const platform = browserPlatform()

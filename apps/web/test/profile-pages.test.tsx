@@ -47,3 +47,10 @@ describe("D173 how to play", () => {
     expect(onBack).toHaveBeenCalledOnce()
   })
 })
+
+describe("D237 the title takes focus", () => {
+  it("focuses the screen's title when it opens", () => {
+    render(<HowToPlayScreen onBack={() => undefined} />)
+    expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 }))
+  })
+})

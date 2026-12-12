@@ -101,6 +101,13 @@
   box-shadow: var(--lip);
 }
 
+/* Q40: at 360 px the pill's edge would otherwise meet the top of your character. */
+@media (max-width: 700px) {
+  .forced-pill {
+    margin-bottom: 0.4rem;
+  }
+}
+
 /* D197: the one thing to tap, so it is bigger than the buttons beside it. */
 .button.take {
   padding: 0.7rem 2.6rem;

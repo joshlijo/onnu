@@ -67,7 +67,7 @@ export function Avatar({
       width={size}
       height={size}
       aria-hidden="true"
-      className={mood === "eager" ? "avatar avatar-hop" : "avatar"}
+      className={mood === "eager" && isAvatarId(id) ? "avatar avatar-hop" : "avatar"}
       data-avatar={id}
       data-mood={mood}
     >

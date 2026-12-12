@@ -116,6 +116,11 @@ describe("D182 one name box", () => {
       container.remove()
     }
   })
+})
+
+describe("D183 even corner symbols", () => {
+  const symbolOf = (card: CardData): Element | null =>
+    renderCard(card).querySelector("[data-testid='corner-symbol']")
 
   it("corner symbols sit 7 in from their corners", () => {
     const symbol = renderCard({ id: "neraiya-1", kind: "neraiya" }).querySelector(
@@ -123,11 +128,6 @@ describe("D182 one name box", () => {
     )
     expect([symbol?.getAttribute("x"), symbol?.getAttribute("y")]).toEqual(["7", "7"])
   })
-})
-
-describe("D183 even corner symbols", () => {
-  const symbolOf = (card: CardData): Element | null =>
-    renderCard(card).querySelector("[data-testid='corner-symbol']")
 
   it("Rainbow da shows a tiny rainbow, not dots", () => {
     const symbol = symbolOf({ id: "rainbow-da-1", kind: "rainbow-da" })
@@ -142,9 +142,16 @@ describe("D183 even corner symbols", () => {
       const width = group?.querySelector("[stroke-width]")?.getAttribute("stroke-width")
       return Number(width) * scale
     }
-    expect(painted({ id: "red-poda-1", kind: "poda", colour: "red" })).toBeCloseTo(2.9, 1)
-    expect(painted({ id: "kovam-1", kind: "kovam" })).toBeCloseTo(2.9, 1)
-    expect(painted({ id: "unmaiya-1", kind: "unmaiya" })).toBeCloseTo(2.9, 1)
+    const lined: readonly CardData[] = [
+      { id: "red-poda-1", kind: "poda", colour: "red" },
+      { id: "red-thirumbu-1", kind: "thirumbu", colour: "red" },
+      { id: "red-konjo-1", kind: "konjo", colour: "red" },
+      { id: "neraiya-1", kind: "neraiya" },
+      { id: "kovam-1", kind: "kovam" },
+      { id: "addi-venuma-1", kind: "addi-venuma" },
+      { id: "unmaiya-1", kind: "unmaiya" },
+    ]
+    for (const card of lined) expect(painted(card), card.kind).toBeCloseTo(2.9, 1)
   })
 })
 
