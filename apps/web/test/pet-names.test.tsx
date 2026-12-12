@@ -76,13 +76,13 @@ describe("D175 an app already open", () => {
     const fetchFn = fakeFetch(
       jsonResponse(200, ME),
       jsonResponse(200, scoreOf()),
-      jsonResponse(200, { ...ME, pair: PAIR })
+      jsonResponse(200, { ...ME, pair: { ...PAIR, hasNote: true } })
     )
     render(<App fetchFn={fetchFn} storage={window.localStorage} />)
     await screen.findByTestId("profile")
-    expect(screen.queryByText(PROFILE.petLine("Pet B", "Pet A"))).toBeNull()
+    expect(screen.queryByText(PROFILE.note)).toBeNull()
     await comeBack()
-    expect(await screen.findByText(PROFILE.petLine("Pet B", "Pet A"))).not.toBeNull()
+    expect(await screen.findByText(PROFILE.note)).not.toBeNull()
   })
 
   it("stays signed in as before when that read fails", async () => {

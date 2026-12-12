@@ -75,7 +75,7 @@ describe("D170 editing from the profile", () => {
   })
 })
 
-describe("D170 the pet name line", () => {
+describe("D219 no pet name line", () => {
   const pair = {
     partnerId: "b",
     partnerName: "Player B",
@@ -84,13 +84,8 @@ describe("D170 the pet name line", () => {
     hasNote: false,
   }
 
-  it("says what your partner calls you", () => {
+  it("does not say what your partner calls you", () => {
     renderProfile({ me: { ...ME, pair } })
-    expect(screen.getByText(PROFILE.petLine("Pet B", "Pet A"))).not.toBeNull()
-  })
-
-  it("is not there outside a pair", () => {
-    renderProfile()
-    expect(screen.queryByTestId("pet-line")).toBeNull()
+    expect(screen.queryByText("Pet A", { exact: false })).toBeNull()
   })
 })

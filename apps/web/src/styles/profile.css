@@ -42,14 +42,6 @@
   max-width: 100%;
 }
 
-.pet-line {
-  margin: 0;
-  font-size: 0.95rem;
-  text-align: center;
-  opacity: 0.75;
-  overflow-wrap: anywhere;
-}
-
 .edit-button {
   flex: none;
   padding: 0.15rem 0.7rem;

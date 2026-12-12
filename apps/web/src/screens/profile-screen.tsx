@@ -60,11 +60,6 @@ export function ProfileScreen({
             {EDIT.open}
           </button>
         </div>
-        {me.pair === null ? null : (
-          <p className="pet-line" data-testid="pet-line">
-            {PROFILE.petLine(me.pair.youCall, me.pair.theyCall)}
-          </p>
-        )}
       </div>
       <div className="tiles" data-testid="tiles">
         {scoreTile}

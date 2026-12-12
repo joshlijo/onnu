@@ -18,8 +18,6 @@ export const PROFILE = {
   rules: "How to play",
   rulesNote: "The rules",
   addToHome: "Add to home screen",
-  // D170: the pet names, as each of the pair calls the other.
-  petLine: (youCall: string, theyCall: string) => `${youCall} calls you ${theyCall}`,
   back: "Back",
 } as const
 
