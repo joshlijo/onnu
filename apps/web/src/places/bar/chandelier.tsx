@@ -66,9 +66,10 @@ export function Chandelier({
         .map((b) => (
           <GlobeBulb key={b[0]} bulb={b} s={s} />
         ))}
-      {bulbs.map(([px, py]) => (
+      {bulbs.map(([px, py], i) => (
         <Stroke
-          key={px}
+          // Bulbs on opposite sides of the ring share an x, so only the place on the ring is unique.
+          key={i}
           d={path`M${x} ${top}L${f(px)} ${f(py)}`}
           stroke={BAR.iron}
           width={1.6 * s}
