@@ -74,18 +74,3 @@ describe("D170 editing from the profile", () => {
     expect(onOpen).toHaveBeenLastCalledWith("/me/edit")
   })
 })
-
-describe("D219 no pet name line", () => {
-  const pair = {
-    partnerId: "b",
-    partnerName: "Player B",
-    youCall: "Pet B",
-    theyCall: "Pet A",
-    hasNote: false,
-  }
-
-  it("does not say what your partner calls you", () => {
-    renderProfile({ me: { ...ME, pair } })
-    expect(screen.queryByText("Pet A", { exact: false })).toBeNull()
-  })
-})

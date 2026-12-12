@@ -1,6 +1,5 @@
 import { useEffect, type ReactNode } from "react"
 import type { ClientFrame, Me } from "@onnu/protocol"
-import { renameRoom } from "../pet-names"
 import type { RoomModel } from "../room/room-model"
 import { useRoom } from "../room/use-room"
 import { TableScreen } from "../table/table-screen"
@@ -68,7 +67,5 @@ export function RoomRoute({ roomId, token, me, onUnknownToken, pings }: RoutePro
   useEffect(() => {
     if (model.status === "unknown-token") onUnknownToken()
   }, [model.status, onUnknownToken])
-  // D195: renamed once here, so the lobby, the table and the result card all agree.
-  const named = model.room === null ? model : { ...model, room: renameRoom(model.room, me.pair) }
-  return <RoomScreen roomId={roomId} model={named} me={me} send={send} pings={pings} />
+  return <RoomScreen roomId={roomId} model={model} me={me} send={send} pings={pings} />
 }

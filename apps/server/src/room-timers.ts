@@ -22,10 +22,10 @@ function waitingFor(deps: RoomDeps, ping: Ping): PingPayload["take"] {
 
 // D69: best effort. A Directory or push failure, thrown or rejected, never reaches the move.
 function sendPing(deps: RoomDeps, roomId: string, ping: Ping): void {
-  const { playerId, kind, actorName, actorId, expiresAt } = ping
+  const { playerId, kind, actorName, expiresAt } = ping
   try {
     const payload = { kind, roomId, actorName, expiresAt, take: waitingFor(deps, ping) }
-    const sent = deps.directory.ping(playerId, payload, actorId)
+    const sent = deps.directory.ping(playerId, payload)
     deps.ctx.waitUntil(sent.catch(() => undefined))
   } catch {
     // Dropped: a ping is never worth failing the action that caused it.

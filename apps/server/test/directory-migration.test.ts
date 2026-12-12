@@ -79,7 +79,7 @@ describe("D77 devices", () => {
         players: sql.exec("SELECT * FROM players").toArray().length,
       }
     })
-    expect(devices).toEqual({ version: 5, rows: 1, players: 1 })
+    expect(devices).toEqual({ version: 6, rows: 1, players: 1 })
   })
 
   it("players has no token_hash after the migration", async () => {
@@ -155,7 +155,7 @@ describe("D89 room index tables", () => {
       }
     })
     expect(found).toEqual({
-      version: 5,
+      version: 6,
       members: ["room_id", "player_id", "joined_at"],
       rooms: ["room_id", "phase", "registered_at", "changed_at"],
       rows: [],
@@ -179,10 +179,30 @@ describe("D89 room index tables", () => {
       }
     })
     expect(found).toEqual({
-      version: 5,
+      version: 6,
       players: 1,
       rooms: 1,
-      pair: ["id", "sender_id", "guest_id", "sender_calls", "guest_calls", "paired_at"],
+      pair: ["id", "sender_id", "guest_id", "paired_at"],
     })
+  })
+  it("D221: version 5 drops the pet names and keeps the pair", async () => {
+    const found = await runInDurableObject(scratchDirectory("migrate-6"), (_instance, state) => {
+      const sql = state.storage.sql
+      sql.exec("DROP TABLE pair")
+      sql.exec(`CREATE TABLE pair (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        sender_id TEXT NOT NULL,
+        guest_id TEXT NOT NULL,
+        sender_calls TEXT NOT NULL,
+        guest_calls TEXT NOT NULL,
+        paired_at INTEGER NOT NULL
+      )`)
+      sql.exec("INSERT INTO pair VALUES (1, 'a', 'b', 'Pet B', 'Pet A', 7)")
+      sql.exec("UPDATE schema_meta SET version = 5")
+      migrateDirectory(state.storage)
+      migrateDirectory(state.storage)
+      return sql.exec("SELECT * FROM pair").toArray()
+    })
+    expect(found).toEqual([{ id: 1, sender_id: "a", guest_id: "b", paired_at: 7 }])
   })
 })

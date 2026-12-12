@@ -1,4 +1,4 @@
-import type { Me } from "@onnu/protocol"
+import type { SentMe } from "@onnu/protocol"
 import type { Player } from "./directory"
 import { directory } from "./directory-calls"
 import { parseEditBody } from "./http-bodies"
@@ -12,7 +12,7 @@ import {
   readJson,
 } from "./http-common"
 
-async function meOf(env: Env, player: Player): Promise<Me> {
+async function meOf(env: Env, player: Player): Promise<SentMe> {
   return { ...player, pair: await directory(env).pairFor(player.id) }
 }
 
@@ -37,9 +37,9 @@ export async function updateMe(request: Request, env: Env): Promise<Response> {
   if (body === null) return fail(HTTP_BAD_REQUEST, "bad_message")
   const parsed = parseEditBody(body.value)
   if (typeof parsed === "string") return fail(HTTP_BAD_REQUEST, parsed)
-  const { name, avatar, petName } = parsed
+  const { name, avatar } = parsed
   const edited = { id: player.id, name, avatar }
-  const roomIds = await directory(env).editPlayer(player.id, name, avatar, petName)
+  const roomIds = await directory(env).editPlayer(player.id, name, avatar)
   await tellRooms(env, roomIds, edited)
   return json(HTTP_OK, await meOf(env, edited))
 }

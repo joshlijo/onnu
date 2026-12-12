@@ -8,9 +8,6 @@ import { fakeFetch, jsonResponse } from "./fake-fetch"
 
 const PAIR = {
   partnerId: "a",
-  partnerName: "Player A",
-  youCall: "Pet A",
-  theyCall: "Pet B",
   hasNote: true,
 }
 const ME = { id: "b", name: "Player B", avatar: "cat", pair: PAIR }

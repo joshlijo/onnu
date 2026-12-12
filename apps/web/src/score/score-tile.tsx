@@ -3,7 +3,6 @@ import type { Me, Score } from "@onnu/protocol"
 import type { ApiResult } from "../api"
 import { Avatar } from "../avatars/avatar"
 import { SCORE } from "../content/score"
-import { renameScore } from "../pet-names"
 import { Tile } from "../ui/tile"
 import { useScore, type ScoreState } from "./use-score"
 
@@ -40,7 +39,7 @@ function faceOf(state: ScoreState, me: Me): Face {
   if (state.status !== "ready") {
     return { art: twoAvatars(me.avatar, null), note: SCORE.tileWaiting }
   }
-  const { cards, partnerAvatar } = renameScore(state.score, me.pair)
+  const { cards, partnerAvatar } = state.score
   const [top] = cards
   const [you, other] = top?.players ?? []
   if (top === undefined || you === undefined || other === undefined) {

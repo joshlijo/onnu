@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react"
-import type { Pair, Score } from "@onnu/protocol"
+import type { Score } from "@onnu/protocol"
 import { describe, expect, it, vi } from "vitest"
 import type { ApiResult } from "../src/api"
 import { SCORE } from "../src/content/score"
@@ -7,20 +7,11 @@ import { apiErrorText } from "../src/room/error-text"
 import { ScoreScreen } from "../src/screens/score-screen"
 import { GROUP_CARD, PAIR_CARD, scoreOf, sixthOfDecember } from "./score-fixtures"
 
-const PAIR: Pair = {
-  partnerId: "b",
-  partnerName: "Player B",
-  youCall: "Pet B",
-  theyCall: "Pet A",
-  hasNote: false,
-}
-
 type Props = Partial<Parameters<typeof ScoreScreen>[0]>
 
 function renderScore(result: ApiResult<Score>, overrides: Props = {}) {
   return render(
     <ScoreScreen
-      pair={null}
       load={() => Promise.resolve(result)}
       onBack={() => undefined}
       onUnknownToken={() => undefined}
@@ -93,16 +84,6 @@ describe("D213 the fun stats", () => {
     const stats = screen.getByTestId("fun-stats")
     expect(first.nextElementSibling).toBe(stats)
     expect(stats.textContent).toBe("12biggest stack8most drawn2times caught")
-  })
-})
-
-describe("D175 pet names on the Score screen", () => {
-  it("calls your partner by the pet name in a heading and in a table", async () => {
-    show(scoreOf(PAIR_CARD, GROUP_CARD), { pair: PAIR })
-    await firstCard()
-    expect(screen.getByRole("heading", { name: "You vs Pet B" })).not.toBeNull()
-    expect(screen.getByRole("heading", { name: /^With Pet B,/ })).not.toBeNull()
-    expect(screen.getAllByTestId("score-row").map((row) => row.textContent)).toContain("Pet B2")
   })
 })
 

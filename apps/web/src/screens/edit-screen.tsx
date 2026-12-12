@@ -15,7 +15,7 @@ type Props = {
   onUnknownToken: () => void
 }
 
-// D174: your name and avatar, changed everywhere. D175: and what you call your partner.
+// D174: your name and avatar, changed everywhere.
 export function EditScreen({ me, save, onSaved, onBack, onUnknownToken }: Props): ReactNode {
   const [name, setName] = useState(me.name)
   const [avatar, setAvatar] = useState<AvatarId>(
@@ -23,17 +23,15 @@ export function EditScreen({ me, save, onSaved, onBack, onUnknownToken }: Props)
   )
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<ErrorCode | "network" | null>(null)
-  const [petName, setPetName] = useState(me.pair?.youCall ?? "")
   const trimmed = name.trim()
-  const pet = me.pair === null ? null : petName.trim()
-  const blank = trimmed === "" || pet === ""
+  const blank = trimmed === ""
 
   async function submit(event: SubmitEvent): Promise<void> {
     event.preventDefault()
     if (blank || sending) return
     setSending(true)
     setError(null)
-    const result = await save({ name: trimmed, avatar, petName: pet })
+    const result = await save({ name: trimmed, avatar })
     setSending(false)
     if (result.ok) onSaved(result.value)
     else if (result.code === "unknown_token") onUnknownToken()
@@ -53,17 +51,6 @@ export function EditScreen({ me, save, onSaved, onBack, onUnknownToken }: Props)
             }}
           />
         </label>
-        {me.pair === null ? null : (
-          <label className="field">
-            {EDIT.petName(me.pair.partnerName)}
-            <input
-              value={petName}
-              onChange={(event) => {
-                setPetName(event.target.value)
-              }}
-            />
-          </label>
-        )}
         <AvatarPicker legend={EDIT.avatar} value={avatar} onChange={setAvatar} />
         {error === null ? null : (
           <p role="alert" className="alert">

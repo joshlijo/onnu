@@ -67,7 +67,7 @@ describe("D177 her first open", () => {
     expect(window.location.hash).toBe(`#${TOKEN}`)
   })
 
-  it("saving the name sends the titles from content and opens the new room", async () => {
+  it("saving the name uses the link and opens the new room", async () => {
     const fetchFn = arrive(open(), jsonResponse(201, ACCEPTED), jsonResponse(200, ME))
     await toNameScreen()
     saveName()
@@ -75,12 +75,11 @@ describe("D177 her first open", () => {
       expect(window.location.pathname).toBe(`/r/${ROOM_ID}`)
     })
     expect(readToken(window.localStorage)).toBe("new-token")
-    expect(await bodyOf(fetchFn.requests[1])).toMatchObject({
-      token: TOKEN,
-      name: "Player B",
-      avatar: "cat",
-      ...WELCOME.titles,
-    })
+    const sent = await bodyOf(fetchFn.requests[1])
+    expect(sent).toMatchObject({ token: TOKEN, name: "Player B", avatar: "cat" })
+    // Nothing else goes: no starting pet names (D220).
+    expect(sent).not.toHaveProperty("senderCalls")
+    expect(sent).not.toHaveProperty("guestCalls")
   })
 
   it("shows a used link's line on the name screen, at /", async () => {

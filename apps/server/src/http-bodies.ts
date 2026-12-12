@@ -5,7 +5,6 @@ import { base64urlDecode } from "./crypto"
 import { isPushEndpoint } from "./push/endpoint"
 
 const PLAYER_KEYS: readonly string[] = ["name", "avatar"]
-const EDIT_KEYS: readonly string[] = [...PLAYER_KEYS, "petName"]
 const BEARER_PREFIX = "Bearer "
 const PUSH_KEYS: readonly string[] = ["endpoint", "keys"]
 const SUBSCRIPTION_KEYS: readonly string[] = ["p256dh", "auth"]
@@ -33,16 +32,12 @@ export function parsePlayerBody(
   return { name: trimmed, avatar }
 }
 
-// D174, D175: a player's body plus the pet name, or null to leave it.
+// D222: the old app also sends a pet name, or null. It is checked for type, then ignored.
 export function parseEditBody(input: unknown): EditMeBody | ServerErrorCode {
-  if (!isRecord(input) || !hasExactKeys(input, EDIT_KEYS)) return "bad_message"
-  const { name, avatar, petName } = input
-  if (petName !== null && typeof petName !== "string") return "bad_message"
-  const player = parsePlayerBody({ name, avatar })
-  if (typeof player === "string") return player
-  if (petName === null) return { ...player, petName }
-  const cleaned = cleanName(petName)
-  return cleaned === null ? "invalid_name" : { ...player, petName: cleaned }
+  if (!isRecord(input)) return "bad_message"
+  const { petName, ...player } = input
+  const known = petName === undefined || petName === null || typeof petName === "string"
+  return known ? parsePlayerBody(player) : "bad_message"
 }
 
 // D35: the token travels only in this header, never in a URL.

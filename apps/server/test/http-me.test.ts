@@ -23,8 +23,6 @@ async function get(path: string, token: string): Promise<unknown> {
 }
 
 const EDIT = { name: "New A", avatar: "fox" }
-// The body of a save: the edit, with no pet name to change.
-const SAVE = { ...EDIT, petName: null }
 
 async function sharedRoom() {
   const a = await createPlayer("Player A")
@@ -49,7 +47,7 @@ function seatNamed(frame: unknown, playerId: string): unknown {
 describe("D174 editing yourself", () => {
   it("changes what GET /api/me answers", async () => {
     const a = await createPlayer("Player A")
-    const response = await putMe(a.token, SAVE)
+    const response = await putMe(a.token, EDIT)
     expect(response.status).toBe(200)
     expect(await response.json()).toMatchObject({ id: a.playerId, ...EDIT })
     expect(await get("/api/me", a.token)).toMatchObject(EDIT)
@@ -57,7 +55,7 @@ describe("D174 editing yourself", () => {
 
   it("trims the name", async () => {
     const a = await createPlayer("Player A")
-    await putMe(a.token, { ...SAVE, name: "  New A  " })
+    await putMe(a.token, { ...EDIT, name: "  New A  " })
     expect(field(await get("/api/me", a.token), "name")).toBe("New A")
   })
 
@@ -67,7 +65,7 @@ describe("D174 editing yourself", () => {
     await bSocket.next("state")
     // The deal's own room frame is already waiting; take it first.
     await bSocket.next("room")
-    await putMe(a.token, SAVE)
+    await putMe(a.token, EDIT)
     expect(seatNamed(await bSocket.next("room"), a.playerId)).toMatchObject(EDIT)
   })
 
@@ -77,13 +75,13 @@ describe("D174 editing yourself", () => {
     await bSocket.next("state")
     aSocket.send({ type: "end-game" })
     await bSocket.next("state")
-    await putMe(a.token, SAVE)
+    await putMe(a.token, EDIT)
     expect(await storedMember(roomId, a.playerId)).toMatchObject(EDIT)
   })
 
   it("shows the new name in the other player's Your games", async () => {
     const { a, b } = await sharedRoom()
-    await putMe(a.token, SAVE)
+    await putMe(a.token, EDIT)
     const [game] = list(field(await get("/api/games", b.token), "games"))
     expect(list(field(game, "members"))).toMatchObject([EDIT])
   })
@@ -97,7 +95,7 @@ describe("D174 editing yourself", () => {
     await runInDurableObject(roomStub(broken), (_room, state) => {
       state.storage.sql.exec("DROP TABLE members")
     })
-    expect((await putMe(a.token, SAVE)).status).toBe(200)
+    expect((await putMe(a.token, EDIT)).status).toBe(200)
     expect(await storedMember(working, a.playerId)).toMatchObject(EDIT)
   })
 
@@ -110,10 +108,10 @@ describe("D174 editing yourself", () => {
   })
 
   it.each([
-    ["a 21 character name", { ...SAVE, name: "x".repeat(21) }, "invalid_name"],
-    ["a blank name", { ...SAVE, name: "   " }, "invalid_name"],
-    ["a bad avatar", { ...SAVE, avatar: "Not An Avatar" }, "invalid_avatar"],
-    ["an extra key", { ...SAVE, id: "b" }, "bad_message"],
+    ["a 21 character name", { ...EDIT, name: "x".repeat(21) }, "invalid_name"],
+    ["a blank name", { ...EDIT, name: "   " }, "invalid_name"],
+    ["a bad avatar", { ...EDIT, avatar: "Not An Avatar" }, "invalid_avatar"],
+    ["an extra key", { ...EDIT, id: "b" }, "bad_message"],
   ])("refuses %s and changes nothing", async (_label, body, code) => {
     const a = await createPlayer("Player A")
     const response = await putMe(a.token, body)
@@ -123,6 +121,6 @@ describe("D174 editing yourself", () => {
   })
 
   it("refuses a caller with no token", async () => {
-    expect((await putMe(undefined, SAVE)).status).toBe(401)
+    expect((await putMe(undefined, EDIT)).status).toBe(401)
   })
 })

@@ -40,7 +40,6 @@ function ping(
     playerId,
     kind,
     actorName: mover?.name ?? null,
-    actorId: mover?.id ?? null,
     expiresAt,
   }
 }
@@ -58,7 +57,6 @@ function deliver(draft: Draft, seen: Seen, next: Ping, dueAt = seen.now): void {
   draft.facts.held[next.playerId] = {
     kind: next.kind,
     actorName: next.actorName,
-    actorId: next.actorId,
     withEnding: next.kind === "ending" || earlier?.withEnding === true,
   }
 }
@@ -101,8 +99,8 @@ function release(draft: Draft, seen: Seen): void {
     const away = !seen.here.has(seat)
     const ending = waiting.withEnding && facts.endingDue ? expiresAtOf(facts) : null
     if (waiting.kind !== "ending" && seat === facts.turnPlayer && away) {
-      const { kind, actorName, actorId } = waiting
-      draft.pings.push({ playerId: seat, kind, actorName, actorId, expiresAt: ending })
+      const { kind, actorName } = waiting
+      draft.pings.push({ playerId: seat, kind, actorName, expiresAt: ending })
     } else if (ending !== null && away) {
       draft.pings.push(ping(seat, "ending", ending))
     } else if (ending !== null) {

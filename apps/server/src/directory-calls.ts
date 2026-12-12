@@ -11,7 +11,7 @@ export type DirectoryCalls = {
   enterRoom(tokenHash: string, roomId: string, phase: Phase): Promise<Player | null>
   claimSet(setKey: string, roomId: string): Promise<ClaimResult>
   releaseSet(setKey: string, roomId: string): Promise<void>
-  ping(playerId: string, payload: PingPayload, actorId: string | null): Promise<void>
+  ping(playerId: string, payload: PingPayload): Promise<void>
 }
 
 export function directory(env: Env) {
@@ -25,7 +25,7 @@ export function directoryCalls(env: Env): DirectoryCalls {
     enterRoom: (tokenHash, roomId, phase) => stub.enterRoom(tokenHash, roomId, phase),
     claimSet: (setKey, roomId) => stub.claimSet(setKey, roomId),
     releaseSet: (setKey, roomId) => stub.releaseSet(setKey, roomId),
-    ping: (playerId, payload, actorId) => stub.ping(playerId, payload, actorId),
+    ping: (playerId, payload) => stub.ping(playerId, payload),
   }
 }
 

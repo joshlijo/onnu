@@ -3,23 +3,23 @@ import type { ServerErrorCode } from "./errors"
 // D35: returned once by POST /api/players. The token is never shown again.
 export type PlayerCreated = { playerId: string; token: string }
 
-// D175: the player joined to you by the welcome link.
+// D220: the player joined to you by the welcome link.
 export type Pair = {
   partnerId: string
-  // Their real name.
-  partnerName: string
-  // What you see for them, and what they see for you.
-  youCall: string
-  theyCall: string
   // D178: true only for the one who opened the link.
   hasNote: boolean
 }
 
+// D222: what the server sends for one release, for an app left open on the old build. The two
+// "call" fields carry profile names. The app reads none of the three.
+export type SentPair = Pair & { partnerName: string; youCall: string; theyCall: string }
+
 // GET /api/me, and what PUT /api/me answers.
 export type Me = { id: string; name: string; avatar: string; pair: Pair | null }
+export type SentMe = Omit<Me, "pair"> & { pair: SentPair | null }
 
-// PUT /api/me (D174, D175). A null pet name leaves it as it is.
-export type EditMeBody = { name: string; avatar: string; petName: string | null }
+// PUT /api/me (D174).
+export type EditMeBody = { name: string; avatar: string }
 
 // POST /api/rooms (D36).
 export type RoomCreated = { roomId: string }
@@ -40,8 +40,7 @@ export type LinkCode = { code: string; expiresAt: number }
 export type DeviceBody = { code: string }
 
 // GET /api/games (D91, D92): one row per open room the caller is in. `members` leaves the
-// caller out; `turnId` and `turnName` are set only while a game is being played. The ids let
-// the app show a pet name (D195).
+// caller out; `turnId` and `turnName` are set only while a game is being played.
 export type GameStatus = "your-turn" | "their-turn" | "lobby" | "watching"
 export type GameSummary = {
   roomId: string
@@ -65,12 +64,6 @@ export type WelcomeKeyBody = { key: string; code: string }
 export type WelcomeLink = { path: string }
 // POST /api/welcome/check (D177, D193): is this link still open to this device?
 export type WelcomeCheckBody = { token: string; claim: string }
-// POST /api/welcome/accept (D177). `senderCalls` is what the sender sees for the new player,
-// `guestCalls` what the new player sees for the sender (D175).
-export type WelcomeAcceptBody = WelcomeCheckBody & {
-  name: string
-  avatar: string
-  senderCalls: string
-  guestCalls: string
-}
+// POST /api/welcome/accept (D177).
+export type WelcomeAcceptBody = WelcomeCheckBody & { name: string; avatar: string }
 export type WelcomeAccepted = PlayerCreated & { roomId: string }

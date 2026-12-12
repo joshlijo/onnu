@@ -6,6 +6,8 @@ export type {
   PlayerCreated,
   Me,
   Pair,
+  SentMe,
+  SentPair,
   EditMeBody,
   RoomCreated,
   HttpError,

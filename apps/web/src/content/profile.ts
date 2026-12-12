@@ -26,7 +26,6 @@ export const EDIT = {
   title: "Edit",
   open: "Edit",
   name: "Your name",
-  petName: (partnerName: string) => `What you call ${partnerName}`,
   avatar: "Your avatar",
   save: "Save",
 } as const

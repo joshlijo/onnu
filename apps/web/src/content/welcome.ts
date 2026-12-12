@@ -13,7 +13,4 @@ export const WELCOME = {
     "Hope you like it 🥰",
     "Kanna ❤️",
   ],
-  // D17, D175: the starting pet names, sent when the link is used. `senderCalls` is what the
-  // sender sees for the new player, `guestCalls` what the new player sees for the sender.
-  titles: { senderCalls: "Kanmani", guestCalls: "Kanna" },
 } as const

@@ -122,7 +122,7 @@ describe("D177 using the link", () => {
   })
 
   it.each([
-    ["a blank pet name", { senderCalls: " " }, "invalid_name"],
+    ["a title of the wrong type", { senderCalls: 1 }, "bad_message"],
     ["a 21 character name", { name: "x".repeat(21) }, "invalid_name"],
     ["a bad avatar", { avatar: "No Such" }, "invalid_avatar"],
     ["a short claim key", { claim: "abc" }, "bad_message"],
@@ -179,8 +179,8 @@ describe("D194 the newest used link", () => {
     await acceptedGuest(first.token)
     const second = await newLink("Player C")
     const guest = await acceptedGuest(second.token)
-    expect(await directoryRows("SELECT sender_id, guest_id, sender_calls FROM pair")).toEqual([
-      { sender_id: second.sender.playerId, guest_id: guest.playerId, sender_calls: "Pet B" },
+    expect(await directoryRows("SELECT sender_id, guest_id FROM pair")).toEqual([
+      { sender_id: second.sender.playerId, guest_id: guest.playerId },
     ])
   })
 })

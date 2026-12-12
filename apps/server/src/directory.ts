@@ -5,7 +5,7 @@ import { migrateDirectory } from "./directory-schema"
 import { deletePush, pingPlayer, pushConfigFrom, savePush, type PushConfig } from "./directory-push"
 import type {
   LinkCode,
-  Pair,
+  SentPair,
   Phase,
   PingPayload,
   PushKey,
@@ -21,7 +21,7 @@ import {
   type WelcomeUse,
 } from "./directory-welcome"
 import { claimSet, releaseSet, type ClaimResult } from "./directory-claims"
-import { pairedAt, pairFor, partnerOf, pingName, setPetName } from "./directory-pair"
+import { pairedAt, pairFor, partnerOf } from "./directory-pair"
 import { dealtRoomsOf, listedRoomIds, recordMembership, roomsOf } from "./directory-rooms"
 import { logPush, pushLogLine } from "./push/push-log"
 
@@ -125,19 +125,13 @@ export class Directory extends DurableObject<Env> {
   }
 
   // D174: callers validate input. Returns the rooms whose copy of this player is now old.
-  editPlayer(
-    playerId: string,
-    name: string,
-    avatar: string,
-    petName: string | null = null
-  ): string[] {
+  editPlayer(playerId: string, name: string, avatar: string): string[] {
     const sql = this.ctx.storage.sql
     sql.exec("UPDATE players SET name = ?, avatar = ? WHERE id = ?", name, avatar, playerId)
-    if (petName !== null) setPetName(sql, playerId, petName)
     return roomsOf(sql, playerId, EDIT_ROOMS_LIMIT)
   }
 
-  pairFor(playerId: string): Pair | null {
+  pairFor(playerId: string): SentPair | null {
     return pairFor(this.ctx.storage.sql, playerId)
   }
 
@@ -193,24 +187,18 @@ export class Directory extends DurableObject<Env> {
   }
 
   // D69: best effort. A Room never waits on a push service's failure. D83: one log line.
-  async ping(playerId: string, payload: PingPayload, actorId: string | null = null): Promise<void> {
+  async ping(playerId: string, payload: PingPayload): Promise<void> {
     const config = this.push()
     if (config === null) {
       this.log(pushLogLine(payload.kind, null))
       return
     }
     const sql = this.ctx.storage.sql
-    const actorName = pingName(sql, playerId, actorId, payload.actorName)
-    const sends = await pingPlayer(
-      sql,
-      playerId,
-      { ...payload, actorName },
-      {
-        ...config,
-        now: this.now(),
-        fetchFn: this.pushFetch,
-      }
-    )
+    const sends = await pingPlayer(sql, playerId, payload, {
+      ...config,
+      now: this.now(),
+      fetchFn: this.pushFetch,
+    })
     this.log(pushLogLine(payload.kind, sends))
   }
 }

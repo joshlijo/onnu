@@ -172,25 +172,3 @@ describe("D130 Home rows carry no place picture", () => {
     for (const row of rows) expect(row.querySelector("div")).toBeNull()
   })
 })
-
-describe("D195 pet names in Your games", () => {
-  it("shows the partner by the name you call them", async () => {
-    const pair = {
-      partnerId: "b",
-      partnerName: "Player B",
-      youCall: "Pet B",
-      theyCall: "Pet A",
-      hasNote: false,
-    }
-    render(
-      <YourGames
-        load={() => Promise.resolve(ok(GAMES.slice(0, 1)))}
-        onRoom={() => undefined}
-        onUnknownToken={() => undefined}
-        pair={pair}
-      />
-    )
-    expect(await screen.findByText("Pet B")).not.toBeNull()
-    expect(screen.queryByText("Player B")).toBeNull()
-  })
-})

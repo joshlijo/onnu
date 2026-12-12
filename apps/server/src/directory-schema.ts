@@ -1,6 +1,6 @@
 import { readSchemaVersion, recordSchemaVersion } from "./schema-meta"
 
-const SCHEMA_VERSION = 5
+const SCHEMA_VERSION = 6
 
 // D42: version 1, as Plan 2 made it. A fresh Directory still starts here, so every
 // Directory takes the same path to the current version.
@@ -95,6 +95,14 @@ function upgradeToVersionFive(sql: SqlStorage): void {
   )`)
 }
 
+// D221: pet names are gone. A column is dropped only if it is there.
+function upgradeToVersionSix(sql: SqlStorage): void {
+  for (const column of ["sender_calls", "guest_calls"]) {
+    const found = sql.exec("SELECT 1 FROM pragma_table_info('pair') WHERE name = ?", column)
+    if (found.toArray().length > 0) sql.exec(`ALTER TABLE pair DROP COLUMN ${column}`)
+  }
+}
+
 // D42: runs on every start of the object. Each step runs once, in one transaction with
 // its version, so a failure leaves the Directory on the version before it.
 export function migrateDirectory(storage: DurableObjectStorage): void {
@@ -116,8 +124,12 @@ export function migrateDirectory(storage: DurableObjectStorage): void {
       upgradeToVersionFour(sql)
       recordSchemaVersion(sql, 4)
     }
-    if (readSchemaVersion(sql) < SCHEMA_VERSION) {
+    if (readSchemaVersion(sql) < 5) {
       upgradeToVersionFive(sql)
+      recordSchemaVersion(sql, 5)
+    }
+    if (readSchemaVersion(sql) < SCHEMA_VERSION) {
+      upgradeToVersionSix(sql)
       recordSchemaVersion(sql, SCHEMA_VERSION)
     }
   })

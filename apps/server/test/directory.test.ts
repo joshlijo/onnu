@@ -9,12 +9,12 @@ function directory() {
 }
 
 describe("D42 Directory schema", () => {
-  it("records schema version 5", async () => {
+  it("records schema version 6", async () => {
     await directory().findPlayer("warm-up")
     const version = await runInDurableObject(directory(), (_instance, state) =>
       state.storage.sql.exec<{ version: number }>("SELECT version FROM schema_meta").one()
     )
-    expect(version).toEqual({ version: 5 })
+    expect(version).toEqual({ version: 6 })
   })
 })
 

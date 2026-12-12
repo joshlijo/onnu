@@ -104,7 +104,7 @@ export function WelcomeFlow({ storage, platform, fetchFn, onDead, onJoined }: Pr
       return (
         <IdentityScreen
           create={async (name, avatar) => {
-            const body = { token, claim, name, avatar, ...WELCOME.titles }
+            const body = { token, claim, name, avatar }
             const result = await acceptWelcome(body, fetchFn)
             if (result.ok) roomId.current = result.value.roomId
             // D177: used since it was checked. Nothing on this screen could change that.

@@ -49,7 +49,7 @@ describe("D174 edit screen", () => {
     await waitFor(() => {
       expect(onSaved).toHaveBeenCalledWith(EDITED)
     })
-    expect(save).toHaveBeenCalledWith({ name: "New A", avatar: "fox", petName: null })
+    expect(save).toHaveBeenCalledWith({ name: "New A", avatar: "fox" })
   })
 
   it("cannot save a blank name", () => {
@@ -107,35 +107,9 @@ describe("D174 editing in the app", () => {
   })
 })
 
-describe("D175 the pet name on Edit", () => {
-  const pair = {
-    partnerId: "b",
-    partnerName: "Player B",
-    youCall: "Pet B",
-    theyCall: "Pet A",
-    hasNote: false,
-  }
-  const petField = () => screen.getByLabelText(EDIT.petName("Player B"))
-
-  it("is asked for only in a pair", () => {
-    renderEdit()
-    expect(screen.queryByLabelText(EDIT.petName("Player B"))).toBeNull()
-  })
-
-  it("opens filled and saves what you type", async () => {
-    const save = vi.fn(() => Promise.resolve({ ok: true as const, value: EDITED }))
-    renderEdit({ me: { ...ME, pair }, save })
-    expect(petField()).toHaveProperty("value", "Pet B")
-    fireEvent.change(petField(), { target: { value: " New Pet " } })
-    fireEvent.click(saveButton())
-    await waitFor(() => {
-      expect(save).toHaveBeenCalledWith({ name: "Player A", avatar: "cat", petName: "New Pet" })
-    })
-  })
-
-  it("cannot be saved blank", () => {
-    renderEdit({ me: { ...ME, pair } })
-    fireEvent.change(petField(), { target: { value: " " } })
-    expect(saveButton().hasAttribute("disabled")).toBe(true)
+describe("D220 no pet name on Edit", () => {
+  it("asks only for your own name in a pair", () => {
+    renderEdit({ me: { ...ME, pair: { partnerId: "b", hasNote: false } } })
+    expect(screen.getAllByRole("textbox")).toHaveLength(1)
   })
 })

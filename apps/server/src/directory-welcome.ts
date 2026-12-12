@@ -99,7 +99,7 @@ export async function useWelcome(
       addDeviceRow(sql, deviceHash, guest_id, now)
       return { playerId: guest_id, token, roomId: room_id }
     }
-    const { guestId, roomId, senderCalls, guestCalls } = input
+    const { guestId, roomId } = input
     sql.exec(
       "INSERT INTO players (id, name, avatar, created_at) VALUES (?, ?, ?, ?)",
       guestId,
@@ -108,7 +108,7 @@ export async function useWelcome(
       now
     )
     addDeviceRow(sql, deviceHash, guestId, now)
-    replacePair(sql, { senderId: link.sender_id, guestId, senderCalls, guestCalls }, now)
+    replacePair(sql, { senderId: link.sender_id, guestId }, now)
     recordMembership(sql, roomId, link.sender_id, "lobby", now)
     recordMembership(sql, roomId, guestId, "lobby", now)
     sql.exec(

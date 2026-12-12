@@ -7,16 +7,6 @@ import { ScoreTile } from "../src/score/score-tile"
 import { GROUP_CARD, PAIR_CARD, scoreOf } from "./score-fixtures"
 
 const ME: Me = { id: "a", name: "Player A", avatar: "cat", pair: null }
-const PAIRED: Me = {
-  ...ME,
-  pair: {
-    partnerId: "b",
-    partnerName: "Player B",
-    youCall: "Pet B",
-    theyCall: "Pet A",
-    hasNote: false,
-  },
-}
 
 type Props = Partial<Parameters<typeof ScoreTile>[0]>
 
@@ -45,11 +35,6 @@ describe("D216 the Score tile", () => {
     show(scoreOf(PAIR_CARD))
     expect(await screen.findByText("with Player B")).not.toBeNull()
     expect(art()?.textContent).toBe("7:5")
-  })
-
-  it("calls your partner by the pet name", async () => {
-    show(scoreOf(PAIR_CARD), { me: PAIRED })
-    expect(await screen.findByText("with Pet B")).not.toBeNull()
   })
 
   it("shows only your wins when a group is on top", async () => {

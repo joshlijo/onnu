@@ -57,8 +57,6 @@ export function acceptBody(token: string, claim: string) {
     claim,
     name: "Player B",
     avatar: "fox",
-    senderCalls: "Pet B",
-    guestCalls: "Pet A",
   }
 }
 

@@ -70,7 +70,6 @@ export function SignedIn({
       load={() => readGames(token, fetchFn)}
       onRoom={toRoom}
       onUnknownToken={onUnknownToken}
-      pair={me.pair}
       {...(onAll === undefined ? {} : { onAll })}
     />
   )
@@ -151,14 +150,7 @@ export function SignedIn({
     case "device":
       return <LinkDeviceScreen token={token} fetchFn={fetchFn} onBack={backToProfile} />
     case "score":
-      return (
-        <ScoreScreen
-          pair={me.pair}
-          load={loadScore}
-          onBack={backToProfile}
-          onUnknownToken={onUnknownToken}
-        />
-      )
+      return <ScoreScreen load={loadScore} onBack={backToProfile} onUnknownToken={onUnknownToken} />
     case "album":
       return <CardAlbumScreen onBack={backToProfile} />
     case "rules":
