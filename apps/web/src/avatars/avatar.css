@@ -38,8 +38,9 @@ svg[data-avatar="panda"] .avatar-blink {
   animation: avatar-tear 1.2s ease-in infinite;
 }
 
+/* A few drifts, then the letters rest: an endless one repaints a sleeping lobby for ever. */
 .avatar-zs {
-  animation: avatar-zs 2.4s ease-out infinite;
+  animation: avatar-zs 2.4s ease-out 5;
 }
 
 .avatar-hop {

@@ -37,6 +37,12 @@ describe("D234 small motion", () => {
     expect([...new Set(properties)].sort()).toEqual(["opacity", "transform"])
   })
 
+  it("stops the z marks after a while, so a sleeping lobby is not repainted for ever", () => {
+    const rule = /\.avatar-zs \{\s*animation: ([^;]+);/.exec(css())?.[1] ?? ""
+    expect(rule).toMatch(/ \d+$/)
+    expect(rule).not.toContain("infinite")
+  })
+
   it("moves nothing under reduced motion", () => {
     const still = css().split("@media (prefers-reduced-motion: reduce)")[1] ?? ""
     for (const name of CLASSES) expect(still).toContain(`.${name}`)

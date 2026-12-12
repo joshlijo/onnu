@@ -1,9 +1,7 @@
 // D229: eyes and mouths. Every `side` is -1 for the left eye and 1 for the right.
 import type { ReactNode } from "react"
-import { DARK, Dot, Fill, Line, PINK, WHITE } from "./paint"
+import { CREAM, DARK, Dot, Fill, Line, LIP, PINK, WHITE } from "./paint"
 
-const CREAM = "#f7f1e6"
-const LIP = "#4a2c24"
 const OPEN_MOUTH = "#8a3f48"
 const DEEP_MOUTH = "#6b2b30"
 

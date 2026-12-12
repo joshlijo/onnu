@@ -1,9 +1,9 @@
 import { useId, type ReactNode } from "react"
-import { AVATAR_ART, AVATAR_IDS, INK, type AvatarId } from "./avatar-art"
+import { AVATAR_ART, AVATAR_IDS, type AvatarId } from "./avatar-art"
 import type { Character } from "./character"
 import { Confetti, PartyHat, Sparks, Zs } from "./extras"
 import type { Mood } from "./mood"
-import { Body, DISC_PATH, Grain, WHITE } from "./paint"
+import { Body, DISC_PATH, Grain, INK, WHITE } from "./paint"
 
 const VIEW_BOX = "-2 -2 104 104"
 const HEAD_PLACE = "translate(13 8) scale(.74)"

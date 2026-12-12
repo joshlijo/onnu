@@ -1,8 +1,7 @@
 // D230: what a mood adds around the face.
 import type { ReactNode } from "react"
-import { Dot, Fill, Line } from "./paint"
+import { Dot, Fill, INK, Line } from "./paint"
 
-const MARK = "#3a2d57"
 const HAT_PATH = "M32 34 L50 -2 L68 34 Q50 26 32 34 Z"
 const CONFETTI = [
   { x: 12, y: 34, fill: "#d9534f" },
@@ -36,13 +35,13 @@ export function Confetti(): ReactNode {
 export function Zs(): ReactNode {
   return (
     <g className="avatar-zs">
-      <Line d="M76 38h8l-8 8h8 M83 27h6l-6 6h6" color={MARK} />
+      <Line d="M76 38h8l-8 8h8 M83 27h6l-6 6h6" color={INK} />
     </g>
   )
 }
 
 export function Sparks(): ReactNode {
-  return <Line d="M10 34l7 4 M90 34l-7 4 M14 20l6 7 M86 20l-6 7" color={MARK} width={2.8} />
+  return <Line d="M10 34l7 4 M90 34l-7 4 M14 20l6 7 M86 20l-6 7" color={INK} width={2.8} />
 }
 
 export function Tear({ x, y }: { x: number; y: number }): ReactNode {

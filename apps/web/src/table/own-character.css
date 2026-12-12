@@ -1,5 +1,5 @@
 /* D233: your character stands on the top of your hand, to the right of the chappal, which
-   covers 10 to 46 px from the hand's left edge. It takes no grid row and no tap. */
+   covers 10 to 46 px from the hand's left edge. It takes no tap. */
 .hand-seat {
   position: relative;
   min-width: 0;
@@ -14,9 +14,23 @@
   pointer-events: none;
 }
 
+/* Q41: a box no narrower than this keeps your character left of the centred "Your turn" pill,
+   even with one card in hand. */
+@media (min-width: 701px) {
+  .hand-seat {
+    min-width: 23rem;
+  }
+
+  .hand-seat .hand {
+    width: 100%;
+  }
+}
+
 @media (max-width: 700px) {
+  /* Q41: a row of its own, so it never stands on the last-move line above. */
   .hand-seat {
     width: 100%;
+    margin-top: 2.9rem;
   }
 
   /* Q40: at 360 px the forced pill's edge would otherwise meet the top of your character. */

@@ -4,10 +4,7 @@ import type { ReactNode } from "react"
 import { Tear } from "./extras"
 import { BigEye, DownEye, SqueezedEye, UpEye, UpwardOpenEye, WideMouth } from "./face"
 import type { Mood } from "./mood"
-import { DARK, Line } from "./paint"
-
-const LIP = "#4a2c24"
-const CREAM = "#f7f1e6"
+import { CREAM, DARK, Line, LIP } from "./paint"
 
 export type FacePlan = {
   /** The two eyes' centres and their height. */
