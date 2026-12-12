@@ -230,12 +230,12 @@ Phone and laptop in the same game, after the deploy.
 
 | # | Check | Pass | Fail | Notes |
 |---|---|---|---|---|
-| AV1 | The name screen and Edit show the eight painted characters | [ ] | [ ] | |
-| AV2 | In the lobby an away player sleeps (grey disc, z marks); a present one does not | [ ] | [ ] | |
-| AV3 | On your turn your character stands above your hand, eager, with a short hop, and covers nothing | [ ] | [ ] | |
-| AV4 | After taking 4 or more cards that player cries for about three seconds | [ ] | [ ] | |
-| AV5 | With Android's "Remove animations" on, nothing on a character moves | [ ] | [ ] | |
-| AV6 | The table stays smooth with six players | [ ] | [ ] | |
+| AV1 | The name screen and Edit show the eight painted characters | [x] | [ ] | 13 Dec 2026, after the 9e62339 deploy (version `9e82dc4d`) (Joshua) |
+| AV2 | In the lobby an away player sleeps (grey disc, z marks); a present one does not | [x] | [ ] | 13 Dec 2026, after the 9e62339 deploy (version `9e82dc4d`) (Joshua) |
+| AV3 | On your turn your character stands above your hand, eager, with a short hop, and covers nothing | [x] | [ ] | 13 Dec 2026, after the 9e62339 deploy (version `9e82dc4d`) (Joshua) |
+| AV4 | After taking 4 or more cards that player cries for about three seconds | [x] | [ ] | 13 Dec 2026, after the 9e62339 deploy (version `9e82dc4d`) (Joshua) |
+| AV5 | With Android's "Remove animations" on, nothing on a character moves | [x] | [ ] | 13 Dec 2026, after the 9e62339 deploy (version `9e82dc4d`) (Joshua) |
+| AV6 | The table stays smooth with six players | [ ] | [ ] | Not run, 13 Dec 2026 (Joshua) |
 
 ## 3. iPhone, if a test iPhone is available
 

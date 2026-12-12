@@ -1,12 +1,12 @@
-# Handoff: new avatars built and reviewed, PR open (13 Dec 2026)
+# Handoff: new avatars merged, deployed and phone-checked (13 Dec 2026)
 
 This note replaces `docs/2026-12-12-handoff-a54-avatars.md`.
 
 ## Bottom line
 
 - A54 (D228–D236) is built, reviewed once by a fresh agent, and its fixes are committed (A55, Q41).
-- `feat/a54-avatars` is pushed with a PR to `main`. Nothing is merged or deployed.
-- Next is Joshua's call: merge, then deploy and run phone rows AV1–AV6.
+- PR #42 is rebase-merged (`main` at `9e62339`) and deployed (version `9e82dc4d`).
+- Phone rows AV1–AV5 pass. AV6 (six players) is not run.
 
 ## Read first
 
@@ -18,11 +18,10 @@ This note replaces `docs/2026-12-12-handoff-a54-avatars.md`.
 
 | Item | Value |
 |---|---|
-| Branch | `feat/a54-avatars`, from `main` at `a311c76`, last code commit `b251da7`, pushed |
-| PR | open to `main`; see `gh pr view` |
-| CI | runs on the PR; check `gh pr checks` |
-| Local checks | at `b251da7`: `pnpm check` passed (rules 578, server 337, web 832); `pnpm e2e` passed 1/1 on the same code |
-| Deployed | unchanged: code up to `d32f897` |
+| `main` | `9e62339` after the rebase-merge of PR #42 |
+| CI | `check` and `e2e` passed on the PR head `ef1d857` |
+| Local checks | at `b251da7` (before the rebase): `pnpm check` passed (rules 578, server 337, web 832); `pnpm e2e` passed 1/1 on the same code |
+| Deployed | `9e62339`, version `9e82dc4d` |
 
 ## Done
 
@@ -36,14 +35,13 @@ This note replaces `docs/2026-12-12-handoff-a54-avatars.md`.
 
 ## Next
 
-Check the PR's CI, then ask Joshua, as multiple choice, whether to rebase-merge it.
+Nothing is in progress. Take the next item from the open items, on Joshua's call.
 
 ## Open items
 
 | Item | Who |
 |---|---|
-| Merge and deploy | Joshua |
-| Phone rows AV1–AV6, after the deploy | Joshua |
+| Phone row AV6 (smooth with six players), not run | Joshua |
 | Accepted: short laptop window, 6 players, off turn can cover a long last-move line (Q41) | Closed unless it bothers him |
 | Phone repaint cost of the avatar animations is not measured (AV6 covers the table only) | Claude, if AV6 is not smooth |
 | Deferred review minors: bunny lashes stay still in a blink; an unknown id hops when eager; the phone forced-pill rule sits in `own-character.css` | Joshua decides when |
