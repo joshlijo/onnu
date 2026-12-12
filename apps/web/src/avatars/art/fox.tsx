@@ -2,7 +2,7 @@ import type { Character } from "../character"
 import { AlmondEye } from "../face"
 import { moodFaces } from "../mood-face"
 import { outline, oval } from "../outline"
-import { Blush, DARK, Fill, Line } from "../paint"
+import { Blush, DARK, Fill, Line, LIP } from "../paint"
 
 const CUP = "#3f7c7a"
 
@@ -89,7 +89,7 @@ export const fox: Character = {
       <g data-part="face">
         <AlmondEye x={34} y={53} side={-1} />
         <AlmondEye x={66} y={53} side={1} />
-        <Line d="M41 81 q4.5 6 9 0 q4.5 6 9 0" color="#4a2c24" />
+        <Line d="M41 81 q4.5 6 9 0 q4.5 6 9 0" color={LIP} />
       </g>
       {BLUSH}
     </>

@@ -5,6 +5,9 @@ import { discPath, grain, outline } from "./outline"
 export const DARK = "#2c2038"
 export const WHITE = "#ffffff"
 export const PINK = "#e8766f"
+export const INK = "#3a2d57"
+export const LIP = "#4a2c24"
+export const CREAM = "#f7f1e6"
 
 export const DISC_PATH = discPath(11)
 const LIGHT_GRAIN = grain(21)

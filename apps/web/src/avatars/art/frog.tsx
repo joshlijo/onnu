@@ -2,7 +2,7 @@ import type { Character } from "../character"
 import { SlitEye } from "../face"
 import { moodFaces } from "../mood-face"
 import { outline, oval } from "../outline"
-import { Blush, DARK, Dot, Fill, Line } from "../paint"
+import { Blush, DARK, Dot, Fill, Line, LIP } from "../paint"
 
 const SKIN = "#7fa85a"
 const BUTTON = "#8a5a2c"
@@ -61,7 +61,7 @@ export const frog: Character = {
       <g data-part="face">
         <SlitEye x={28} y={29} />
         <SlitEye x={72} y={29} />
-        <Line d="M32 62 q18 15 36 0" color="#4a2c24" />
+        <Line d="M32 62 q18 15 36 0" color={LIP} />
       </g>
       {BLUSH}
     </>

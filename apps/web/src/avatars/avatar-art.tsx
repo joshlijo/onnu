@@ -13,8 +13,6 @@ export const AVATAR_IDS = ["cat", "dog", "fox", "owl", "frog", "bear", "bunny", 
 
 export type AvatarId = (typeof AVATAR_IDS)[number]
 
-export const INK = "#3a2d57"
-
 export const AVATAR_ART: Record<AvatarId, Character> = {
   cat,
   dog,

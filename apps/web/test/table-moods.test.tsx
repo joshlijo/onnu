@@ -20,8 +20,8 @@ const PLAYERS = [
   { id: "c", cardCount: 4 },
 ]
 
-function table(state: StateFrame, seats: MemberSummary[] = [PLAYER_A, HERE_B, HERE_C]) {
-  return render(
+function tableOf(state: StateFrame, seats: MemberSummary[] = [PLAYER_A, HERE_B, HERE_C]) {
+  return (
     <TableScreen
       roomId={ROOM_ID}
       room={roomFrame({ phase: "playing", seats })}
@@ -31,6 +31,10 @@ function table(state: StateFrame, seats: MemberSummary[] = [PLAYER_A, HERE_B, HE
       pending={false}
     />
   )
+}
+
+function table(state: StateFrame, seats?: MemberSummary[]) {
+  return render(tableOf(state, seats))
 }
 
 const turnOf = (turn: string): StateFrame => stateFrame(1, playerView({ players: PLAYERS, turn }))
@@ -87,8 +91,10 @@ describe("D233 your own character", () => {
     expect(own()?.getAttribute("data-mood")).toBe("waiting")
   })
 
-  it("wears the avatar your seat has now", () => {
-    table(mine(), [{ ...PLAYER_A, avatar: "frog" }, HERE_B, HERE_C])
+  it("changes with you when a room frame brings your new avatar", () => {
+    const view = table(mine())
+    expect(own()?.getAttribute("data-avatar")).toBe("cat")
+    view.rerender(tableOf(mine(), [{ ...PLAYER_A, avatar: "frog" }, HERE_B, HERE_C]))
     expect(own()?.getAttribute("data-avatar")).toBe("frog")
   })
 
