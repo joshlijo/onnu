@@ -5,7 +5,7 @@ import { Head, WHITE, lines, type FaceProps } from "./face-parts"
 const ANGRY_RED = "#ff8a70"
 
 // D19 Kovam: red-faced, steam puffs, zipped mouth.
-export function KovamFace({ ink }: FaceProps): ReactNode {
+export function KovamFace({ ink }: Pick<FaceProps, "ink">): ReactNode {
   return (
     <>
       <g fill={WHITE} stroke={ink} strokeWidth="3">

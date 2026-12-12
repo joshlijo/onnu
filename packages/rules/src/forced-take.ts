@@ -1,12 +1,10 @@
 import type { Card, CardId } from "./cards"
+import { HAND_SIZE_THAT_THROWS } from "./constants"
 import { drawCards } from "./draw-pile"
 import type { RuleErrorCode } from "./errors"
 import type { Rng } from "./rng"
 import type { GameState, NoticeReason, PlayerId } from "./state"
 import { noteDrawn } from "./tally"
-
-// With Kovam gone you keep at least one card, so a throw needs two others (D204).
-const HAND_SIZE_THAT_THROWS = 3
 
 // D204: a Kovam names a card to throw exactly when there is one to spare, and nothing
 // else ever does.

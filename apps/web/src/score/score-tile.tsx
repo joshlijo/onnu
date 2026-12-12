@@ -18,7 +18,7 @@ type Props = {
   onUnknownToken: () => void
 }
 
-type Face = { art: ReactNode; note: string }
+type Face = { art: ReactNode; note: string; spoken?: string }
 
 // An id no avatar has draws an empty circle, for a partner you do not have.
 function twoAvatars(mine: string, theirs: string | null): ReactNode {
@@ -46,15 +46,29 @@ function faceOf(state: ScoreState, me: Me): Face {
     return { art: twoAvatars(me.avatar, partnerAvatar), note: SCORE.tileNone }
   }
   if (top.players.length > PAIR_SIZE) {
-    return { art: numbers(String(you.wins)), note: SCORE.tileYourWins }
+    return {
+      art: numbers(String(you.wins)),
+      note: SCORE.tileYourWins,
+      spoken: String(you.wins),
+    }
   }
   return {
     art: numbers(`${String(you.wins)}:${String(other.wins)}`),
     note: SCORE.tileWith(other.name),
+    spoken: SCORE.tileSpoken(you.wins, other.wins),
   }
 }
 
 export function ScoreTile({ me, load, onOpen, onUnknownToken }: Props): ReactNode {
-  const { art, note } = faceOf(useScore(load, onUnknownToken), me)
-  return <Tile name={SCORE.title} note={note} tone="tile-score" art={art} onOpen={onOpen} />
+  const { art, note, spoken } = faceOf(useScore(load, onUnknownToken), me)
+  return (
+    <Tile
+      name={SCORE.title}
+      note={note}
+      tone="tile-score"
+      art={art}
+      spoken={spoken}
+      onOpen={onOpen}
+    />
+  )
 }

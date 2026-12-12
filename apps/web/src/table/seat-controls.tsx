@@ -1,5 +1,11 @@
 import { useState, type ReactNode } from "react"
-import type { Card, CardId, Colour, PlayerView } from "@onnu/rules"
+import {
+  HAND_SIZE_THAT_THROWS,
+  type Card,
+  type CardId,
+  type Colour,
+  type PlayerView,
+} from "@onnu/rules"
 import type { ClientFrame, MoveIntent, RoomFrame } from "@onnu/protocol"
 import { ActionBar } from "./action-bar"
 import { ColourPicker } from "./colour-picker"
@@ -21,8 +27,6 @@ type Props = {
 
 const NO_PLAYABLE: ReadonlySet<string> = new Set()
 const UNKNOWN_NAME = "Player"
-// The hand that a Kovam and its throw leave on one card (D206).
-const CALL_THROW_HAND_SIZE = 3
 
 type PlayExtras = { colour?: Colour; throwId?: CardId; call?: boolean }
 
@@ -38,7 +42,9 @@ export function SeatControls({ room, view, send, pending, dealing, arriving }: P
   if (callArmed && !actions.canArmCall) setCallArmed(false)
   // A throw picked for a turn that is over would only be refused.
   if (throwing !== null && !actions.myTurn) setThrowing(null)
-  const locked = pending || dealing || choosingFor !== null || throwing !== null
+  // D224: the notice opens once the cards it explains have landed; until then nothing is tapped.
+  const waitingToRead = notice !== undefined && arriving.size > 0
+  const locked = pending || dealing || waitingToRead || choosingFor !== null || throwing !== null
   const playable = actions.myTurn ? new Set(view.playableCardIds) : NO_PLAYABLE
 
   function move(intent: MoveIntent): void {
@@ -106,7 +112,8 @@ export function SeatControls({ room, view, send, pending, dealing, arriving }: P
         <ThrowPicker
           cards={view.hand.filter((card) => card.id !== throwing.card.id)}
           targetName={nameOf(throwTarget(view))}
-          canCall={view.hand.length === CALL_THROW_HAND_SIZE}
+          // D206: from the smallest hand that throws, the throw leaves one card.
+          canCall={view.hand.length === HAND_SIZE_THAT_THROWS}
           locked={pending}
           onThrow={(throwId, call) => {
             setThrowing(null)
@@ -117,7 +124,7 @@ export function SeatControls({ room, view, send, pending, dealing, arriving }: P
           }}
         />
       )}
-      {notice === undefined ? null : (
+      {notice === undefined || waitingToRead ? null : (
         <NoticeCard
           notice={notice}
           locked={pending}

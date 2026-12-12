@@ -37,6 +37,16 @@ describe("D216 the Score tile", () => {
     expect(art()?.textContent).toBe("7:5")
   })
 
+  it("speaks the two numbers, which the picture hides (D226)", async () => {
+    show(scoreOf(PAIR_CARD))
+    expect(await screen.findByRole("button", { name: /7 to 5/ })).not.toBeNull()
+  })
+
+  it("speaks your wins for a group (D226)", async () => {
+    show(scoreOf(GROUP_CARD))
+    expect(await screen.findByRole("button", { name: /4 ?your wins/ })).not.toBeNull()
+  })
+
   it("shows only your wins when a group is on top", async () => {
     show(scoreOf(GROUP_CARD))
     expect(await screen.findByText(SCORE.tileYourWins)).not.toBeNull()

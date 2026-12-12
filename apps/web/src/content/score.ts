@@ -20,6 +20,7 @@ export const SCORE = {
   empty: "Finish a game and the score shows up here.",
   tileWith: (name: string) => `with ${name}`,
   tileYourWins: "your wins",
+  tileSpoken: (mine: number, theirs: number) => `${String(mine)} to ${String(theirs)}`,
   tileNone: "No games yet",
   tileWaiting: "See who's winning",
 } as const

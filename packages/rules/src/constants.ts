@@ -12,3 +12,5 @@ export const UNMAIYA_EXTRA_DRAW = 4
 
 export const FULL_DECK_SIZE = 120
 export const CLASSIC_DECK_SIZE = 108
+// With Kovam gone you keep at least one card, so a throw needs two others (D204).
+export const HAND_SIZE_THAT_THROWS = 3

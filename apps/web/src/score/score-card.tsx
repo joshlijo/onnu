@@ -8,6 +8,8 @@ const ROW_AVATAR_SIZE = 34
 const PAIR_SIZE = 2
 // D179: one win is not a streak.
 const SHORTEST_STREAK = 2
+// "127 : 105" still fits at full size on a 360 px phone.
+const LONGEST_PAIR_AT_FULL_SIZE = 9
 
 // D217: the year shows only once it is not this one.
 function dateOf(at: number): string {
@@ -21,12 +23,13 @@ function dateOf(at: number): string {
 }
 
 function PairScore({ you, other }: { you: ScorePlayer; other: ScorePlayer }): ReactNode {
+  const score = `${String(you.wins)} : ${String(other.wins)}`
   return (
     <>
       <h2>{SCORE.versus(other.name)}</h2>
       <div className="score-pair">
         <Avatar id={you.avatar} size={PAIR_AVATAR_SIZE} />
-        <b>{`${String(you.wins)} : ${String(other.wins)}`}</b>
+        <b className={score.length > LONGEST_PAIR_AT_FULL_SIZE ? "score-long" : ""}>{score}</b>
         <Avatar id={other.avatar} size={PAIR_AVATAR_SIZE} />
       </div>
     </>

@@ -8,6 +8,7 @@ import {
   flightsFor,
   gapMs,
   groupTimes,
+  throwerOf,
 } from "../src/table/flights"
 
 const RED_7: Card = { id: "red-7-1", kind: "number", colour: "red", value: 7 }
@@ -153,5 +154,39 @@ describe("D197 a forced take", () => {
     expect(flightsFor({ kind: "took", by: "b", reason: "konjo", count: 2 }, "a")).toEqual([
       { from: { kind: "deck" }, to: { kind: "seat", playerId: "b" }, card: null, count: 2 },
     ])
+  })
+})
+
+describe("D225 a thrown card", () => {
+  const took: GameEvent = { kind: "took", by: "b", reason: "kovam", count: 1 }
+
+  it("flies from the thrower, not the deck", () => {
+    expect(flightsFor(took, "a", "c")).toEqual([
+      {
+        from: { kind: "seat", playerId: "c" },
+        to: { kind: "seat", playerId: "b" },
+        card: null,
+        count: 1,
+      },
+    ])
+  })
+
+  it("flies from my hand when I threw it", () => {
+    expect(flightsFor(took, "a", "a")[0]?.from).toEqual({ kind: "hand" })
+  })
+
+  it("leaves other takes coming from the deck", () => {
+    const konjo: GameEvent = { kind: "took", by: "b", reason: "konjo", count: 2 }
+    expect(flightsFor(konjo, "a", "c")[0]?.from).toEqual({ kind: "deck" })
+  })
+})
+
+describe("D225 who threw it", () => {
+  const players = [{ id: "a" }, { id: "b" }, { id: "c" }]
+
+  it("is the seat before the taker in the direction of play", () => {
+    expect(throwerOf("b", players, 1)).toBe("a")
+    expect(throwerOf("a", players, 1)).toBe("c")
+    expect(throwerOf("b", players, -1)).toBe("c")
   })
 })

@@ -32,6 +32,11 @@
   white-space: nowrap;
 }
 
+/* D226: a very long pair score stays inside the card. */
+.score-pair .score-long {
+  font-size: 1.6rem;
+}
+
 .score-table {
   display: grid;
   margin: 0 0 0.4rem;

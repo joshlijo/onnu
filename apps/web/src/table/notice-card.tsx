@@ -13,7 +13,7 @@ export function NoticeCard({ notice, locked, onOk }: Props): ReactNode {
       <div className="table-shade" />
       <div className="picker notice" role="dialog" aria-labelledby={heading} data-testid="notice">
         <svg className="notice-face" viewBox="0 0 100 100" aria-hidden="true">
-          <KovamFace ink="var(--ink)" tint="#ffffff" />
+          <KovamFace ink="var(--ink)" />
         </svg>
         <h2 id={heading}>{NOTICE_HEADINGS[notice.reason]}</h2>
         <p>{pickedUp(notice.count)}</p>

@@ -38,6 +38,20 @@ describe("D179 a card for two", () => {
     expect(card.querySelectorAll(".avatar")).toHaveLength(2)
   })
 
+  it.each([
+    ["127 : 105 at full size", 127, 105, ""],
+    ["a longer score smaller", 1000, 999, "score-long"],
+  ])("draws %s (D226)", async (_label, mine, theirs, size) => {
+    const [you, other] = PAIR_CARD.players
+    if (you === undefined || other === undefined) throw new Error("not a pair")
+    const players = [
+      { ...you, wins: mine },
+      { ...other, wins: theirs },
+    ]
+    show(scoreOf({ ...PAIR_CARD, players }))
+    expect((await firstCard()).querySelector(".score-pair b")?.className).toBe(size)
+  })
+
   it("says your streak from two in a row", async () => {
     show(scoreOf(PAIR_CARD))
     expect((await firstCard()).textContent).toContain("You have won 3 in a row")

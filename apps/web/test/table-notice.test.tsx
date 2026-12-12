@@ -1,10 +1,11 @@
-import { fireEvent, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen } from "@testing-library/react"
 import type { NoticeView } from "@onnu/rules"
 import type { ClientFrame } from "@onnu/protocol"
-import { beforeEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { alreadyDealt } from "./dealt"
 import { playerView, stateFrame } from "./frames"
-import { myHand, tableOf } from "./table-fixtures"
+import { arrivalMs } from "../src/table/flights"
+import { myHand, RAINBOW, RED_7, handCard, tableOf } from "./table-fixtures"
 
 beforeEach(() => {
   alreadyDealt()
@@ -57,5 +58,30 @@ describe("D198 the OK notice", () => {
   it("is not there with nothing to read", () => {
     show([])
     expect(screen.queryByTestId("notice")).toBeNull()
+  })
+})
+
+describe("D224 the notice waits for its cards", () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it("opens once the cards have landed, and locks the hand meanwhile", () => {
+    vi.useFakeTimers()
+    const before = playerView({ ...myHand, hand: [RED_7] })
+    const { rerender } = render(tableOf(stateFrame(1, before)))
+    const after = playerView({
+      ...myHand,
+      hand: [RED_7, RAINBOW],
+      notices: [{ reason: "caught", count: 1 }],
+    })
+    const caught = { kind: "caught", by: "b", target: "a", count: 1 } as const
+    rerender(tableOf({ ...stateFrame(2, after), event: caught }))
+    expect(screen.queryByTestId("notice")).toBeNull()
+    expect(handCard(RED_7.id).hasAttribute("disabled")).toBe(true)
+    act(() => {
+      vi.advanceTimersByTime(arrivalMs(0, 1))
+    })
+    expect(screen.getByTestId("notice")).not.toBeNull()
   })
 })

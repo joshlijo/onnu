@@ -76,8 +76,23 @@ function drawFlight(to: PlayerId, count: number, viewer: PlayerId | null): Fligh
   return [{ from: { kind: "deck" }, to: seatAnchor(to, viewer), card: null, count }]
 }
 
+// D225: a Kovam's throw goes to the next seat, so the thrower is the one before the taker. The
+// direction cannot change in between: the taker has to take first.
+export function throwerOf(
+  taker: PlayerId,
+  players: readonly { id: PlayerId }[],
+  direction: 1 | -1
+): PlayerId | null {
+  const seat = players.findIndex((player) => player.id === taker)
+  return players[(seat - direction + players.length) % players.length]?.id ?? null
+}
+
 // What flies for a live frame. A resync has no event, so nothing flies.
-export function flightsFor(event: GameEvent | null, viewer: PlayerId | null): Flight[] {
+export function flightsFor(
+  event: GameEvent | null,
+  viewer: PlayerId | null,
+  thrower: PlayerId | null = null
+): Flight[] {
   if (event === null) return []
   switch (event.kind) {
     case "played":
@@ -86,8 +101,12 @@ export function flightsFor(event: GameEvent | null, viewer: PlayerId | null): Fl
       ]
     case "drew":
     case "took-stack":
-    case "took":
       return drawFlight(event.by, event.count, viewer)
+    case "took": {
+      const drawn = drawFlight(event.by, event.count, viewer)
+      if (event.reason !== "kovam" || thrower === null) return drawn
+      return drawn.map((flight) => ({ ...flight, from: seatAnchor(thrower, viewer) }))
+    }
     case "caught":
       return drawFlight(event.target, event.count, viewer)
     case "challenged":
