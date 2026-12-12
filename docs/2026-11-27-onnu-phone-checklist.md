@@ -189,7 +189,7 @@ After deploying, with `WELCOME_KEY` set. Use a test link before reveal day; the 
 | WL2 | Continue, name and avatar: the new player lands in a lobby the sender hosts, and it is in the sender's Your games (D177) | [x] | [ ] | 10 Dec 2026, laptop private window and S23 (Joshua) |
 | WL3 | Pet names show on Home, the lobby, the table, the result card and the turn notification, on both phones. The sender's app, left open, picks them up on return (D175, D195) | [x] | [ ] | 10 Dec 2026, laptop private window and S23 (Joshua) |
 | WL4 | Retired 12 Dec 2026: it checked editing a pet name, which A52 removed | [ ] | [ ] | Not run |
-| WL5 | Profile, A note: the letter again; Android's Back returns to the profile (D178) | [ ] | [ ] | |
+| WL5 | Profile, A note: the letter again; Android's Back returns to the profile (D178) | [x] | [ ] | 12 Dec 2026, S23 incognito tab (Joshua) |
 | WL6 | After the deploy, both of the pair see each other's profile name on Home, the lobby, the table, the result card, Score and the turn notification; Edit asks for one name (A52, D220) | [x] | [ ] | 12 Dec 2026, phone and laptop. Replaces WL3 |
 | WL6 | The used link, opened on the phone that used it, goes straight Home; opened on another device with no player it says the link has been used (D192) | [x] | [ ] | 10 Dec 2026, laptop private window and S23 (Joshua) |
 
