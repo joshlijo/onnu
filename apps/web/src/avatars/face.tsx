@@ -12,11 +12,11 @@ type Side = At & { side: -1 | 1 }
 
 export function BigEye({ x, y }: At): ReactNode {
   return (
-    <>
+    <g className="avatar-blink">
       <Dot x={x} y={y} r={6.6} fill={DARK} />
       <Dot x={x + 2.2} y={y - 2.4} r={2.3} fill={WHITE} />
       <Dot x={x - 2.4} y={y + 2.6} r={1.1} fill={WHITE} />
-    </>
+    </g>
   )
 }
 
@@ -38,42 +38,42 @@ export function SqueezedEye({ x, y, side, color }: Side & { color: string }): Re
 /** Wide open and straight ahead, light on a dark patch. */
 export function UpwardOpenEye({ x, y }: At): ReactNode {
   return (
-    <>
+    <g className="avatar-blink">
       <Dot x={x} y={y} r={5.6} fill={CREAM} />
       <Dot x={x + 1} y={y + 1} r={3.6} fill={DARK} />
       <Dot x={x + 2.4} y={y - 0.6} r={1.3} fill={WHITE} />
-    </>
+    </g>
   )
 }
 
 /** Looking up, light on a dark patch. */
 export function UpwardEye({ x, y }: At): ReactNode {
   return (
-    <>
+    <g className="avatar-blink">
       <Dot x={x} y={y} r={6.6} fill={CREAM} />
       <Dot x={x + 2.2} y={y - 2.2} r={3.6} fill={DARK} />
       <Dot x={x + 3.4} y={y - 3.6} r={1.3} fill={WHITE} />
-    </>
+    </g>
   )
 }
 
 export function AmberEye({ x, y }: At): ReactNode {
   return (
-    <>
+    <g className="avatar-blink">
       <Dot x={x} y={y} r={10} fill="#e09a3a" />
       <Dot x={x} y={y} r={6.2} fill={DARK} />
       <Dot x={x + 2.2} y={y - 2.4} r={2.2} fill={WHITE} />
-    </>
+    </g>
   )
 }
 
 export function SlitEye({ x, y }: At): ReactNode {
   return (
-    <>
+    <g className="avatar-blink">
       <Dot x={x} y={y} r={7.6} fill="#e9b93a" />
       <ellipse cx={x} cy={y} rx="6" ry="3.6" fill={DARK} />
       <Dot x={x + 2.4} y={y - 1.4} r={1.5} fill={WHITE} />
-    </>
+    </g>
   )
 }
 
@@ -83,10 +83,10 @@ export function AlmondEye({ x, y, side }: Side): ReactNode {
     `M${String(x - 8 * side)} ${String(y + 3)} q${at(3)} -11 ${at(11)} -9 ` +
     `q${at(6)} 0 ${at(6)} -4 q${at(1)} 15 ${at(-9)} 15 q${at(-6)} 1 ${at(-8)} -2 Z`
   return (
-    <>
+    <g className="avatar-blink">
       <Fill d={d} fill={DARK} />
       <Dot x={x + 2.4} y={y - 2} r={2.1} fill={WHITE} />
-    </>
+    </g>
   )
 }
 

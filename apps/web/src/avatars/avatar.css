@@ -1,0 +1,108 @@
+/* D234: small motion. Only transform and opacity move (D97). */
+.avatar-blink,
+.avatar-tear {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.avatar-blink {
+  animation: avatar-blink 4.5s infinite;
+}
+
+/* Each animal blinks at its own moment, so a full table does not blink together. */
+svg[data-avatar="dog"] .avatar-blink {
+  animation-delay: 0.6s;
+}
+
+svg[data-avatar="fox"] .avatar-blink {
+  animation-delay: 1.3s;
+}
+
+svg[data-avatar="owl"] .avatar-blink {
+  animation-delay: 2.1s;
+}
+
+svg[data-avatar="frog"] .avatar-blink {
+  animation-delay: 2.8s;
+}
+
+svg[data-avatar="bunny"] .avatar-blink {
+  animation-delay: 3.4s;
+}
+
+svg[data-avatar="panda"] .avatar-blink {
+  animation-delay: 3.9s;
+}
+
+.avatar-tear {
+  animation: avatar-tear 1.2s ease-in infinite;
+}
+
+.avatar-zs {
+  animation: avatar-zs 2.4s ease-out infinite;
+}
+
+.avatar-hop {
+  animation: avatar-hop 0.5s ease-out;
+}
+
+@keyframes avatar-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes avatar-tear {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
+/* Up and to the left, so the letters stay on the disc. */
+@keyframes avatar-zs {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-2px, -6px);
+    opacity: 0;
+  }
+}
+
+/* Under the 7 px between your character and the forced pill on a small phone (Q40). */
+@keyframes avatar-hop {
+  0%,
+  70%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-10%);
+  }
+  85% {
+    transform: translateY(-3%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-blink,
+  .avatar-tear,
+  .avatar-zs,
+  .avatar-hop {
+    animation: none;
+  }
+}

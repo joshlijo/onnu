@@ -226,6 +226,17 @@ Phone and laptop in the same game, after the deploy.
 | RM2 | A taken Kovam throw flies from the thrower, not the deck, on both screens (D225) | [x] | [ ] | 12 Dec 2026, after the d32f897 deploy (Joshua) |
 | RM3 | The Score tile and page look as before (D226). Long score and screen reader not run | [x] | [ ] | 12 Dec 2026, after the d32f897 deploy (Joshua) |
 
+### New avatars (A54, D228-D236)
+
+| # | Check | Pass | Fail | Notes |
+|---|---|---|---|---|
+| AV1 | The name screen and Edit show the eight painted characters | [ ] | [ ] | |
+| AV2 | In the lobby an away player sleeps (grey disc, z marks); a present one does not | [ ] | [ ] | |
+| AV3 | On your turn your character stands above your hand, eager, with a short hop, and covers nothing | [ ] | [ ] | |
+| AV4 | After taking 4 or more cards that player cries for about three seconds | [ ] | [ ] | |
+| AV5 | With Android's "Remove animations" on, nothing on a character moves | [ ] | [ ] | |
+| AV6 | The table stays smooth with six players | [ ] | [ ] | |
+
 ## 3. iPhone, if a test iPhone is available
 
 | # | Check | Pass | Fail | Notes |
