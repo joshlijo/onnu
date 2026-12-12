@@ -1,0 +1,26 @@
+/* D233: your character stands on the top of your hand, to the right of the chappal, which
+   covers 10 to 46 px from the hand's left edge. It takes no grid row and no tap. */
+.hand-seat {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.own-character {
+  position: absolute;
+  bottom: 100%;
+  left: 3.25rem;
+  line-height: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 700px) {
+  .hand-seat {
+    width: 100%;
+  }
+
+  /* Q40: at 360 px the forced pill's edge would otherwise meet the top of your character. */
+  .forced-pill {
+    margin-bottom: 0.4rem;
+  }
+}

@@ -1,5 +1,6 @@
 import type { Character } from "../character"
 import { AmberEye } from "../face"
+import { moodFaces } from "../mood-face"
 import { outline, oval } from "../outline"
 import { Blush, Dot, Fill, Line } from "../paint"
 
@@ -45,6 +46,9 @@ const BOW_RIGHT = outline(
   406
 )
 
+const NOSE = <Fill d="M43 58 h14 l-7 11 Z" fill="#e09a3a" />
+const BLUSH = <Blush y={61} />
+
 export const owl: Character = {
   disc: "#e0a98a",
   shirt: ["#4f7a6a", "#41665a"],
@@ -59,14 +63,21 @@ export const owl: Character = {
   ),
   rest: () => (
     <>
-      <Fill d="M43 58 h14 l-7 11 Z" fill="#e09a3a" />
+      {NOSE}
       <g data-part="face">
         <AmberEye x={33} y={50} />
         <AmberEye x={67} y={50} />
       </g>
-      <Blush y={61} />
+      {BLUSH}
     </>
   ),
+  moodFace: moodFaces({
+    eyes: [33, 67],
+    y: 50,
+    mouth: { x: 50, y: 68 },
+    nose: NOSE,
+    blush: BLUSH,
+  }),
   wear: () => (
     <>
       <Fill d={BOW_LEFT} fill={BOW} />
@@ -74,5 +85,6 @@ export const owl: Character = {
       <Dot x={50} y={96} r={4.5} fill="#a57f3f" />
     </>
   ),
+  hat: false,
   wearInHead: true,
 }

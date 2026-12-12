@@ -1,5 +1,6 @@
 import type { Character } from "../character"
 import { BigEye, Blep } from "../face"
+import { moodFaces } from "../mood-face"
 import { outline, oval } from "../outline"
 import { DARK, Fill, PINK } from "../paint"
 
@@ -58,6 +59,14 @@ const BRIM = outline(
   207
 )
 
+const NOSE = <ellipse cx="50" cy="66" rx="8" ry="6" fill={DARK} />
+const BLUSH = (
+  <g fill={PINK} opacity="0.5">
+    <ellipse cx="32" cy="65" rx="4.8" ry="3.4" />
+    <ellipse cx="68" cy="65" rx="4.8" ry="3.4" />
+  </g>
+)
+
 export const dog: Character = {
   disc: "#a9c1c9",
   shirt: ["#b5654a", "#9c543c"],
@@ -72,23 +81,28 @@ export const dog: Character = {
   ),
   rest: () => (
     <>
-      <ellipse cx="50" cy="66" rx="8" ry="6" fill={DARK} />
+      {NOSE}
       <g data-part="face">
         <BigEye x={35} y={54} />
         <BigEye x={65} y={54} />
         <Blep x={50} y={77} />
       </g>
-      <g fill={PINK} opacity="0.5">
-        <ellipse cx="32" cy="65" rx="4.8" ry="3.4" />
-        <ellipse cx="68" cy="65" rx="4.8" ry="3.4" />
-      </g>
+      {BLUSH}
     </>
   ),
+  moodFace: moodFaces({
+    eyes: [35, 65],
+    y: 54,
+    mouth: { x: 50, y: 77 },
+    nose: NOSE,
+    blush: BLUSH,
+  }),
   wear: () => (
     <>
       <Fill d={CAP} fill="#3f7c7a" />
       <Fill d={BRIM} fill="#2f6362" />
     </>
   ),
+  hat: true,
   wearInHead: true,
 }

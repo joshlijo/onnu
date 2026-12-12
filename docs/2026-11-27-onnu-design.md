@@ -961,7 +961,7 @@ Context: today each avatar is one flat face (`apps/web/src/avatars/`). D111's mo
 
 **D232. Where moods show.** The opponents' boxes, your own character (D233), the result card (party) and the lobby, where an away player sleeps and everyone else rests. Home, the profile, the pickers, game rows and Score show the resting look. The presence dot stays (D64). · Options: D111's table and result card only. · Provisional. (Joshua)
 
-**D233. Your own character.** While you hold a seat it stands above your hand, beside where the chappal stands on your turn, about 56 px. A spectator has none. It covers no card, button, pill or the chappal. · Why: you see your own character react. · Options: small beside the "Your turn" pill; not shown. · Provisional; only a three-player table at 390×844 is drawn (Q40). (Joshua)
+**D233. Your own character.** While you hold a seat it stands above your hand, beside where the chappal stands on your turn, about 56 px. A spectator has none. It covers no card, button, pill or the chappal. · Why: you see your own character react. · Options: small beside the "Your turn" pill; not shown. · Measured at Q40 (12 Dec 2026). (Joshua)
 
 **D234. Small motion.** A blink now and then, falling tears, drifting z marks and a short hop when it becomes eager. Only transform and opacity move (D97), and nothing moves under reduced motion (D98). · Options: still pictures; a gesture per animal. · Provisional. (Joshua)
 
@@ -1028,7 +1028,7 @@ Unchanged: the eight ids and `AVATAR_PATTERN`, the plain circle for an unknown i
 | Q37 | Do a wild Kovam that throws one, and four Unmaiya?, feel right in play? | Joshua, after playing | **Added 10 Dec 2026 (A49):** reopens Q29, which was answered with two copies. **Answered 10 Dec 2026:** both feel right, after the deploy |
 | Q38 | Does a Room call count against the free plan's 50 subrequests or its 1,000? | Claude, if Score ever says "try again" | **Added 10 Dec 2026 (A50).** If it is 50, Score moves to pages of rooms (D212) |
 | Q39 | Do the hand-cut paths look close enough to the approved mockups, mainly the grain (D235)? | Joshua, side by side during Part 1 | **Closed 12 Dec 2026:** Joshua picked a rounder disc with fine speckle grain at half strength, from a side-by-side sheet |
-| Q40 | Does your own character fit on a 360 px phone, a laptop and a full table with a long hand (D233)? | Claude measures in Part 2; Joshua decides if it does not fit | **Added 12 Dec 2026 (A54):** the 4 to 6 player phone table is already too tall at 360 px |
+| Q40 | Does your own character fit on a 360 px phone, a laptop and a full table with a long hand (D233)? | Claude measures in Part 2; Joshua decides if it does not fit | **Closed 12 Dec 2026:** measured on the real screen at 360, 390 and 1280 wide, 2 and 6 players, 7 and 20 cards, with and without the forced pill: it covers nothing. At 360 px the forced pill met its top edge, so Joshua picked a small margin under the pill on phones. Joshua also picked a party hat drawn slightly lower, so the pompom clears the disc edge |
 
 ## What's left to the builder
 

@@ -39,6 +39,7 @@ describe("D39 spectators", () => {
     )
     expect(screen.queryByTestId("table")).not.toBeNull()
     expect(screen.queryByTestId("hand")).toBeNull()
+    expect(screen.queryByTestId("own-character")).toBeNull()
     expect(screen.queryByTestId("draw")).toBeNull()
     expect(screen.getByTestId("spectator-pill").textContent).toBe(
       "Watching. You're in the next game"

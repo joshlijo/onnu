@@ -1,5 +1,6 @@
 import type { Character } from "../character"
 import { AlmondEye } from "../face"
+import { moodFaces } from "../mood-face"
 import { outline, oval } from "../outline"
 import { Blush, DARK, Fill, Line } from "../paint"
 
@@ -66,6 +67,9 @@ const HEADBAND = outline([15, 50], [[10, 4, 90, 4, 85, 50]], 307, false)
 const CUP_LEFT = oval(15, 54, 7, 11, 308)
 const CUP_RIGHT = oval(85, 54, 7, 11, 309)
 
+const NOSE = <ellipse cx="50" cy="74" rx="7" ry="5.2" fill={DARK} />
+const BLUSH = <Blush y={64} />
+
 export const fox: Character = {
   disc: "#8fa6c4",
   shirt: ["#c9a05a", "#b38a48"],
@@ -81,15 +85,22 @@ export const fox: Character = {
   ),
   rest: () => (
     <>
-      <ellipse cx="50" cy="74" rx="7" ry="5.2" fill={DARK} />
+      {NOSE}
       <g data-part="face">
         <AlmondEye x={34} y={53} side={-1} />
         <AlmondEye x={66} y={53} side={1} />
         <Line d="M41 81 q4.5 6 9 0 q4.5 6 9 0" color="#4a2c24" />
       </g>
-      <Blush y={64} />
+      {BLUSH}
     </>
   ),
+  moodFace: moodFaces({
+    eyes: [34, 66],
+    y: 53,
+    mouth: { x: 50, y: 83 },
+    nose: NOSE,
+    blush: BLUSH,
+  }),
   wear: () => (
     <>
       <Line d={HEADBAND} color="#2f2836" width={5} />
@@ -97,5 +108,6 @@ export const fox: Character = {
       <Fill d={CUP_RIGHT} fill={CUP} />
     </>
   ),
+  hat: false,
   wearInHead: true,
 }

@@ -117,3 +117,17 @@ describe("D86 the lobby menu", () => {
     expect(screen.queryByRole("button", { name: WORDS.endGame })).toBeNull()
   })
 })
+
+describe("D232 the lobby sleeps", () => {
+  const moods = (testId: string) =>
+    [...screen.getByTestId(testId).querySelectorAll("svg.avatar")].map((art) =>
+      art.getAttribute("data-mood")
+    )
+
+  it("puts away members to sleep, seated or waiting, and lets present ones rest", () => {
+    const seats = [{ ...PLAYER_A, here: true }, PLAYER_B]
+    renderLobby(roomFrame({ seats, waiting: [PLAYER_C] }), "a")
+    expect(moods("seats")).toEqual(["waiting", "asleep"])
+    expect(moods("waiting")).toEqual(["asleep"])
+  })
+})

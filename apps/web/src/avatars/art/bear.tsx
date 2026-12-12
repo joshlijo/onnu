@@ -1,5 +1,6 @@
 import type { Character } from "../character"
 import { Smile, UpEye } from "../face"
+import { moodFaces } from "../mood-face"
 import { outline, oval } from "../outline"
 import { Blush, DARK, Dot, Fill } from "../paint"
 
@@ -43,6 +44,9 @@ const FOLD = outline(
   609
 )
 
+const NOSE = <ellipse cx="50" cy="65" rx="7.5" ry="5.5" fill={DARK} />
+const BLUSH = <Blush y={63} />
+
 export const bear: Character = {
   disc: "#c9c08a",
   shirt: ["#5a7396", "#4a607f"],
@@ -59,15 +63,22 @@ export const bear: Character = {
   ),
   rest: () => (
     <>
-      <ellipse cx="50" cy="65" rx="7.5" ry="5.5" fill={DARK} />
+      {NOSE}
       <g data-part="face">
         <UpEye x={34} y={52} />
         <UpEye x={66} y={52} />
         <Smile x={50} y={74} />
       </g>
-      <Blush y={63} />
+      {BLUSH}
     </>
   ),
+  moodFace: moodFaces({
+    eyes: [34, 66],
+    y: 52,
+    mouth: { x: 50, y: 74 },
+    nose: NOSE,
+    blush: BLUSH,
+  }),
   wear: () => (
     <>
       <Fill d={CROWN} fill="#b5502b" />
@@ -75,5 +86,6 @@ export const bear: Character = {
       <Dot x={50} y={8} r={7} fill="#f4e7c8" />
     </>
   ),
+  hat: true,
   wearInHead: true,
 }

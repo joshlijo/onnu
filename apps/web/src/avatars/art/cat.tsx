@@ -1,5 +1,6 @@
 import type { Character } from "../character"
 import { BigEye, Smile, UpEye } from "../face"
+import { moodFaces } from "../mood-face"
 import { outline, oval } from "../outline"
 import { Blush, Fill } from "../paint"
 
@@ -94,6 +95,9 @@ const TAIL = outline(
   111
 )
 
+const NOSE = <Fill d="M45 66 h10 l-5 5 Z" fill="#8a3f34" />
+const BLUSH = <Blush y={69} />
+
 export const cat: Character = {
   disc: "#9fbcae",
   shirt: ["#3f7c7a", "#346866"],
@@ -112,20 +116,28 @@ export const cat: Character = {
   ),
   rest: () => (
     <>
-      <Fill d="M45 66 h10 l-5 5 Z" fill="#8a3f34" />
+      {NOSE}
       <g data-part="face">
         <UpEye x={33} y={58} />
         <BigEye x={67} y={58} />
         <Smile x={50} y={77} />
       </g>
-      <Blush y={69} />
+      {BLUSH}
     </>
   ),
+  moodFace: moodFaces({
+    eyes: [33, 67],
+    y: 58,
+    mouth: { x: 50, y: 77 },
+    nose: NOSE,
+    blush: BLUSH,
+  }),
   wear: () => (
     <>
       <Fill d={BAND} fill={SCARF} />
       <Fill d={TAIL} fill={SCARF} />
     </>
   ),
+  hat: false,
   wearInHead: false,
 }

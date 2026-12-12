@@ -1,5 +1,6 @@
 import type { Character } from "../character"
 import { UpwardEye, WideMouth } from "../face"
+import { moodFaces } from "../mood-face"
 import { outline, oval } from "../outline"
 import { Blush, DARK, Dot, Fill } from "../paint"
 
@@ -40,6 +41,9 @@ const SHADE = outline(
 const PATCH_LEFT = oval(33, 54, 11, 13, 805)
 const PATCH_RIGHT = oval(67, 54, 11, 13, 806)
 
+const NOSE = <ellipse cx="50" cy="67" rx="6" ry="4.4" fill={DARK} />
+const BLUSH = <Blush y={65} />
+
 export const panda: Character = {
   disc: "#e3bd7a",
   shirt: ["#7a5b86", "#684c73"],
@@ -55,15 +59,23 @@ export const panda: Character = {
   ),
   rest: () => (
     <>
-      <ellipse cx="50" cy="67" rx="6" ry="4.4" fill={DARK} />
+      {NOSE}
       <g data-part="face">
         <UpwardEye x={36} y={54} />
         <UpwardEye x={64} y={54} />
         <WideMouth x={50} y={76} />
       </g>
-      <Blush y={65} />
+      {BLUSH}
     </>
   ),
+  moodFace: moodFaces({
+    eyes: [36, 64],
+    y: 54,
+    mouth: { x: 50, y: 76 },
+    nose: NOSE,
+    blush: BLUSH,
+    dark: true,
+  }),
   wear: () => (
     <>
       {PETALS.map((petal) => (
@@ -72,5 +84,6 @@ export const panda: Character = {
       <Dot x={FLOWER.x} y={FLOWER.y} r={FLOWER.centre} fill="#e8b23a" />
     </>
   ),
+  hat: false,
   wearInHead: true,
 }

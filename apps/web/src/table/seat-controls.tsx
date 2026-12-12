@@ -7,11 +7,13 @@ import {
   type PlayerView,
 } from "@onnu/rules"
 import type { ClientFrame, MoveIntent, RoomFrame } from "@onnu/protocol"
+import { moodFor } from "../avatars/mood"
 import { ActionBar } from "./action-bar"
 import { ColourPicker } from "./colour-picker"
 import { ForcedPill } from "./forced-pill"
 import { Hand } from "./hand"
 import { NoticeCard } from "./notice-card"
+import { OwnCharacter } from "./own-character"
 import { needsColour, needsThrow, throwTarget } from "./play-steps"
 import { tableActions } from "./table-actions"
 import { ThrowPicker } from "./throw-picker"
@@ -23,6 +25,7 @@ type Props = {
   pending: boolean
   dealing: boolean
   arriving: ReadonlySet<string>
+  crying: ReadonlySet<string>
 }
 
 const NO_PLAYABLE: ReadonlySet<string> = new Set()
@@ -32,7 +35,8 @@ type PlayExtras = { colour?: Colour; throwId?: CardId; call?: boolean }
 
 // The seat's own controls: the hand, the action bar, and the pop-ups a play or a notice
 // needs (D57, D198, D206).
-export function SeatControls({ room, view, send, pending, dealing, arriving }: Props): ReactNode {
+export function SeatControls(props: Props): ReactNode {
+  const { room, view, send, pending, dealing, arriving, crying } = props
   const [choosingFor, setChoosingFor] = useState<Card | null>(null)
   const [throwing, setThrowing] = useState<{ card: Card; colour: Colour } | null>(null)
   const [callArmed, setCallArmed] = useState(false)
@@ -67,7 +71,15 @@ export function SeatControls({ room, view, send, pending, dealing, arriving }: P
     else play(card.id, { colour })
   }
 
-  const nameOf = (id: string) => room.seats.find((seat) => seat.id === id)?.name ?? UNKNOWN_NAME
+  const seatOf = (id: string) => room.seats.find((seat) => seat.id === id)
+  const nameOf = (id: string) => seatOf(id)?.name ?? UNKNOWN_NAME
+  // D233: you are at your own screen, so you are never asleep on it.
+  const mood = moodFor({
+    won: view.winner === view.me,
+    crying: crying.has(view.me),
+    away: false,
+    turn: actions.myTurn,
+  })
 
   return (
     <>
@@ -77,16 +89,19 @@ export function SeatControls({ room, view, send, pending, dealing, arriving }: P
           Your turn
         </p>
       ) : null}
-      <Hand
-        arriving={arriving}
-        cards={view.hand}
-        playable={playable}
-        locked={locked}
-        onPlay={(card) => {
-          if (needsColour(card, view)) setChoosingFor(card)
-          else play(card.id)
-        }}
-      />
+      <div className="hand-seat">
+        <OwnCharacter avatar={seatOf(view.me)?.avatar ?? ""} mood={mood} />
+        <Hand
+          arriving={arriving}
+          cards={view.hand}
+          playable={playable}
+          locked={locked}
+          onPlay={(card) => {
+            if (needsColour(card, view)) setChoosingFor(card)
+            else play(card.id)
+          }}
+        />
+      </div>
       <ActionBar
         actions={actions}
         stackCount={view.stack?.count ?? null}

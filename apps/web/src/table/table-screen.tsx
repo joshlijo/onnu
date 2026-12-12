@@ -8,6 +8,7 @@ import { CornerMenu } from "../ui/corner-menu"
 import { deckHint } from "./deck"
 import { DealLayer } from "./deal-layer"
 import { dealDurationMs, dealLandedMs, dealOrder } from "./deal-order"
+import { useCrying } from "./use-crying"
 import { useDeal } from "./use-deal"
 import { useLiveFlights } from "./use-live-flights"
 import { useSkipTap } from "./use-skip-tap"
@@ -64,6 +65,7 @@ export function TableScreen({ roomId, room, state, me, send, pending, now }: Pro
   })
   const skipTap = useSkipTap(dealing, skip)
   const live = useLiveFlights(state, viewer)
+  const crying = useCrying(state)
   const turn = turnAnchor(state.view, viewer)
   return (
     <main
@@ -96,7 +98,7 @@ export function TableScreen({ roomId, room, state, me, send, pending, now }: Pro
         spinKey={isAddiVenumaPlay(state.event) ? state.seq : null}
         seq={state.seq}
       />
-      <Opponents view={state.view} seats={room.seats} me={viewer} />
+      <Opponents view={state.view} seats={room.seats} me={viewer} crying={crying} />
       <div className="table-centre">
         <Piles
           view={state.view}
@@ -116,6 +118,7 @@ export function TableScreen({ roomId, room, state, me, send, pending, now }: Pro
           pending={pending}
           dealing={dealing}
           arriving={live.arriving}
+          crying={crying}
         />
       )}
       {finished ? (

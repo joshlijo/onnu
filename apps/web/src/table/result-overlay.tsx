@@ -35,7 +35,7 @@ export function ResultOverlay({ view, room, viewer, canRematch, onRematch }: Pro
           </>
         ) : (
           <>
-            <Avatar id={winner?.avatar ?? ""} size={WINNER_AVATAR_SIZE} />
+            <Avatar id={winner?.avatar ?? ""} size={WINNER_AVATAR_SIZE} mood="party" />
             <h2 data-testid="winner">{winLine}</h2>
           </>
         )}
