@@ -34,7 +34,11 @@ export function Confetti(): ReactNode {
 }
 
 export function Zs(): ReactNode {
-  return <Line d="M76 38h8l-8 8h8 M83 27h6l-6 6h6" color={MARK} />
+  return (
+    <g className="avatar-zs">
+      <Line d="M76 38h8l-8 8h8 M83 27h6l-6 6h6" color={MARK} />
+    </g>
+  )
 }
 
 export function Sparks(): ReactNode {
@@ -43,5 +47,9 @@ export function Sparks(): ReactNode {
 
 export function Tear({ x, y }: { x: number; y: number }): ReactNode {
   const d = `M${String(x)} ${String(y + 7)} q-6 9 0 13 q6 -4 0 -13 Z`
-  return <Fill d={d} fill="#6fb0d6" />
+  return (
+    <g className="avatar-tear">
+      <Fill d={d} fill="#6fb0d6" />
+    </g>
+  )
 }
