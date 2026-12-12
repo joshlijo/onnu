@@ -48,7 +48,7 @@ No plan task is in progress. Ask Joshua what to do first, as a multiple-choice q
 
 | Item | Who |
 |---|---|
-| H8 (a lobby 7 days old, about 17 Dec 2026), Q16, Q10, Q12 | Joshua |
+| H8 (a lobby 7 days old, about 17 Dec 2026) | Joshua |
 | Q33: does the welcome link survive the iPhone add-to-home-screen path | Joshua, with a test iPhone |
 | Q38: if Score ever says "try again", load it in pages | Watch |
 | On reveal day, take the link code from the device Joshua will play on | Joshua |
@@ -59,6 +59,7 @@ No plan task is in progress. Ask Joshua what to do first, as a multiple-choice q
 
 ## Already settled (do not re-ask)
 
+- Q10, Q12 and Q16 (12 Dec 2026): the push log line stays; no leaving or hiding rooms for now; no catch grace period.
 - No pet names anywhere. The columns are dropped and the old app's fields are gone (D220 to D222).
 - The server still sends `turnId` and member ids in "Your games"; they are harmless.
 - The profile shows one name, yours (D219).
