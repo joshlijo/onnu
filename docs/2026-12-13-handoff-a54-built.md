@@ -1,27 +1,26 @@
-# Handoff: new avatars merged, deployed and phone-checked (13 Dec 2026)
+# Handoff: new avatars and older review minors, both live (13 Dec 2026)
 
 This note replaces `docs/2026-12-12-handoff-a54-avatars.md`.
 
 ## Bottom line
 
-- A54 (D228–D236) is built, reviewed once by a fresh agent, and its fixes are committed (A55, Q41).
-- PR #42 is rebase-merged (`main` at `9e62339`) and deployed (version `9e82dc4d`).
-- Phone rows AV1–AV5 pass. AV6 (six players) is not run.
+- A54 (PR #42), the bar's duplicate keys (PR #44) and the older review minors (A56, PR #45) are merged and deployed from `main` at `0247b02`.
+- Phone rows AV1–AV5 and OM1 pass. AV6 (six players) is not run.
+- Nothing is in progress.
 
 ## Read first
 
 1. This note.
-2. `docs/2026-11-27-onnu-design.md`, "New avatars (A54)", the A55 revision under D233, then Q39 to Q41.
-3. `docs/2026-11-27-onnu-phone-checklist.md`, "New avatars".
+2. `docs/2026-11-27-onnu-design.md`, "New avatars (A54)" and "Older review minors (A56)".
+3. `docs/2026-11-27-onnu-phone-checklist.md`.
 
 ## State
 
 | Item | Value |
 |---|---|
-| `main` | `9e62339` after the rebase-merge of PR #42 |
-| CI | `check` and `e2e` passed on the PR head `ef1d857` |
-| Local checks | at `b251da7` (before the rebase): `pnpm check` passed (rules 578, server 337, web 832); `pnpm e2e` passed 1/1 on the same code |
-| Deployed | `9e62339`, version `9e82dc4d` |
+| `main` | code at `0247b02` |
+| Deployed | `0247b02` (version id not recorded). The live page names the same JS and CSS files as that build |
+| Checks | `check` and `e2e` passed on PR #44 and on PR #45 |
 
 ## Done
 
@@ -32,6 +31,8 @@ This note replaces `docs/2026-12-12-handoff-a54-avatars.md`.
 | Five moods, sleeping lobby, your own character (Q40) | `b27769b` |
 | Blink, tears, z marks, hop | `89861b1` |
 | Review fixes: own character clear of pills and the last move (Q41, A55), z marks stop | `b251da7` |
+| Bar chandelier duplicate keys | `b70eae2` |
+| Older review minors: title focus, pages behind a direct open, 2 s save limit, bunny blink, tidy-ups (D237–D239) | `0247b02` |
 
 ## Next
 
@@ -42,17 +43,15 @@ Nothing is in progress. Take the next item from the open items, on Joshua's call
 | Item | Who |
 |---|---|
 | Phone row AV6 (smooth with six players), not run | Joshua |
-| Accepted: short laptop window, 6 players, off turn can cover a long last-move line (Q41) | Closed unless it bothers him |
-| Phone repaint cost of the avatar animations is not measured (AV6 covers the table only) | Claude, if AV6 is not smooth |
-| Deferred review minors: bunny lashes stay still in a blink; an unknown id hops when eager; the phone forced-pill rule sits in `own-character.css` | Joshua decides when |
 | H8: from about 17 Dec 2026, a 7-day-old lobby is no longer listed and its link still opens it | Joshua |
 | Q33: welcome link on the iPhone home-screen path | Joshua, with a test iPhone |
 | Q38: if Score ever says "try again", load it in pages | Watch |
 | On reveal day, take the link code from the device Joshua will play on | Joshua |
 | Q35: move the phone table's piles up (parked) | Joshua |
 | 360 px: profile scrolls to reach settings; 4 to 6 player table too tall | Joshua, when wanted |
-| Older leftovers: Part 2 review minors (PR #38), A28 draw-row watch-list, old `backup/*` and merged branches | Joshua decides when |
-| React warns of duplicate keys (`1014.6`) in a place scene, seen with the bar | Not looked into |
+| Draw-row watch-list (A28): timing and scrollbar items not tested | Watch |
+| Unreachable `honestCall` guard in `card-effects.ts` | Left as it is |
+| Old `backup/*` and merged branches | Joshua decides when |
 
 ## Already settled (do not re-ask)
 
@@ -60,7 +59,9 @@ Nothing is in progress. Take the next item from the open items, on Joshua's call
 - Q39: a disc close to a true circle, faint fine speckle grain.
 - Q40: a small margin under the forced pill on phones; the party hat drawn lower.
 - Q41: a row of its own on phones, a hand box at least 23rem wide on laptops.
-- Q10, Q12, Q16; no pet names anywhere (D220 to D222); D227's closed items.
+- Q10, Q12, Q16; no pet names anywhere (D220 to D222); D227's and D240's closed items.
+- Phone landscape stays as it is: the table is taller than the screen there, so the hand and draw row are cut off (measured 13 Dec 2026; portrait and laptops are fine).
+- The on-screen Back stalling after a reload and Forward was not reproduced in Chromium.
 
 ## Working rules
 

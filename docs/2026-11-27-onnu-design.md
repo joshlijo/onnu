@@ -983,7 +983,7 @@ Bottom line: the review minors still open in the handoffs are fixed. No rule cha
 
 **D237. The title takes focus.** On the profile and each screen with its header, the title takes focus when the screen opens, with no outline. · Why: a screen reader and a keyboard stayed on the old screen. · Options: leave it. · Provisional. (Joshua)
 
-**D238. Pages behind a direct open (revises D171).** When a profile address is opened directly, Home, and for a sub-page the profile, are put into history under it. · Why: Android's Back left the app. · Options: leave it. · Provisional: Chrome may skip entries added before the first tap, so a phone check decides. (Joshua)
+**D238. Pages behind a direct open (revises D171).** When a profile address is opened directly, Home, and for a sub-page the profile, are put into history under it. · Why: Android's Back left the app. · Options: leave it. · Chrome may skip entries added before the first tap; with one tap it works on the phone (checklist OM1, 13 Dec 2026). (Joshua)
 
 **D239. Saving does not wait on a hung room (revises D174).** Save waits at most 2 s for your rooms to be told. A room that has not answered takes the change at the next hello, as a failed one does. · Why: one hung room would hang Save. · Options: not waiting at all; leave it. · Provisional. (Joshua)
 

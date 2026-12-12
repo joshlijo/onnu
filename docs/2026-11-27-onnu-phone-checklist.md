@@ -241,7 +241,7 @@ Phone and laptop in the same game, after the deploy.
 
 | # | Check | Pass | Fail | Notes |
 |---|---|---|---|---|
-| OM1 | In Chrome, open the site's `/me/score` address directly, tap once on the page, then Android's Back goes to the profile and again to Home | [ ] | [ ] | |
+| OM1 | In Chrome, open the site's `/me/score` address directly, tap once on the page, then Android's Back goes to the profile and again to Home | [x] | [ ] | 13 Dec 2026, after the 0247b02 deploy. Save from the edit screen worked too (Joshua) |
 
 ## 3. iPhone, if a test iPhone is available
 
