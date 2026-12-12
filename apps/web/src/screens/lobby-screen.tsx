@@ -32,7 +32,11 @@ function MemberList({
       {members.map((member) => (
         <li key={member.id} className="member">
           <span className="avatar-spot">
-            <Avatar id={member.avatar} size={AVATAR_SIZE} />
+            <Avatar
+              id={member.avatar}
+              size={AVATAR_SIZE}
+              mood={member.here ? "waiting" : "asleep"}
+            />
             <PresenceDot here={member.here} />
           </span>
           <span>{member.name}</span>

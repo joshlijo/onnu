@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import type { SpectatorView } from "@onnu/rules"
 import type { MemberSummary } from "@onnu/protocol"
 import { Avatar } from "../avatars/avatar"
+import { moodFor } from "../avatars/mood"
 import { CardBack } from "../cards/card-back"
 import { PresenceDot } from "../ui/presence-dot"
 import { anchorName } from "./flights"
@@ -11,16 +12,27 @@ const AVATAR_SIZE = 44
 const MAX_BACKS = 7
 const UNKNOWN_NAME = "Player"
 
-type Props = { view: SpectatorView; seats: MemberSummary[]; me: string | null }
+type Props = {
+  view: SpectatorView
+  seats: MemberSummary[]
+  me: string | null
+  crying: ReadonlySet<string>
+}
 
 // D23: everyone else in a row on top, in seat order, with a marker on whose turn it is.
-export function Opponents({ view, seats, me }: Props): ReactNode {
+export function Opponents({ view, seats, me, crying }: Props): ReactNode {
   const others = view.players.filter((player) => player.id !== me)
   return (
     <ul className="opponents" data-testid="opponents">
       {others.map((player) => {
         const member = seats.find((seat) => seat.id === player.id)
         const isTurn = view.status === "playing" && view.turn === player.id
+        const mood = moodFor({
+          won: view.winner === player.id,
+          crying: crying.has(player.id),
+          away: member !== undefined && !member.here,
+          turn: isTurn,
+        })
         return (
           <li
             key={player.id}
@@ -28,7 +40,7 @@ export function Opponents({ view, seats, me }: Props): ReactNode {
             data-anchor={anchorName({ kind: "seat", playerId: player.id })}
           >
             <span className="avatar-spot">
-              <Avatar id={member?.avatar ?? ""} size={AVATAR_SIZE} />
+              <Avatar id={member?.avatar ?? ""} size={AVATAR_SIZE} mood={mood} />
               <PresenceDot here={member?.here ?? false} />
             </span>
             <span className="opponent-name">{member?.name ?? UNKNOWN_NAME}</span>

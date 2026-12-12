@@ -1,5 +1,6 @@
 import type { Character } from "../character"
 import { LashEye, ToothySmile } from "../face"
+import { moodFaces } from "../mood-face"
 import { outline, oval } from "../outline"
 import { Blush, Dot, Fill } from "../paint"
 
@@ -48,6 +49,9 @@ const BOW_RIGHT = outline(
   708
 )
 
+const NOSE = <Fill d="M45 66 h10 l-5 5 Z" fill="#c96a75" />
+const BLUSH = <Blush y={69} />
+
 export const bunny: Character = {
   disc: "#d99c9c",
   shirt: ["#8aa06a", "#758a58"],
@@ -63,15 +67,22 @@ export const bunny: Character = {
   ),
   rest: () => (
     <>
-      <Fill d="M45 66 h10 l-5 5 Z" fill="#c96a75" />
+      {NOSE}
       <g data-part="face">
         <LashEye x={35} y={58} side={-1} />
         <LashEye x={65} y={58} side={1} />
         <ToothySmile x={50} y={73} />
       </g>
-      <Blush y={69} />
+      {BLUSH}
     </>
   ),
+  moodFace: moodFaces({
+    eyes: [35, 65],
+    y: 58,
+    mouth: { x: 50, y: 73 },
+    nose: NOSE,
+    blush: BLUSH,
+  }),
   wear: () => (
     <>
       <Fill d={BOW_LEFT} fill={BOW} />
@@ -79,5 +90,6 @@ export const bunny: Character = {
       <Dot x={72} y={30} r={5} fill="#8f2a26" />
     </>
   ),
+  hat: false,
   wearInHead: true,
 }

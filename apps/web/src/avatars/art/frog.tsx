@@ -1,5 +1,6 @@
 import type { Character } from "../character"
 import { SlitEye } from "../face"
+import { moodFaces } from "../mood-face"
 import { outline, oval } from "../outline"
 import { Blush, DARK, Dot, Fill, Line } from "../paint"
 
@@ -32,6 +33,14 @@ const COLLAR = outline(
   508
 )
 
+const NOSE = (
+  <>
+    <Dot x={44} y={50} r={1.8} fill={DARK} />
+    <Dot x={56} y={50} r={1.8} fill={DARK} />
+  </>
+)
+const BLUSH = <Blush y={56} />
+
 export const frog: Character = {
   disc: "#c7a9c4",
   shirt: ["#e0b23e", "#c2982f"],
@@ -48,16 +57,22 @@ export const frog: Character = {
   ),
   rest: () => (
     <>
-      <Dot x={44} y={50} r={1.8} fill={DARK} />
-      <Dot x={56} y={50} r={1.8} fill={DARK} />
+      {NOSE}
       <g data-part="face">
         <SlitEye x={28} y={29} />
         <SlitEye x={72} y={29} />
         <Line d="M32 62 q18 15 36 0" color="#4a2c24" />
       </g>
-      <Blush y={56} />
+      {BLUSH}
     </>
   ),
+  moodFace: moodFaces({
+    eyes: [28, 72],
+    y: 29,
+    mouth: { x: 50, y: 66 },
+    nose: NOSE,
+    blush: BLUSH,
+  }),
   wear: () => (
     <>
       <Fill d={COLLAR} fill="#e0b23e" />
@@ -65,5 +80,6 @@ export const frog: Character = {
       <Dot x={50} y={108} r={3.5} fill={BUTTON} />
     </>
   ),
+  hat: false,
   wearInHead: true,
 }
