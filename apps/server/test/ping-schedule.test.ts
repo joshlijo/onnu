@@ -281,11 +281,3 @@ describe("D65 next due time", () => {
     expect(parseTimerFacts(JSON.stringify({ ...facts, held: { a: { kind: "x" } } }))).toBeNull()
   })
 })
-
-describe("D222 a ping held while the mover's id was kept", () => {
-  it.each([["a"], [null]])("still parses with the id %j, which is dropped", (actorId) => {
-    const held = { kind: "turn", actorName: "Player A", withEnding: false }
-    const old = { ...dealt(), held: { b: { ...held, actorId } } }
-    expect(parseTimerFacts(JSON.stringify(old))?.held.b).toEqual(held)
-  })
-})

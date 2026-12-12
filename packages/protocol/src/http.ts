@@ -10,13 +10,8 @@ export type Pair = {
   hasNote: boolean
 }
 
-// D222: what the server sends for one release, for an app left open on the old build. The two
-// "call" fields carry profile names. The app reads none of the three.
-export type SentPair = Pair & { partnerName: string; youCall: string; theyCall: string }
-
 // GET /api/me, and what PUT /api/me answers.
 export type Me = { id: string; name: string; avatar: string; pair: Pair | null }
-export type SentMe = Omit<Me, "pair"> & { pair: SentPair | null }
 
 // PUT /api/me (D174).
 export type EditMeBody = { name: string; avatar: string }

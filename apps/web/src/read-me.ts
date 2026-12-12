@@ -1,15 +1,8 @@
 import type { Me, Pair } from "@onnu/protocol"
-import { isRecord } from "@onnu/rules"
 import { shaped } from "./shaped"
 
-const OLD_KEYS = new Set(["partnerName", "youCall", "theyCall"])
-
-// D222: for one release the server also sends three name fields for an older app. They are
-// not read, and may be absent, so this build keeps working once the server drops them.
 function readPair(value: unknown): Pair | null {
-  if (!isRecord(value)) return null
-  const rest = Object.fromEntries(Object.entries(value).filter(([key]) => !OLD_KEYS.has(key)))
-  const body = shaped(rest, ["partnerId", "hasNote"])
+  const body = shaped(value, ["partnerId", "hasNote"])
   if (body === null) return null
   const { partnerId, hasNote } = body
   return typeof partnerId === "string" && typeof hasNote === "boolean"

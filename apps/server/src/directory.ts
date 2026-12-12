@@ -5,7 +5,7 @@ import { migrateDirectory } from "./directory-schema"
 import { deletePush, pingPlayer, pushConfigFrom, savePush, type PushConfig } from "./directory-push"
 import type {
   LinkCode,
-  SentPair,
+  Pair,
   Phase,
   PingPayload,
   PushKey,
@@ -131,7 +131,7 @@ export class Directory extends DurableObject<Env> {
     return roomsOf(sql, playerId, EDIT_ROOMS_LIMIT)
   }
 
-  pairFor(playerId: string): SentPair | null {
+  pairFor(playerId: string): Pair | null {
     return pairFor(this.ctx.storage.sql, playerId)
   }
 

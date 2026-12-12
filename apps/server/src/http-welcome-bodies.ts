@@ -29,17 +29,10 @@ export function parseWelcomeCheckBody(input: unknown): WelcomeCheckBody | null {
   return isSecret(token) && isSecret(claim) ? { token, claim } : null
 }
 
-function isOldTitle(value: unknown): boolean {
-  return value === undefined || typeof value === "string"
-}
-
-// D177: the name and avatar by D43's rules. D222: the old page's two titles are ignored.
+// D177: the name and avatar by D43's rules.
 export function parseWelcomeAcceptBody(input: unknown): WelcomeAcceptBody | ServerErrorCode {
-  if (!isRecord(input)) return "bad_message"
-  const { senderCalls, guestCalls, ...body } = input
-  if (!isOldTitle(senderCalls) || !isOldTitle(guestCalls)) return "bad_message"
-  if (!hasExactKeys(body, ACCEPT_KEYS)) return "bad_message"
-  const { token, claim, name, avatar } = body
+  if (!isRecord(input) || !hasExactKeys(input, ACCEPT_KEYS)) return "bad_message"
+  const { token, claim, name, avatar } = input
   if (!isSecret(token) || !isSecret(claim)) return "bad_message"
   const player = parsePlayerBody({ name, avatar })
   return typeof player === "string" ? player : { token, claim, ...player }

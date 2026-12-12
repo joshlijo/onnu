@@ -1,4 +1,4 @@
-import type { SentPair } from "@onnu/protocol"
+import type { Pair } from "@onnu/protocol"
 
 export type NewPair = { senderId: string; guestId: string }
 
@@ -29,22 +29,11 @@ function partnerIdOf(sql: SqlStorage, playerId: string): string | null {
   return playerId === row.guest_id ? row.sender_id : null
 }
 
-function nameOf(sql: SqlStorage, playerId: string): string | null {
-  const [player] = sql
-    .exec<{ name: string }>("SELECT name FROM players WHERE id = ?", playerId)
-    .toArray()
-  return player?.name ?? null
-}
-
-// D222: what GET /api/me says about the pair. D178: only the guest has the note.
-export function pairFor(sql: SqlStorage, playerId: string): SentPair | null {
+// D220: what GET /api/me says about the pair. D178: only the guest has the note.
+export function pairFor(sql: SqlStorage, playerId: string): Pair | null {
   const partnerId = partnerIdOf(sql, playerId)
   if (partnerId === null) return null
-  const partnerName = nameOf(sql, partnerId)
-  const ownName = nameOf(sql, playerId)
-  if (partnerName === null || ownName === null) return null
-  const hasNote = pairRow(sql)?.guest_id === playerId
-  return { partnerId, partnerName, youCall: partnerName, theyCall: ownName, hasNote }
+  return { partnerId, hasNote: pairRow(sql)?.guest_id === playerId }
 }
 
 // D180, D194: the moment the pair was made, which scores count from. 0 with no pair.

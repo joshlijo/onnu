@@ -122,7 +122,6 @@ describe("D177 using the link", () => {
   })
 
   it.each([
-    ["a title of the wrong type", { senderCalls: 1 }, "bad_message"],
     ["a 21 character name", { name: "x".repeat(21) }, "invalid_name"],
     ["a bad avatar", { avatar: "No Such" }, "invalid_avatar"],
     ["a short claim key", { claim: "abc" }, "bad_message"],

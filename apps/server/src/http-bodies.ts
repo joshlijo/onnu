@@ -1,6 +1,6 @@
 import { hasExactKeys, isRecord } from "@onnu/rules"
 import { AVATAR_PATTERN, NAME_MAX } from "./constants"
-import type { DeviceBody, EditMeBody, PushSubscriptionBody, ServerErrorCode } from "@onnu/protocol"
+import type { DeviceBody, PushSubscriptionBody, ServerErrorCode } from "@onnu/protocol"
 import { base64urlDecode } from "./crypto"
 import { isPushEndpoint } from "./push/endpoint"
 
@@ -30,14 +30,6 @@ export function parsePlayerBody(
   if (trimmed === null) return "invalid_name"
   if (!AVATAR_PATTERN.test(avatar)) return "invalid_avatar"
   return { name: trimmed, avatar }
-}
-
-// D222: the old app also sends a pet name, or null. It is checked for type, then ignored.
-export function parseEditBody(input: unknown): EditMeBody | ServerErrorCode {
-  if (!isRecord(input)) return "bad_message"
-  const { petName, ...player } = input
-  const known = petName === undefined || petName === null || typeof petName === "string"
-  return known ? parsePlayerBody(player) : "bad_message"
 }
 
 // D35: the token travels only in this header, never in a URL.

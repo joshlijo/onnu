@@ -64,11 +64,8 @@ function isReminderState(value: unknown): value is TimerFacts["reminder"] {
 
 function parseHeldPing(input: unknown): HeldPing | null {
   if (!isRecord(input)) return null
-  // D222: a ping held before A52 also has the mover's id. Losing it would lose the timers.
-  const { actorId, ...rest } = input
-  if (actorId !== undefined && actorId !== null && typeof actorId !== "string") return null
-  if (!hasExactKeys(rest, HELD_KEYS)) return null
-  const { kind, actorName, withEnding } = rest
+  if (!hasExactKeys(input, HELD_KEYS)) return null
+  const { kind, actorName, withEnding } = input
   if (!isKind(kind) || typeof withEnding !== "boolean") return null
   if (actorName !== null && typeof actorName !== "string") return null
   return { kind, actorName, withEnding }
