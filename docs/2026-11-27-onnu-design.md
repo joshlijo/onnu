@@ -965,7 +965,7 @@ Context: today each avatar is one flat face (`apps/web/src/avatars/`). D111's mo
 
 **D234. Small motion.** A blink now and then, falling tears, drifting z marks and a short hop when it becomes eager. Only transform and opacity move (D97), and nothing moves under reduced motion (D98). · Options: still pictures; a gesture per animal. · Provisional. (Joshua)
 
-**D235. Drawn with hand-cut paths.** The edges are wobbled once with the places' seeded helpers (`places/draw/paths.ts`); no live filter on an avatar. · Why: several animate on the table at once, and a filter may be recomputed on each frame (not measured). · Options: the mockups' live filter; 40 image files. · Provisional until Q39. (Joshua)
+**D235. Drawn with hand-cut paths.** The edges are wobbled once with the places' seeded helpers (`places/draw/paths.ts`); no live filter on an avatar. · Why: several animate on the table at once, and a filter may be recomputed on each frame (not measured). · Options: the mockups' live filter; 40 image files. · Picked at Q39 (12 Dec 2026): a disc close to a true circle, and grain as fine specks at any angle, faint. (Joshua)
 
 **D236. Three parts, one commit each.** 1: the new art at rest. 2: the moods, the lobby and your own character. 3: the motion. Each passes `pnpm check` and is reviewed before the next. · Options: two parts; one. · (Joshua)
 
@@ -1027,7 +1027,7 @@ Unchanged: the eight ids and `AVATAR_PATTERN`, the plain circle for an unknown i
 | Q36 | How do the OK notice (D198) and the wild Kovam card face (D203) look? | Joshua, from mockups before they are built | **Added 10 Dec 2026 (A49):** Claude recommends the same peach pill with OK where Draw sits, and Kovam's drawing in the wild frame **Answered 10 Dec 2026:** pop-up (not the recommended pill), heading and line; red face. |
 | Q37 | Do a wild Kovam that throws one, and four Unmaiya?, feel right in play? | Joshua, after playing | **Added 10 Dec 2026 (A49):** reopens Q29, which was answered with two copies. **Answered 10 Dec 2026:** both feel right, after the deploy |
 | Q38 | Does a Room call count against the free plan's 50 subrequests or its 1,000? | Claude, if Score ever says "try again" | **Added 10 Dec 2026 (A50).** If it is 50, Score moves to pages of rooms (D212) |
-| Q39 | Do the hand-cut paths look close enough to the approved mockups, mainly the grain (D235)? | Joshua, side by side during Part 1 | **Added 12 Dec 2026 (A54):** Claude expects the edges to match and the grain to be lighter |
+| Q39 | Do the hand-cut paths look close enough to the approved mockups, mainly the grain (D235)? | Joshua, side by side during Part 1 | **Closed 12 Dec 2026:** Joshua picked a rounder disc with fine speckle grain at half strength, from a side-by-side sheet |
 | Q40 | Does your own character fit on a 360 px phone, a laptop and a full table with a long hand (D233)? | Claude measures in Part 2; Joshua decides if it does not fit | **Added 12 Dec 2026 (A54):** the 4 to 6 player phone table is already too tall at 360 px |
 
 ## What's left to the builder
