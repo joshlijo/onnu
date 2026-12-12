@@ -214,13 +214,13 @@ Phone and laptop in the same game, after the deploy.
 
 | # | Check | Pass | Fail | Notes |
 |---|---|---|---|---|
-| SC1 | The profile's Score tile shows a score, and a tap opens the Score screen; Android's Back returns to the profile | [ ] | [ ] | |
-| SC2 | Finish a game with the laptop, open Score: the winner's number is one higher | [ ] | [ ] | |
-| SC3 | Win twice in a row: "You have won 2 in a row" appears | [ ] | [ ] | |
-| SC4 | End a game from the menu: no number changes | [ ] | [ ] | |
-| SC5 | Catch the laptop with Deiiii!, then finish that game: its "times caught" is one higher on the laptop | [ ] | [ ] | |
-| SC6 | A game left open from before the deploy finishes and counts | [ ] | [ ] | |
-| SC7 | Nothing on the Score screen or the tile touches or runs off at the phone's width | [ ] | [ ] | |
+| SC1 | The profile's Score tile shows a score, and a tap opens the Score screen; Android's Back returns to the profile | [x] | [ ] | 12 Dec 2026 |
+| SC2 | Finish a game with the laptop, open Score: the winner's number is one higher | [x] | [ ] | 12 Dec 2026 |
+| SC3 | Win twice in a row: "You have won 2 in a row" appears | [x] | [ ] | 12 Dec 2026 |
+| SC4 | End a game from the menu: no number changes | [x] | [ ] | 12 Dec 2026 |
+| SC5 | Catch the laptop with Deiiii!, then finish that game: its "times caught" is one higher on the laptop | [x] | [ ] | 12 Dec 2026 |
+| SC6 | A game left open from before the deploy finishes and counts | [ ] | [ ] | Not run: no game was left open from before the deploy |
+| SC7 | Nothing on the Score screen or the tile touches or runs off at the phone's width | [x] | [ ] | 12 Dec 2026 |
 
 ## 3. iPhone, if a test iPhone is available
 
@@ -246,4 +246,5 @@ Phone and laptop in the same game, after the deploy.
 | 9 Dec 2026 | Samsung Galaxy S23, Android 17, Chrome, and the laptop, version `592808a8` | U1–U7 (Unmaiya?, A37) | None. Q29 answered: feels right | — |
 | 9 Dec 2026 | Samsung Galaxy S23, Android 17, Chrome, and the laptop, version `84d71d8b` | R1–R4 (A42 table polish) | None | — |
 | 10 Dec 2026 | Phone and laptop, after the A49 deploy | F1–F9 (A49) | None | — |
+| 12 Dec 2026 | Phone and laptop, after the scores deploy | SC1–SC5, SC7 (A45 Part 3, A50) | None. SC6 not run: no game open from before the deploy | — |
 | — | iPhone | Not run (I1–I8) | — | Open (Q6) |
