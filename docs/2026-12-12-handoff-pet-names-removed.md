@@ -6,7 +6,7 @@ This note replaces `docs/2026-12-11-handoff-scores-phone-check.md`.
 
 - Scores are live and phone-checked. Pet names are gone: each player has one profile name.
 - `main` is green, pushed and deployed. Nothing is half built.
-- WL5 passed on 12 Dec 2026. Open: the avatar redesign and some waiting rows.
+- WL5 passed, and the review minors (A53) are fixed, deployed and phone-checked, on 12 Dec 2026. Open: the avatar redesign and some waiting rows.
 
 ## Read first
 
@@ -19,10 +19,10 @@ This note replaces `docs/2026-12-11-handoff-scores-phone-check.md`.
 
 | Item | Value |
 |---|---|
-| Branch | `main`, at `7a72c8e`, same as `origin/main` |
+| Branch | `main`, code at `d32f897` |
 | PRs | none open. Today's commits went straight to `main` |
-| CI on `main` | green (run 48988648126) |
-| Deployed | yes, up to `7a72c8e` |
+| CI on `main` | last checked green at `7a72c8e` |
+| Deployed | yes, up to `d32f897` |
 | Rollback | do not. Directory schema 6 dropped the pet name columns, and older builds cannot read games saved with score tallies. Fix forward |
 | Uncommitted | nothing; this note went in with the WL5 row |
 
@@ -53,9 +53,7 @@ No plan task is in progress. Ask Joshua what to do first, as a multiple-choice q
 | Q38: if Score ever says "try again", load it in pages | Watch |
 | On reveal day, take the link code from the device Joshua will play on | Joshua |
 | Q35: move the phone table's piles up so the coffee shows (parked) | Joshua, when wanted |
-| Scores review minors: a very long two-player score does not shrink; a screen reader skips the numbers on the Score tile; a member missing from the newest room would show a blank name; two draws in one winning move would count apart | Joshua decides when |
-| A49 review minors: a thrown card flies from the deck; cards fly in under the pop-up's shade; "three cards means a throw" is written in three places; `NoticeCard` passes `KovamFace` a tint it no longer reads | Joshua decides when |
-| Later: Part 2 review minors (PR #38); profile scrolls at 360 px; 4 to 6 player 360 px table too tall; lost push subscription; Chrome's "Tap to copy the URL" notification; A28 watch-list; old local and `backup/*` branches | Joshua decides when |
+| Later: Part 2 review minors (PR #38); profile scrolls at 360 px; 4 to 6 player 360 px table too tall; A28 watch-list; old local and `backup/*` branches | Joshua decides when |
 
 ## Already settled (do not re-ask)
 

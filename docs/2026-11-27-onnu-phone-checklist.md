@@ -222,6 +222,9 @@ Phone and laptop in the same game, after the deploy.
 | SC5 | Catch the laptop with Deiiii!, then finish that game: its "times caught" is one higher on the laptop | [x] | [ ] | 12 Dec 2026 |
 | SC6 | A game left open from before the deploy finishes and counts | [ ] | [ ] | Not run: no game was left open from before the deploy |
 | SC7 | Nothing on the Score screen or the tile touches or runs off at the phone's width | [x] | [ ] | 12 Dec 2026 |
+| RM1 | A caught player sees the cards land first, then "You got caught!" (D224) | [x] | [ ] | 12 Dec 2026, after the d32f897 deploy (Joshua) |
+| RM2 | A taken Kovam throw flies from the thrower, not the deck, on both screens (D225) | [x] | [ ] | 12 Dec 2026, after the d32f897 deploy (Joshua) |
+| RM3 | The Score tile and page look as before (D226). Long score and screen reader not run | [x] | [ ] | 12 Dec 2026, after the d32f897 deploy (Joshua) |
 
 ## 3. iPhone, if a test iPhone is available
 
