@@ -32,3 +32,6 @@ export const CLOSE_ROOM_NOT_FOUND = 4404
 export const HEARTBEAT_REQUEST = '{"type":"ping"}'
 export const HEARTBEAT_RESPONSE = '{"type":"pong"}'
 export const LIVE_WITHIN_MS = 90_000
+
+// D239: how long saving your name waits for your rooms.
+export const ROOM_TELL_TIMEOUT_MS = 2000

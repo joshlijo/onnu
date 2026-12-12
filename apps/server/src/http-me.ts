@@ -1,4 +1,5 @@
 import type { Me } from "@onnu/protocol"
+import { ROOM_TELL_TIMEOUT_MS } from "./constants"
 import type { Player } from "./directory"
 import { directory } from "./directory-calls"
 import { parsePlayerBody } from "./http-bodies"
@@ -23,11 +24,18 @@ export async function readMe(request: Request, env: Env): Promise<Response> {
     : json(HTTP_OK, await meOf(env, player))
 }
 
-// D174: a room that fails to answer is left; it takes the change at the next hello.
+// D174, D239: a room that fails or is slow to answer is left; it takes the change at the next
+// hello.
 async function tellRooms(env: Env, roomIds: string[], player: Player): Promise<void> {
-  await Promise.allSettled(
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const tooLong = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, ROOM_TELL_TIMEOUT_MS)
+  })
+  const told = Promise.allSettled(
     roomIds.map((roomId) => env.ROOM.get(env.ROOM.idFromName(roomId)).updateMember(player))
   )
+  await Promise.race([told, tooLong])
+  clearTimeout(timer)
 }
 
 export async function updateMe(request: Request, env: Env): Promise<Response> {

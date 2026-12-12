@@ -8,12 +8,13 @@ const DEEP_MOUTH = "#6b2b30"
 type At = { x: number; y: number }
 type Side = At & { side: -1 | 1 }
 
-export function BigEye({ x, y }: At): ReactNode {
+export function BigEye({ x, y, children }: At & { children?: ReactNode }): ReactNode {
   return (
     <g className="avatar-blink">
       <Dot x={x} y={y} r={6.6} fill={DARK} />
       <Dot x={x + 2.2} y={y - 2.4} r={2.3} fill={WHITE} />
       <Dot x={x - 2.4} y={y + 2.6} r={1.1} fill={WHITE} />
+      {children}
     </g>
   )
 }
@@ -92,11 +93,11 @@ export function LashEye({ x, y, side }: Side): ReactNode {
   const d =
     `M${String(x + 5.5 * side)} ${String(y - 4)} l${String(5 * side)} -4 ` +
     `M${String(x + 6.8 * side)} ${String(y)} l${String(6 * side)} -1.5`
+  // The lashes are inside the eye, so they blink with it.
   return (
-    <>
-      <BigEye x={x} y={y} />
+    <BigEye x={x} y={y}>
       <Line d={d} width={2} />
-    </>
+    </BigEye>
   )
 }
 

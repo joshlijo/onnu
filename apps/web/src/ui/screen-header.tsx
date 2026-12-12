@@ -1,8 +1,13 @@
-import type { ReactNode } from "react"
+import { useEffect, useRef, type ReactNode } from "react"
 import { PROFILE } from "../content/profile"
 
 // The top of the profile and of each screen behind it: a round back button, then the title.
 export function ScreenHeader({ title, onBack }: { title: string; onBack: () => void }): ReactNode {
+  const heading = useRef<HTMLHeadingElement>(null)
+  // D237: a screen reader and a keyboard start at the screen that just opened.
+  useEffect(() => {
+    heading.current?.focus()
+  }, [])
   return (
     <header className="screen-header">
       <button
@@ -23,7 +28,9 @@ export function ScreenHeader({ title, onBack }: { title: string; onBack: () => v
           />
         </svg>
       </button>
-      <h1>{title}</h1>
+      <h1 ref={heading} tabIndex={-1}>
+        {title}
+      </h1>
     </header>
   )
 }

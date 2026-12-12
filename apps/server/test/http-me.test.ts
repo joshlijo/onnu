@@ -1,6 +1,7 @@
 import { exports } from "cloudflare:workers"
 import { runInDurableObject } from "cloudflare:test"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
+import { Room } from "../src/room"
 import { RoomStore } from "../src/room-store"
 import { TEST_ORIGIN, theDirectory } from "./push"
 import { createPlayer, createRoom, field, joinRoom, list, roomStub } from "./socket"
@@ -97,6 +98,22 @@ describe("D174 editing yourself", () => {
     })
     expect((await putMe(a.token, EDIT)).status).toBe(200)
     expect(await storedMember(working, a.playerId)).toMatchObject(EDIT)
+  })
+
+  it("D239 saves without waiting for a room that hangs, and updates the others", async () => {
+    const a = await createPlayer("Player A")
+    const first = await createRoom(a.token)
+    const second = await createRoom(a.token)
+    await joinRoom(first, a.token)
+    await joinRoom(second, a.token)
+    // updateMember is typed void; the RPC still waits for whatever it returns.
+    const forever = (): unknown => new Promise(() => undefined)
+    const hung = vi.spyOn(Room.prototype, "updateMember").mockImplementationOnce(forever)
+    expect((await putMe(a.token, EDIT)).status).toBe(200)
+    expect(hung).toHaveBeenCalledTimes(2)
+    const names = [first, second].map((roomId) => storedMember(roomId, a.playerId))
+    expect(await Promise.all(names)).toContainEqual(expect.objectContaining(EDIT))
+    hung.mockRestore()
   })
 
   it("a room that missed the edit takes it at that player's next hello", async () => {

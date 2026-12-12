@@ -237,6 +237,12 @@ Phone and laptop in the same game, after the deploy.
 | AV5 | With Android's "Remove animations" on, nothing on a character moves | [x] | [ ] | 13 Dec 2026, after the 9e62339 deploy (version `9e82dc4d`) (Joshua) |
 | AV6 | The table stays smooth with six players | [ ] | [ ] | Not run, 13 Dec 2026 (Joshua) |
 
+### Older review minors (A56, D237-D239)
+
+| # | Check | Pass | Fail | Notes |
+|---|---|---|---|---|
+| OM1 | In Chrome, open the site's `/me/score` address directly, tap once on the page, then Android's Back goes to the profile and again to Home | [ ] | [ ] | |
+
 ## 3. iPhone, if a test iPhone is available
 
 | # | Check | Pass | Fail | Notes |

@@ -116,6 +116,18 @@ export function goBack(parent: string): void {
   else replaceRoute(parent)
 }
 
+// D238: a profile page opened directly has no app page behind it, so Android's Back would leave
+// the app. Its parents are put under it. A page the app pushed, or a reload of one, has its own.
+export function seedBackStack(): void {
+  const path = window.location.pathname
+  if (window.history.state !== null) return
+  if (path !== ME_PATH && !path.startsWith(`${ME_PATH}/`)) return
+  const address = `${path}${window.location.search}${window.location.hash}`
+  window.history.replaceState(null, "", HOME_PATH)
+  if (path !== ME_PATH) window.history.pushState(PUSHED, "", ME_PATH)
+  window.history.pushState(PUSHED, "", address)
+}
+
 export function useRoute(): Route {
   return parseRoute(useSyncExternalStore(subscribe, currentPathname))
 }

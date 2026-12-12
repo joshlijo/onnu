@@ -61,6 +61,7 @@ Status: approved by Joshua, 27 Nov 2026 · decisions made in a brainstorming ses
 | A53 | 12 Dec 2026 | New D224–D227: review minors. The notice waits for its cards to land, a thrown card flies from the thrower, the Score tile's numbers are spoken and a very long pair score is smaller. D198, D100, D215 and D216 are revised in place | Joshua, 12 Dec 2026, picked from the leftover review list, every choice by MCQ |
 | A54 | 12 Dec 2026 | New D228–D236: new avatars. Eight painted little characters with five moods and small motion; away players sleep in the lobby; your own character sits above your hand. D18, D58, D111 and D126 are revised in place. New Q39, Q40 | Joshua, 12 Dec 2026, picked from mockups |
 | A55 | 13 Dec 2026 | D233 revised: your own character has its own row on phones and a wider hand box on laptops; D234's z marks stop after five drifts. New Q41 | Joshua, 13 Dec 2026, picked from mockups |
+| A56 | 13 Dec 2026 | New D237–D240: older review minors. A screen's title takes focus, a profile page opened directly gets its parents behind it, and saving your name waits at most 2 s for your rooms. D174 is revised in place | Joshua, 13 Dec 2026, by MCQ |
 
 ## Bottom line
 
@@ -779,7 +780,7 @@ Approaches for the scores (Joshua chose A): **A.** opening Score asks each of yo
 
 #### Part 2: you, her note and pet names
 
-**D174. Editing your name and avatar changes them everywhere (revises D43).** The edit screen has your name, your avatar grid (D58) and Save. `PUT /api/me` checks them by D43's rules and updates the Directory; the Worker then tells each room you are in (D89's index) to update its copy and re-send its `room` frame, so a game in progress shows the change. A room that fails to answer picks it up at your next hello, which now refreshes the copy. · Why: an old name left in a room looks like a bug. · Options: new rooms only. · Provisional. (Joshua)
+**D174. Editing your name and avatar changes them everywhere (revises D43).** The edit screen has your name, your avatar grid (D58) and Save. `PUT /api/me` checks them by D43's rules and updates the Directory; the Worker then tells each room you are in (D89's index) to update its copy and re-send its `room` frame, so a game in progress shows the change. A room that fails to answer picks it up at your next hello, which now refreshes the copy. · Why: an old name left in a room looks like a bug. · Options: new rooms only. · Provisional. (Joshua) **Revised (13 Dec 2026, D239):** the Worker waits at most 2 s for the rooms, so a hung one cannot hold Save.
 
 **D175. Pet names (revises D17).** Only the two players joined by the welcome link have them; everyone else sees plain names. Each chooses what they see for the other, on the edit screen ("What you call <name>"), 1–20 characters. The starting titles live in `apps/web/src/content/`; the web sends them with the request that uses the link (D177), and the Directory stores them as data. The pet name replaces the partner's name on Home, the lobby, the table, the result card, Score and the turn ping (D71's `actorName`). · Options: each names themselves; fixed titles. · Provisional. (Joshua for who types them and where they come from in D17; the storage is Claude's call) **Revised by A48 (10 Dec 2026):** the app swaps the name on screens and the Directory swaps it in the ping; the pair is the one made by the newest used link (D194, D195). **Revised by A52 (12 Dec 2026):** pet names are removed (D220).
 
@@ -973,6 +974,20 @@ Context: today each avatar is one flat face (`apps/web/src/avatars/`). D111's mo
 **D236. Three parts, one commit each.** 1: the new art at rest. 2: the moods, the lobby and your own character. 3: the motion. Each passes `pnpm check` and is reviewed before the next. · Options: two parts; one. · (Joshua)
 
 Unchanged: the eight ids and `AVATAR_PATTERN`, the plain circle for an unknown id, the accessible names, D64 and D103.
+
+### Older review minors (A56)
+
+Status: choices approved 13 Dec 2026 (Joshua).
+
+Bottom line: the review minors still open in the handoffs are fixed. No rule changes.
+
+**D237. The title takes focus.** On the profile and each screen with its header, the title takes focus when the screen opens, with no outline. · Why: a screen reader and a keyboard stayed on the old screen. · Options: leave it. · Provisional. (Joshua)
+
+**D238. Pages behind a direct open (revises D171).** When a profile address is opened directly, Home, and for a sub-page the profile, are put into history under it. · Why: Android's Back left the app. · Options: leave it. · Provisional: Chrome may skip entries added before the first tap, so a phone check decides. (Joshua)
+
+**D239. Saving does not wait on a hung room (revises D174).** Save waits at most 2 s for your rooms to be told. A room that has not answered takes the change at the next hello, as a failed one does. · Why: one hung room would hang Save. · Options: not waiting at all; leave it. · Provisional. (Joshua)
+
+**D240. Closed with no change.** An app left open across a deploy runs the old version until it is closed once. · Options: reload on return. (Joshua)
 
 ## Welcome note (Joshua's text, 27 Nov)
 

@@ -26,6 +26,16 @@ describe("D234 small motion", () => {
     expect(drawn("cat", "waiting").querySelector(selector)).toBeNull()
   })
 
+  it("blinks the lashes with the eyes", () => {
+    const eyes = [...drawn("bunny", "waiting").querySelectorAll(".avatar-blink")]
+    expect(eyes).toHaveLength(2)
+    for (const eye of eyes) expect(eye.querySelector("path")).not.toBeNull()
+  })
+
+  it("does not hop an id it cannot draw", () => {
+    expect(drawn("unknown", "eager").querySelector(".avatar-hop")).toBeNull()
+  })
+
   const css = () => readFileSync(resolve(process.cwd(), "src/avatars/avatar.css"), "utf8")
 
   it("moves only by transform and opacity", () => {

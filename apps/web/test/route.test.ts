@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
-import { goBack, navigate, parseRoute, roomPath } from "../src/route"
+import { goBack, navigate, parseRoute, roomPath, seedBackStack } from "../src/route"
 
 const ROOM_ID = "abcdefghijklmnopqrstuv"
 
@@ -103,5 +103,43 @@ describe("D177 the welcome address", () => {
 describe("D171 the note's address", () => {
   it("parses it", () => {
     expect(parseRoute("/me/note")).toEqual({ name: "note" })
+  })
+})
+
+describe("D238 pages behind a direct open", () => {
+  function open(path: string): void {
+    window.history.replaceState(null, "", path)
+  }
+
+  it.each([
+    ["/me", ["/me"]],
+    ["/me/score", ["/me", "/me/score"]],
+  ])("puts Home under %s", (path, pushed) => {
+    open(path)
+    const push = vi.spyOn(window.history, "pushState")
+    const replace = vi.spyOn(window.history, "replaceState")
+    seedBackStack()
+    expect(replace.mock.calls.map((call) => call[2])).toEqual(["/"])
+    expect(push.mock.calls.map((call) => call[2])).toEqual(pushed)
+    expect(window.location.pathname).toBe(path)
+    push.mockRestore()
+    replace.mockRestore()
+  })
+
+  it.each(["/", `/r/${ROOM_ID}`, "/link"])("leaves %s alone", (path) => {
+    open(path)
+    const push = vi.spyOn(window.history, "pushState")
+    seedBackStack()
+    expect(push).not.toHaveBeenCalled()
+    push.mockRestore()
+  })
+
+  it("does nothing on a page the app pushed, as after a reload", () => {
+    open("/")
+    navigate("/me")
+    const push = vi.spyOn(window.history, "pushState")
+    seedBackStack()
+    expect(push).not.toHaveBeenCalled()
+    push.mockRestore()
   })
 })
