@@ -8,7 +8,7 @@
   // turns pings off. VAPID_PRIVATE_KEY is a secret (wrangler secret put), never a var.
   "vars": {
     "PUBLIC_ORIGIN": "https://onnu.joshlijo.workers.dev",
-    "VAPID_PUBLIC_KEY": "BPX7XWOJGq32_gsXhu-d5FV23yfA_Cd-1rh5epOp7_jORDFaUgP0Pc2Y1fshm1pe6BqDS1P5mD9D0i61A6vVe5A",
+    "VAPID_PUBLIC_KEY": "BIIxcmvfmb59oajGSuh7UEag8mPL6SrC08--FI5qLwXi17BA-wU6I6gxtutDxBjpt7pfePeQ1OmmWGIIP2bWxKw",
   },
   // D45: pages and files never wake the Worker; only /api/* runs it.
   "assets": {
