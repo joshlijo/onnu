@@ -1,5 +1,5 @@
 import type { Character } from "../character"
-import { Smile, UpEye } from "../face"
+import { Smile, TallEye } from "../face"
 import { moodFaces } from "../mood-face"
 import { outline, oval } from "../outline"
 import { Blush, DARK, Dot, Fill } from "../paint"
@@ -65,8 +65,8 @@ export const bear: Character = {
     <>
       {NOSE}
       <g data-part="face">
-        <UpEye x={34} y={52} />
-        <UpEye x={66} y={52} />
+        <TallEye x={34} y={52} />
+        <TallEye x={66} y={52} />
         <Smile x={50} y={74} />
       </g>
       {BLUSH}
