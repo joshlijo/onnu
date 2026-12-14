@@ -62,6 +62,7 @@ Status: approved by Joshua, 27 Nov 2026 · decisions made in a brainstorming ses
 | A54 | 12 Dec 2026 | New D228–D236: new avatars. Eight painted little characters with five moods and small motion; away players sleep in the lobby; your own character sits above your hand. D18, D58, D111 and D126 are revised in place. New Q39, Q40 | Joshua, 12 Dec 2026, picked from mockups |
 | A55 | 13 Dec 2026 | D233 revised: your own character has its own row on phones and a wider hand box on laptops; D234's z marks stop after five drifts. New Q41 | Joshua, 13 Dec 2026, picked from mockups |
 | A56 | 13 Dec 2026 | New D237–D240: older review minors. A screen's title takes focus, a profile page opened directly gets its parents behind it, and saving your name waits at most 2 s for your rooms. D174 is revised in place | Joshua, 13 Dec 2026, by MCQ |
+| A57 | 14 Dec 2026 | New D241–D243: the welcome letter is rewritten and redrawn. D26 and D178 are revised in place; D55 gains a second font | Joshua, 14 Dec 2026: the letter looked amateur and gimmicky, and the game it replaced had come back. Picked from drawn mockups, every choice by MCQ |
 
 ## Bottom line
 
@@ -267,7 +268,7 @@ The corner symbol stays on every power card, so the rule is readable at a glance
 
 **D25. Reactions.** A tray of 😭 🫂 💔 😏 😂 😘 (their most-used emoji). The 🫂 flies across the table to the other seat. · Provisional. (Joshua)
 
-**D26. Welcome note.** Shown once on her first open, before the lobby. Joshua wrote the text (below); it is used exactly as written and lives in a content file, not in code. It does not explain the name. On iPhone only, tapping "Banni" then shows a separate short screen with three steps to add Onnu to the home screen, because pings need that (D28). **Revised by A12 (27 Nov 2026):** in Phase 2 the steps screen comes before the identity screen, because the home-screen app does not share Safari's storage (D75, C8). Phase 3 places the welcome note before it. · Provisional. (Joshua, revised 27 Nov: his text replaces Claude's draft; iPhone steps moved to their own screen) **Revised by A45 (10 Dec 2026):** reached by a one-use link, as an envelope that opens into the letter, and readable again from the profile (D177, D178).
+**D26. Welcome note.** Shown once on her first open, before the lobby. Joshua wrote the text (below); it is used exactly as written and lives in a content file, not in code. It does not explain the name. On iPhone only, tapping "Banni" then shows a separate short screen with three steps to add Onnu to the home screen, because pings need that (D28). **Revised by A12 (27 Nov 2026):** in Phase 2 the steps screen comes before the identity screen, because the home-screen app does not share Safari's storage (D75, C8). Phase 3 places the welcome note before it. · Provisional. (Joshua, revised 27 Nov: his text replaces Claude's draft; iPhone steps moved to their own screen) **Revised by A45 (10 Dec 2026):** reached by a one-use link, as an envelope that opens into the letter, and readable again from the profile (D177, D178). **Revised by A57 (14 Dec 2026):** the words below are replaced; the new ones live only in the content file (D241).
 
 **D33. First-time card intros.** The first time a named card (Poda, Thirumbu, Konjo, Neraiya, Rainbow da, Addi venuma, Kovam, Unmaiya? (A37)) reaches a player's hand, a small flip-over shows its drawing, its name and what it does. Each card shows once per player, then never again. This pays off the welcome note's "you will see what I mean very soon 👀". Phase 3. · Options: a card gallery in the lobby; no payoff. · Provisional. (Joshua) **Revised by A43 (10 Dec 2026):** the reverse card is named Thirumbu (was Venda); nothing else in this decision changes.
 
@@ -376,7 +377,7 @@ Facts from the 27 Nov 2026 local smoke test (9/9 checks passed against `wrangler
 
 **D54. The Playwright game plays a random deal.** The server's crypto rng deals (D29), and no test-only seed exists. The test plays what the UI offers: on a turn, click the first raised card (the first colour if the picker opens); otherwise Take stack if a stack is coming, otherwise Draw (a drawn card that cannot be played ends the turn by itself, D1, and a playable one is raised and played next); and tap the last-card button when it shows. A game always ends (a win or the D40 dead game). Limits: 800 moves and 5 minutes, failing with the last state. It asserts that both browsers show the same result. · Why: no seed path in the deployed Worker. · Options: a dev-only seed variable (a seed path in production code); stop after a fixed number of moves (falls short of D30). · Provisional. (Joshua)
 
-**D55. Fredoka from `@fontsource/fredoka`.** Weights 600 and 700, bundled by Vite and served same-origin. · Why: no request to Google from her device, and it works offline for the Phase 2 PWA. · Options: committed woff2 files (a binary with no version); a Google Fonts link (a third-party call on every load). · Provisional. (Joshua)
+**D55. Fredoka from `@fontsource/fredoka`.** Weights 600 and 700, bundled by Vite and served same-origin. · Why: no request to Google from her device, and it works offline for the Phase 2 PWA. · Options: committed woff2 files (a binary with no version); a Google Fonts link (a third-party call on every load). · Provisional. (Joshua) **Revised by A57 (14 Dec 2026):** the welcome letter and envelope also use `@fontsource/nothing-you-could-do` 400 (D243).
 
 **D56. The hand.** Playable cards (the view's `playableCardIds`) sit raised at full colour with their flat lip shadow; the rest lie flat at about 45% opacity and cannot be clicked. **Revised by A11 (27 Nov 2026):** the rest are washed out by a flat paper-coloured layer drawn on the card, so a dimmed card stays solid and never shows the card under it. The hand sorts red, yellow, green, blue, then wilds. Within a colour: numbers 0–9, then Poda, Thirumbu, Konjo, Kovam. Wilds: Rainbow da, Neraiya, Addi venuma. · Why: D23's glow without breaking D18. · Options: a thick outline; dimming only. Sort: playable first; wilds first. · Provisional. (Joshua) **Revised by A25 (3 Dec 2026):** on phones the hand is a 1.5× fan in which playable cards get wider slices; one tap still plays (D99). **Revised by A43 (10 Dec 2026):** the reverse card is named Thirumbu (was Venda); nothing else in this decision changes. **Revised by A49 (10 Dec 2026):** Kovam sorts with the wilds (D203).
 
@@ -788,7 +789,7 @@ Approaches for the scores (Joshua chose A): **A.** opening Score asks each of yo
 
 **D177. Her first open (revises D26).** `/hi#<token>` shows a sealed envelope; a tap opens the letter on today's place; Continue goes to the iPhone steps where D75 asks for them, then name and avatar. Saving the name uses the link: it creates her player, records the pair and the starting pet names, and creates a room with the sender as host and both as members, and she lands in its lobby. The room is in the sender's "Your games" at once. The link works once; looking without finishing does not use it, so the iPhone home-screen app, which opens the same address with empty storage (D73, D75), can finish. A used or unknown link shows one plain line and goes to Home. Mockup: `docs/mockups/home/note-screen.html`, N2 then N1. · Why: the first thing she sees is a letter, and nobody else ever sees it. · Options: letter with no envelope; plain text; every new player sees the note; send it after she joins. · Provisional until checked on an iPhone (Q33). (Joshua; the sender as host by MCQ over her) **Revised by A48 (10 Dec 2026):** a device that already has a player goes straight to Home (D192), and the device that used the link can retry if the reply was lost (D193). **Revised by A52 (12 Dec 2026):** no starting pet names (D220).
 
-**D178. Reading the note again.** The "A note" tile opens the letter without the envelope, at `/me/note`. The text is the one already in this spec, used exactly as written, in `apps/web/src/content/`. · Provisional. (Joshua)
+**D178. Reading the note again.** The "A note" tile opens the letter without the envelope, at `/me/note`. The text is the one already in this spec, used exactly as written, in `apps/web/src/content/`. · Provisional. (Joshua) **Revised by A57 (14 Dec 2026):** the text is the one in the content file, no longer the one in this spec (D241).
 
 #### Part 3: scores
 
@@ -989,7 +990,21 @@ Bottom line: the review minors still open in the handoffs are fixed. No rule cha
 
 **D240. Closed with no change.** An app left open across a deploy runs the old version until it is closed once. · Options: reload on return. (Joshua)
 
+### The welcome letter redrawn (A57)
+
+Status: choices approved 14 Dec 2026 (Joshua). Provisional until seen on her screen.
+
+Bottom line: a new note that still reads well years later, on writing paper with flowers instead of the ruled cartoon card. Nothing else in the welcome flow changes (D177).
+
+**D241. New words, kept out of the spec (revises D26, D178).** The note no longer mentions why the game was made, or anything tied to one day. It lives only in `apps/web/src/content/welcome.ts`, used exactly as Joshua chose it. · Why: the game it replaced came back, and Joshua wants a letter she can reread at any time. · Options: the 27 Nov text; drafts naming recent events (both rejected). (Joshua)
+
+**D242. Blush writing paper and a matching envelope.** Flat blush paper with an inked border and two blooms at two corners, and a blush envelope with the same border. The writing is smaller on a phone and the sheet wider on a laptop, so the note fits one screen. Flat colours only (D18). · Why: the ruled card and rounded type felt gimmicky. · Options: ruled, graph, air mail, cotton, aged and other papers; brown envelope (all drawn, rejected). (Joshua)
+
+**D243. A handwriting font (extends D55).** Nothing You Could Do, from `@fontsource/nothing-you-could-do`, for the letter and "Tap to open" only. · Why: it reads like a person's pen. · Options: 35 fonts drawn; Joshua's own handwriting photographed. (Joshua)
+
 ## Welcome note (Joshua's text, 27 Nov)
+
+Replaced on 14 Dec 2026 (A57, D241). Kept as a record; it is not shown in the app.
 
 > Hi kanmani ❤️
 >

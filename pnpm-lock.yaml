@@ -234,6 +234,9 @@ importers:
       '@fontsource/fredoka':
         specifier: ^5.3.0
         version: 5.3.0
+      '@fontsource/nothing-you-could-do':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@onnu/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
@@ -641,6 +644,9 @@ packages:
 
   '@fontsource/fredoka@5.3.0':
     resolution: {integrity: sha512-s2IhjQ50wDnKkkaKmjhtL0rxQg6ITsVusiipM3m7zUwVZZbbCKsscNDkngwp28xVzfIt7neWrkgU1qKqyTycQg==}
+
+  '@fontsource/nothing-you-could-do@5.3.1':
+    resolution: {integrity: sha512-jaN/vy/F15SgAJoCnq0R+cnNu2zKIAm8NHUrLx2SMtoQA1By5w+Iq9CuumUhgaw92Nkr9rE1kcwgl6zeStWuaA==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -2386,6 +2392,8 @@ snapshots:
       levn: 0.4.1
 
   '@fontsource/fredoka@5.3.0': {}
+
+  '@fontsource/nothing-you-could-do@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

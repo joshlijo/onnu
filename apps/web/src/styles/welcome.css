@@ -1,4 +1,4 @@
-/* D177: the envelope and the letter, from mockup note-screen.html. */
+/* D177: the envelope and the letter, first drawn in mockup note-screen.html. */
 .welcome {
   min-height: 100dvh;
 }
@@ -7,7 +7,7 @@
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: #fff3f6;
+  background: #fff3f1;
 }
 
 .envelope-button {
@@ -15,7 +15,10 @@
   gap: 1.5rem;
   justify-items: center;
   padding: 0;
-  font-size: 1.25rem;
+  font:
+    1.5rem "Nothing You Could Do",
+    cursive;
+  color: #27305a;
   background: none;
   border: 0;
   cursor: pointer;
@@ -26,10 +29,11 @@
   width: 290px;
   height: 196px;
   overflow: hidden;
-  background: #ffe3d1;
-  border: 4px solid var(--ink);
-  border-radius: 14px;
-  box-shadow: 0 7px 0 var(--ink);
+  background: #fbe3e0;
+  border-radius: 4px;
+  outline: 2px solid #d99a97;
+  outline-offset: -9px;
+  box-shadow: 0 7px 0 #c99a9a;
 }
 
 .envelope-flap {
@@ -38,8 +42,7 @@
   left: 41px;
   width: 200px;
   height: 200px;
-  background: #ffd2b8;
-  border: 4px solid var(--ink);
+  background: #f6d0cc;
   transform: rotate(45deg) skew(-8deg, -8deg);
 }
 
@@ -50,9 +53,8 @@
   width: 58px;
   height: 58px;
   padding: 11px;
-  background: #c4622d;
-  border: 4px solid var(--ink);
-  border-radius: 50%;
+  background: #e58f8a;
+  border-radius: 46% 54% 50% 50%;
 }
 
 /* The scene stays put behind; a long note on a short phone scrolls over it. */
@@ -72,26 +74,105 @@
   z-index: -1;
 }
 
+/* Blush writing paper with an inked border; flat colours only (D18). */
 .letter {
-  width: min(24rem, 100%);
+  position: relative;
+  width: min(21.5rem, 100%);
   margin: auto;
-  padding: 22px 22px 4px;
-  font-size: 1.15rem;
-  line-height: 32px;
-  background: #fffdf5;
-  border: 3px solid var(--ink);
-  border-radius: 14px;
-  box-shadow: 0 6px 0 var(--ink);
-  rotate: -1.5deg;
+  padding: 44px 30px 40px;
+  color: #27305a;
+  font:
+    1.35rem/1.45 "Nothing You Could Do",
+    cursive;
+  overflow-wrap: break-word;
+  background: #fbe3e0;
+  border-radius: 18px;
+  outline: 2px solid #d99a97;
+  outline-offset: -11px;
+  box-shadow: 0 6px 0 rgb(40 30 60 / 25%);
 }
 
-/* Ruled lines: hard stops only, so the paper stays flat (D18). */
+.letter-bloom {
+  position: absolute;
+  fill: #e58f8a;
+}
+
+.letter-bloom circle {
+  fill: #e3b23c;
+}
+
+.letter-bloom.top-big {
+  top: -14px;
+  left: -12px;
+  width: 58px;
+}
+
+.letter-bloom.top-small {
+  top: -18px;
+  left: 30px;
+  width: 34px;
+  fill: #f4b8b0;
+}
+
+.letter-bloom.bottom-big {
+  right: -12px;
+  bottom: -14px;
+  width: 58px;
+}
+
+.letter-bloom.bottom-small {
+  right: 34px;
+  bottom: -16px;
+  width: 34px;
+  fill: #f4b8b0;
+}
+
 .letter p {
-  margin: 0 0 32px;
-  background-image: repeating-linear-gradient(transparent 0 31px, #d8d0e8 31px 32px);
+  margin: 0 0 0.65em;
+}
+
+.letter p:last-child {
+  margin: 0;
+  font-size: 1.45rem;
+  text-align: right;
 }
 
 .letter-go {
-  width: min(24rem, 100%);
   margin: 0 auto;
+  padding-inline: 2.4rem;
+}
+
+/* A long note fits one screen: smaller writing on a phone, a wider sheet on a laptop. */
+@media (max-width: 600px) {
+  .letter-screen {
+    gap: 0.6rem;
+    padding-inline: 1rem;
+  }
+
+  .letter {
+    padding: 42px 22px 24px;
+    font-size: 1.05rem;
+    line-height: 1.32;
+  }
+
+  .letter p {
+    margin-bottom: 0.45em;
+  }
+
+  .letter p:last-child {
+    margin: 0;
+    font-size: 1.2rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .letter-screen {
+    gap: 0.8rem;
+  }
+
+  .letter {
+    width: 44rem;
+    padding: 36px 44px;
+    font-size: 1.3rem;
+  }
 }
