@@ -51,7 +51,7 @@ export function playBlocker(
   return matchesTop(state, card) ? null : "card_not_playable"
 }
 
-export function canPlayCard(state: GameState, playerId: PlayerId, card: Card): boolean {
+function canPlayCard(state: GameState, playerId: PlayerId, card: Card): boolean {
   return playBlocker(state, playerId, card) === null
 }
 

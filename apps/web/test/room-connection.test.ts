@@ -6,6 +6,7 @@ import {
   RECONNECT_MAX_MS,
   TRY_AGAIN_MS,
   HEARTBEAT_MS,
+  PONG_TIMEOUT_MS,
   roomSocketUrl,
 } from "../src/room/room-socket"
 import { FakeSocket, ManualScheduler } from "./fake-socket"
@@ -138,13 +139,15 @@ describe("D48 RoomConnection", () => {
   it("a frame lost to a dropped socket does not stay locked", () => {
     const { connection, scheduler, latest } = setUp()
     latest().emit("open")
+    latest().receive(roomFrame())
     connection.send({ type: "start" })
     latest().emit("close", { code: 1006 })
     expect(connection.getModel().pending).toBe(false)
     scheduler.runNext()
     latest().emit("open")
+    latest().receive(roomFrame())
     connection.send({ type: "start" })
-    expect(latest().sent).toEqual([HELLO, { type: "start" }])
+    expect(latest().sent).toContainEqual({ type: "start" })
   })
 
   it("sends nothing while the socket is not open", () => {
@@ -326,6 +329,47 @@ describe("D63 presence", () => {
     latest().receive(errorFrame("try_again"))
     scheduler.runDelay(TRY_AGAIN_MS)
     expect(latest().sent.at(-1)).toEqual({ type: "start" })
+  })
+})
+
+describe("A59 a socket that cannot be trusted yet, or any more", () => {
+  it("sends no move before the hello is answered", () => {
+    const { connection, latest } = setUp()
+    latest().emit("open")
+    connection.send(DRAW)
+    expect(latest().sent).toEqual([HELLO])
+    expect(connection.getModel().pending).toBe(false)
+  })
+
+  it("reconnects when a heartbeat gets no answer", () => {
+    const { connection, scheduler, latest } = setUp()
+    latest().emit("open")
+    latest().receive(roomFrame())
+    const dead = latest()
+    scheduler.runDelay(HEARTBEAT_MS)
+    expect(scheduler.runDelay(PONG_TIMEOUT_MS)).toBe(true)
+    expect(dead.closed).toBe(true)
+    expect(connection.getModel().status).toBe("reconnecting")
+  })
+
+  it("keeps the socket when the heartbeat is answered", () => {
+    const { scheduler, latest } = setUp()
+    latest().emit("open")
+    latest().receive(roomFrame())
+    scheduler.runDelay(HEARTBEAT_MS)
+    latest().receive({ type: "pong" })
+    expect(scheduler.runDelay(PONG_TIMEOUT_MS)).toBe(false)
+    expect(latest().closed).toBe(false)
+  })
+
+  it("probes an idle socket on waking", () => {
+    const { connection, scheduler, latest } = setUp()
+    latest().emit("open")
+    latest().receive(roomFrame())
+    connection.wake()
+    expect(latest().sent.at(-1)).toEqual({ type: "ping" })
+    expect(scheduler.runDelay(PONG_TIMEOUT_MS)).toBe(true)
+    expect(latest().closed).toBe(true)
   })
 })
 

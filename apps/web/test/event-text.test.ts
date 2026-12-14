@@ -59,7 +59,7 @@ describe("D61 last move", () => {
   it("covers a pass, a call and a catch", () => {
     expect(text({ kind: "passed", by: "b" })).toBe("Player B passed")
     expect(text({ kind: "called-onnu", by: "b" })).toBe(`Player B called ${WORDS.callLastCard}`)
-    expect(text({ kind: "caught", by: "b", target: "a", count: 4 })).toBe("Player B caught You: +4")
+    expect(text({ kind: "caught", by: "b", target: "a", count: 4 })).toBe("Player B caught you: +4")
   })
 
   it("a spectator sees every name", () => {

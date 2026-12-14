@@ -8,9 +8,10 @@ import { MeRetryScreen } from "../screens/me-retry-screen"
 import { claimKey } from "./claim-key"
 import { Envelope } from "./envelope"
 import { Letter } from "./letter"
+import { LostLink } from "./lost-link"
 import { acceptWelcome, checkWelcome } from "./welcome-api"
 
-type Step = "checking" | "unreachable" | "envelope" | "letter" | "steps" | "name"
+type Step = "lost" | "checking" | "unreachable" | "envelope" | "letter" | "steps" | "name"
 
 type Props = {
   storage: Storage
@@ -26,7 +27,7 @@ type Props = {
 export function WelcomeFlow({ storage, platform, fetchFn, onDead, onJoined }: Props): ReactNode {
   const [token] = useState(() => window.location.hash.slice(1))
   const [claim] = useState(() => claimKey(storage))
-  const [step, setStep] = useState<Step>("checking")
+  const [step, setStep] = useState<Step>(() => (token === "" ? "lost" : "checking"))
   const roomId = useRef("")
   // Held in a ref so a new callback from the parent does not ask about the link again.
   const dead = useRef(onDead)
@@ -36,10 +37,6 @@ export function WelcomeFlow({ storage, platform, fetchFn, onDead, onJoined }: Pr
 
   useEffect(() => {
     if (step !== "checking") return
-    if (token === "") {
-      dead.current(null)
-      return
-    }
     let live = true
     void checkWelcome({ token, claim }, fetchFn).then((result) => {
       if (!live) return
@@ -56,6 +53,14 @@ export function WelcomeFlow({ storage, platform, fetchFn, onDead, onJoined }: Pr
   const asksToInstall = platform.ios && !platform.standalone && !readInstallSkipped(storage)
 
   switch (step) {
+    case "lost":
+      return (
+        <LostLink
+          onNew={() => {
+            onDead(null)
+          }}
+        />
+      )
     case "checking":
       return <main className="screen" data-testid="checking" />
     case "unreachable":

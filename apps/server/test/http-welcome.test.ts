@@ -13,6 +13,7 @@ import {
   newLink,
   post,
   setWelcomeKey,
+  text,
   TEST_KEY,
 } from "./welcome"
 
@@ -180,6 +181,21 @@ describe("D194 the newest used link", () => {
     const guest = await acceptedGuest(second.token)
     expect(await directoryRows("SELECT sender_id, guest_id FROM pair")).toEqual([
       { sender_id: second.sender.playerId, guest_id: guest.playerId },
+    ])
+  })
+})
+
+describe("A59 a retry with a new name", () => {
+  it("keeps what was typed last", async () => {
+    const { sender, token } = await newLink()
+    const claim = newClaim()
+    await accept(token, claim)
+    const body = { ...acceptBody(token, claim), name: "Player C", avatar: "bear" }
+    const again: unknown = await (await post("/api/welcome/accept", body)).json()
+    const socket = await joinRoom(text(field(again, "roomId")), text(field(again, "token")))
+    expect(list(field(socket.joinedRoom, "seats"))).toMatchObject([
+      { id: sender.playerId },
+      { name: "Player C", avatar: "bear" },
     ])
   })
 })

@@ -2,6 +2,10 @@
 export const WELCOME = {
   tapToOpen: "Tap to open",
   go: "Come play",
+  // The address arrived without its secret part, as an iPhone home-screen app might open it.
+  lostTitle: "Open your link again",
+  lostBody: "This page lost part of your link. Open the link you were sent once more.",
+  lostNew: "I'm new here",
   // D196: under the iPhone steps. The link works once, so it should be used in the app.
   carryOnInApp: "Put your name in there, not here. Your link works only once.",
   // One entry per paragraph.

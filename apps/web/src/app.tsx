@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { createPlayer, redeemLinkCode } from "./api"
+import { INSTALL_STEPS } from "./content/install-steps"
 import { forgetToken, readInstallSkipped, saveInstallSkipped, saveToken } from "./device-token"
 import { browserPlatform, type PushPlatform } from "./platform"
 import { HOME_PATH, replaceRoute, roomPath, useRoute, type Route } from "./route"
@@ -65,7 +66,8 @@ function PlayerApp({
     const close = (): void => {
       setStepsOver(null)
     }
-    return <InstallStepsScreen onSkip={close} onBack={close} other={!platform.ios} />
+    const link = session.kind === "ready" && platform.ios ? { after: INSTALL_STEPS.linkFirst } : {}
+    return <InstallStepsScreen onSkip={close} onBack={close} other={!platform.ios} {...link} />
   }
 
   if (route.name === "hi" && session.kind === "identity") {

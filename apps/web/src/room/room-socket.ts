@@ -21,6 +21,8 @@ export const PENDING_TIMEOUT_MS = 5000
 // Room. Copies of apps/server/src/constants.ts (D44 keeps @onnu/protocol types-only); the
 // server treats 90 s of silence as away, so 30 s leaves room for two lost beats.
 export const HEARTBEAT_MS = 30_000
+// A beat unanswered for this long reconnects.
+export const PONG_TIMEOUT_MS = 6000
 export const HEARTBEAT_FRAME = '{"type":"ping"}'
 export const CLOSE_UNAUTHENTICATED = 4401
 export const CLOSE_ROOM_NOT_FOUND = 4404

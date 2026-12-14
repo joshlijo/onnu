@@ -141,3 +141,16 @@ describe("D190 the browser's offer", () => {
     expect(await install.prompt()).toBe(false)
   })
 })
+
+describe("A59 D246 installing after joining in Safari", () => {
+  it("says to link the new app with a code, on an iPhone", async () => {
+    await tapInstallRow(fakePlatform({ ios: true, hasPushManager: false }))
+    expect(screen.queryByText(INSTALL_STEPS.linkFirst)).not.toBeNull()
+  })
+
+  it("says nothing of codes elsewhere", async () => {
+    await tapInstallRow(fakePlatform())
+    await screen.findByTestId("install-steps")
+    expect(screen.queryByText(INSTALL_STEPS.linkFirst)).toBeNull()
+  })
+})

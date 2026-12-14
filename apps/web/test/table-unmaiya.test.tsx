@@ -85,3 +85,14 @@ describe("D151 Unmaiya? on the table", () => {
     expect(line).toContain(WORDS.unmaiyaBluff)
   })
 })
+
+describe("A59 the colour picker", () => {
+  it("closes when the turn goes while it is open", () => {
+    const { rerender } = render(tableOf(facingFreshNeraiya()))
+    fireEvent.click(handCard(UNMAIYA.id))
+    expect(screen.queryByTestId("colour-picker")).not.toBeNull()
+    const gone = playerView({ hand: [UNMAIYA, RED_2], players: SEATS, turn: "b" })
+    rerender(tableOf(stateFrame(2, gone)))
+    expect(screen.queryByTestId("colour-picker")).toBeNull()
+  })
+})

@@ -108,10 +108,13 @@ describe("D177 her first open", () => {
     expect(window.location.hash).toBe(`#${TOKEN}`)
   })
 
-  it("with no token in the address goes Home", () => {
+  it("with no token in the address asks for the link again, not a name", () => {
     window.history.replaceState(null, "", "/hi")
     const fetchFn = fakeFetch()
     render(<App fetchFn={fetchFn} storage={window.localStorage} />)
+    expect(screen.queryByTestId("lost-link")).not.toBeNull()
+    expect(screen.queryByTestId("identity")).toBeNull()
+    fireEvent.click(screen.getByRole("button", { name: WELCOME.lostNew }))
     expect(window.location.pathname).toBe("/")
     expect(screen.queryByTestId("identity")).not.toBeNull()
     expect(fetchFn.requests).toHaveLength(0)

@@ -96,6 +96,13 @@ export async function useWelcome(
     if (link.used_at !== null) {
       const { claim_hash, guest_id, room_id } = link
       if (claim_hash !== claimHash || guest_id === null || room_id === null) return null
+      // The first reply was lost; what was typed this time is what was meant.
+      sql.exec(
+        "UPDATE players SET name = ?, avatar = ? WHERE id = ?",
+        input.name,
+        input.avatar,
+        guest_id
+      )
       addDeviceRow(sql, deviceHash, guest_id, now)
       return { playerId: guest_id, token, roomId: room_id }
     }

@@ -29,14 +29,22 @@ export class RoomConnection {
   private lastSent: ClientFrame | null = null
   private retried = false
   private disposed = false
+  // Until the hello is answered the server has no session, and closes on any other frame.
+  private answered = false
   // D63: the visibility this socket last reported, or null until its hello is answered.
   private reported: boolean | null = null
   private readonly heartbeat: Heartbeat
 
   constructor(private readonly options: Options) {
-    this.heartbeat = new Heartbeat(options.schedule, (frame) => {
-      this.socket?.send(frame)
-    })
+    this.heartbeat = new Heartbeat(
+      options.schedule,
+      (frame) => {
+        this.socket?.send(frame)
+      },
+      () => {
+        this.dropSocket()
+      }
+    )
   }
 
   readonly subscribe = (listener: () => void): (() => void) => {
@@ -54,11 +62,11 @@ export class RoomConnection {
     this.openSocket()
   }
 
-  // Refused while a locking frame is in flight, and while the socket is not open: a move is
-  // never queued, so a reconnect can never send it twice.
+  // Refused while a locking frame is in flight, and until the socket's hello is answered: a
+  // move is never queued, so a reconnect can never send it twice.
   send(frame: ClientFrame): void {
     const locks = LOCKING_FRAMES.has(frame.type)
-    if (!this.open || (locks && this.model.pending)) return
+    if (!this.answered || (locks && this.model.pending)) return
     this.write(frame)
     if (!locks) return
     this.inFlight = frame.type
@@ -76,9 +84,12 @@ export class RoomConnection {
     this.reportPresence(visible)
   }
 
-  // The page became visible or went back online: a frame still waiting is presumed lost.
+  // The page became visible or went back online: a frame still waiting is presumed lost,
+  // and an idle socket has to prove it is still there.
   wake(): void {
-    if (this.open && this.model.pending) this.dropSocket()
+    if (!this.open) return
+    if (this.model.pending) this.dropSocket()
+    else if (this.answered) this.heartbeat.probe()
   }
 
   dispose(): void {
@@ -87,6 +98,7 @@ export class RoomConnection {
     this.clearTimer()
     this.clearWatchdog()
     this.open = false
+    this.answered = false
     this.socket?.close()
     this.socket = null
   }
@@ -97,6 +109,7 @@ export class RoomConnection {
     socket.addEventListener("open", () => {
       if (socket !== this.socket) return
       this.open = true
+      this.answered = false
       this.reported = null
       this.attempt = 0
       this.update({ ...this.model, status: "open" })
@@ -126,6 +139,7 @@ export class RoomConnection {
   }
 
   private receive(data: unknown): void {
+    this.heartbeat.heard()
     const frame = readServerFrame(data)
     if (frame === null) return
     if (frame.type === "error" && frame.code === "try_again") {
@@ -139,6 +153,7 @@ export class RoomConnection {
         return
       }
     }
+    if (frame.type === "room" || frame.type === "state") this.answered = true
     // D63: a room frame proves the hello landed, so the session can take a presence frame.
     if (frame.type === "room" && this.reported === null) this.reportPresence(this.options.visible())
     // D11: the server answers set-rules with a room frame alone, so that frame is its answer.
@@ -177,6 +192,7 @@ export class RoomConnection {
   // which, so the lock is lifted rather than left waiting for an answer that cannot come.
   private closed(code: number | undefined): void {
     this.open = false
+    this.answered = false
     this.socket = null
     this.reported = null
     this.heartbeat.stop()

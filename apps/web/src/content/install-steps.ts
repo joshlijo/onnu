@@ -7,6 +7,9 @@ export const INSTALL_STEPS = {
     "Open Onnu from its new icon.",
   ],
   otherBrowsers: "In another browser, look for Add to Home Screen in its share or menu button.",
+  // For someone already playing in Safari: the new app starts with no name.
+  linkFirst:
+    "You already have a name here. Before you open the new app, go to your profile, tap Link a device, and in the app tap I have a code.",
   skip: "Play in Safari instead",
   back: "Back",
 } as const

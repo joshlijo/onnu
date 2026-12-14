@@ -46,6 +46,8 @@ export function SeatControls(props: Props): ReactNode {
   if (callArmed && !actions.canArmCall) setCallArmed(false)
   // A throw picked for a turn that is over would only be refused.
   if (throwing !== null && !actions.myTurn) setThrowing(null)
+  // The same for the colour picker: a game can end while it is open.
+  if (choosingFor !== null && !actions.myTurn) setChoosingFor(null)
   // D224: the notice opens once the cards it explains have landed; until then nothing is tapped.
   const waitingToRead = notice !== undefined && arriving.size > 0
   const locked = pending || dealing || waitingToRead || choosingFor !== null || throwing !== null
