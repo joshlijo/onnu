@@ -63,6 +63,7 @@ Status: approved by Joshua, 27 Nov 2026 · decisions made in a brainstorming ses
 | A55 | 13 Dec 2026 | D233 revised: your own character has its own row on phones and a wider hand box on laptops; D234's z marks stop after five drifts. New Q41 | Joshua, 13 Dec 2026, picked from mockups |
 | A56 | 13 Dec 2026 | New D237–D240: older review minors. A screen's title takes focus, a profile page opened directly gets its parents behind it, and saving your name waits at most 2 s for your rooms. D174 is revised in place | Joshua, 13 Dec 2026, by MCQ |
 | A57 | 14 Dec 2026 | New D241–D243: the welcome letter is rewritten and redrawn. D26 and D178 are revised in place; D55 gains a second font | Joshua, 14 Dec 2026: the letter looked amateur and gimmicky, and the game it replaced had come back. Picked from drawn mockups, every choice by MCQ |
+| A58 | 14 Dec 2026 | New D244: Edit, the name screen and the profile fill the screen. D170 is revised in place | Joshua, 14 Dec 2026: "so much empty space" on laptop and phone. Picked from drawn mockups by MCQ |
 
 ## Bottom line
 
@@ -771,7 +772,7 @@ Approaches for the scores (Joshua chose A): **A.** opening Score asks each of yo
 
 **D169. A pings strip until pings are on.** Above "Your games", a small "Turn on pings" strip while this device is not subscribed. It does exactly what D72's button does (including the iPhone steps, the blocked line, and hiding where the browser cannot do push) and disappears once pings are on. The lobby's button stays. · Why: moving pings into the profile alone means someone who never opens it gets no pings. · Options: the profile only. · Provisional. (Joshua)
 
-**D170. The profile is a page of little doors.** At `/me`: a back button, your avatar large, your name with an edit button (Part 2), the pet name your partner calls you (Part 2, only if you are in the welcome pair), four tiles in a two by two grid (Score, A note, Card album, How to play), then a list: Pings (the D72 switch), Link a device (D76, moved from Home), Add to home screen (the D75 steps; not shown inside the installed app). A tile is not shown until its part is built, and "A note" is shown only to the player who opened the welcome link. Mockup: `docs/mockups/home/profile-layouts.html`, 3. · Why: no scrolling, and a later tile slots in without a redraw. · Options: one long page; three tabs; greyed "coming soon" tiles. · Provisional. (Joshua; hiding "Add to home screen" when installed is Claude's call) **Revised by A47 (10 Dec 2026):** "Add to home screen" opens the browser's own install box where there is one (D190), and Pings reads Notifications (D189). **Revised by A51 (12 Dec 2026):** the pet name your partner calls you is not shown (D219).
+**D170. The profile is a page of little doors.** At `/me`: a back button, your avatar large, your name with an edit button (Part 2), the pet name your partner calls you (Part 2, only if you are in the welcome pair), four tiles in a two by two grid (Score, A note, Card album, How to play), then a list: Pings (the D72 switch), Link a device (D76, moved from Home), Add to home screen (the D75 steps; not shown inside the installed app). A tile is not shown until its part is built, and "A note" is shown only to the player who opened the welcome link. Mockup: `docs/mockups/home/profile-layouts.html`, 3. · Why: no scrolling, and a later tile slots in without a redraw. · Options: one long page; three tabs; greyed "coming soon" tiles. · Provisional. (Joshua; hiding "Add to home screen" when installed is Claude's call) **Revised by A47 (10 Dec 2026):** "Add to home screen" opens the browser's own install box where there is one (D190), and Pings reads Notifications (D189). **Revised by A51 (12 Dec 2026):** the pet name your partner calls you is not shown (D219). **Revised by A58 (14 Dec 2026):** the profile is no longer one phone-width column; see D244.
 
 **D171. The profile has its own addresses (revises D47).** `/me`, `/me/album`, `/me/rules`, `/me/edit`, `/me/note` and `/me/score`, in the same small route module. Android's Back goes from a screen to the profile to Home. Any unknown path still goes to `/`. · Options: swap screens in place, as Link a device does today (Back leaves the app). · Provisional. (Joshua) **Revised by A47 (10 Dec 2026):** two more addresses, `/games` (D188) and `/me/link` (D191).
 
@@ -1001,6 +1002,12 @@ Bottom line: a new note that still reads well years later, on writing paper with
 **D242. Blush writing paper and a matching envelope.** Flat blush paper with an inked border and two blooms at two corners, and a blush envelope with the same border. The writing is smaller on a phone and the sheet wider on a laptop, so the note fits one screen. Flat colours only (D18). · Why: the ruled card and rounded type felt gimmicky. · Options: ruled, graph, air mail, cotton, aged and other papers; brown envelope (all drawn, rejected). (Joshua)
 
 **D243. A handwriting font (extends D55).** Nothing You Could Do, from `@fontsource/nothing-you-could-do`, for the letter and "Tap to open" only. · Why: it reads like a person's pen. · Options: 35 fonts drawn; Joshua's own handwriting photographed. (Joshua)
+
+### Screens that fill the space (A58)
+
+Status: approved by Joshua, 14 Dec 2026.
+
+**D244. You, large, then the rest.** On Edit and the name screen a large panel shows the character being picked, with the name: beside the choices on a laptop, above them on a phone. On a laptop the profile has you on one side and the tiles in one row with the settings on the other. Plain pink behind. Score, Card album, How to play and Link a device are unchanged. · Why: one narrow column left most of a laptop blank. · Options: today's place behind a large card; everything scaled up (both drawn, rejected). (Joshua)
 
 ## Welcome note (Joshua's text, 27 Nov)
 

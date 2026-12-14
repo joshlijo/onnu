@@ -5,6 +5,7 @@ import { AVATAR_IDS, type AvatarId } from "../avatars/avatar-art"
 import { LINKING } from "../content/linking"
 import { apiErrorText } from "../room/error-text"
 import { AvatarPicker } from "../ui/avatar-picker"
+import { YouPanel } from "../ui/you-panel"
 import { CodeForm } from "./code-form"
 
 type Props = {
@@ -62,45 +63,48 @@ export function IdentityScreen({
   }
 
   return (
-    <main className="screen" data-testid="identity">
-      <form className="panel" onSubmit={(event) => void submit(event)}>
-        <h1>Onnu</h1>
-        <label className="field">
-          Your name
-          <input
-            value={name}
-            onChange={(event) => {
-              setName(event.target.value)
-            }}
-            autoFocus
-          />
-        </label>
-        <AvatarPicker legend="Pick an avatar" value={avatar} onChange={setAvatar} />
-        {error === null ? null : (
-          <p role="alert" className="alert">
-            {apiErrorText(error)}
-          </p>
-        )}
-        <button
-          type="submit"
-          className="button"
-          disabled={trimmed === "" || sending}
-          data-testid="identity-continue"
-        >
-          Continue
-        </button>
-        {redeem === undefined ? null : (
+    <main className="profile naming" data-testid="identity">
+      <h1>Onnu</h1>
+      <form className="edit-form two-up" onSubmit={(event) => void submit(event)}>
+        <YouPanel name={trimmed} avatar={avatar} />
+        <div className="two-up-fields">
+          <label className="field">
+            Your name
+            <input
+              value={name}
+              onChange={(event) => {
+                setName(event.target.value)
+              }}
+              autoFocus
+            />
+          </label>
+          <AvatarPicker legend="Pick an avatar" value={avatar} onChange={setAvatar} />
+          {error === null ? null : (
+            <p role="alert" className="alert">
+              {apiErrorText(error)}
+            </p>
+          )}
           <button
-            type="button"
-            className="link-button"
-            onClick={() => {
-              setTypingCode(true)
-            }}
-            data-testid="have-code"
+            type="submit"
+            className="button edit-save"
+            disabled={trimmed === "" || sending}
+            data-testid="identity-continue"
           >
-            {LINKING.haveCode}
+            Continue
           </button>
-        )}
+          {redeem === undefined ? null : (
+            <button
+              type="button"
+              className="link-button"
+              onClick={() => {
+                setTypingCode(true)
+              }}
+              data-testid="have-code"
+            >
+              {LINKING.haveCode}
+            </button>
+          )}
+        </div>
       </form>
     </main>
   )

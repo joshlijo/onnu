@@ -6,6 +6,7 @@ import { EDIT } from "../content/profile"
 import { apiErrorText } from "../room/error-text"
 import { AvatarPicker } from "../ui/avatar-picker"
 import { ScreenHeader } from "../ui/screen-header"
+import { YouPanel } from "../ui/you-panel"
 
 type Props = {
   me: Me
@@ -41,30 +42,33 @@ export function EditScreen({ me, save, onSaved, onBack, onUnknownToken }: Props)
   return (
     <main className="profile" data-testid="edit">
       <ScreenHeader title={EDIT.title} onBack={onBack} />
-      <form className="edit-form" onSubmit={(event) => void submit(event)}>
-        <label className="field">
-          {EDIT.name}
-          <input
-            value={name}
-            onChange={(event) => {
-              setName(event.target.value)
-            }}
-          />
-        </label>
-        <AvatarPicker legend={EDIT.avatar} value={avatar} onChange={setAvatar} />
-        {error === null ? null : (
-          <p role="alert" className="alert">
-            {apiErrorText(error)}
-          </p>
-        )}
-        <button
-          type="submit"
-          className="button edit-save"
-          disabled={blank || sending}
-          data-testid="save-me"
-        >
-          {EDIT.save}
-        </button>
+      <form className="edit-form two-up" onSubmit={(event) => void submit(event)}>
+        <YouPanel name={trimmed} avatar={avatar} />
+        <div className="two-up-fields">
+          <label className="field">
+            {EDIT.name}
+            <input
+              value={name}
+              onChange={(event) => {
+                setName(event.target.value)
+              }}
+            />
+          </label>
+          <AvatarPicker legend={EDIT.avatar} value={avatar} onChange={setAvatar} />
+          {error === null ? null : (
+            <p role="alert" className="alert">
+              {apiErrorText(error)}
+            </p>
+          )}
+          <button
+            type="submit"
+            className="button edit-save"
+            disabled={blank || sending}
+            data-testid="save-me"
+          >
+            {EDIT.save}
+          </button>
+        </div>
       </form>
     </main>
   )
