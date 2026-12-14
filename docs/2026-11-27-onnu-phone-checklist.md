@@ -269,3 +269,14 @@ Phone and laptop in the same game, after the deploy.
 | 10 Dec 2026 | Phone and laptop, after the A49 deploy | F1–F9 (A49) | None | — |
 | 12 Dec 2026 | Phone and laptop, after the scores deploy | SC1–SC5, SC7 (A45 Part 3, A50) | None. SC6 not run: no game open from before the deploy | — |
 | — | iPhone | Not run (I1–I8) | — | Open (Q6) |
+
+### Reveal day (A57 to A59)
+
+Run on 14 Dec 2026 or later, after the wipe and the deploy. Do not open the real link past the letter on any device of Joshua's.
+
+| # | Check | Pass | Fail | Notes |
+|---|---|---|---|---|
+| RV1 | The real link opened in a private window shows the envelope, then the letter; stop there | [ ] | [ ] | |
+| RV2 | A first game is played to a result | [ ] | [ ] | |
+| RV3 | On an iPhone, the home-screen app opened from the welcome path shows the letter, not "Open your link again" (Q33) | [ ] | [ ] | |
+| RV4 | After a phone sleeps during the other player's turn, their move shows within a few seconds of waking (D247) | [ ] | [ ] | |
