@@ -56,6 +56,15 @@ export function UpwardEye({ x, y }: At): ReactNode {
   )
 }
 
+export function TallEye({ x, y }: At): ReactNode {
+  return (
+    <g className="avatar-blink">
+      <ellipse cx={x} cy={y} rx="4.4" ry="7" fill={DARK} />
+      <Dot x={x + 1.3} y={y - 3} r={1.9} fill={WHITE} />
+    </g>
+  )
+}
+
 export function AmberEye({ x, y }: At): ReactNode {
   return (
     <g className="avatar-blink">

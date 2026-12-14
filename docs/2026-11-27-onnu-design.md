@@ -65,6 +65,7 @@ Status: approved by Joshua, 27 Nov 2026 · decisions made in a brainstorming ses
 | A57 | 14 Dec 2026 | New D241–D243: the welcome letter is rewritten and redrawn. D26 and D178 are revised in place; D55 gains a second font | Joshua, 14 Dec 2026: the letter looked amateur and gimmicky, and the game it replaced had come back. Picked from drawn mockups, every choice by MCQ |
 | A58 | 14 Dec 2026 | New D244: Edit, the name screen and the profile fill the screen. D170 is revised in place | Joshua, 14 Dec 2026: "so much empty space" on laptop and phone. Picked from drawn mockups by MCQ |
 | A59 | 14 Dec 2026 | New D245–D247: whole-codebase review fixes. D48 and D177 are revised in place | Code review on the reveal day; Joshua chose to fix everything it found, with the file-size splits left until after |
+| A60 | 14 Dec 2026 | D229 revised in place: the bear's eyes are open, so it blinks | Joshua, 14 Dec 2026, picked from drawn options |
 
 ## Bottom line
 
@@ -947,7 +948,7 @@ Context: today each avatar is one flat face (`apps/web/src/avatars/`). D111's mo
 
 **D228. Painted characters.** Each avatar is an animal's head and shoulders on its own muted disc, with no outline, a shade side, hand-cut edges and a light grain, as the places are painted. One drawing at every size. · Why: Joshua liked the places' look best and wanted more charm in it. · Options: card family (outline and pastels); painted heads only; a slice of a place behind, or no backdrop; a face close-up at small sizes. · Provisional. (Joshua)
 
-**D229. Eight characters, eight resting looks.** No two share their eyes, so they differ at picking time. · Why: Joshua saw repeats and asked for eight distinct ones. · Options: one calm face for all. · Provisional. (Joshua)
+**D229. Eight characters, eight resting looks.** No two share their eyes, so they differ at picking time. · Why: Joshua saw repeats and asked for eight distinct ones. · Options: one calm face for all. · Provisional. (Joshua) **Revised 14 Dec 2026 (A60):** the bear's eyes are open tall ovals, so it blinks like the other seven. · Why: closed arcs cannot blink, so the bear alone never moved at rest. · Options: keep the arcs and add an ear, pompom, nose or head motion; bead, brown or side-glance eyes. (Joshua)
 
 | Id | Eyes and mouth at rest | Wears |
 |---|---|---|
@@ -956,7 +957,7 @@ Context: today each avatar is one flat face (`apps/web/src/avatars/`). D111's mo
 | fox | bright almond eyes | headphones |
 | owl | amber eyes | bow tie |
 | frog | wide flat pupils | yellow raincoat |
-| bear | happy closed arcs | red beanie |
+| bear | tall oval eyes (A60; were happy closed arcs) | red beanie |
 | bunny | lashes, open smile with two teeth | red bow |
 | panda | looking up, open smile | one flower |
 

@@ -18,6 +18,10 @@ svg[data-avatar="fox"] .avatar-blink {
   animation-delay: 1.3s;
 }
 
+svg[data-avatar="bear"] .avatar-blink {
+  animation-delay: 1.7s;
+}
+
 svg[data-avatar="owl"] .avatar-blink {
   animation-delay: 2.1s;
 }

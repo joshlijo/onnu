@@ -13,8 +13,8 @@ function drawn(id: string, mood: Mood): HTMLElement {
 
 describe("D234 small motion", () => {
   it("blinks open eyes and leaves closed ones alone", () => {
-    expect(drawn("cat", "waiting").querySelector(".avatar-blink")).not.toBeNull()
-    expect(drawn("bear", "waiting").querySelector(".avatar-blink")).toBeNull()
+    expect(drawn("cat", "waiting").querySelectorAll(".avatar-blink")).toHaveLength(1)
+    expect(drawn("bear", "waiting").querySelectorAll(".avatar-blink")).toHaveLength(2)
   })
 
   it.each([
