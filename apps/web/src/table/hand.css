@@ -144,7 +144,9 @@
     );
 
     position: relative;
-    width: 100%;
+    /* A62: the outer cards are tilted, so the fan stops short of the screen's edges. */
+    width: calc(100% - 1.75rem);
+    margin-inline: auto;
     height: calc(var(--phone-card-w) * 1.5 + 1.6rem);
     padding: 0;
   }

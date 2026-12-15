@@ -123,9 +123,18 @@ button.pings-strip {
 
 /* D168: on a laptop the sheet is a panel on the right, and the avatar sits at its top. */
 @media (min-width: 701px) {
+  .home {
+    --panel-width: 340px;
+  }
+
+  /* A62: the scene ends where the panel begins, so the panel covers none of it. */
+  .home > .place-scene {
+    right: var(--panel-width);
+  }
+
   .home-sheet {
     inset: 0 0 0 auto;
-    width: 340px;
+    width: var(--panel-width);
     max-height: none;
     padding-top: 6rem;
     border-top: 0;
