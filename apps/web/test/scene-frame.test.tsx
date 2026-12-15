@@ -52,6 +52,20 @@ describe("D126 the frame's filters", () => {
     expect(document.getElementById("s-edge")).not.toBeNull()
   })
 
+  // WebKit draws nothing when a filter's area grows too large, and left unset the area follows
+  // whatever a scene draws off screen.
+  it.each([
+    ["wide", { x: "-3", y: "-3", width: "1606", height: "906" }],
+    ["tall", { x: "-3", y: "-3", width: "396", height: "850" }],
+  ] as const)("pins the %s edge filter to the scene, not to what the art draws", (shape, area) => {
+    render(<Frame shape={shape} />)
+    const filter = document.getElementById("s-edge")
+    expect(filter?.getAttribute("filterUnits")).toBe("userSpaceOnUse")
+    for (const [name, value] of Object.entries(area)) {
+      expect(filter?.getAttribute(name)).toBe(value)
+    }
+  })
+
   it("lays the grain over everything at the scene's opacity", () => {
     render(<Frame shape="wide" />)
     const grain = document.querySelector('[filter="url(#s-grain)"]')

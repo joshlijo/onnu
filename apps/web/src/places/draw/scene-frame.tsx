@@ -39,7 +39,9 @@ function SceneLayers({ sceneId, shape, defs, art, movers, edge, grain }: LayersP
               contrast={SCENE_GRAIN_CONTRAST}
             />
           )}
-          {edge === undefined ? null : <EdgeFilter id={edgeId} scale={edge} />}
+          {edge === undefined ? null : (
+            <EdgeFilter id={edgeId} width={width} height={height} scale={edge} />
+          )}
           {defs}
         </defs>
       )}

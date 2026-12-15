@@ -39,12 +39,36 @@ export function GrainFilter({
   )
 }
 
-type EdgeProps = { id: string; scale?: number; frequency?: number }
+type EdgeProps = {
+  id: string
+  /** The scene's size in its own units. */
+  width: number
+  height: number
+  scale?: number
+  frequency?: number
+}
 
-/** Hand-cut edges: every shape's outline pushed about by low-frequency noise. */
-export function EdgeFilter({ id, scale = 6, frequency = 0.03 }: EdgeProps): ReactNode {
+/**
+ * Hand-cut edges: every shape's outline pushed about by low-frequency noise. The area is pinned to
+ * the scene: left unset it follows what the art draws off screen, and WebKit draws nothing at all
+ * once that grows too large. The margin gives the push something to reach at the screen's edge.
+ */
+export function EdgeFilter({
+  id,
+  width,
+  height,
+  scale = 6,
+  frequency = 0.03,
+}: EdgeProps): ReactNode {
   return (
-    <filter id={id}>
+    <filter
+      id={id}
+      filterUnits="userSpaceOnUse"
+      x={-scale}
+      y={-scale}
+      width={width + 2 * scale}
+      height={height + 2 * scale}
+    >
       <feTurbulence
         type="turbulence"
         baseFrequency={frequency}
