@@ -83,6 +83,53 @@ describe("D126 the frame's filters", () => {
   })
 })
 
+describe("D126 the edges on very large screens", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  const screenOf = (width: number, height: number, pixelRatio: number): void => {
+    vi.stubGlobal("innerWidth", width)
+    vi.stubGlobal("innerHeight", height)
+    vi.stubGlobal("devicePixelRatio", pixelRatio)
+  }
+
+  it.each([
+    ["a phone", "tall", 430, 932, 3],
+    ["a large laptop", "wide", 1728, 1000, 2],
+    ["a 27 inch display", "wide", 2560, 1330, 2],
+  ] as const)("keeps them on %s", (_name, shape, width, height, ratio) => {
+    screenOf(width, height, ratio)
+    render(<Frame shape={shape} />)
+    expect(screen.getByTestId("art").parentElement?.getAttribute("filter")).toBe("url(#s-edge)")
+  })
+
+  it.each([
+    ["very wide", 3008, 1600, 2],
+    ["very tall for its width", 1600, 1540, 2],
+  ])("draws the art without them on a screen that is %s", (_name, width, height, ratio) => {
+    screenOf(width, height, ratio)
+    render(<Frame shape="wide" />)
+    expect(document.getElementById("s-edge")).toBeNull()
+    expect(screen.getByTestId("art").parentElement).toBe(screen.getByTestId("scene-frame"))
+  })
+
+  it("drops and restores them as the window is resized", () => {
+    screenOf(1440, 800, 2)
+    render(<Frame shape="wide" />)
+    const resizeTo = (width: number, height: number): void => {
+      act(() => {
+        screenOf(width, height, 2)
+        window.dispatchEvent(new Event("resize"))
+      })
+    }
+    resizeTo(3008, 1600)
+    expect(document.getElementById("s-edge")).toBeNull()
+    resizeTo(1440, 800)
+    expect(document.getElementById("s-edge")).not.toBeNull()
+  })
+})
+
 describe("D125 movers sit behind the game and rest when they should", () => {
   it("is hidden from readers and leaves taps to the cards", () => {
     render(<Frame shape="wide" />)

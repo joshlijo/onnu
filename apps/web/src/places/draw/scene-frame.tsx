@@ -3,6 +3,7 @@ import { SCENE_SIZE, VIEW_BOX, type SceneShape } from "../scene-shape"
 import { REDUCE_MOTION_QUERY, useMediaQuery } from "../use-media-query"
 import { usePageHidden } from "../use-page-hidden"
 import { EdgeFilter, GrainFilter } from "./filters"
+import { useEdgesFit } from "./use-edges-fit"
 
 // Every approved scene draws its grain with grainDef(u, 3, 1.2).
 const SCENE_GRAIN_STRENGTH = 3
@@ -28,9 +29,11 @@ function SceneLayers({ sceneId, shape, defs, art, movers, edge, grain }: LayersP
   const edgeId = `${sceneId}-edge`
   const grainId = `${sceneId}-grain`
   const { width, height } = SCENE_SIZE[shape]
+  const edgesFit = useEdgesFit({ width, height, margin: edge ?? 0 })
+  const wobble = edgesFit ? edge : undefined
   return (
     <>
-      {edge === undefined && grain === undefined && defs === undefined ? null : (
+      {wobble === undefined && grain === undefined && defs === undefined ? null : (
         <defs>
           {grain === undefined ? null : (
             <GrainFilter
@@ -39,13 +42,13 @@ function SceneLayers({ sceneId, shape, defs, art, movers, edge, grain }: LayersP
               contrast={SCENE_GRAIN_CONTRAST}
             />
           )}
-          {edge === undefined ? null : (
-            <EdgeFilter id={edgeId} width={width} height={height} scale={edge} />
+          {wobble === undefined ? null : (
+            <EdgeFilter id={edgeId} width={width} height={height} scale={wobble} />
           )}
           {defs}
         </defs>
       )}
-      {edge === undefined ? art : <g filter={`url(#${edgeId})`}>{art}</g>}
+      {wobble === undefined ? art : <g filter={`url(#${edgeId})`}>{art}</g>}
       {movers}
       {grain === undefined ? null : (
         <rect width={width} height={height} filter={`url(#${grainId})`} opacity={grain} />
