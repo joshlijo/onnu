@@ -171,3 +171,15 @@
   outline-offset: -3px;
   box-shadow: none;
 }
+
+/* A62: a phone screen this short (an iPhone Safari tab) would push Draw and Pass off it. */
+@media (max-width: 700px) and (max-height: 700px) {
+  .table {
+    gap: 0.3rem;
+    padding-block: 0.5rem 0.4rem;
+  }
+
+  .table .hand {
+    margin-top: -0.4rem;
+  }
+}
