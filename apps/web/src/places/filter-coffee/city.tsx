@@ -1,7 +1,8 @@
 import { Fragment, type ReactNode } from "react"
-import { at, Fill, Stroke } from "../draw/paint"
+import { at, Fill, path, Stroke } from "../draw/paint"
 import { blob, f, pts, rng, rough } from "../draw/paths"
 import { Palm } from "../draw/scenery"
+import { lowerWireY } from "./wire"
 
 // Bangalore from above and around: rooftops, lit windows, rain-tree crowns, crows.
 
@@ -159,15 +160,29 @@ export function Crown(props: {
   )
 }
 
+// The crow's legs run from LEG_TOP to the feet, in the crow's own units (before `scale`).
+const CROW_LEG_TOP = -6
+const CROW_LEG_LENGTH = 10
+export const CROW_FEET_Y = CROW_LEG_TOP + CROW_LEG_LENGTH
+
+/** The y that puts a crow's feet on the lower wire at `x`; `wireY` is the wire's base y. */
+export function crowPerchY(wireY: number, x: number, scale: number): number {
+  return lowerWireY(wireY, x) - CROW_FEET_Y * scale
+}
+
 /** coffee-day.js crow, perched. */
 export function Crow({ x, y, scale }: { x: number; y: number; scale: number }): ReactNode {
   return (
-    <g transform={at(x, y, scale)}>
+    <g data-part="crow" transform={at(x, y, scale)}>
       <Fill d={blob(0, -18, 20, 13, 1, 880)} fill="#26242a" />
       <Fill d={blob(17, -30, 9, 9, 0.6, 881)} fill="#26242a" />
       <Fill d="M25 -31l12 3-12 3z" fill="#3a363c" />
       <Fill d="M-18 -16l-22 8 4 -12z" fill="#26242a" />
-      <Stroke d="M-2 -6v10M6 -6v10" stroke="#3a363c" width={2.4} />
+      <Stroke
+        d={path`M-2 ${CROW_LEG_TOP}v${CROW_LEG_LENGTH}M6 ${CROW_LEG_TOP}v${CROW_LEG_LENGTH}`}
+        stroke="#3a363c"
+        width={2.4}
+      />
       <circle cx="19" cy="-32" r="1.6" fill="#e8e4d8" />
     </g>
   )
