@@ -1,12 +1,13 @@
 import type { ReactNode } from "react"
 import { Band, Fill, Stroke } from "../draw/paint"
 import { blob, marks, pts, rough, wob } from "../draw/paths"
-import { Crown, Crow, Roofs } from "./city"
+import { Crown, Crow, crowPerchY, Roofs } from "./city"
 import { Person, Shops, Wires } from "./street"
 import { AutoRick, Bike, CityBus, Drive } from "./vehicles"
 
 // 7 am through the darshini's open front: low gold sun, shops, the road and its traffic.
 
+const WIRE_Y = 170
 const TREE_GREENS = ["#3f6e4c", "#4f8258", "#5f9464", "#77a874"] as const
 
 /**
@@ -47,10 +48,10 @@ export function MorningStreet({ tall = false }: { tall?: boolean }): ReactNode {
           <Crown x={1280} y={250} rx={230} ry={120} colours={TREE_GREENS} seed={319} count={34} />
         </>
       )}
-      <Wires y={170} />
-      <Crow x={560} y={198} scale={0.8} />
-      <Crow x={640} y={204} scale={0.8} />
-      {tall ? null : <Crow x={980} y={200} scale={0.75} />}
+      <Wires y={WIRE_Y} />
+      <Crow x={560} y={crowPerchY(WIRE_Y, 560, 0.8)} scale={0.8} />
+      <Crow x={640} y={crowPerchY(WIRE_Y, 640, 0.8)} scale={0.8} />
+      {tall ? null : <Crow x={980} y={crowPerchY(WIRE_Y, 980, 0.75)} scale={0.75} />}
       <Drive name="bus" x0={700} y={560} scale={0.95} dir={1} duration={38}>
         <CityBus seed={330} />
       </Drive>

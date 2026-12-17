@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from "react"
 import { at, Fill, path, Stroke } from "../draw/paint"
 import { blob, f, rng, rough, wob, pts } from "../draw/paths"
+import { lowerWirePath } from "./wire"
 
 // traffic.js: people, shopfronts and overhead wires. Colour boards, no words.
 
@@ -134,11 +135,7 @@ export function Wires({ y, colour = "#2a2a30" }: { y: number; colour?: string })
         stroke={colour}
         width={2}
       />
-      <Stroke
-        d={path`M-20 ${y + 18}Q500 ${y + 50} 900 ${y + 24}T1620 ${y + 30}`}
-        stroke={colour}
-        width={2}
-      />
+      <Stroke d={lowerWirePath(y)} stroke={colour} width={2} />
     </>
   )
 }
