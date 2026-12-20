@@ -47,6 +47,13 @@ const SAME_PEOPLE_PLAYING = `EXISTS (
       SELECT 1 FROM room_members AS theirs WHERE theirs.room_id = open.room_id
         AND theirs.player_id NOT IN (SELECT player_id FROM room_members WHERE room_id = rooms.room_id)))`
 
+// D249: a lobby with one recorded member (the caller) while the caller has a game playing.
+const ONLY_YOU_WHILE_PLAYING = `(
+  (SELECT COUNT(*) FROM room_members WHERE room_id = rooms.room_id) = 1
+  AND EXISTS (
+    SELECT 1 FROM room_members AS mine JOIN rooms AS open ON open.room_id = mine.room_id
+      WHERE mine.player_id = ? AND open.phase = 'playing'))`
+
 // D91, D95: open rooms only, a lobby only while it is under 7 days old, newest change first.
 // Twice the list's length, because the Worker drops rows whose Room says otherwise and only
 // then cuts to GAMES_LIST_LIMIT, so a stale row never pushes an open game off.
@@ -56,10 +63,11 @@ export function listedRoomIds(sql: SqlStorage, playerId: string, now: number): s
       `SELECT rooms.room_id FROM room_members JOIN rooms ON rooms.room_id = room_members.room_id
         WHERE room_members.player_id = ?
           AND (rooms.phase = 'playing' OR (rooms.phase = 'lobby' AND rooms.registered_at > ?
-            AND NOT ${SAME_PEOPLE_PLAYING}))
+            AND NOT ${SAME_PEOPLE_PLAYING} AND NOT ${ONLY_YOU_WHILE_PLAYING}))
         ORDER BY rooms.changed_at DESC LIMIT ?`,
       playerId,
       now - LOBBY_LISTED_DAYS * DAY_MS,
+      playerId,
       GAMES_LIST_LIMIT * INDEX_ROWS_PER_GAME
     )
     .toArray()
