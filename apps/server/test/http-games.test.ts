@@ -71,7 +71,8 @@ describe("D91 GET /api/games", () => {
     const c = await createPlayer("Player C")
     // D36: one open game per set, so the two dealt rooms seat different pairs.
     const theirTurn = await roomWith(b, a, { at: 3000, deal: HOST_FIRST })
-    const lobby = await roomWith(a, b, { at: 2000 })
+    const d = await createPlayer("Player D")
+    const lobby = await roomWith(a, d, { at: 2000 })
     const yourTurn = await roomWith(a, c, { at: 1000, deal: HOST_FIRST })
     const games = await gamesOf(a.token)
     expect(games.map((game) => field(game, "roomId"))).toEqual([yourTurn, theirTurn, lobby])

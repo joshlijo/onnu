@@ -2,7 +2,7 @@ import { runInDurableObject } from "cloudflare:test"
 import { describe, expect, it, vi } from "vitest"
 import { Room } from "../src/room"
 import { theDirectory } from "./push"
-import { createPlayer, field, joinRoom, list } from "./socket"
+import { createPlayer, createRoom, field, joinRoom, list } from "./socket"
 import {
   accept,
   acceptBody,
@@ -108,6 +108,20 @@ describe("D177 using the link", () => {
     const guest = await acceptedGuest(token)
     const games = list(field(await get("/api/games", sender.token), "games"))
     expect(games).toMatchObject([{ roomId: guest.roomId, status: "lobby" }])
+  })
+
+  it("D248 leaves the room off once the pair play in another one", async () => {
+    const { sender, token } = await newLink()
+    const guest = await acceptedGuest(token)
+    const gameRoom = await createRoom(sender.token)
+    const host = await joinRoom(gameRoom, sender.token)
+    await joinRoom(gameRoom, guest.token)
+    host.send({ type: "start" })
+    await host.next("state")
+    for (const player of [sender, guest]) {
+      const games = list(field(await get("/api/games", player.token), "games"))
+      expect(games.map((game) => field(game, "roomId"))).toEqual([gameRoom])
+    }
   })
 
   it("refuses a second device with another claim key", async () => {

@@ -22,6 +22,12 @@ async function setClock(name: string, now: number): Promise<void> {
   })
 }
 
+// A real game has two players, so a room that plays is not the same people as a solo lobby.
+async function addPartner(directory: ReturnType<typeof scratchDirectory>, roomId: string) {
+  const { token } = await directory.createPlayer("Player B", "cat")
+  await directory.enterRoom(await sha256Hex(token), roomId, "lobby")
+}
+
 describe("D89 the room index", () => {
   it("enterRoom returns the player and lists the room", async () => {
     const { directory, playerId, tokenHash } = await playerIn("rooms-1")
@@ -92,6 +98,7 @@ describe("D89 the room index", () => {
     await directory.enterRoom(tokenHash, "room-2", "lobby")
     await setClock("rooms-10", 3)
     await directory.enterRoom(tokenHash, "room-1", "lobby")
+    await addPartner(directory, "room-1")
     expect(await directory.listedRooms(playerId)).toEqual(["room-2", "room-1"])
     await directory.enterRoom(tokenHash, "room-1", "playing")
     expect(await directory.listedRooms(playerId)).toEqual(["room-1", "room-2"])
@@ -116,6 +123,7 @@ describe("D95 lobbies listed for 7 days", () => {
     await setClock("rooms-8", 0)
     await directory.enterRoom(tokenHash, "room-lobby", "lobby")
     await directory.enterRoom(tokenHash, "room-playing", "lobby")
+    await addPartner(directory, "room-playing")
     await setClock("rooms-8", 1)
     await directory.claimSet("set-1", "room-playing")
     await setClock("rooms-8", 7 * DAY_MS - 1)
@@ -131,5 +139,63 @@ describe("D95 lobbies listed for 7 days", () => {
     await setClock("rooms-9", 8 * DAY_MS)
     await directory.enterRoom(tokenHash, "room-1", "lobby")
     expect(await directory.listedRooms(playerId)).toEqual([])
+  })
+})
+
+// D248: two players in their own Directory, each entering rooms by token hash.
+async function pairIn(name: string) {
+  const directory = scratchDirectory(name)
+  const make = async (label: string) => {
+    const { playerId, token } = await directory.createPlayer(label, "cat")
+    return { playerId, tokenHash: await sha256Hex(token) }
+  }
+  return { directory, one: await make("Player A"), two: await make("Player B") }
+}
+
+describe("D248 a lobby hides while the same people have an open game", () => {
+  it("the unstarted room of a pair is left off while their other room plays", async () => {
+    const { directory, one, two } = await pairIn("hide-1")
+    for (const member of [one, two]) {
+      await directory.enterRoom(member.tokenHash, "welcome-room", "lobby")
+      await directory.enterRoom(member.tokenHash, "game-room", "lobby")
+    }
+    await directory.claimSet("pair", "game-room")
+    expect(await directory.listedRooms(one.playerId)).toEqual(["game-room"])
+    expect(await directory.listedRooms(two.playerId)).toEqual(["game-room"])
+  })
+
+  it("lists the lobby again once the other game finishes", async () => {
+    const { directory, one, two } = await pairIn("hide-2")
+    for (const member of [one, two]) {
+      await directory.enterRoom(member.tokenHash, "welcome-room", "lobby")
+      await directory.enterRoom(member.tokenHash, "game-room", "lobby")
+    }
+    await directory.claimSet("pair", "game-room")
+    await directory.releaseSet("pair", "game-room")
+    expect(await directory.listedRooms(one.playerId)).toEqual(["welcome-room"])
+  })
+
+  it("a lobby with a third player is still listed", async () => {
+    const { directory, one, two } = await pairIn("hide-3")
+    const { token } = await directory.createPlayer("Player C", "cat")
+    const third = await sha256Hex(token)
+    for (const hash of [one.tokenHash, two.tokenHash]) {
+      await directory.enterRoom(hash, "game-room", "lobby")
+    }
+    for (const hash of [one.tokenHash, two.tokenHash, third]) {
+      await directory.enterRoom(hash, "trio-room", "lobby")
+    }
+    await directory.claimSet("pair", "game-room")
+    expect(await directory.listedRooms(one.playerId)).toEqual(["game-room", "trio-room"])
+  })
+
+  it("a lobby with only you in it is still listed beside a game with someone", async () => {
+    const { directory, one, two } = await pairIn("hide-4")
+    for (const member of [one, two]) {
+      await directory.enterRoom(member.tokenHash, "game-room", "lobby")
+    }
+    await directory.enterRoom(one.tokenHash, "solo-room", "lobby")
+    await directory.claimSet("pair", "game-room")
+    expect(await directory.listedRooms(one.playerId)).toEqual(["game-room", "solo-room"])
   })
 })
