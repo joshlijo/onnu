@@ -36,6 +36,17 @@ export function setRoomPhase(sql: SqlStorage, roomId: string, phase: Phase, now:
   )
 }
 
+// D248: true for a room whose members are exactly the members of a room that is playing, so a
+// pair's unstarted room (the welcome room, D177) is not listed beside their game.
+const SAME_PEOPLE_PLAYING = `EXISTS (
+  SELECT 1 FROM rooms AS open WHERE open.phase = 'playing' AND open.room_id <> rooms.room_id
+    AND NOT EXISTS (
+      SELECT 1 FROM room_members AS mine WHERE mine.room_id = rooms.room_id
+        AND mine.player_id NOT IN (SELECT player_id FROM room_members WHERE room_id = open.room_id))
+    AND NOT EXISTS (
+      SELECT 1 FROM room_members AS theirs WHERE theirs.room_id = open.room_id
+        AND theirs.player_id NOT IN (SELECT player_id FROM room_members WHERE room_id = rooms.room_id)))`
+
 // D91, D95: open rooms only, a lobby only while it is under 7 days old, newest change first.
 // Twice the list's length, because the Worker drops rows whose Room says otherwise and only
 // then cuts to GAMES_LIST_LIMIT, so a stale row never pushes an open game off.
@@ -44,7 +55,8 @@ export function listedRoomIds(sql: SqlStorage, playerId: string, now: number): s
     .exec<{ room_id: string }>(
       `SELECT rooms.room_id FROM room_members JOIN rooms ON rooms.room_id = room_members.room_id
         WHERE room_members.player_id = ?
-          AND (rooms.phase = 'playing' OR (rooms.phase = 'lobby' AND rooms.registered_at > ?))
+          AND (rooms.phase = 'playing' OR (rooms.phase = 'lobby' AND rooms.registered_at > ?
+            AND NOT ${SAME_PEOPLE_PLAYING}))
         ORDER BY rooms.changed_at DESC LIMIT ?`,
       playerId,
       now - LOBBY_LISTED_DAYS * DAY_MS,
