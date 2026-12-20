@@ -96,6 +96,7 @@ describe("D89 the room index", () => {
     await directory.enterRoom(tokenHash, "room-1", "lobby")
     await setClock("rooms-10", 2)
     await directory.enterRoom(tokenHash, "room-2", "lobby")
+    await addPartner(directory, "room-2")
     await setClock("rooms-10", 3)
     await directory.enterRoom(tokenHash, "room-1", "lobby")
     await addPartner(directory, "room-1")
@@ -122,6 +123,7 @@ describe("D95 lobbies listed for 7 days", () => {
     const { directory, playerId, tokenHash } = await playerIn("rooms-8")
     await setClock("rooms-8", 0)
     await directory.enterRoom(tokenHash, "room-lobby", "lobby")
+    await addPartner(directory, "room-lobby")
     await directory.enterRoom(tokenHash, "room-playing", "lobby")
     await addPartner(directory, "room-playing")
     await setClock("rooms-8", 1)
@@ -188,14 +190,36 @@ describe("D248 a lobby hides while the same people have an open game", () => {
     await directory.claimSet("pair", "game-room")
     expect(await directory.listedRooms(one.playerId)).toEqual(["game-room", "trio-room"])
   })
+})
 
-  it("a lobby with only you in it is still listed beside a game with someone", async () => {
-    const { directory, one, two } = await pairIn("hide-4")
+describe("D249 a lobby only you are in hides while you have an open game", () => {
+  it("is left off while a game plays, and listed again when it finishes", async () => {
+    const { directory, one, two } = await pairIn("solo-1")
     for (const member of [one, two]) {
       await directory.enterRoom(member.tokenHash, "game-room", "lobby")
     }
     await directory.enterRoom(one.tokenHash, "solo-room", "lobby")
     await directory.claimSet("pair", "game-room")
-    expect(await directory.listedRooms(one.playerId)).toEqual(["game-room", "solo-room"])
+    expect(await directory.listedRooms(one.playerId)).toEqual(["game-room"])
+    await directory.releaseSet("pair", "game-room")
+    expect(await directory.listedRooms(one.playerId)).toEqual(["solo-room"])
+  })
+
+  it("is listed when you have no open game", async () => {
+    const { directory, one } = await pairIn("solo-2")
+    await directory.enterRoom(one.tokenHash, "solo-room", "lobby")
+    expect(await directory.listedRooms(one.playerId)).toEqual(["solo-room"])
+  })
+
+  it("is hidden only for the player in it; the partner's own game does not count", async () => {
+    const { directory, one, two } = await pairIn("solo-3")
+    const { token } = await directory.createPlayer("Player C", "cat")
+    const third = await sha256Hex(token)
+    for (const hash of [two.tokenHash, third]) {
+      await directory.enterRoom(hash, "game-room", "lobby")
+    }
+    await directory.claimSet("pair", "game-room")
+    await directory.enterRoom(one.tokenHash, "solo-room", "lobby")
+    expect(await directory.listedRooms(one.playerId)).toEqual(["solo-room"])
   })
 })
