@@ -5,6 +5,7 @@ import { CardBack } from "../cards/card-back"
 import { COLOUR_NAME } from "../cards/card-label"
 import { Doodle } from "../cards/doodles"
 import { deckLayers } from "./deck"
+import { DirectionBadge, MIN_PLAYERS_FOR_DIRECTION } from "./direction-badge"
 import { MAX_UNDER_CARDS, underAngle } from "./pile-memory"
 import { useDisplayedPile } from "./use-displayed-pile"
 
@@ -38,6 +39,9 @@ export function Piles({ view, game, hint, holdMs }: Props): ReactNode {
               <CardBack />
             </div>
           ))}
+          {view.players.length >= MIN_PLAYERS_FOR_DIRECTION ? (
+            <DirectionBadge direction={view.direction} />
+          ) : null}
         </div>
         <span className="pile-count">{view.drawPileCount} left</span>
       </div>
