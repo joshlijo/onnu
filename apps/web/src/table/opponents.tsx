@@ -6,6 +6,7 @@ import { moodFor } from "../avatars/mood"
 import { CardBack } from "../cards/card-back"
 import { PresenceDot } from "../ui/presence-dot"
 import { anchorName } from "./flights"
+import { opponentsClockwise } from "./opponent-order"
 
 const AVATAR_SIZE = 44
 // Enough backs to read as a hand; the number beside them is exact.
@@ -19,9 +20,10 @@ type Props = {
   crying: ReadonlySet<string>
 }
 
-// D23: everyone else in a row on top, in seat order, with a marker on whose turn it is.
+// D23: everyone else in a row on top, clockwise from the viewer (D252), with a marker on whose
+// turn it is.
 export function Opponents({ view, seats, me, crying }: Props): ReactNode {
-  const others = view.players.filter((player) => player.id !== me)
+  const others = opponentsClockwise(view.players, me, view.direction)
   return (
     <ul className="opponents" data-testid="opponents">
       {others.map((player) => {
