@@ -1,0 +1,52 @@
+/* D250: on a phone each opponent is a slim vertical chip, so three to six of them fit in one or
+   two rows. It loads after table.css and wins by order, so the laptop boxes are untouched. */
+@media (max-width: 700px) {
+  .opponents {
+    gap: 0.4rem;
+  }
+
+  .opponent {
+    position: relative;
+    width: 5.4rem;
+    gap: 0.05rem;
+    padding: 0.35rem 0.4rem 0.3rem;
+    border-radius: 0.8rem;
+  }
+
+  .opponent .avatar-spot svg {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+
+  .opponent-name {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 0.8rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* No card backs here: the count says how many, in a badge at the chip's bottom-left (D254),
+     which leaves the top-right for the turn marker. */
+  .opponent .backs {
+    display: none;
+  }
+
+  .opponent-cards {
+    position: absolute;
+    bottom: 0.2rem;
+    left: 0.2rem;
+  }
+
+  .opponent .count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.3rem;
+    height: 1.3rem;
+    padding: 0 0.25rem;
+    color: #ffffff;
+    font-size: 0.75rem;
+    background: var(--ink);
+    border-radius: 99px;
+  }
+}

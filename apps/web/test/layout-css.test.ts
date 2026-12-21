@@ -1,20 +1,10 @@
-import { readFileSync } from "node:fs"
-import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
+import { block, read } from "./css-text"
 
-// Vitest blanks css imports, so the stylesheets are read as text. happy-dom does no layout, so
-// these pin the rules; the sizes themselves were measured in WebKit (A62).
-const read = (path: string): string => readFileSync(resolve(process.cwd(), path), "utf8")
+// These pin the rules; the sizes themselves were measured in WebKit (A62).
 const handCss = read("src/table/hand.css")
 const tableCss = read("src/table/table.css")
 const homeCss = read("src/styles/home.css")
-
-const block = (css: string, query: string): string => {
-  const start = css.indexOf(`@media ${query}`)
-  if (start === -1) return ""
-  const end = css.indexOf("\n}", start)
-  return css.slice(start, end)
-}
 
 describe("D99 the phone fan stays inside the screen", () => {
   it("pulls the tilted outer cards in from both sides", () => {
