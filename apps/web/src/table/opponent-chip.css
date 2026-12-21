@@ -26,16 +26,18 @@
     white-space: nowrap;
   }
 
-  /* No card backs here: the count says how many, in a badge at the chip's bottom-left (D254),
-     which leaves the top-right for the turn marker. */
+  /* No card backs here: the count says how many, in a badge on the avatar's lower-left corner
+     (D254, A66). The presence dot is at the lower-right and the turn marker at the chip's
+     top-right, so the name stays whole. Placed from the chip's centre because the avatar is
+     centred: left edge = 50% - 1.2rem, bottom edge = padding-top + 2.4rem. */
   .opponent .backs {
     display: none;
   }
 
   .opponent-cards {
     position: absolute;
-    bottom: 0.2rem;
-    left: 0.2rem;
+    top: 1.55rem;
+    left: calc(50% - 1.7rem);
   }
 
   .opponent .count {
@@ -47,6 +49,8 @@
     color: #ffffff;
     font-size: 0.75rem;
     background: var(--ink);
+    border: 2px solid #ffffff;
     border-radius: 99px;
+    box-sizing: border-box;
   }
 }
