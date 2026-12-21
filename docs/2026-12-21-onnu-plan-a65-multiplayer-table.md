@@ -17,7 +17,7 @@
 - No `any`, no `as` casts (`as const` is fine), no non-null `!`, no `@ts-ignore`, no default exports, no `console`, no emojis, files under about 200 lines, kebab-case file names. No new dependency.
 - Test first: write it, see it fail for the right reason, then the code. A `describe` names its D-number. Player ids `"a"`, `"b"`; no personal words in tests or code (tests.md, CLAUDE.md surprise rules).
 - Flat only (D18): no gradients, glows or blurred shadows; hard "lip" shadows are fine (ui.md).
-- Chip (D250): `.opponent` 5.4rem wide, padding `0.25rem 0.4rem 0.2rem`, gap `0.05rem`, radius `0.8rem`, row gap `0.4rem`; avatar `2.4rem`; name `0.8rem`; card backs not shown; count badge at the bottom-left, `0.2rem` from the bottom and the left. Only at `max-width: 700px`.
+- Chip (D250): `.opponent` 5.4rem wide, padding `0.25rem 0.4rem 0.2rem`, gap `0.05rem`, radius `0.8rem`, row gap `0.4rem`; avatar `2.4rem`; name `0.8rem`; card backs not shown; count badge on the avatar's lower-left corner (A66; first built at the chip's bottom-left): `top: 1.55rem`, `left: calc(50% - 1.7rem)` on `.opponent-cards`. Only at `max-width: 700px`.
 - Marker (D254): the chappal is `1.5rem` wide on phones (was `2.2rem`) and stays at the top-right of a chip. The `seat-anchors.ts` insets stay unless Task 4's check shows a collision.
 - Badge (D253): 1.6rem circle, top `1.2rem` below the deck's top, centred, paper fill, `2.5px` ink border, `var(--lip)` shadow, ring-arrow `62%` of the circle. Drawn only when `view.players.length >= 3`. `direction: 1` is clockwise; `-1` mirrors it.
 - Order (D252): the first chip plays after the viewer in the current direction; the viewer is left out; a spectator or an unknown viewer gets seat order.
@@ -87,7 +87,7 @@
 - [ ] **Step 2: Write the failing test** `describe("D250 the phone opponents are slim chips")` in `opponent-chip-css.test.ts`, reading `src/table/opponent-chip.css` and `src/table/chappal-marker.css`:
   - Nothing before the first `@media` is a rule (strip comments; what is left is empty), so the laptop table is unchanged.
   - The `(max-width: 700px)` block holds `.opponent` with `width: 5.4rem`, `padding: 0.25rem 0.4rem 0.2rem`, `border-radius: 0.8rem`; `.opponents` with `gap: 0.4rem`; `.opponent .backs` with `display: none`.
-  - `.opponent-cards` is `position: absolute` with `bottom: 0.2rem` and `left: 0.2rem`; `.opponent .count` is the ink badge (`background: var(--ink)`, `border-radius: 99px`).
+  - `.opponent-cards` is `position: absolute` with `top: 1.55rem` and `left: calc(50% - 1.7rem)` (A66); `.opponent .count` is the ink badge (`background: var(--ink)`, `border-radius: 99px`).
   - `.opponent .avatar-spot svg` is `2.4rem` square; `.opponent-name` has `overflow: hidden` and `text-overflow: ellipsis` (a long name does not widen a chip).
   - The file contains no `!important` and no `gradient`, `blur` or `glow`.
   - `describe("D254 the turn marker is smaller on phones")`: `chappal-marker.css` has `.chappal-marker` with `width: 1.5rem` inside the phone block, and the base rule still says `2.2rem`.

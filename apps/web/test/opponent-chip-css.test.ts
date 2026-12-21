@@ -30,11 +30,11 @@ describe("D250 the phone opponents are slim chips", () => {
     expect(rule(phoneChip, ".opponent .count")).toMatch(/border-radius:\s*99px/)
   })
 
-  it("pins the count badge to the bottom-left of the chip", () => {
+  it("pins the count badge to the avatar's lower-left corner, clear of the name (A66)", () => {
     const cards = rule(phoneChip, ".opponent-cards")
     expect(cards).toMatch(/position:\s*absolute/)
-    expect(cards).toMatch(/bottom:\s*0\.2rem/)
-    expect(cards).toMatch(/left:\s*0\.2rem/)
+    expect(cards).toMatch(/top:\s*1\.55rem/)
+    expect(cards).toMatch(/left:\s*calc\(50% - 1\.7rem\)/)
     expect(rule(phoneChip, ".opponent")).toMatch(/position:\s*relative/)
   })
 
