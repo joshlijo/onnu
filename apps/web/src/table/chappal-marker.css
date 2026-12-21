@@ -18,3 +18,11 @@
   display: block;
   width: 100%;
 }
+
+/* D254: a smaller chappal on a phone, so it sits in the corner of a slim chip without covering
+   the avatar or the count. The laptop keeps the full size. */
+@media (max-width: 700px) {
+  .chappal-marker {
+    width: 1.5rem;
+  }
+}
