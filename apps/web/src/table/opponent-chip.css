@@ -1,11 +1,11 @@
-/* D250: on a phone each opponent is a slim vertical chip, so three to six of them fit in one or
-   two rows. It loads after table.css and wins by order, so the laptop boxes are untouched. */
+/* D250, D255: on a phone, with two or more opponents, each is a slim vertical chip, so three to six
+   of them fit in one or two rows. One opponent keeps the full box (the list has no data-slim). It loads after table.css and wins by order, so the laptop boxes are untouched. */
 @media (max-width: 700px) {
-  .opponents {
+  .opponents[data-slim="true"] {
     gap: 0.4rem;
   }
 
-  .opponent {
+  .opponents[data-slim="true"] .opponent {
     position: relative;
     width: 5.4rem;
     gap: 0.05rem;
@@ -13,12 +13,12 @@
     border-radius: 0.8rem;
   }
 
-  .opponent .avatar-spot svg {
+  .opponents[data-slim="true"] .opponent .avatar-spot svg {
     width: 2.4rem;
     height: 2.4rem;
   }
 
-  .opponent-name {
+  .opponents[data-slim="true"] .opponent-name {
     max-width: 100%;
     overflow: hidden;
     font-size: 0.8rem;
@@ -30,17 +30,17 @@
      (D254, A66). The presence dot is at the lower-right and the turn marker at the chip's
      top-right, so the name stays whole. Placed from the chip's centre because the avatar is
      centred: left edge = 50% - 1.2rem, bottom edge = padding-top + 2.4rem. */
-  .opponent .backs {
+  .opponents[data-slim="true"] .opponent .backs {
     display: none;
   }
 
-  .opponent-cards {
+  .opponents[data-slim="true"] .opponent-cards {
     position: absolute;
     top: 1.55rem;
     left: calc(50% - 1.7rem);
   }
 
-  .opponent .count {
+  .opponents[data-slim="true"] .opponent .count {
     display: inline-grid;
     place-items: center;
     min-width: 1.3rem;

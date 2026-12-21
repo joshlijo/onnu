@@ -12,6 +12,8 @@ const AVATAR_SIZE = 44
 // Enough backs to read as a hand; the number beside them is exact.
 const MAX_BACKS = 7
 const UNKNOWN_NAME = "Player"
+// D255: one opponent has a row to itself, so only two or more are slimmed on a phone.
+const SLIM_FROM_OPPONENTS = 2
 
 type Props = {
   view: SpectatorView
@@ -25,7 +27,11 @@ type Props = {
 export function Opponents({ view, seats, me, crying }: Props): ReactNode {
   const others = opponentsClockwise(view.players, me, view.direction)
   return (
-    <ul className="opponents" data-testid="opponents">
+    <ul
+      className="opponents"
+      data-testid="opponents"
+      data-slim={others.length >= SLIM_FROM_OPPONENTS}
+    >
       {others.map((player) => {
         const member = seats.find((seat) => seat.id === player.id)
         const isTurn = view.status === "playing" && view.turn === player.id
