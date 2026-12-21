@@ -1,0 +1,33 @@
+/* D253: a 1.6rem ring badge inside the deck's dashed frame, just above the word. Flat (D18): a
+   hard lip, no blur. It never takes a tap or blocks a flying card. */
+.direction-badge {
+  position: absolute;
+  top: 1.2rem;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-left: -0.8rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: var(--lip);
+  pointer-events: none;
+}
+
+.direction-badge svg {
+  width: 62%;
+  height: 62%;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3.2;
+}
+
+.direction-badge[data-direction="anticlockwise"] svg {
+  scale: -1 1;
+}
