@@ -34,3 +34,26 @@ describe("D252 the opponents row runs clockwise from the viewer", () => {
     expect(names(-1)).toEqual(["Player B", "Player A", "Player D"])
   })
 })
+
+describe("D255 only two or more opponents get the slim phone chip", () => {
+  const slim = (others: number): string | null => {
+    const players = PLAYERS.slice(0, others + 1)
+    render(
+      <Opponents
+        view={spectatorView({ players, direction: 1, turn: "a" })}
+        seats={SEATS}
+        me="a"
+        crying={new Set()}
+      />
+    )
+    return screen.getByTestId("opponents").getAttribute("data-slim")
+  }
+
+  it("keeps the full box for one opponent", () => {
+    expect(slim(1)).toBe("false")
+  })
+
+  it("slims the chips for two or more", () => {
+    expect(slim(2)).toBe("true")
+  })
+})
