@@ -19,7 +19,7 @@ describe("D250 the phone opponents are slim chips", () => {
 
   it("makes each chip 5.4rem wide with 0.4rem between chips", () => {
     expect(rule(phoneChip, ".opponent")).toMatch(/width:\s*5\.4rem/)
-    expect(rule(phoneChip, ".opponent")).toMatch(/padding:\s*0\.35rem 0\.4rem 0\.3rem/)
+    expect(rule(phoneChip, ".opponent")).toMatch(/padding:\s*0\.25rem 0\.4rem 0\.2rem/)
     expect(rule(phoneChip, ".opponent")).toMatch(/border-radius:\s*0\.8rem/)
     expect(rule(phoneChip, ".opponents")).toMatch(/gap:\s*0\.4rem/)
   })
