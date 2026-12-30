@@ -20,15 +20,15 @@ const SEATS = [
   { id: "c", cardCount: 4 },
 ]
 
-function facingFreshNeraiya(): StateFrame {
+function facingNeraiya(count = 4, hand: Card[] = [UNMAIYA, RED_2]): StateFrame {
   return stateFrame(
     1,
     playerView({
-      hand: [UNMAIYA, RED_2],
+      hand,
       playableCardIds: [UNMAIYA.id],
       players: SEATS,
       topCard: NERAIYA,
-      stack: { count: 4, from: "c", bounced: false },
+      stack: { count, from: "c", bounced: false },
     })
   )
 }
@@ -41,7 +41,7 @@ function renderTable(state: StateFrame): ClientFrame[] {
 
 describe("D151 Unmaiya? on the table", () => {
   it("is playable against a fresh Neraiya and opens the colour picker like any wild", () => {
-    const sent = renderTable(facingFreshNeraiya())
+    const sent = renderTable(facingNeraiya())
     fireEvent.click(handCard(UNMAIYA.id))
     expect(sent).toEqual([])
     expect(screen.getByTestId("colour-picker")).not.toBeNull()
@@ -51,7 +51,14 @@ describe("D151 Unmaiya? on the table", () => {
     ])
   })
 
-  it("lies dimmed and cannot be tapped when no fresh Neraiya faces me", () => {
+  it("D263 asks for a colour on a bigger stack, even as my last card", () => {
+    const sent = renderTable(facingNeraiya(10, [UNMAIYA]))
+    fireEvent.click(handCard(UNMAIYA.id))
+    expect(sent).toEqual([])
+    expect(screen.getByTestId("colour-picker")).not.toBeNull()
+  })
+
+  it("lies dimmed and cannot be tapped when it is not playable", () => {
     const view = playerView({
       hand: [UNMAIYA, RED_2],
       playableCardIds: [RED_2.id],
@@ -88,7 +95,7 @@ describe("D151 Unmaiya? on the table", () => {
 
 describe("A59 the colour picker", () => {
   it("closes when the turn goes while it is open", () => {
-    const { rerender } = render(tableOf(facingFreshNeraiya()))
+    const { rerender } = render(tableOf(facingNeraiya()))
     fireEvent.click(handCard(UNMAIYA.id))
     expect(screen.queryByTestId("colour-picker")).not.toBeNull()
     const gone = playerView({ hand: [UNMAIYA, RED_2], players: SEATS, turn: "b" })

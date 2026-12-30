@@ -11,4 +11,8 @@ describe("D49 error text", () => {
   it("says it is not your turn in plain English", () => {
     expect(errorText("not_your_turn")).toBe("It's not your turn yet")
   })
+
+  it("D267 says what Unmaiya? answers", () => {
+    expect(errorText("unmaiya_not_now")).toBe("That card only answers a Neraiya")
+  })
 })

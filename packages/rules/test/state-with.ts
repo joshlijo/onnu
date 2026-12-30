@@ -21,7 +21,7 @@ export type StateSpec = {
   drawnCardId?: CardId
   onnu?: OnnuWindow
   emptyDraws?: number
-  neraiyaBluff?: boolean // D152: set when a fresh Neraiya faces the turn player
+  neraiyaBluff?: boolean // D152: set when a Neraiya stack faces the turn player
   rules?: Partial<RoomRules>
 }
 

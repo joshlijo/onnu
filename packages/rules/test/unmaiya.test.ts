@@ -27,21 +27,6 @@ describe("D151 when Unmaiya? can be played", () => {
     expect(playableCardIds(state, "b")).not.toContain("unmaiya-1")
   })
 
-  it("is refused on a stack built by stacking a Neraiya", () => {
-    const hands = { a: A_LEGAL, b: ["neraiya-2", "green-1-1"], c: ["unmaiya-1", "yellow-1-1"] }
-    const stacked = ok(
-      play(
-        ok(play(stateWith({ hands, top: "red-7-1" }), "a", "neraiya-1", "blue")),
-        "b",
-        "neraiya-2",
-        "red"
-      )
-    )
-    expect(stacked.stack?.count).toBe(NERAIYA_DRAW * 2)
-    expect(play(stacked, "c", "unmaiya-1", "red")).toEqual(NOT_NOW)
-    expect(playableCardIds(stacked, "c")).not.toContain("unmaiya-1")
-  })
-
   it("is refused on a bounced stack", () => {
     const hands = { a: ["neraiya-1", "unmaiya-1", "red-2-1"], b: ["addi-venuma-1", "green-1-1"] }
     const first = ok(play(stateWith({ hands, top: "red-7-1" }), "a", "neraiya-1", "blue"))
@@ -71,7 +56,7 @@ describe("D151 when Unmaiya? can be played", () => {
     expect(play(after, "c", "unmaiya-1", "red")).toEqual(NOT_NOW)
   })
 
-  it("is playable, and only then, facing a fresh Neraiya", () => {
+  it("is playable facing a fresh Neraiya", () => {
     expect(playableCardIds(facingB(), "b")).toContain("unmaiya-1")
   })
 
@@ -123,10 +108,9 @@ describe("D152 the stored yes or no", () => {
     expect(handOf(answered, "a")).toHaveLength(handOf(caught, "a").length)
   })
 
-  it("goes back to null when the stack is stacked, bounced or taken", () => {
-    const hands = { a: A_LEGAL, b: ["neraiya-2", "addi-venuma-1", "green-1-1"], c: C_HAND }
+  it("goes back to null when the stack is bounced or taken", () => {
+    const hands = { a: A_LEGAL, b: ["addi-venuma-1", "green-1-1"], c: C_HAND }
     const fresh = ok(play(stateWith({ hands, top: "red-7-1" }), "a", "neraiya-1", "blue"))
-    expect(ok(play(fresh, "b", "neraiya-2", "red")).neraiyaBluff).toBeNull()
     expect(ok(play(fresh, "b", "addi-venuma-1", "red")).neraiyaBluff).toBeNull()
     expect(ok(apply(fresh, { type: "take-stack", playerId: "b" })).neraiyaBluff).toBeNull()
   })
@@ -256,22 +240,15 @@ describe("D151 A40 Unmaiya? as your last card", () => {
     expect(next.activeColour).toBe("blue")
   })
 
-  it("is refused with another card in hand, because only the last card may be plain", () => {
+  it("is refused with one other card in hand", () => {
     const state = stateWith({ hands: { a: ["unmaiya-1", "yellow-1-1"], b: OTHER }, top: "red-7-1" })
     expect(play(state, "a", "unmaiya-1", "blue")).toEqual(NOT_NOW)
   })
 
-  it("is still refused on a stack that is not a fresh Neraiya", () => {
-    const hands = { a: ["neraiya-1", "red-2-1"], b: ["neraiya-2", "green-1-1"], c: LAST }
-    const stacked = ok(
-      play(
-        ok(play(stateWith({ hands, top: "red-7-1" }), "a", "neraiya-1", "blue")),
-        "b",
-        "neraiya-2",
-        "red"
-      )
-    )
-    expect(play(stacked, "c", "unmaiya-1", "red")).toEqual(NOT_NOW)
+  it("is still refused on a stack with a Konjo on top", () => {
+    const hands = { a: ["red-konjo-1", "red-2-1"], b: LAST }
+    const facing = ok(play(stateWith({ hands, top: "red-7-1" }), "a", "red-konjo-1"))
+    expect(play(facing, "b", "unmaiya-1", "red")).toEqual(NOT_NOW)
   })
 
   it("still obeys a Kovam silence", () => {

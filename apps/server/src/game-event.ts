@@ -12,7 +12,7 @@ function gained(before: GameState, after: GameState, playerId: PlayerId): number
   return handSize(after, playerId) - handSize(before, playerId)
 }
 
-// D155: the Unmaiya? answer to the fresh Neraiya `before` held. The loser is the Neraiya player
+// D155: the Unmaiya? answer to the Neraiya `before` held. The loser is the Neraiya player
 // on a bluff and the caller otherwise; the caller's own played card is added back to its gain.
 function challengeEvent(before: GameState, after: GameState, by: PlayerId): GameEvent | null {
   const top = after.discardPile.at(-1)

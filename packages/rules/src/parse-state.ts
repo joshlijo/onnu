@@ -1,5 +1,5 @@
 import { isColour, type Card } from "./cards"
-import { MAX_PLAYERS, MIN_PLAYERS, NERAIYA_DRAW } from "./constants"
+import { MAX_PLAYERS, MIN_PLAYERS } from "./constants"
 import { hasExactKeys, isNonNegativeInteger, isRecord } from "./json-shape"
 import { upgradeSaved } from "./legacy-state"
 import { cardChecker, parseCards, type CardChecker } from "./parse-card"
@@ -93,9 +93,9 @@ function parseEndReason(input: unknown): Parsed<EndReason | null> {
   return INVALID
 }
 
-// D152: the stored answer exists only while a fresh Neraiya (4, not bounced) faces the turn.
+// D152, D266: the stored answer exists only while a Neraiya stack, not bounced, faces the turn.
 function backsNeraiyaFlag(stack: StackState | null, top: Card | undefined): boolean {
-  return stack !== null && !stack.bounced && stack.count === NERAIYA_DRAW && top?.kind === "neraiya"
+  return stack !== null && !stack.bounced && top?.kind === "neraiya"
 }
 
 // D42: every read from storage goes through here, so a bad row is refused, never cast.
