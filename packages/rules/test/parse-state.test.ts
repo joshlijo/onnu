@@ -73,13 +73,18 @@ describe("D42 stored game state", () => {
     }
   })
 
-  it("D152 rejects a flag that no fresh Neraiya backs", () => {
+  it("D266 keeps the flag on a bigger stack", () => {
+    const stack = { count: 6, from: "b", bounced: false }
+    const state = { ...facingFreshNeraiya(true), stack }
+    expect(parseGameState(roundTrip(state))).toEqual(state)
+  })
+
+  it("D152 rejects a flag that no Neraiya backs", () => {
     const fresh = facingFreshNeraiya(true)
     const noStack = { ...fresh, stack: null }
     const bounced = { ...fresh, stack: { count: 4, from: "b", bounced: true } }
-    const bigger = { ...fresh, stack: { count: 8, from: "b", bounced: false } }
     const notNeraiya = { ...sample(), neraiyaBluff: false }
-    for (const state of [noStack, bounced, bigger, notNeraiya]) {
+    for (const state of [noStack, bounced, notNeraiya]) {
       expect(parseGameState(roundTrip(state))).toBeNull()
     }
   })

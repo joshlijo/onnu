@@ -156,6 +156,38 @@ describe("D155 the challenged event", () => {
     })
   })
 
+  it("D265 counts the whole stack: 6 on a bluff, 10 when honest", () => {
+    for (const [left, bluff, count] of [
+      ["red-2-1", true, 6],
+      ["yellow-3-1", false, 10],
+    ] as const) {
+      const hands = {
+        a: ["red-konjo-1", "yellow-1-1"],
+        b: ["neraiya-1", left],
+        c: ["unmaiya-1", "green-1-1"],
+      }
+      const konjo = after(stateWith({ hands, top: "red-7-1" }), {
+        type: "play",
+        playerId: "a",
+        cardId: "red-konjo-1",
+      })
+      const facing = after(konjo, {
+        type: "play",
+        playerId: "b",
+        cardId: "neraiya-1",
+        colour: "blue",
+      })
+      const move: Move = { type: "play", playerId: "c", cardId: "unmaiya-1", colour: "green" }
+      expect(eventOf(facing, move)).toMatchObject({
+        kind: "challenged",
+        by: "c",
+        target: "b",
+        bluff,
+        count,
+      })
+    }
+  })
+
   it("carries no hand, no stored flag and no card id but the public Unmaiya? card", () => {
     for (const aHand of [
       ["neraiya-1", "red-2-1", "blue-9-1"],

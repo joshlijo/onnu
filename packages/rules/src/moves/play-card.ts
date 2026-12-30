@@ -1,5 +1,4 @@
 import { isColour, isWild, type Card, type Colour } from "../cards"
-import { NERAIYA_DRAW } from "../constants"
 import { neraiyaHeldLegalCard, type PileBeforeNeraiya } from "../fresh-neraiya"
 import { applyCardEffect } from "../card-effects"
 import type { RuleErrorCode } from "../errors"
@@ -16,16 +15,9 @@ function pileBefore(draft: GameState): PileBeforeNeraiya | null {
   return top === undefined ? null : { top: { ...top }, activeColour: draft.activeColour }
 }
 
-// D151: a stack of exactly 4 from this Neraiya, not bounced, is fresh.
-function leftFreshNeraiya(draft: GameState, card: Card, playerId: PlayerId): boolean {
-  const stack = draft.stack
-  return (
-    card.kind === "neraiya" &&
-    stack !== null &&
-    stack.count === NERAIYA_DRAW &&
-    stack.from === playerId &&
-    !stack.bounced
-  )
+// D263: whether this Neraiya left a stack, of any size, for the next seat to answer.
+function leftNeraiyaStack(draft: GameState, card: Card): boolean {
+  return card.kind === "neraiya" && draft.stack !== null
 }
 
 // D208: a wild that goes out needs no colour. Not Unmaiya? answering a Neraiya: whether it
@@ -66,9 +58,7 @@ export function playCard(draft: GameState, move: PlayMove, rng: Rng): RuleErrorC
   applyCardEffect(draft, move.playerId, card, rng, move.throwId)
   // D152: the answer is worked out once, here, and any later play or take clears it.
   draft.neraiyaBluff =
-    before !== null && leftFreshNeraiya(draft, card, move.playerId)
-      ? neraiyaHeldLegalCard(before, hand)
-      : null
+    before !== null && leftNeraiyaStack(draft, card) ? neraiyaHeldLegalCard(before, hand) : null
   if (move.call === true) return markCall(draft, move.playerId, card, handBefore)
   return null
 }

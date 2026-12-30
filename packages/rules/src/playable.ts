@@ -22,9 +22,12 @@ function stackAnswers(state: GameState): readonly Card["kind"][] {
   return top?.kind === "konjo" ? ["konjo", "neraiya", "addi-venuma"] : ["neraiya", "addi-venuma"]
 }
 
-function isLastCardWild(state: GameState, playerId: PlayerId): boolean {
+// A40, D256: with no stack facing you, Unmaiya? is a plain wild as your only card or when you
+// hold two or more, so copies never strand you.
+function isUnmaiyaPlainWild(state: GameState, playerId: PlayerId): boolean {
+  if (state.stack !== null) return false
   const hand = state.players.find((player) => player.id === playerId)?.hand ?? []
-  return hand.length === 1 && state.stack === null
+  return hand.length === 1 || hand.filter((card) => card.kind === "unmaiya").length > 1
 }
 
 // The single source of truth for whether `card` can be played now.
@@ -37,11 +40,9 @@ export function playBlocker(
   if (state.take !== null) return "must_take"
   if (state.drawnCardId !== null && card.id !== state.drawnCardId) return "only_drawn_card"
   if (card.kind === "unmaiya") {
-    // D151: the answer to a fresh Neraiya, which the stored flag marks (D152).
+    // D263: the answer to a Neraiya on any stack, which the stored flag marks (D152).
     if (state.neraiyaBluff !== null) return null
-    // A40: as your only card, with no stack facing you, it goes out as a plain wild, so it
-    // never strands you. Any other time it is refused.
-    if (!isLastCardWild(state, playerId)) return "unmaiya_not_now"
+    if (!isUnmaiyaPlainWild(state, playerId)) return "unmaiya_not_now"
   }
   if (state.stack !== null && state.turn === playerId) {
     return stackAnswers(state).includes(card.kind) ? null : "card_not_playable"

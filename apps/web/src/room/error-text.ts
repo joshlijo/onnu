@@ -22,7 +22,7 @@ export const ERROR_TEXT: Record<ErrorCode, string> = {
   onnu_already_called: "That was already called",
   cannot_catch_self: "You can't catch yourself",
   call_needs_one_card: "That play does not leave you on one card",
-  unmaiya_not_now: "That card only answers a fresh Neraiya",
+  unmaiya_not_now: "That card only answers a Neraiya",
   must_take: "Take your cards first",
   nothing_to_take: "There's nothing to take",
   no_notice: "There's nothing to read",
