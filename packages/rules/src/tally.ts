@@ -7,6 +7,7 @@ export function emptyTallies(ids: readonly PlayerId[]): Record<PlayerId, Tally> 
 }
 
 // Mutates the draft. D214: the most cards any one move put in this player's hand.
+// A traded hand is not a draw, so a swap never comes here.
 export function noteDrawn(draft: GameState, playerId: PlayerId, count: number): void {
   const tally = draft.tallies[playerId]
   if (tally !== undefined) tally.mostDrawn = Math.max(tally.mostDrawn, count)

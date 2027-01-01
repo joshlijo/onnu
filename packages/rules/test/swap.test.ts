@@ -140,6 +140,11 @@ describe("D260 after the swap", () => {
     expect(ok(swap({ ...table(), notices }, "c")).notices).toEqual(notices)
   })
 
+  it("counts as no draw for either player's tally (D214)", () => {
+    const before = table()
+    expect(ok(swap(before, "c")).tallies).toEqual(before.tallies)
+  })
+
   it("never ends the game", () => {
     for (const target of ["b", "c"]) {
       const after = ok(swap(table(), target))
