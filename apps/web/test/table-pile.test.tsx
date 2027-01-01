@@ -152,6 +152,26 @@ describe("D286 moves that overlap on the table", () => {
     expect(screen.getAllByTestId("flight")).toHaveLength(1)
   })
 
+  it("the result waits for the winning card to land", async () => {
+    const { rerender } = render(table(stateFrame(1, topOf(RED_5))))
+    const played = playedBy(2, RED_7)
+    const view = playerView({ ...topOf(RED_7), status: "finished", winner: "b" })
+    rerender(table({ ...stateFrame(2, view), event: played.event }))
+    expect(screen.getAllByTestId("flight")).toHaveLength(1)
+    expect(screen.queryByTestId("result")).toBeNull()
+    await pass(LANDING_LIMIT_MS)
+    expect(topLabel()).toBe("Red 7")
+    expect(screen.getByTestId("result")).toBeDefined()
+  })
+
+  it("a game that ends without a card shows its result at once", () => {
+    const { rerender } = render(table(stateFrame(1, topOf(RED_5))))
+    rerender(
+      table(stateFrame(2, playerView({ ...topOf(RED_5), status: "finished", winner: null })))
+    )
+    expect(screen.getByTestId("result")).toBeDefined()
+  })
+
   it("a hidden page shows the newest pile", () => {
     const { rerender } = render(table(stateFrame(1, topOf(RED_5))))
     rerender(table(playedBy(2, RED_7)))

@@ -68,6 +68,8 @@ export function TableScreen({ roomId, room, state, me, send, pending, now }: Pro
   const skipTap = useSkipTap(dealing, skip)
   const live = useLiveFlights(state, viewer)
   const pile = usePileFlow(state, live.pileFlight)
+  // D286: the winning card lands in full view before the result covers the pile.
+  const resultShown = finished && pile.flying.length === 0
   const crying = useCrying(state)
   const turn = turnAnchor(state.view, viewer)
   return (
@@ -136,7 +138,7 @@ export function TableScreen({ roomId, room, state, me, send, pending, now }: Pro
           crying={crying}
         />
       )}
-      {finished ? (
+      {resultShown ? (
         <ResultOverlay
           view={state.view}
           room={room}
