@@ -80,7 +80,7 @@ Status: approved by Joshua, 27 Nov 2026 · decisions made in a brainstorming ses
 | A72 | 1 Jan 2027 | New D277: the bandit's open eye is centred in the mask and a little smaller, so it no longer touches the mask's lower edge. D269 and D276 otherwise unchanged. Built 1 Jan 2027; deployed 1 Jan 2027 (Worker version d1b7df8a) | Joshua, 1 Jan 2027, on seeing the live card; picked by MCQ from a drawn sheet |
 | A73 | 1 Jan 2027 | New D278: the bandit's wink moves up to the middle of the mask, and the open eye's pupil moves in a little. D277 otherwise unchanged. Built 1 Jan 2027; deployed 1 Jan 2027 (Worker version 39015ff9) | Joshua, 1 Jan 2027, on seeing the A72 card; picked by MCQ from a drawn sheet |
 | A74 | 1 Jan 2027 | New D279: on screens wider than 700 px a hand too big to fit tucks its dimmed cards in and keeps its playable cards wide. D99 and D117 (phones) unchanged. Built 1 Jan 2027; deployed 1 Jan 2027 (Worker version 39015ff9) | A failed e2e run led to it: from about 20 cards the hand ran off both sides of the screen. Joshua, 1 Jan 2027; picked by MCQ from a drawn sheet, then seen built |
-| A75 | 1 Jan 2027 | New D280: the eyes in the swap card's corner mask move up to the middle of the mask. D270 otherwise unchanged. Built 1 Jan 2027; not deployed yet | Joshua, 1 Jan 2027, on seeing the corners of the live card; picked by MCQ from a drawn sheet |
+| A75 | 1 Jan 2027 | New D280: the eyes in the swap card's corner mask move up to the middle of the mask. D270 otherwise unchanged. Built 1 Jan 2027; deployed 1 Jan 2027 (Worker version 27cca4b6) | Joshua, 1 Jan 2027, on seeing the corners of the live card; picked by MCQ from a drawn sheet |
 
 ## Bottom line
 
