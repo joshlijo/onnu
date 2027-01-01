@@ -27,6 +27,8 @@ async function clickAndWait(page: Page, click: () => Promise<void>): Promise<voi
 const DEALING = "[data-dealing='true']"
 // A spot on the table's left edge that holds nothing a tap could press.
 const EMPTY_SPOT = { x: 4, y: 300 }
+// D279: in a big hand the next card covers a card's middle, so a tap goes to its left side.
+const VISIBLE_SIDE = { x: 24, y: 60 }
 
 // D114: a tap anywhere on the table finishes the deal; the hand cannot be played until it does.
 // The table is on screen in the same render that starts the deal, so waiting for it is enough.
@@ -74,7 +76,7 @@ export async function playTurn(page: Page): Promise<TurnResult> {
   const card = page.getByTestId("hand").locator("button:enabled").first()
   if ((await card.count()) > 0) {
     await clickAndWait(page, async () => {
-      await card.click()
+      await card.click({ position: VISIBLE_SIDE })
       await answerPickers(page)
     })
     const call = page.getByTestId("call-last-card")

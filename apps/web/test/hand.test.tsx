@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react"
 import type { Card } from "@onnu/rules"
 import { describe, expect, it } from "vitest"
-import { MAX_SLICE_PER_UNIT, fanLayout } from "../src/table/fan-slots"
+import { MAX_SLICE_PER_UNIT, fanLayout, wideFan } from "../src/table/fan-slots"
 import { Hand } from "../src/table/hand"
 
 const RED_5: Card = { id: "red-5-1", kind: "number", colour: "red", value: 5 }
@@ -66,6 +66,23 @@ describe("D56 hand", () => {
     const hand = screen.getByTestId("hand")
     expect(hand.style.getPropertyValue("--total")).toBe(total.toFixed(4))
     expect(hand.style.getPropertyValue("--cap")).toBe(String(MAX_SLICE_PER_UNIT))
+  })
+
+  it("carries the counts the wide screen's overlap needs (D279)", () => {
+    render(
+      <Hand
+        arriving={NONE}
+        cards={[RED_5, BLUE_2, GREEN_7]}
+        playable={new Set([BLUE_2.id])}
+        locked={false}
+        onPlay={() => undefined}
+      />
+    )
+    const { share, raised, dimmed } = wideFan([false, false, true])
+    const { style } = screen.getByTestId("hand")
+    expect(style.getPropertyValue("--share")).toBe(share.toFixed(4))
+    expect(style.getPropertyValue("--raised")).toBe(String(raised))
+    expect(style.getPropertyValue("--tucked")).toBe(String(dimmed))
   })
 
   it("a second tap on a card sends nothing", () => {

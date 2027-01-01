@@ -1,7 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react"
 import type { Card as CardData } from "@onnu/rules"
 import { Card } from "../cards/card"
-import { MAX_SLICE_PER_UNIT, fanLayout } from "./fan-slots"
+import { MAX_SLICE_PER_UNIT, fanLayout, wideFan } from "./fan-slots"
 import { sortHand } from "./sort-hand"
 
 // The mockup's slight fan: a few degrees per card, less as the hand grows.
@@ -50,10 +50,16 @@ export function Hand({ cards, arriving, playable, locked, onPlay }: Props): Reac
   }
 
   const sorted = sortHand(cards)
-  const { units, total } = fanLayout(sorted.map((card) => playable.has(card.id)))
-  const handStyle: CSSProperties & Record<"--total" | "--cap", string> = {
+  const canPlayEach = sorted.map((card) => playable.has(card.id))
+  const { units, total } = fanLayout(canPlayEach)
+  const { share, raised, dimmed } = wideFan(canPlayEach)
+  const handStyle: CSSProperties &
+    Record<"--total" | "--cap" | "--share" | "--raised" | "--tucked", string> = {
     "--total": total.toFixed(4),
     "--cap": String(MAX_SLICE_PER_UNIT),
+    "--share": share.toFixed(4),
+    "--raised": String(raised),
+    "--tucked": String(dimmed),
   }
   return (
     <div className="hand" data-testid="hand" data-anchor="hand" style={handStyle}>

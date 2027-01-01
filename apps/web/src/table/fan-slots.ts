@@ -18,3 +18,20 @@ export function fanLayout(playable: readonly boolean[]): { units: number[]; tota
   })
   return { units, total }
 }
+
+// D279: what the wide screen's overlap needs: how many cards of each kind overlap the next one,
+// and the share of the room one playable card gets when the hand is too big to fit.
+export function wideFan(playable: readonly boolean[]): {
+  share: number
+  raised: number
+  dimmed: number
+} {
+  const overlapping = playable.slice(0, -1)
+  const raised = overlapping.filter(Boolean).length
+  const { total } = fanLayout(playable)
+  return {
+    share: total === 0 ? 1 : PLAYABLE_SLICE_WEIGHT / total,
+    raised,
+    dimmed: overlapping.length - raised,
+  }
+}

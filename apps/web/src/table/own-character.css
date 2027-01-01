@@ -19,10 +19,9 @@
 @media (min-width: 701px) {
   .hand-seat {
     min-width: 23rem;
-  }
-
-  .hand-seat .hand {
-    width: 100%;
+    /* D279: a big hand may use the whole window, not only the table's centred column.
+       The margin leaves room for the outer cards' tilt. */
+    max-width: calc(100vw - 4rem);
   }
 }
 
