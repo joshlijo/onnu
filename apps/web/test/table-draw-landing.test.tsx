@@ -78,7 +78,11 @@ describe("D116 the draw landing", () => {
   })
 
   it("leaves at the deck's size and lands at the slot's size and tilt (D295)", () => {
-    const sizes = <style>{".deck .card { width: 86px } .hand-card .card { width: 82px }"}</style>
+    const sizes = (
+      <style>
+        {".deck .card { width: 86px } .hand-card .card { width: 82px } .hand-card { rotate: 5deg }"}
+      </style>
+    )
     const page = (state: StateFrame) => (
       <>
         {sizes}
@@ -90,7 +94,7 @@ describe("D116 the draw landing", () => {
     const [target, props] = backCalls().at(-1) ?? []
     expect(target instanceof HTMLElement && target.style.width).toBe("86px")
     expect(isRecord(props) ? props.scale : null).toEqual([1, 82 / 86])
-    expect(isRecord(props) && "rotate" in props).toBe(true)
+    expect(isRecord(props) ? props.rotate : null).toEqual([0, 5])
   })
 
   it("turns over in the air, so it lands face up", () => {

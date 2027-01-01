@@ -20,11 +20,14 @@ export function cardWidth(card: Element | null): number | null {
   return Number.isFinite(width) ? width : null
 }
 
+// A phone hides the backs of two or more opponents (D255), and a hidden element has no box.
+function isShown(selector: string): boolean {
+  return (document.querySelector(selector)?.getBoundingClientRect().width ?? 0) > 0
+}
+
 /** `within` is the box the spot is measured in, as for `anchorCentre`. */
 export function cardSpot(selector: string, within?: Element): Spot | null {
-  const inner = INNER.map((part) => `${selector} ${part}`).find(
-    (part) => document.querySelector(part) !== null
-  )
+  const inner = INNER.map((part) => `${selector} ${part}`).find(isShown)
   const centre = anchorCentre(inner ?? selector, within)
   const place = document.querySelector(selector)
   if (centre === null || place === null) return null

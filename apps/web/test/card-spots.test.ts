@@ -33,6 +33,13 @@ describe("D295 a flying card's size", () => {
     expect(cardSpot('[data-anchor="deck"]')).toMatchObject({ x: 50, y: 80 })
   })
 
+  it("aims at the player's box when a phone hides the row of backs", () => {
+    document.body.innerHTML = `<div data-anchor="seat-b"><span class="backs"></span></div>`
+    const box = document.querySelector("[data-anchor]")
+    if (box !== null) box.getBoundingClientRect = () => new DOMRect(100, 30, 98, 48)
+    expect(cardSpot('[data-anchor="seat-b"]')).toMatchObject({ x: 149, y: 54 })
+  })
+
   it("is null with no such place", () => {
     expect(cardSpot('[data-anchor="hand"]')).toBeNull()
   })
