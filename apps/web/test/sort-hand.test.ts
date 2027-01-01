@@ -45,6 +45,15 @@ describe("D56 sortHand", () => {
     expect(ids(sortHand(hand))).toEqual(["red-0", "addi", "unmaiya"])
   })
 
+  it("puts the swap card after Unmaiya? among the wilds (D269)", () => {
+    const hand: Card[] = [
+      { id: "kovam", kind: "kovam" },
+      { id: "swap", kind: "swap" },
+      { id: "unmaiya", kind: "unmaiya" },
+    ]
+    expect(ids(sortHand(hand))).toEqual(["unmaiya", "swap", "kovam"])
+  })
+
   it("keeps two equal cards in their input order", () => {
     const hand: Card[] = [
       { id: "red-5-2", kind: "number", colour: "red", value: 5 },

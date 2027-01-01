@@ -10,6 +10,7 @@ const WILD_COPIES: readonly { kind: WildKind; copies: number }[] = [
   { kind: "addi-venuma", copies: 4 },
   { kind: "kovam", copies: 4 },
   { kind: "unmaiya", copies: 4 },
+  { kind: "swap", copies: 4 },
 ]
 
 const COLOURED_POWER_COPIES: readonly { kind: ColouredPowerKind; copies: number }[] = [
@@ -18,8 +19,8 @@ const COLOURED_POWER_COPIES: readonly { kind: ColouredPowerKind; copies: number 
   { kind: "konjo", copies: 2 },
 ]
 
-// D3, D11, D157: Kovam, Addi venuma and Unmaiya? are the signature cards.
-const SIGNATURE_KINDS: readonly Card["kind"][] = ["kovam", "addi-venuma", "unmaiya"]
+// D3, D11, D157, D259: Kovam, Addi venuma, Unmaiya? and the swap card are the signature cards.
+const SIGNATURE_KINDS: readonly Card["kind"][] = ["kovam", "addi-venuma", "unmaiya", "swap"]
 
 // Card ids are <colour>-<value>-<copy>, <colour>-<kind>-<copy> or <kind>-<copy>.
 export function buildDeck(rules: RoomRules): Card[] {

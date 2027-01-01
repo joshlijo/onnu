@@ -6,7 +6,7 @@ import { ScreenHeader } from "../ui/screen-header"
 
 type SignatureCard = Exclude<CardData, { kind: "number" }>
 
-// D172, D203: the three colour cards, then the five wilds.
+// D172, D203, D269: the three colour cards, then the six wilds.
 const ALBUM: readonly SignatureCard[] = [
   { id: "album-poda", kind: "poda", colour: "red" },
   { id: "album-thirumbu", kind: "thirumbu", colour: "blue" },
@@ -16,6 +16,7 @@ const ALBUM: readonly SignatureCard[] = [
   { id: "album-addi-venuma", kind: "addi-venuma" },
   { id: "album-kovam", kind: "kovam" },
   { id: "album-unmaiya", kind: "unmaiya" },
+  { id: "album-swap", kind: "swap" },
 ]
 
 export function CardAlbumScreen({ onBack }: { onBack: () => void }): ReactNode {

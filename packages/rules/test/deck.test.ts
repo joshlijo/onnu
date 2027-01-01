@@ -12,9 +12,9 @@ function countKind(deck: Card[], kind: Card["kind"]): number {
 }
 
 describe("D3 deck", () => {
-  it("has 120 cards with the signature cards", () => {
+  it("has 124 cards with the signature cards", () => {
     expect(buildDeck(DEFAULT_ROOM_RULES)).toHaveLength(FULL_DECK_SIZE)
-    expect(FULL_DECK_SIZE).toBe(120)
+    expect(FULL_DECK_SIZE).toBe(124)
   })
 
   it("has 108 cards without the signature cards", () => {
@@ -86,6 +86,21 @@ describe("D157 Unmaiya? in the deck", () => {
 
   it("drops Unmaiya? with the other signature cards when signatureCards is off", () => {
     expect(countKind(buildDeck(NO_SIGNATURE), "unmaiya")).toBe(0)
+  })
+})
+
+describe("D259 count and switch", () => {
+  it("holds 124 cards with four swap cards", () => {
+    const deck = buildDeck(DEFAULT_ROOM_RULES)
+    expect(deck).toHaveLength(124)
+    const ids = deck.filter((card) => card.kind === "swap").map((card) => card.id)
+    expect(ids).toEqual(["swap-1", "swap-2", "swap-3", "swap-4"])
+  })
+
+  it("drops the swap cards with the signature switch off", () => {
+    const deck = buildDeck(NO_SIGNATURE)
+    expect(deck).toHaveLength(108)
+    expect(countKind(deck, "swap")).toBe(0)
   })
 })
 

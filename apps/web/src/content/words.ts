@@ -19,6 +19,7 @@ export const WORDS = {
   ok: "OK",
   rematch: "Play again",
   sleeping: "z z",
+  swapName: "Maathu",
   theirTurnMarker: "Their turn",
   throwCard: "Throw",
   unmaiyaBluff: "Kallam!",

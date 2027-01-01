@@ -1,11 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
-import { CARD_LINES, RULES } from "../src/content/profile"
+import { CARD_LINES, PROFILE, RULES } from "../src/content/profile"
+import { WORDS } from "../src/content/words"
 import { CardAlbumScreen } from "../src/screens/card-album-screen"
 import { HowToPlayScreen } from "../src/screens/how-to-play-screen"
 
 describe("D172 card album", () => {
-  it("shows all eight signature cards", () => {
+  it("shows all nine signature cards", () => {
     render(<CardAlbumScreen onBack={() => undefined} />)
     expect(screen.getAllByRole("img").map((card) => card.getAttribute("aria-label"))).toEqual([
       "Red Poda",
@@ -16,7 +17,13 @@ describe("D172 card album", () => {
       "Addi venuma",
       "Kovam",
       "Unmaiya?",
+      WORDS.swapName,
     ])
+  })
+
+  it("counts its cards on the profile", () => {
+    render(<CardAlbumScreen onBack={() => undefined} />)
+    expect(PROFILE.albumNote).toBe(`${String(screen.getAllByRole("img").length)} cards`)
   })
 
   it("says what each card does", () => {
