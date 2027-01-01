@@ -74,11 +74,12 @@ const SYMBOL: Record<ScaledKind, ReactNode> = {
     </>
   ),
   // D270: the bandit's mask, filled, not lined (docs/mockups/cards/swap-round-4.html, K6).
+  // D280: the band curves, so its middle at the eyes is y = 10.94, not the mask's own middle.
   swap: (
     <>
       <path d="M1.8 9.6Q12 5.6 22.2 9.6L21.6 15.4Q12 11.6 2.4 15.4Z" fill="var(--cink)" />
-      <ellipse cx="7.6" cy="11.6" rx="2.6" ry="1.9" fill={WHITE} />
-      <ellipse cx="16.4" cy="11.6" rx="2.6" ry="1.9" fill={WHITE} />
+      <ellipse cx="7.6" cy="10.94" rx="2.6" ry="1.9" fill={WHITE} />
+      <ellipse cx="16.4" cy="10.94" rx="2.6" ry="1.9" fill={WHITE} />
     </>
   ),
 }
