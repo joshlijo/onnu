@@ -2,7 +2,8 @@ import { act, render, screen, within } from "@testing-library/react"
 import type { Card, PlayerView } from "@onnu/rules"
 import type { StateFrame } from "@onnu/protocol"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { FLIGHT_MS } from "../src/table/flights"
+import { anchorSelector, FLIGHT_MS } from "../src/table/flights"
+import { LANDING_LIMIT_MS } from "../src/table/pile-flight"
 import { playerView, stateFrame } from "./frames"
 import { alreadyDealt } from "./dealt"
 import { myHand, RAINBOW, RED_7, tableOf as table } from "./table-fixtures"
@@ -12,6 +13,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.restoreAllMocks()
   vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
@@ -78,21 +80,82 @@ function topLabel(): string | null {
   return within(screen.getByTestId("top-card")).getByRole("img").getAttribute("aria-label")
 }
 
-describe("D100 the pile waits for the flight", () => {
-  const playedBy = (seq: number, card: Card): StateFrame => ({
-    ...stateFrame(seq, topOf(card)),
-    event: { kind: "played", by: "b", card, colour: null, called: false },
+const playedBy = (seq: number, card: Card, by = "b"): StateFrame => ({
+  ...stateFrame(seq, topOf(card)),
+  event: { kind: "played", by, card, colour: null, called: false },
+})
+
+async function pass(ms: number): Promise<void> {
+  await act(() => vi.advanceTimersByTimeAsync(ms))
+}
+
+// happy-dom has no layout, and a flight that covers no distance ends at once. The pile is put
+// away from everything else, so a card has somewhere to fly.
+function layOutPile(): void {
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    return this.matches(anchorSelector({ kind: "pile" }))
+      ? new DOMRect(200, 300, 80, 120)
+      : new DOMRect(0, 0, 40, 60)
+  })
+}
+
+describe("D286 moves that overlap on the table", () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    layOutPile()
   })
 
-  it("a played card lands before it shows on the pile", () => {
-    vi.useFakeTimers()
+  it("a second play does not remove the first card in the air", async () => {
     const { rerender } = render(table(stateFrame(1, topOf(RED_5))))
     rerender(table(playedBy(2, RED_7)))
+    await pass(100)
+    rerender(table(playedBy(3, RAINBOW)))
+    expect(screen.getAllByTestId("flight")).toHaveLength(2)
     expect(topLabel()).toBe("Red 5")
+    await pass(LANDING_LIMIT_MS + 100)
+    expect(topLabel()).toBe("Rainbow da")
+    expect(screen.queryByTestId("flight")).toBeNull()
+  })
+
+  it("a draw leaves the played card in the air", () => {
+    const { rerender } = render(table(stateFrame(1, topOf(RED_5))))
+    rerender(table(playedBy(2, RED_7)))
+    rerender(table({ ...stateFrame(3, topOf(RED_7)), event: { kind: "drew", by: "c", count: 1 } }))
+    expect(screen.getAllByTestId("flight")).toHaveLength(2)
+    expect(topLabel()).toBe("Red 5")
+  })
+
+  it("the card lands at once when the seat it flies from is gone", () => {
+    const { rerender } = render(table(stateFrame(1, topOf(RED_5))))
+    rerender(table(playedBy(2, RED_7, "gone")))
+    expect(topLabel()).toBe("Red 7")
+    expect(screen.queryByTestId("flight")).toBeNull()
+  })
+
+  it("a hidden page shows the newest pile", () => {
+    const { rerender } = render(table(stateFrame(1, topOf(RED_5))))
+    rerender(table(playedBy(2, RED_7)))
+    const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true)
     act(() => {
-      vi.advanceTimersByTime(FLIGHT_MS)
+      document.dispatchEvent(new Event("visibilitychange"))
     })
     expect(topLabel()).toBe("Red 7")
+    expect(screen.queryByTestId("flight")).toBeNull()
+    hidden.mockRestore()
+  })
+})
+
+describe("D100 the pile waits for the flight", () => {
+  it("a played card lands before it shows on the pile, and leaves no ghost", async () => {
+    vi.useFakeTimers()
+    layOutPile()
+    const { rerender } = render(table(stateFrame(1, topOf(RED_5))))
+    rerender(table(playedBy(2, RED_7)))
+    await pass(FLIGHT_MS - 50)
+    expect(topLabel()).toBe("Red 5")
+    await pass(LANDING_LIMIT_MS - FLIGHT_MS + 50)
+    expect(topLabel()).toBe("Red 7")
+    expect(screen.queryByTestId("flight")).toBeNull()
   })
 
   it("a resync shows the new top at once", () => {

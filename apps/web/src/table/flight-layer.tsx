@@ -61,7 +61,7 @@ function FlightPiece({ flight, index, face }: PieceProps): ReactNode {
   return (
     <div ref={ref} className="flight-card" data-testid="flight">
       <div ref={back}>
-        {flight.card === null ? <CardBack /> : <Card card={flight.card} size="pile" />}
+        <CardBack />
       </div>
       {face === null ? null : (
         <div ref={front} className="flight-face">
@@ -74,8 +74,8 @@ function FlightPiece({ flight, index, face }: PieceProps): ReactNode {
 
 type LayerProps = { flights: readonly Flight[]; faces: readonly CardData[] }
 
-// D100: cards fly between seats, hand, deck and pile. The table keys this by the frame's seq, so
-// each live frame flies once. Reduced motion draws nothing (D98).
+// D100: backs fly between seats, hand and deck; a played card is a PileFlightPiece. The table keys
+// this by the frame's seq, so each live frame flies once. Reduced motion draws nothing (D98).
 export function FlightLayer({ flights, faces }: LayerProps): ReactNode {
   const reduced = useReducedMotion()
   if (reduced) return null
@@ -101,9 +101,7 @@ export function FlightLayer({ flights, faces }: LayerProps): ReactNode {
               key={key}
               flight={flight}
               index={index}
-              face={
-                flight.card === null && flight.to.kind === "hand" ? (faces[index] ?? null) : null
-              }
+              face={flight.to.kind === "hand" ? (faces[index] ?? null) : null}
             />
           )
         })

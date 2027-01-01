@@ -16,6 +16,8 @@ import { ChappalMarker } from "./chappal-marker"
 import { FlightLayer } from "./flight-layer"
 import type { Anchor } from "./flights"
 import { LastMove } from "./last-move"
+import { PileFlightPiece } from "./pile-flight"
+import { usePileFlow } from "./use-pile-flow"
 import { Opponents } from "./opponents"
 import { Piles } from "./piles"
 import { ResultOverlay } from "./result-overlay"
@@ -65,6 +67,7 @@ export function TableScreen({ roomId, room, state, me, send, pending, now }: Pro
   })
   const skipTap = useSkipTap(dealing, skip)
   const live = useLiveFlights(state, viewer)
+  const pile = usePileFlow(state, live.pileFlight)
   const crying = useCrying(state)
   const turn = turnAnchor(state.view, viewer)
   return (
@@ -85,6 +88,18 @@ export function TableScreen({ roomId, room, state, me, send, pending, now }: Pro
         }}
       />
       <FlightLayer key={state.seq} flights={live.flights} faces={live.faces} />
+      <div className="flight-layer" aria-hidden="true">
+        {pile.flying.map(({ key, card, flight }) => (
+          <PileFlightPiece
+            key={key}
+            flight={flight}
+            card={card}
+            onLanded={() => {
+              pile.land(key)
+            }}
+          />
+        ))}
+      </div>
       {dealing ? (
         <DealLayer
           order={dealOrder(players, state.view.turn, state.view.direction)}
@@ -102,9 +117,9 @@ export function TableScreen({ roomId, room, state, me, send, pending, now }: Pro
       <div className="table-centre">
         <Piles
           view={state.view}
-          game={state.game}
           hint={seat !== null && deckHint(tableActions(seat), seat)}
-          holdMs={live.holdMs}
+          top={pile.top}
+          under={pile.under}
         />
         <LastMove state={state} room={room} viewer={viewer} />
       </div>

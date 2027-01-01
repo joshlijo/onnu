@@ -6,8 +6,8 @@ import { COLOUR_NAME } from "../cards/card-label"
 import { Doodle } from "../cards/doodles"
 import { deckLayers } from "./deck"
 import { DirectionBadge, MIN_PLAYERS_FOR_DIRECTION } from "./direction-badge"
+import type { PileCard } from "./pile-flow"
 import { MAX_UNDER_CARDS, underAngle } from "./pile-memory"
-import { useDisplayedPile } from "./use-displayed-pile"
 
 const DOODLE_SIZE = 22
 
@@ -16,19 +16,23 @@ function layerStyle(layer: number): CSSProperties & Record<"--layer", number> {
 }
 
 function angleStyle(
-  index: number,
+  playKey: number,
   cardId: string
 ): CSSProperties & Record<"--under-angle", string> {
-  return { "--under-angle": `${String(underAngle(index, cardId))}deg` }
+  return { "--under-angle": `${String(underAngle(playKey, cardId))}deg` }
 }
 
 // D23: the draw pile with its count, the top card, the active colour and any stack.
 // D101: the draw pile is a deck; `hint` wiggles it when Draw is the only move.
 // D100: earlier tops this screen was sent peek out under the top card.
-type Props = { view: SpectatorView; game: number; hint: boolean; holdMs: number }
+type Props = {
+  view: SpectatorView
+  hint: boolean
+  top: PileCard
+  under: readonly PileCard[]
+}
 
-export function Piles({ view, game, hint, holdMs }: Props): ReactNode {
-  const { top, under: history } = useDisplayedPile(view.topCard, game, holdMs)
+export function Piles({ view, hint, top, under }: Props): ReactNode {
   const layers = deckLayers(view.drawPileCount)
   return (
     <div className="piles">
@@ -47,7 +51,7 @@ export function Piles({ view, game, hint, holdMs }: Props): ReactNode {
       </div>
       <div className="pile discard" data-anchor="pile">
         <div className="discard-stack">
-          {history.length === 0
+          {under.length === 0
             ? Array.from({ length: MAX_UNDER_CARDS }, (_, index) => (
                 <div
                   key={index}
@@ -59,19 +63,19 @@ export function Piles({ view, game, hint, holdMs }: Props): ReactNode {
                   <CardBack />
                 </div>
               ))
-            : history.map((card, index) => (
+            : under.map(({ key, card }) => (
                 <div
-                  key={`${String(index)}-${card.id}`}
+                  key={key}
                   className="under-card"
                   data-testid="under-card"
-                  style={angleStyle(index, card.id)}
+                  style={angleStyle(key, card.id)}
                   aria-hidden="true"
                 >
                   <Card card={card} size="pile" />
                 </div>
               ))}
           <div className="discard-top" data-testid="top-card">
-            <Card card={top} size="pile" />
+            <Card card={top.card} size="pile" />
           </div>
         </div>
         {view.stack === null ? null : (
