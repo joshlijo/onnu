@@ -4,6 +4,7 @@ import type { ClientFrame, GameEvent, Me, RoomFrame, StateFrame } from "@onnu/pr
 import { PlaceScene } from "../places/place-scene"
 import { useSceneShape } from "../places/scene-shape"
 import { useSceneClock } from "../places/use-scene-clock"
+import { useSceneReady } from "../places/use-scene-ready"
 import { CornerMenu } from "../ui/corner-menu"
 import { deckHint } from "./deck"
 import { DealLayer } from "./deal-layer"
@@ -69,11 +70,13 @@ export function TableScreen({
   const finished = state.view.status === "finished"
   const { players } = state.view
   const totalCards = players.reduce((sum, player) => sum + player.cardCount, 0)
-  const { dealing, handShown, skip } = useDeal({
+  const scene = useSceneReady()
+  const { dealing, cardsMoving, handShown, skip } = useDeal({
     roomId,
     game: state.game,
     status: state.view.status,
     seq: state.seq,
+    ready: scene.ready,
     durationMs: dealDurationMs(totalCards),
     handRevealMs: dealLandedMs(totalCards),
   })
@@ -94,7 +97,7 @@ export function TableScreen({
       data-hand-shown={handShown ? "true" : undefined}
       {...skipTap}
     >
-      <PlaceScene place={place} band={band} shape={shape} />
+      <PlaceScene place={place} band={band} shape={shape} onShown={scene.onShown} />
       <CornerMenu
         canEnd={room.hostId === me.id && room.phase === "playing"}
         locked={pending}
@@ -116,7 +119,7 @@ export function TableScreen({
           />
         ))}
       </div>
-      {dealing ? (
+      {cardsMoving ? (
         <DealLayer
           order={dealOrder(players, state.view.turn, state.view.direction)}
           viewer={viewer}

@@ -1,7 +1,8 @@
-import { render, screen, within } from "@testing-library/react"
+import { act, render, screen, within } from "@testing-library/react"
 import type { Card, PlayerView } from "@onnu/rules"
 import type { StateFrame } from "@onnu/protocol"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+import { SCENE_WAIT_MS } from "../src/places/use-scene-ready"
 import { playerView, stateFrame } from "./frames"
 import { alreadyDealt } from "./dealt"
 import { myHand, RED_7, tableOf as table } from "./table-fixtures"
@@ -25,9 +26,14 @@ describe("D98 reduce motion", () => {
   })
 
   it("still deals", () => {
+    vi.useFakeTimers()
     render(table(stateFrame(1, myHand)))
+    act(() => {
+      vi.advanceTimersByTime(SCENE_WAIT_MS)
+    })
+    vi.useRealTimers()
     expect(screen.getByTestId("table").getAttribute("data-dealing")).toBe("true")
-    expect(screen.getByTestId("deal-layer")).toBeDefined()
+    expect(screen.queryByTestId("deal-layer")).not.toBeNull()
   })
 
   it("nothing flies and the new top shows at once", () => {

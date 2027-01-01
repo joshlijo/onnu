@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react"
 import type { ClientFrame, StateFrame } from "@onnu/protocol"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { SCENE_WAIT_MS } from "../src/places/use-scene-ready"
 import { dealDurationMs, dealLandedMs } from "../src/table/deal-order"
 import { playerView, stateFrame } from "./frames"
 import { alreadyDealt } from "./dealt"
@@ -11,6 +12,13 @@ beforeEach(() => {
 })
 
 describe("D102 the deal", () => {
+  // One act per step: the deal's own timers start only once the wait has been rendered.
+  function wait(ms: number): void {
+    act(() => {
+      vi.advanceTimersByTime(ms)
+    })
+  }
+
   function dealing(): string | null {
     return screen.getByTestId("table").getAttribute("data-dealing")
   }
@@ -82,9 +90,8 @@ describe("D102 the deal", () => {
     vi.useFakeTimers()
     render(table(stateFrame(1, myHand)))
     expect(dealing()).toBe("true")
-    act(() => {
-      vi.advanceTimersByTime(dealDurationMs(9))
-    })
+    wait(SCENE_WAIT_MS)
+    wait(dealDurationMs(9))
     expect(dealing()).toBeNull()
   })
 
@@ -105,9 +112,8 @@ describe("D102 the deal", () => {
     render(table(stateFrame(1, myHand)))
     const shown = (): string | null => screen.getByTestId("table").getAttribute("data-hand-shown")
     expect(shown()).toBeNull()
-    act(() => {
-      vi.advanceTimersByTime(dealLandedMs(9))
-    })
+    wait(SCENE_WAIT_MS)
+    wait(dealLandedMs(9))
     expect(shown()).toBe("true")
     expect(dealing()).toBe("true")
   })

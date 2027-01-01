@@ -1,10 +1,16 @@
-import { Component, memo, Suspense, use, type ReactNode } from "react"
+import { Component, memo, Suspense, use, useEffect, type ReactNode } from "react"
 import { forgetFailedPlace, loadPlace, PLACE_LOADERS, type PlaceLoaders } from "./load-place"
 import type { PlaceId } from "./place-ids"
 import type { SceneShape } from "./scene-shape"
 import { BAND_BASE, type TimeBand } from "./time-band"
 
-type SceneProps = { place: PlaceId; band: TimeBand; shape: SceneShape }
+type SceneProps = {
+  place: PlaceId
+  band: TimeBand
+  shape: SceneShape
+  /** D302: the scene is on the page, or never will be. Pass a stable function (see the memo). */
+  onShown?: (() => void) | undefined
+}
 
 // A place that fails to load leaves the band's colour behind it, never an error screen.
 type QuietProps = { children: ReactNode; onFailure: () => void }
@@ -29,9 +35,13 @@ function LoadedBand({
   place,
   band,
   shape,
+  onShown,
   loaders,
 }: SceneProps & { loaders: PlaceLoaders }): ReactNode {
   const Art = use(loadPlace(place, loaders))[band]
+  useEffect(() => {
+    onShown?.()
+  }, [onShown])
   return <Art shape={shape} />
 }
 
@@ -43,6 +53,7 @@ export const PlaceScene = memo(function PlaceScene({
   place,
   band,
   shape,
+  onShown,
   loaders = PLACE_LOADERS,
 }: SceneProps & { loaders?: PlaceLoaders }): ReactNode {
   return (
@@ -59,10 +70,17 @@ export const PlaceScene = memo(function PlaceScene({
           key={`${place}-${band}`}
           onFailure={() => {
             forgetFailedPlace(place, loaders)
+            onShown?.()
           }}
         >
           <Suspense fallback={null}>
-            <LoadedBand place={place} band={band} shape={shape} loaders={loaders} />
+            <LoadedBand
+              place={place}
+              band={band}
+              shape={shape}
+              onShown={onShown}
+              loaders={loaders}
+            />
           </Suspense>
         </QuietOnFailure>
       )}
