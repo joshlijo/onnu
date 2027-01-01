@@ -1,6 +1,5 @@
 import type { ReactNode } from "react"
 import { Jug, Caddy, Tumbler } from "./extras"
-import { Halo } from "./halo"
 import { Cloth, Paper } from "./morning-things"
 import { FarFirst, type Item } from "./table"
 import { TABLE_VIEW as pr } from "./views"
@@ -20,8 +19,6 @@ export function MorningTable(): ReactNode {
   ]
   return (
     <>
-      <Halo x={1300} y={300} rx={900} ry={400} colour="#fff2cc" opacity={0.3} />
-      <Halo x={300} y={800} rx={500} ry={300} colour="#9ab0d0" opacity={0.2} />
       <FarFirst items={items} />
     </>
   )

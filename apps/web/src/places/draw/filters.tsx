@@ -39,11 +39,23 @@ export function GrainFilter({
   )
 }
 
+// Every approved scene draws its grain with grainDef(u, 3, 1.2).
+const SCENE_GRAIN_STRENGTH = 3
+const SCENE_GRAIN_CONTRAST = 1.2
+
+export function SceneGrainFilter({ id }: { id: string }): ReactNode {
+  return <GrainFilter id={id} strength={SCENE_GRAIN_STRENGTH} contrast={SCENE_GRAIN_CONTRAST} />
+}
+
+const SCENE_ORIGIN = { x: 0, y: 0 }
+
 type EdgeProps = {
   id: string
-  /** The scene's size in its own units. */
+  /** The size of the area the art is drawn in, in its own units. */
   width: number
   height: number
+  /** The area's top left corner; the scene's own when left out. */
+  origin?: { x: number; y: number }
   scale?: number
   frequency?: number
 }
@@ -57,6 +69,7 @@ export function EdgeFilter({
   id,
   width,
   height,
+  origin = SCENE_ORIGIN,
   scale = 6,
   frequency = 0.03,
 }: EdgeProps): ReactNode {
@@ -64,8 +77,8 @@ export function EdgeFilter({
     <filter
       id={id}
       filterUnits="userSpaceOnUse"
-      x={-scale}
-      y={-scale}
+      x={origin.x - scale}
+      y={origin.y - scale}
       width={width + 2 * scale}
       height={height + 2 * scale}
     >

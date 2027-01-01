@@ -55,6 +55,17 @@ export function isGroupDraw(flight: Flight, faces: readonly Card[]): boolean {
   )
 }
 
+// D285: a back-out curve. A played card overshoots a little, then settles, as a small bounce.
+export const PILE_LANDING_EASE = [0.34, 1.18, 0.64, 1] as const
+
+// D285: a flying card is laid out at the pile card's size, so it lands at full sharpness and the
+// right size. This is how far it is shrunk to match the card it leaves. 1 when there is nothing
+// to measure: a winning hand is empty, or there is no layout yet.
+export function startScale(sourceWidth: number | null, pileWidth: number): number {
+  if (sourceWidth === null || sourceWidth <= 0 || pileWidth <= 0) return 1
+  return sourceWidth / pileWidth
+}
+
 export function cardSelector(cardId: string): string {
   return `[data-card-id="${cardId}"]`
 }

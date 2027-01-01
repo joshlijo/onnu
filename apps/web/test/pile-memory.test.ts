@@ -1,31 +1,16 @@
-import type { Card } from "@onnu/rules"
 import { describe, expect, it } from "vitest"
-import { rememberTop, underAngle } from "../src/table/pile-memory"
+import { underAngle } from "../src/table/pile-memory"
 
-function red(value: number): Card {
-  return { id: `red-${String(value)}-1`, kind: "number", colour: "red", value }
-}
-
-describe("D100 pile memory", () => {
-  it("keeps the last three tops, newest last", () => {
-    expect(rememberTop([red(1), red(2), red(3)], red(4), red(5))).toEqual([red(2), red(3), red(4)])
-  })
-
-  it("the same top again adds nothing", () => {
-    expect(rememberTop([red(1)], red(2), red(2))).toEqual([red(1)])
-  })
-
-  it("a fresh screen has no history", () => {
-    expect(rememberTop([], null, red(5))).toEqual([])
-  })
-
-  it("the angle is stable and within 12 degrees", () => {
-    for (let index = 0; index < 3; index += 1) {
-      for (let value = 0; value < 40; value += 1) {
-        const angle = underAngle(index, `red-${String(value)}-1`)
-        expect(angle).toBe(underAngle(index, `red-${String(value)}-1`))
-        expect(Math.abs(angle)).toBeLessThanOrEqual(12)
-      }
+describe("D100 D285 an older card's tilt", () => {
+  it("is stable and within 12 degrees for any play", () => {
+    for (let playKey = 0; playKey <= 200; playKey += 1) {
+      const angle = underAngle(playKey, "red-5-1")
+      expect(angle).toBe(underAngle(playKey, "red-5-1"))
+      expect(Math.abs(angle)).toBeLessThanOrEqual(12)
     }
+  })
+
+  it("differs between two plays of the same card", () => {
+    expect(underAngle(3, "red-5-1")).not.toBe(underAngle(9, "red-5-1"))
   })
 })

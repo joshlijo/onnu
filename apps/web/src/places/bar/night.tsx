@@ -4,7 +4,6 @@ import { ColaBottle, RumBottle } from "./bottles"
 import { Chicken65 } from "./chicken-65"
 import { Caddy } from "./extras"
 import { Folder, Napkin } from "./flat-things"
-import { Halo } from "./halo"
 import { PapadCrumbs } from "./papad-crumbs"
 import { RocksGlass } from "./rocks-glass"
 import { FarFirst, Litter, type Item } from "./table"
@@ -48,10 +47,6 @@ export function NightTable(): ReactNode {
   ]
   return (
     <>
-      <Halo x={800} y={560} rx={700} ry={380} colour="#ffcf6b" opacity={0.32} />
-      <Halo x={800} y={1000} rx={1200} ry={300} colour="#120818" opacity={0.6} />
-      <Halo x={0} y={900} rx={500} ry={400} colour="#120818" opacity={0.5} />
-      <Halo x={1600} y={900} rx={500} ry={400} colour="#120818" opacity={0.5} />
       <Litter pr={pr} seed={SEED} caps={CAPS} stains={STAINS} />
       <FarFirst items={items} />
     </>

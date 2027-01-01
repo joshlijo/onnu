@@ -1,0 +1,7 @@
+{
+  // D288: static files only, apart from the game: no Worker code, no bindings, no data. Joshua
+  // deploys it for the phone checks and deletes it after.
+  "name": "flight-check",
+  "compatibility_date": "2026-11-20",
+  "assets": { "directory": "./dist" },
+}

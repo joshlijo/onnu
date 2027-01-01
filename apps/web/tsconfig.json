@@ -5,6 +5,6 @@
     "jsx": "react-jsx",
     "types": ["vite/client"]
   },
-  "include": ["src", "test", "e2e", "*.ts"],
+  "include": ["src", "test", "e2e", "flight-check", "*.ts"],
   "exclude": ["src/sw/sw.ts"]
 }

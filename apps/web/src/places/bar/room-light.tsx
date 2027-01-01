@@ -54,17 +54,25 @@ function Morning({ pr }: { pr: Projector }): ReactNode {
           opacity={0.16}
         />
       ))}
-      <Stars
-        count={40}
-        x={300}
-        y={shelf}
-        w={1300}
-        h={floorNear - shelf}
-        seed={1510}
-        fill="#fff6dc"
-        rMax={1.4}
-      />
     </>
+  )
+}
+
+/** Dust in the morning's sunbeams, some of it twinkling; drawn straight after the light. */
+export function MorningDust({ pr }: { pr: Projector }): ReactNode {
+  const shelf = pr(0, BACK_WALL, SHELF_TOP)[1]
+  const floorNear = pr(0, NEAR_FLOOR_DEPTH, FLOOR)[1]
+  return (
+    <Stars
+      count={40}
+      x={300}
+      y={shelf}
+      w={1300}
+      h={floorNear - shelf}
+      seed={1510}
+      fill="#fff6dc"
+      rMax={1.4}
+    />
   )
 }
 

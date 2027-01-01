@@ -1,6 +1,5 @@
 import type { ReactNode } from "react"
 import { Caddy, Jug, Tumbler } from "./extras"
-import { Halo } from "./halo"
 import { LimeSoda } from "./lime-soda"
 import { Papad } from "./papad"
 import { FarFirst, Litter, type Item } from "./table"
@@ -22,7 +21,6 @@ export function DayTable(): ReactNode {
   ]
   return (
     <>
-      <Halo x={800} y={450} rx={900} ry={500} colour="#fffaf0" opacity={0.3} />
       <Litter pr={pr} seed={SEED} caps={[[0.34, -0.15]]} stains={[[0, -0.08, 0.05]]} />
       <FarFirst items={items} />
     </>

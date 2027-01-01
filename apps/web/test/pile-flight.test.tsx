@@ -1,0 +1,121 @@
+import { StrictMode } from "react"
+import { act, render } from "@testing-library/react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { FLIGHT_MS, type Flight } from "../src/table/flights"
+import { LANDING_LIMIT_MS, PileFlightPiece } from "../src/table/pile-flight"
+import { RED_7 } from "./table-fixtures"
+
+// happy-dom never ends an animation, so the end is called by hand here.
+const ends = vi.hoisted((): (() => void)[] => [])
+const startScales = vi.hoisted((): (number | undefined)[] => [])
+vi.mock("motion/react", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("motion/react")>()),
+  animate: (_element: Element, { scale }: { scale: number[] }) => {
+    startScales.push(scale[0])
+    return {
+      finished: new Promise<void>((resolve) => ends.push(resolve)),
+      stop: () => undefined,
+    }
+  },
+}))
+
+const flight = (): Flight => ({
+  from: { kind: "deck" },
+  to: { kind: "pile" },
+  card: RED_7,
+  count: 1,
+})
+
+function piece(onLanded: () => void, current = flight()): React.ReactNode {
+  return (
+    <>
+      <i data-anchor="deck" />
+      <i data-anchor="pile" />
+      <PileFlightPiece flight={current} card={RED_7} onLanded={onLanded} />
+    </>
+  )
+}
+
+async function endFlight(): Promise<void> {
+  await act(async () => {
+    ends.forEach((end) => {
+      end()
+    })
+    await Promise.resolve()
+  })
+}
+
+describe("D285 the pile changes when the flight ends", () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    ends.length = 0
+    startScales.length = 0
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.useRealTimers()
+  })
+
+  it("lands when the animation ends, once", async () => {
+    const landed = vi.fn()
+    render(piece(landed))
+    vi.advanceTimersByTime(FLIGHT_MS)
+    expect(landed).not.toHaveBeenCalled()
+    await endFlight()
+    vi.advanceTimersByTime(LANDING_LIMIT_MS)
+    expect(landed).toHaveBeenCalledTimes(1)
+  })
+
+  it("lands by the limit when the browser never reports an end", () => {
+    const landed = vi.fn()
+    render(piece(landed))
+    vi.advanceTimersByTime(LANDING_LIMIT_MS)
+    expect(landed).toHaveBeenCalledTimes(1)
+  })
+
+  it("a newer frame does not start the flight again", () => {
+    const { rerender } = render(piece(vi.fn()))
+    rerender(piece(vi.fn(), flight()))
+    expect(ends).toHaveLength(1)
+  })
+
+  it("follows the pile when a newer frame moves it, so it still lands on it", () => {
+    let pileTop = 300
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: Element
+    ) {
+      return new DOMRect(200, this.matches('[data-anchor="pile"]') ? pileTop : 0, 80, 120)
+    })
+    const { rerender, getByTestId } = render(piece(vi.fn()))
+    expect(getByTestId("flight").style.translate).toBe("")
+    pileTop = 278
+    rerender(piece(vi.fn()))
+    expect(getByTestId("flight").style.translate).toBe("calc(-50% + 0px) calc(-50% + -22px)")
+  })
+
+  it("starts at the seat card's size again when React runs the effect twice", () => {
+    render(
+      <StrictMode>
+        <style>{".flight-card { width: 54px } .discard-top .card { width: 86px }"}</style>
+        <i data-anchor="deck" />
+        <div data-anchor="pile">
+          <div className="discard-top">
+            <svg className="card" />
+          </div>
+        </div>
+        <PileFlightPiece flight={flight()} card={RED_7} onLanded={vi.fn()} />
+      </StrictMode>
+    )
+    expect(startScales).toHaveLength(2)
+    for (const scale of startScales) expect(scale).toBeCloseTo(54 / 86)
+  })
+
+  it("a removed card reports nothing", async () => {
+    const landed = vi.fn()
+    render(piece(landed)).unmount()
+    await endFlight()
+    vi.advanceTimersByTime(LANDING_LIMIT_MS)
+    expect(landed).not.toHaveBeenCalled()
+  })
+})

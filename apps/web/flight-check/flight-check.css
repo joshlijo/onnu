@@ -1,0 +1,43 @@
+/* D288: a bare page; only the scene and the card matter. */
+body {
+  margin: 0;
+  font:
+    600 17px/1.4 system-ui,
+    sans-serif;
+  color: #2a2040;
+  background: #ffffff;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+}
+
+.flyer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 86.4px;
+  opacity: 0;
+  translate: -50% -50%;
+}
+
+.flyer svg {
+  display: block;
+  width: 100%;
+}
+
+.report {
+  padding: 1.5rem;
+}
+
+.report button {
+  padding: 0.9rem 2rem;
+  font: inherit;
+}
+
+.report th,
+.report td {
+  padding: 0.25rem 0.8rem 0.25rem 0;
+  text-align: left;
+}

@@ -32,17 +32,30 @@ function GlobeBulb({ bulb, s }: { bulb: Bulb; s: number }): ReactNode {
   )
 }
 
-export function Chandelier({
+type Place = { x: number; y: number; s: number }
+
+/** The light around the lamp. The phone's moves with the element that holds it (D281). */
+export function ChandelierGlow({
   x,
   y,
   s,
-  count = 8,
-}: {
-  x: number
-  y: number
-  s: number
-  count?: number
-}): ReactNode {
+  ...moving
+}: Place & { className?: string; mover?: string }): ReactNode {
+  return (
+    <Halo
+      x={x}
+      y={y - 20 * s}
+      rx={260 * s}
+      ry={190 * s}
+      colour={LIGHT}
+      opacity={0.22}
+      {...moving}
+    />
+  )
+}
+
+/** The iron ring and its bulbs, which hang still. */
+export function ChandelierLamp({ x, y, s, count = 8 }: Place & { count?: number }): ReactNode {
   const bulbs: Bulb[] = Array.from({ length: count }, (_, i) => {
     const a = (i / count) * Math.PI * 2
     return [x + Math.cos(a) * 90 * s, y + Math.sin(a) * 16 * s, Math.sin(a)]
@@ -50,16 +63,6 @@ export function Chandelier({
   const top = f(y - 56 * s)
   return (
     <>
-      <Halo
-        x={x}
-        y={y - 20 * s}
-        rx={260 * s}
-        ry={190 * s}
-        colour={LIGHT}
-        opacity={0.22}
-        className="bar-glow"
-        mover="chandelier-glow"
-      />
       <Stroke d={path`M${x} 0V${top}`} stroke={BAR.iron} width={3 * s} dash="6 3" />
       {bulbs
         .filter((b) => b[2] < 0)
@@ -91,6 +94,16 @@ export function Chandelier({
         .map((b) => (
           <GlobeBulb key={b[0]} bulb={b} s={s} />
         ))}
+    </>
+  )
+}
+
+/** The wide room's chandelier, its glow breathing behind it. */
+export function Chandelier(place: Place): ReactNode {
+  return (
+    <>
+      <ChandelierGlow {...place} className="bar-glow" mover="chandelier-glow" />
+      <ChandelierLamp {...place} />
     </>
   )
 }

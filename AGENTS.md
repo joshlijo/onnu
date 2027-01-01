@@ -26,6 +26,7 @@ Onnu is a private web card game for two to six players in the "match colour or n
 │       ├── src/
 │       │   └── sw/            the push-only service worker, built to /sw.js (D73)
 │       ├── scripts/           render-icons.ts, the app icon PNGs (D74)
+│       ├── flight-check/      a separate page that times card flights on a real phone (D288)
 │       ├── test/              Vitest on happy-dom
 │       └── e2e/               the Playwright two-browser game (D30, D53)
 ├── .claude/                   rules, hooks and settings for agents
@@ -47,6 +48,7 @@ Onnu is a private web card game for two to six players in the "match colour or n
 | VAPID keys (Joshua runs it; `--dev` for local) | `pnpm --filter @onnu/server vapid` |
 | Welcome link (Joshua runs it; asks for the site, key and a link code) | `pnpm --filter @onnu/server welcome` |
 | App icon PNGs (after changing `apps/web/src/icons/app-icon.svg`) | `pnpm --filter @onnu/web icons` |
+| Flight check page (Joshua deploys it, and takes it down after) | `pnpm --filter @onnu/web flight-check:build` |
 | Web build (the app, then `sw.js`) | `pnpm --filter @onnu/web build` |
 
 ## Where to look
