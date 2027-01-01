@@ -19,6 +19,7 @@ export const WORDS = {
   ok: "OK",
   rematch: "Play again",
   sleeping: "z z",
+  swapHeading: "Swap with?",
   swapName: "Maathu",
   theirTurnMarker: "Their turn",
   throwCard: "Throw",
@@ -66,6 +67,11 @@ export function pickedUpLine(who: string, count: number): string {
 // D274: the line under the piles after a trade. "You" and "you" are the viewer.
 export function swappedWith(who: string, target: string): string {
   return `${who} swapped with ${target}`
+}
+
+// D272: how a screen reader says one row of the "whom to swap with" list.
+export function swapTargetLabel(name: string, count: number): string {
+  return `${name}, ${cards(count)}`
 }
 
 // D206: the pop-up for picking the card a Kovam throws.
