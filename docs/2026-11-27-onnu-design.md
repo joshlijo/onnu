@@ -1236,7 +1236,7 @@ Bottom line: a message such as "That was already called" used to wait for the ne
 
 **D300. It goes by itself.** After 4 seconds, or on a tap, or when the next room or state frame clears the error (D49), whichever is first. The same refusal again shows again, for its full time. · Why: nobody should have to know to reload. · Options: 4 seconds only; also hiding a catch that lands just after the call. · Provisional. (Joshua, by MCQ)
 
-**D301. Where it shows.** On the table, over the last-move line (D61), so it covers no card and no button. In the lobby, which has no such line, it stays at the bottom. · Why: that is where eyes already are. · Options: under the opponents; at the bottom as before. · Provisional. (Joshua, by MCQ from pictures; the lobby is Claude's call)
+**D301. Where it shows.** On the table, over the last-move line (D61), so it covers no card and no button. An open pop-up, such as the colour picker, goes over it. In the lobby, which has no such line, it stays at the bottom. · Why: that is where eyes already are. · Options: under the opponents; at the bottom as before. · Provisional. (Joshua, by MCQ from pictures; the lobby is Claude's call)
 
 ## Welcome note (Joshua's text, 27 Nov)
 
