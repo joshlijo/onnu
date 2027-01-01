@@ -164,6 +164,30 @@ describe("D276 the bandit's size", () => {
   })
 })
 
+describe("D277 the bandit's open eye", () => {
+  // The height of a quadratic curve at `x`, for a curve whose middle point is at x = 0.
+  function curveAt(x: number, [edgeX, edgeY, middleY]: [number, number, number]): number {
+    const t = (x + edgeX) / (2 * edgeX)
+    return edgeY * ((1 - t) ** 2 + t ** 2) + middleY * 2 * t * (1 - t)
+  }
+
+  it("sits inside the mask, clear of its edges", () => {
+    const bandit = renderCard({ id: "swap-1", kind: "swap" })
+    const band = bandit.querySelector("circle[r='27'] + path")
+    const [left = 0, topY = 0, , topMid = 0, , , right = 0, lowY = 0, , lowMid = 0] = (
+      band?.getAttribute("d")?.match(/-?[\d.]+/g) ?? []
+    ).map(Number)
+    const eye = bandit.querySelector("circle[r='27'] ~ ellipse")
+    const [cx = 0, cy = 0, ry = 0] = ["cx", "cy", "ry"].map((name) =>
+      Number(eye?.getAttribute(name))
+    )
+    const above = cy - ry - curveAt(cx, [-left, topY, topMid])
+    const below = curveAt(cx, [right, lowY, lowMid]) - (cy + ry)
+    expect(above).toBeGreaterThan(1.5)
+    expect(below).toBeGreaterThan(1.5)
+  })
+})
+
 describe("D203 the wild Kovam face", () => {
   it("is red-faced", () => {
     const card = renderCard({ id: "kovam-1", kind: "kovam" })
