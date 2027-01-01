@@ -84,6 +84,7 @@ Status: approved by Joshua, 27 Nov 2026 · decisions made in a brainstorming ses
 | A76 | 1 Jan 2027 | New D281–D288: smooth card flights on iPhone. Moving parts leave the scenery's filter, the bar first, then the other places; a clean landing with a smaller bounce; overlapping moves; longer caching; a rented-iPhone check. D100, D126 and D127 revised; D125 and D128 noted. New C61–C63, Q52–Q55. Rules unchanged. Approved by Joshua 1 Jan 2027. Part 1 (the bar) built 1 Jan 2027; deployed 1 Jan 2027 (Worker version 493c27b2); it ships without the iPhone check (D284, D288 revised) | Joshua, 1 Jan 2027, saw card flights jerk and jump on an iPhone 14. Six research and review agents, then a throwaway bar trial and landing clips; every pick by MCQ |
 | A77 | 1 Jan 2027 | New D289–D292: a line above your hand says why Unmaiya? can be played when you hold two or more. D256 unchanged. Web only. Approved by Joshua 1 Jan 2027; built 1 Jan 2027; deployed 1 Jan 2027 (Worker version e3e906af) | Joshua, 1 Jan 2027, after playing: two Unmaiya? lit up on a Konjo and the table gave no reason. It was D256 working as written; he kept the rule and picked the look by MCQ from drawn sheets |
 | A78 | 1 Jan 2027 | New D293–D296: a tapped card lifts at once and buttons dip; a played card leaves from where it was lifted; drawn, dealt and swapped cards fly at the size they land at, and a drawn card turns over in the air; the other places get D281 in the order of the week, the beach first. D56, D102, D116, D119, D274 and D283 revised; Q53 closed. Web only. Being built on `feat/a76-part2-beach` | Joshua, 1 Jan 2027, after the first game on the A76 version still lagged on the iPhone; looks picked from drawn options |
+| A79 | 1 Jan 2027 | New D297–D299: the page times its own frames and taps and sends a short summary, which the server writes to its log. A78 (D293–D296) is on the beach branch and comes after this. Built 1 Jan 2027 | Joshua, 1 Jan 2027: "how can we be sure that we're moving in the right direction"; picked by MCQ |
 
 ## Bottom line
 
@@ -1257,6 +1258,24 @@ At the real table at night, a draw's frames took 74 ms over the procession, and 
 **D296. The places follow the week (revises D283).** Beach (Sunday 3 Jan), metro, big temple, tea hills, filter coffee, procession (Friday 8 Jan). One pull request a place, with pictures approved by Joshua first, as in D283. D293–D295 ship with the beach. · Why: each place is fixed before its day comes round. · (Joshua, by MCQ)
 
 **Checks for A78.** Unit tests for each decision, written first. In both real engines, on a phone and a laptop size: every drawn and played card ends within 1 px of the card it becomes, and a played card starts where it was lifted. The beach's old and new pictures compared in both engines. Nothing here has been tested on an iPhone; the first game on the new version is that test.
+
+### A79: real frame times from the phones that play
+
+**Bottom line.** Every speed figure so far comes from a Mac or the S23. The phone that lagged has never been measured. The game now times itself while it is played, so the next place is changed on evidence from that phone.
+
+**D297. What is measured.** For 700 ms after each move (3 s after a deal), the times between the page's frames. For each tap on a hand card or a button, the time until the screen shows an answer. They are summed up by place, time of day and kind (`play`, `draw`, `deal`, `tap`): how many, the fastest tenth, the median, the worst, and how many were over 25 ms. Time with the page hidden is left out. · Why the fastest tenth: about 33 ms there, over the fixed bar, would mean the phone itself is held to 30 frames a second, as in Low Power Mode, and no change to the scenery would help. · A tap always takes at least one or two frames, so its "over 25 ms" count says nothing; read its median. · (Claude's call)
+
+**D298. Where it goes.** `POST /api/frames`, with the device's token, when a game ends, the page is hidden or the room is left, never while a card flies. The server checks every field and writes one line to the Workers log, through D83's `logPush` (C10 unchanged): the numbers, the place, the time of day, and "iphone", "android" or "other" from the browser's own user agent. No name, player id, room or card. Nothing is stored; the log keeps a line for 7 days (D82). Nothing shows on screen. · Why: real numbers without asking anyone to run a test. · Options: with the beach (misses Saturday's bar game); judging by eye (would not say why). · (Joshua, by MCQ)
+
+**D299. How the numbers are used.** From the first bar game after this is live, on the phone that lagged:
+
+| Cards, median | Cards, fastest tenth | What it means |
+|---|---|---|
+| About 17 ms | About 17 ms | The cause is right; the other places get D281 |
+| About 33 ms | About 33 ms | The phone is held to 30 frames a second |
+| Well over 17 ms | About 17 ms | Something else is slow on that phone; stop and look again |
+
+**Checked 1 Jan 2027** in Playwright's WebKit on a Mac, real games at night: the procession gave medians of 76 ms for cards and 148 ms for taps, the bar 17 ms and 31 ms. These agree with the separate measurements made before.
 
 ## Welcome note (Joshua's text, 27 Nov)
 

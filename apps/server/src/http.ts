@@ -17,6 +17,7 @@ import {
   json,
   readJson,
 } from "./http-common"
+import { saveFrames } from "./http-frames"
 import { readMe, updateMe } from "./http-me"
 import { acceptWelcomeLink, checkWelcomeLink, createWelcomeLink } from "./http-welcome"
 import { bearerToken, parseDeviceBody, parsePlayerBody, parsePushBody } from "./http-bodies"
@@ -129,6 +130,7 @@ function routeApi(request: Request, env: Env): Promise<Response> | Response {
   if (route === "POST /api/welcome") return createWelcomeLink(request, env)
   if (route === "POST /api/welcome/check") return checkWelcomeLink(request, env)
   if (route === "POST /api/welcome/accept") return acceptWelcomeLink(request, env)
+  if (route === "POST /api/frames") return saveFrames(request, env)
   if (route === "DELETE /api/push") return deletePush(request, env)
   const socketRoom = request.method === "GET" ? ROOM_SOCKET_PATH.exec(pathname)?.[1] : undefined
   if (socketRoom !== undefined) return openRoomSocket(request, env, socketRoom)

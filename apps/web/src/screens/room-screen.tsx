@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from "react"
 import type { ClientFrame, Me } from "@onnu/protocol"
+import { useFrameReport } from "../frame-times/use-frame-report"
 import type { RoomModel } from "../room/room-model"
 import { useRoom } from "../room/use-room"
 import { TableScreen } from "../table/table-screen"
@@ -64,6 +65,7 @@ type RouteProps = {
 // D48: close 4401 means the server no longer knows this device (D49).
 export function RoomRoute({ roomId, token, me, onUnknownToken, pings }: RouteProps): ReactNode {
   const { model, send } = useRoom(roomId, token)
+  useFrameReport(model.state, token)
   useEffect(() => {
     if (model.status === "unknown-token") onUnknownToken()
   }, [model.status, onUnknownToken])
