@@ -3,8 +3,9 @@ import type { Card } from "@onnu/rules"
 import type { ClientFrame, StateFrame } from "@onnu/protocol"
 import { beforeEach, describe, expect, it } from "vitest"
 import { WORDS } from "../src/content/words"
+import { SeatControls } from "../src/table/seat-controls"
 import { alreadyDealt } from "./dealt"
-import { playerView, stateFrame } from "./frames"
+import { playerView, roomFrame, stateFrame } from "./frames"
 import { handCard, tableOf } from "./table-fixtures"
 
 beforeEach(() => {
@@ -101,5 +102,47 @@ describe("A59 the colour picker", () => {
     const gone = playerView({ hand: [UNMAIYA, RED_2], players: SEATS, turn: "b" })
     rerender(tableOf(stateFrame(2, gone)))
     expect(screen.queryByTestId("colour-picker")).toBeNull()
+  })
+})
+
+describe("D289 the line that explains a pair", () => {
+  const SECOND: Card = { id: "unmaiya-2", kind: "unmaiya" }
+  const NOBODY: ReadonlySet<string> = new Set()
+  const hand = [UNMAIYA, SECOND, RED_2]
+  const view = playerView({ hand, playableCardIds: [UNMAIYA.id, SECOND.id], players: SEATS })
+  const seat = (arriving: ReadonlySet<string>, dealing: boolean) => (
+    <SeatControls
+      room={roomFrame({ phase: "playing" })}
+      view={view}
+      send={() => undefined}
+      pending={false}
+      dealing={dealing}
+      arriving={arriving}
+      crying={NOBODY}
+    />
+  )
+
+  it("says how many I hold", () => {
+    renderTable(stateFrame(1, view))
+    expect(screen.getByTestId("pair-wild").textContent).toBe("2 Unmaiya?: play one as a wild")
+  })
+
+  it("is not there when I face a Neraiya", () => {
+    renderTable(facingNeraiya(4, hand))
+    expect(screen.queryByTestId("pair-wild")).toBeNull()
+  })
+
+  it("waits for the drawn card to land", () => {
+    const { rerender } = render(seat(new Set([SECOND.id]), false))
+    expect(screen.queryByTestId("pair-wild")).toBeNull()
+    rerender(seat(NOBODY, false))
+    expect(screen.queryByTestId("pair-wild")).not.toBeNull()
+  })
+
+  it("waits for the deal", () => {
+    const { rerender } = render(seat(NOBODY, true))
+    expect(screen.queryByTestId("pair-wild")).toBeNull()
+    rerender(seat(NOBODY, false))
+    expect(screen.queryByTestId("pair-wild")).not.toBeNull()
   })
 })

@@ -4,6 +4,7 @@ import { block, read } from "./css-text"
 // These pin the rules; the sizes themselves were measured in WebKit (A62).
 const handCss = read("src/table/hand.css")
 const tableCss = read("src/table/table.css")
+const pairCss = read("src/table/pair-wild.css")
 const homeCss = read("src/styles/home.css")
 
 describe("D99 the phone fan stays inside the screen", () => {
@@ -38,5 +39,27 @@ describe("D168 the laptop Home's scene sits beside the games panel", () => {
     expect(homeCss.slice(0, homeCss.indexOf("@media (min-width: 701px)"))).not.toContain(
       "panel-width"
     )
+  })
+})
+
+describe("D291 the pair line keeps clear of your character", () => {
+  it("adds no height on a phone, and stands at the right", () => {
+    const line = /\.pair-wild\s*{([^}]*)}/
+    expect(line.exec(pairCss)?.[1]).toMatch(/position:\s*absolute/)
+    const phone = block(pairCss, "(max-width: 700px)")
+    expect(line.exec(phone)?.[1]).toMatch(/right:\s*0\.3rem/)
+    expect(phone).not.toContain(":has(.pair-wild)")
+  })
+
+  it("stands beside Your turn in a short laptop window, with no gap to push Draw and Pass off", () => {
+    const laptop = block(pairCss, "(min-width: 701px) {")
+    expect(laptop).toMatch(/\.pair-wild\s*{[^}]*left:\s*calc\(50% \+/)
+    expect(laptop).not.toContain("margin-top")
+  })
+
+  it("has a gap of its own in a tall laptop window, and slides right of your character", () => {
+    const tall = block(pairCss, "(min-width: 701px) and (min-height: 800px)")
+    expect(tall).toMatch(/\.hand-seat:has\(\.pair-wild\)\s*{[^}]*margin-top/)
+    expect(tall).toMatch(/\.pair-wild\s*{[^}]*left:\s*max\(\s*50%/)
   })
 })

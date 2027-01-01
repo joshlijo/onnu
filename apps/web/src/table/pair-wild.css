@@ -1,0 +1,48 @@
+/* D289, D291: why Unmaiya? can be played, over your hand. It hangs from the same edge as your
+   character and takes no tap. */
+.pair-wild {
+  position: absolute;
+  bottom: 100%;
+  margin: 0;
+  padding: 0.2rem 0.9rem;
+  white-space: nowrap;
+  background: #ffffff;
+  border: 3px solid var(--ink);
+  border-radius: 99px;
+  pointer-events: none;
+}
+
+/* A laptop window this short has no height to spare, and a gap would push Draw and Pass off it.
+   The line stands beside the "Your turn" pill instead, which is under 6rem wide. */
+@media (min-width: 701px) {
+  .pair-wild {
+    left: calc(50% + 3rem + 0.5rem);
+    margin-bottom: 0.75rem;
+  }
+}
+
+/* With height to spare it gets a gap under "Your turn". It is centred until a small hand would put
+   it on your character, whose right edge is 3.25rem + 56px; then it stops just past that. */
+@media (min-width: 701px) and (min-height: 800px) {
+  .hand-seat:has(.pair-wild) {
+    margin-top: 2.2rem;
+  }
+
+  .pair-wild {
+    --half-line: 8rem;
+
+    left: max(50%, calc(3.25rem + 56px + 0.5rem + var(--half-line)));
+    margin-bottom: 0;
+    translate: -50% 0;
+  }
+}
+
+/* On a phone it shares your character's row, so the table gets no taller (A62). */
+@media (max-width: 700px) {
+  .pair-wild {
+    right: 0.3rem;
+    margin-bottom: 0.55rem;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.72rem;
+  }
+}

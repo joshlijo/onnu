@@ -39,6 +39,11 @@ export function forcedPill(card: string, count: number): string {
   return `${card}! Take ${cards(count)}`
 }
 
+// D289: the line over the hand when holding this many Unmaiya? lets one go as a wild.
+export function pairWild(count: number): string {
+  return `${String(count)} ${WORDS.unmaiyaName}: play one as a wild`
+}
+
 // D200: what everyone else sees meanwhile.
 export function hasToTake(name: string, count: number): string {
   return `${name} has to take ${String(count)}`
