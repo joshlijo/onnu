@@ -15,6 +15,7 @@ import {
   TURN_MS,
   type Flight,
 } from "./flights"
+import { seenUntilLanded } from "./seen-until-landed"
 import { TurningCard } from "./turning-card"
 
 const MS_PER_SECOND = 1000
@@ -44,6 +45,7 @@ function FlightPiece({ flight, index, face }: PieceProps): ReactNode {
     const delay = index * STAGGER_S
     const { width, start, end } = sizesBetween(from.width, to.width)
     setWidth(element, width)
+    const seen = seenUntilLanded(delay, duration + HOLD_S, FADE_S)
     animate(
       element,
       {
@@ -51,11 +53,10 @@ function FlightPiece({ flight, index, face }: PieceProps): ReactNode {
         y: [from.y, to.y],
         scale: [start, end],
         rotate: [0, to.tilt],
-        opacity: [1, 1],
+        opacity: seen.opacity,
       },
-      { duration, delay, ease: LANDING_EASE }
+      { duration, delay, ease: LANDING_EASE, opacity: seen.transition }
     )
-    animate(element, { opacity: 0 }, { duration: FADE_S, delay: delay + duration + HOLD_S })
   }, [fromSelector, toSelector, index])
   return (
     <div ref={ref} className="flight-card" data-testid="flight">

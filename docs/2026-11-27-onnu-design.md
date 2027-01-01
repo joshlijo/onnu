@@ -1250,6 +1250,7 @@ At the real table at night, a draw's frames took 74 ms over the procession, and 
 
 - It is laid out at the larger of its two sizes and scaled down to the other, because a card scaled up looks soft. It also takes its slot's tilt.
 - A single drawn card turns over on the way: it starts 90 ms after leaving and takes 220 ms. It is playable when it lands, after 450 ms, not 650.
+- When several cards fly to another player, in a draw or the deal, every one is seen. Before, only the first was: the fade of each later card replaced its own flight's opacity at once. (Found in the review; Joshua, by MCQ)
 - It lands with D285's small bounce. Group draws keep D119's row and D120's timings.
 - · Why: on a phone a drawn card flew at 54 px and became 82 px in one frame as it landed. · (Joshua, by MCQ: 2C, and the same size fix for the deal, group draws and swapped hands)
 

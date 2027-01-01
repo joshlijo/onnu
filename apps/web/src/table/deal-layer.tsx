@@ -9,10 +9,12 @@ import { CARD_FLIGHT_MS, dealGapMs } from "./deal-order"
 import { anchorSelector, type Anchor } from "./flights"
 import { HOP_MS } from "./chappal-marker"
 import { standingPoint } from "./seat-anchors"
+import { seenUntilLanded } from "./seen-until-landed"
 
 const MS_PER_SECOND = 1000
 const CARD_FLIGHT_S = CARD_FLIGHT_MS / MS_PER_SECOND
 const TURN_OVER_S = 0.22
+const FADE_S = 0.1
 const TOP_CARD_S = 0.4
 const HOP_LIFT_PX = 70
 const DECK = anchorSelector({ kind: "deck" })
@@ -48,13 +50,15 @@ function DealBack({ toSelector, delayS, mine, turnOverAtS }: BackProps): ReactNo
     if (from === undefined || to === undefined) return
     const { width, start, end } = sizesBetween(from.width, to.width)
     setWidth(element, width)
-    animate(
-      element,
-      { x: [from.x, to.x], y: [from.y, to.y], scale: [start, end], opacity: [1, 1] },
-      { duration: CARD_FLIGHT_S, delay: delayS, ease: "easeOut" }
-    )
-    if (mine) animate(element, { scaleX: [1, 0] }, { duration: TURN_OVER_S, delay: turnOverAtS })
-    else animate(element, { opacity: 0 }, { duration: 0.1, delay: delayS + CARD_FLIGHT_S })
+    const move = { x: [from.x, to.x], y: [from.y, to.y], scale: [start, end] }
+    const timing = { duration: CARD_FLIGHT_S, delay: delayS, ease: "easeOut" } as const
+    if (mine) {
+      animate(element, { ...move, opacity: [1, 1] }, timing)
+      animate(element, { scaleX: [1, 0] }, { duration: TURN_OVER_S, delay: turnOverAtS })
+      return
+    }
+    const seen = seenUntilLanded(delayS, CARD_FLIGHT_S, FADE_S)
+    animate(element, { ...move, opacity: seen.opacity }, { ...timing, opacity: seen.transition })
   })
   return (
     <div ref={ref} className="deal-piece">
