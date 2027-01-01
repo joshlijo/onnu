@@ -6,9 +6,10 @@ import { createGame } from "../src/setup"
 import type { GameState } from "../src/state"
 import { listLegalMoves } from "./legal-moves"
 import { seededRng } from "./seeded-rng"
-import { stateWith } from "./state-with"
+import { cardCount, stateWith } from "./state-with"
 
 const MOVES = 50
+const DECK_BEFORE_SWAP = 120
 
 function roundTrip(state: unknown): unknown {
   return JSON.parse(JSON.stringify(state))
@@ -154,5 +155,26 @@ describe("D42 stored game state", () => {
     expect(parseGameState(roundTrip(missing))).toBeNull()
     expect(parseGameState(null)).toBeNull()
     expect(parseGameState([])).toBeNull()
+  })
+})
+
+describe("D259 a game dealt before the swap card", () => {
+  it("loads and plays with no swap cards in it", () => {
+    const state = stateWith({
+      hands: { a: ["red-3-1", "blue-7-1"], b: ["green-1-1"] },
+      top: "red-7-2",
+    })
+    const older = { ...state, drawPile: state.drawPile.filter((card) => card.kind !== "swap") }
+    expect(cardCount(older)).toBe(DECK_BEFORE_SWAP)
+
+    const loaded = parseGameState(roundTrip(older))
+    expect(loaded).toEqual(older)
+    if (loaded === null) throw new Error("the older game did not load")
+    const result = applyMove(
+      loaded,
+      { type: "play", playerId: "a", cardId: "red-3-1" },
+      seededRng(1)
+    )
+    expect(result.ok).toBe(true)
   })
 })

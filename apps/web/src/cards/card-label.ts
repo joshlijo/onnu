@@ -18,6 +18,7 @@ export const POWER_NAME: Record<Exclude<Card["kind"], "number">, string> = {
   neraiya: "Neraiya",
   "addi-venuma": "Addi venuma",
   unmaiya: WORDS.unmaiyaName,
+  swap: WORDS.swapName,
 }
 
 // "Red 5", "Blue Poda", "Neraiya".

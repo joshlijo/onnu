@@ -155,9 +155,34 @@ describe("D183 even corner symbols", () => {
   })
 })
 
+describe("D276 the bandit's size", () => {
+  it("has a head as big as Poda's", () => {
+    const poda = renderCard({ id: "red-poda-1", kind: "poda", colour: "red" })
+    expect(poda.querySelector("circle[r='27']")).not.toBeNull()
+    const bandit = renderCard({ id: "swap-1", kind: "swap" })
+    expect(bandit.querySelector("circle[r='27']")).not.toBeNull()
+  })
+})
+
 describe("D203 the wild Kovam face", () => {
   it("is red-faced", () => {
     const card = renderCard({ id: "kovam-1", kind: "kovam" })
     expect(card.querySelector("circle[r='28']")?.getAttribute("fill")).toBe("#ff8a70")
+  })
+})
+
+describe("D269 D270 D271 the swap card", () => {
+  it("draws the bandit with the mask corner on both corners and its name", () => {
+    const container = render(<Card card={{ id: "swap-1", kind: "swap" }} size="hand" />).container
+    expect(container.querySelector("[data-testid='bandit']")).not.toBeNull()
+    const corners = container.querySelectorAll("[data-testid='corner-symbol']")
+    expect(corners.length).toBe(2)
+    for (const corner of corners) {
+      const eyes = [...corner.querySelectorAll("ellipse")]
+      expect(eyes.map((eye) => eye.getAttribute("fill"))).toEqual(["#ffffff", "#ffffff"])
+    }
+    const name = [...container.querySelectorAll("text")].map((text) => text.textContent)
+    expect(name).toEqual([WORDS.swapName])
+    expect(screen.getByRole("img").getAttribute("aria-label")).toBe(WORDS.swapName)
   })
 })

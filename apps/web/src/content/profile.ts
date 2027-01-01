@@ -14,7 +14,7 @@ export const PROFILE = {
   note: "A note",
   noteNote: "Read it again",
   album: "Card album",
-  albumNote: "8 cards",
+  albumNote: "9 cards",
   rules: "How to play",
   rulesNote: "The rules",
   addToHome: "Add to home screen",
@@ -40,6 +40,7 @@ export const CARD_LINES: Record<Exclude<Card["kind"], "number">, string> = {
   neraiya: "Choose the colour; next player draws 4",
   "addi-venuma": "Bounces a pile back, or makes the next player draw 1",
   unmaiya: "Calls a +4 bluff",
+  swap: "Choose the colour; swap hands with a player",
 }
 
 // D173: checked against D1, D5, D7, D8 and D10.

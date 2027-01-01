@@ -10,6 +10,7 @@ import { KovamFace } from "./faces/kovam"
 import { NeraiyaFace } from "./faces/neraiya"
 import { PodaFace } from "./faces/poda"
 import { RainbowDaFace } from "./faces/rainbow-da"
+import { SwapFace } from "./faces/swap"
 import { UnmaiyaFace } from "./faces/unmaiya"
 import { ThirumbuFace } from "./faces/thirumbu"
 import { NumberFace } from "./number-face"
@@ -27,12 +28,13 @@ const FACES: Record<PowerCard["kind"], (props: FaceProps) => ReactNode> = {
   neraiya: NeraiyaFace,
   "addi-venuma": AddiVenumaFace,
   unmaiya: UnmaiyaFace,
+  swap: SwapFace,
 }
 
 // Wild drawings stay in the table ink, as in the mockup; only their trim is burnt orange.
 const WILD_ART_INK = "#3a2d57"
 const NAME_PILL_FILL = "#ffffff"
-// D182: one name box and one letter size on all eight, so no name reaches a corner symbol.
+// D182: one name box and one letter size on all nine, so no name reaches a corner symbol.
 const NAME_BOX = { x: 13, y: 100, width: 74, height: 19 } as const
 const NAME_FONT_SIZE = 10.5
 const NAME_BASELINE_Y = 113.2

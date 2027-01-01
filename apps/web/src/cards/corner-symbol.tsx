@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import type { Card } from "@onnu/rules"
+import { WHITE } from "./faces/face-parts"
 
 type PowerKind = Exclude<Card["kind"], "number">
 
@@ -20,6 +21,7 @@ const SCALE: Record<ScaledKind, number> = {
   kovam: 0.94,
   "addi-venuma": 0.9,
   unmaiya: 0.9,
+  swap: 1,
 }
 const RAINBOW_BANDS = ["#ff6b6b", "#ffbf3f", "#37c28a", "#6a8bff"]
 const BAND_WIDTH = 2.7
@@ -69,6 +71,14 @@ const SYMBOL: Record<ScaledKind, ReactNode> = {
     <>
       <path d="M2.6 12q9.4-9.4 18.8 0q-9.4 9.4-18.8 0z" {...LINE} />
       <circle cx="15" cy="12" r="3" fill="var(--cink)" />
+    </>
+  ),
+  // D270: the bandit's mask, filled, not lined (docs/mockups/cards/swap-round-4.html, K6).
+  swap: (
+    <>
+      <path d="M1.8 9.6Q12 5.6 22.2 9.6L21.6 15.4Q12 11.6 2.4 15.4Z" fill="var(--cink)" />
+      <ellipse cx="7.6" cy="11.6" rx="2.6" ry="1.9" fill={WHITE} />
+      <ellipse cx="16.4" cy="11.6" rx="2.6" ry="1.9" fill={WHITE} />
     </>
   ),
 }

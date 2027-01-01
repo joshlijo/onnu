@@ -16,7 +16,8 @@ const WILD_ORDER: Record<WildKind, number> = {
   neraiya: 1,
   "addi-venuma": 2,
   unmaiya: 3,
-  kovam: 4,
+  swap: 4,
+  kovam: 5,
 }
 
 function sortKey(card: Card): [group: number, rank: number] {
