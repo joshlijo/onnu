@@ -25,6 +25,9 @@ export type {
   ScoreCard,
   FunStats,
   Score,
+  FrameMove,
+  FrameRow,
+  FrameReport,
 } from "./http"
 export type { PingKind, PingPayload } from "./ping"
 export type {
