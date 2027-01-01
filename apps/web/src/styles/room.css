@@ -48,6 +48,9 @@
 
 .toast {
   bottom: 1rem;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  cursor: pointer;
 }
 
 .pill {
