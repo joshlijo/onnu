@@ -1,3 +1,4 @@
+import { StrictMode } from "react"
 import { act, render } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { FLIGHT_MS, type Flight } from "../src/table/flights"
@@ -6,12 +7,16 @@ import { RED_7 } from "./table-fixtures"
 
 // happy-dom never ends an animation, so the end is called by hand here.
 const ends = vi.hoisted((): (() => void)[] => [])
+const startScales = vi.hoisted((): (number | undefined)[] => [])
 vi.mock("motion/react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("motion/react")>()),
-  animate: () => ({
-    finished: new Promise<void>((resolve) => ends.push(resolve)),
-    stop: () => undefined,
-  }),
+  animate: (_element: Element, { scale }: { scale: number[] }) => {
+    startScales.push(scale[0])
+    return {
+      finished: new Promise<void>((resolve) => ends.push(resolve)),
+      stop: () => undefined,
+    }
+  },
 }))
 
 const flight = (): Flight => ({
@@ -44,6 +49,7 @@ describe("D285 the pile changes when the flight ends", () => {
   beforeEach(() => {
     vi.useFakeTimers()
     ends.length = 0
+    startScales.length = 0
   })
 
   afterEach(() => {
@@ -86,6 +92,23 @@ describe("D285 the pile changes when the flight ends", () => {
     pileTop = 278
     rerender(piece(vi.fn()))
     expect(getByTestId("flight").style.translate).toBe("calc(-50% + 0px) calc(-50% + -22px)")
+  })
+
+  it("starts at the seat card's size again when React runs the effect twice", () => {
+    render(
+      <StrictMode>
+        <style>{".flight-card { width: 54px } .discard-top .card { width: 86px }"}</style>
+        <i data-anchor="deck" />
+        <div data-anchor="pile">
+          <div className="discard-top">
+            <svg className="card" />
+          </div>
+        </div>
+        <PileFlightPiece flight={flight()} card={RED_7} onLanded={vi.fn()} />
+      </StrictMode>
+    )
+    expect(startScales).toHaveLength(2)
+    for (const scale of startScales) expect(scale).toBeCloseTo(54 / 86)
   })
 
   it("a removed card reports nothing", async () => {

@@ -31,16 +31,18 @@ export function usePileFlow(state: StateFrame, flight: Flight | null): ShownPile
     flight: hidden ? null : flight,
     hasEvent: state.event !== null,
   }
-  const [flow, setFlow] = useState(() => startPile(frame))
-  const followed = nextPile(flow, frame)
-  const next = hidden ? settlePile(followed) : followed
-  if (next !== flow) setFlow(next)
+  // Each frame is applied once. React renders again after a change made while rendering, and a
+  // frame with no event applied twice would pass for its own resync and end the flights.
+  const [held, setHeld] = useState(() => ({ state, flow: startPile(frame) }))
+  const followed = held.state === state ? held.flow : nextPile(held.flow, frame)
+  const flow = hidden ? settlePile(followed) : followed
+  if (flow !== held.flow || state !== held.state) setHeld({ state, flow })
   return {
-    top: next.top,
-    under: next.under,
-    flying: next.flying,
+    top: flow.top,
+    under: flow.under,
+    flying: flow.flying,
     land: (key) => {
-      setFlow((current) => landPile(current, key))
+      setHeld((current) => ({ ...current, flow: landPile(current.flow, key) }))
     },
   }
 }

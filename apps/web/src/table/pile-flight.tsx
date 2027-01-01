@@ -67,6 +67,7 @@ export function PileFlightPiece({ flight, card, onLanded }: Props): ReactNode {
       waiting = false
       clearTimeout(limit)
       motion.stop()
+      element.style.removeProperty("width")
     }
   }, [fromSelector, toSelector, fromHand])
   // D286: a newer frame can move the pile while the card is in the air, as when a button comes or

@@ -124,6 +124,16 @@ describe("D286 moves that overlap on the table", () => {
     expect(topLabel()).toBe("Red 5")
   })
 
+  it("reading a notice leaves the played card in the air (D198)", () => {
+    const { rerender } = render(table(stateFrame(1, topOf(RED_5))))
+    rerender(table(playedBy(2, RED_7)))
+    const read = stateFrame(3, topOf(RED_7))
+    rerender(table(read))
+    rerender(table(read))
+    expect(screen.getAllByTestId("flight")).toHaveLength(1)
+    expect(topLabel()).toBe("Red 5")
+  })
+
   it("the card lands at once when the seat it flies from is gone", () => {
     const { rerender } = render(table(stateFrame(1, topOf(RED_5))))
     rerender(table(playedBy(2, RED_7, "gone")))
