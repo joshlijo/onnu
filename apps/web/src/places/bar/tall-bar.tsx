@@ -25,7 +25,7 @@ const TABLE_FAR_EDGE_AT = 500
 // The wide view box's middle column, where both cameras centre.
 const MIDDLE = 800
 // bar-tall.js BAR_TALL_BG.
-const FIELD: Record<TimeBand, string> = {
+export const FIELD: Record<TimeBand, string> = {
   morning: "#dfe6ee",
   day: "#eee4cc",
   evening: "#3a2030",
@@ -35,8 +35,8 @@ const FIELD: Record<TimeBand, string> = {
 // The room with its column `x` in the middle of the phone.
 const roomAround = (x: number): string =>
   at(f(TALL_MIDDLE - x * ROOM_SCALE), f(ROOM_EYE_AT - EYE_LINE * ROOM_SCALE), ROOM_SCALE)
-const ROOM_AT = roomAround(MIDDLE)
-const TABLE_AT = at(
+export const ROOM_AT = roomAround(MIDDLE)
+export const TABLE_AT = at(
   f(TALL_MIDDLE - MIDDLE * TABLE_SCALE),
   f(TABLE_FAR_EDGE_AT - FAR_EDGE_Y * TABLE_SCALE),
   TABLE_SCALE

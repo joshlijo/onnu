@@ -7,8 +7,8 @@ import { TallBar } from "./tall-bar"
 
 // D123: one band of the bar, the whole room when wide and the phone's own view when tall.
 
-const EDGE = 3
-const GRAIN = 0.26
+export const EDGE = 3
+export const GRAIN = 0.26
 
 type TableProps = { phone?: boolean }
 

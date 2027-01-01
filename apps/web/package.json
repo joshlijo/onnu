@@ -8,7 +8,8 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p src/sw/tsconfig.json && tsc -p scripts/tsconfig.json",
     "test": "vitest run",
     "e2e": "playwright test",
-    "icons": "node scripts/render-icons.ts"
+    "icons": "node scripts/render-icons.ts",
+    "flight-check:build": "vite build -c vite.flight-check.config.ts"
   },
   "dependencies": {
     "@fontsource/fredoka": "^5.3.0",
