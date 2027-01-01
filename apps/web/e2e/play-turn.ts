@@ -62,10 +62,10 @@ async function readNotices(page: Page): Promise<void> {
 // read first, then waiting cards are taken (D197), else the first raised card is played;
 // otherwise Take stack; otherwise Draw. After a play, the last-card call if it shows (D7).
 export async function playTurn(page: Page): Promise<TurnResult> {
-  await readNotices(page)
   // D116: a card just drawn is hidden (and cannot be tapped) until its back lands; looking
-  // before then finds nothing to do.
+  // before then finds nothing to do. D224: a notice opens only then, so it is read after.
   await page.waitForFunction(() => document.querySelector(".hand-card.arriving") === null)
+  await readNotices(page)
   const forced = page.getByTestId("take")
   if ((await forced.count()) > 0 && (await forced.isEnabled())) {
     await clickAndWait(page, () => forced.click())
