@@ -165,9 +165,11 @@ describe("D276 the bandit's size", () => {
 })
 
 describe("the bandit's eyes in the mask", () => {
-  // The height of a quadratic curve at `x`, for a curve whose middle point is at x = 0.
-  function curveAt(x: number, [edgeX, edgeY, middleY]: [number, number, number]): number {
-    const t = (x + edgeX) / (2 * edgeX)
+  type Curve = { left: number; right: number; edgeY: number; middleY: number }
+
+  // The height of a quadratic curve at `x`, for a curve that is the same on both sides.
+  function curveAt(x: number, { left, right, edgeY, middleY }: Curve): number {
+    const t = (x - left) / (right - left)
     return edgeY * ((1 - t) ** 2 + t ** 2) + middleY * 2 * t * (1 - t)
   }
 
@@ -176,13 +178,16 @@ describe("the bandit's eyes in the mask", () => {
   }
 
   // How much mask shows above and below something from `top` to `bottom` at `x`.
-  function maskAround(bandit: Element, x: number, top: number, bottom: number) {
-    const band = numbersIn(bandit.querySelector("circle[r='27'] + path"))
-    const [left = 0, topY = 0, , topMid = 0, , , right = 0, lowY = 0, , lowMid = 0] = band
-    return {
-      above: top - curveAt(x, [-left, topY, topMid]),
-      below: curveAt(x, [right, lowY, lowMid]) - bottom,
-    }
+  function maskAround(mask: Element | null, x: number, top: number, bottom: number) {
+    const [topLeft = 0, topY = 0, , topMid = 0, topRight = 0, , ...low] = numbersIn(mask)
+    const [lowRight = 0, lowY = 0, , lowMid = 0, lowLeft = 0] = low
+    const upper = { left: topLeft, right: topRight, edgeY: topY, middleY: topMid }
+    const lower = { left: lowLeft, right: lowRight, edgeY: lowY, middleY: lowMid }
+    return { above: top - curveAt(x, upper), below: curveAt(x, lower) - bottom }
+  }
+
+  function faceMask(bandit: Element): Element | null {
+    return bandit.querySelector("circle[r='27'] + path")
   }
 
   it("keeps the open eye inside the mask, clear of its edges (D277)", () => {
@@ -191,7 +196,7 @@ describe("the bandit's eyes in the mask", () => {
     const [cx = 0, cy = 0, ry = 0] = ["cx", "cy", "ry"].map((name) =>
       Number(eye?.getAttribute(name))
     )
-    const { above, below } = maskAround(bandit, cx, cy - ry, cy + ry)
+    const { above, below } = maskAround(faceMask(bandit), cx, cy - ry, cy + ry)
     expect(above).toBeGreaterThan(1.5)
     expect(below).toBeGreaterThan(1.5)
   })
@@ -212,13 +217,28 @@ describe("the bandit's eyes in the mask", () => {
     const [startX = 0, startY = 0, , bend = 0, width = 0] = numbersIn(wink)
     const halfLine = Number(wink?.getAttribute("stroke-width")) / 2
     const { above, below } = maskAround(
-      bandit,
+      faceMask(bandit),
       startX + width / 2,
       startY + bend / 2 - halfLine,
       startY + halfLine
     )
     expect(wink?.tagName).toBe("path")
     expect(Math.abs(above - below)).toBeLessThan(0.5)
+  })
+
+  it("centres both eyes in the corner masks (D280)", () => {
+    const card = renderCard({ id: "swap-1", kind: "swap" })
+    const eyes = [...card.querySelectorAll("[data-testid='corner-symbol'] ellipse")]
+    expect(eyes.length).toBe(4)
+    for (const eye of eyes) {
+      const [cx = 0, cy = 0, ry = 0] = ["cx", "cy", "ry"].map((name) =>
+        Number(eye.getAttribute(name))
+      )
+      const mask = eye.parentElement?.querySelector("path") ?? null
+      const { above, below } = maskAround(mask, cx, cy - ry, cy + ry)
+      expect(above).toBeGreaterThan(1)
+      expect(Math.abs(above - below)).toBeLessThan(0.1)
+    }
   })
 })
 
