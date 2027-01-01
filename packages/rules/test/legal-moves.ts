@@ -17,6 +17,12 @@ export function listLegalMoves(state: GameState): Move[] {
       for (const other of hand.filter((candidate) => candidate.id !== cardId)) {
         moves.push({ type: "play", playerId, cardId, colour: "red", throwId: other.id })
       }
+    } else if (card?.kind === "swap" && hand.length >= 2) {
+      for (const other of state.players.filter((player) => player.id !== playerId)) {
+        moves.push({ type: "play", playerId, cardId, colour: "red", swapWith: other.id })
+      }
+    } else if (card?.kind === "swap") {
+      moves.push({ type: "play", playerId, cardId })
     } else if (card !== undefined && isWild(card)) {
       for (const colour of COLOURS) moves.push({ type: "play", playerId, cardId, colour })
     } else {

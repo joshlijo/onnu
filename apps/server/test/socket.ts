@@ -36,6 +36,13 @@ function playOf(view: unknown, cardId: string): Frame {
   const card = hand.find((held) => field(held, "id") === cardId)
   if (field(card, "colour") !== undefined) return { type: "play", cardId }
   const wild = { type: "play", cardId, colour: "red" }
+  // D257: a swap with another card in hand trades with someone else at the table.
+  if (field(card, "kind") === "swap") {
+    if (hand.length < 2) return { type: "play", cardId }
+    const me = field(view, "me")
+    const target = list(field(view, "players")).find((player) => field(player, "id") !== me)
+    return { ...wild, swapWith: field(target, "id") }
+  }
   // D204: a Kovam with two or more other cards held throws one of them.
   if (field(card, "kind") !== "kovam" || hand.length < 3) return wild
   const other = hand.find((held) => field(held, "id") !== cardId)

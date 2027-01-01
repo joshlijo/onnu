@@ -4,7 +4,8 @@ import type { PlayerId } from "./state"
 
 // For "catch", playerId is the catcher.
 export type Move =
-  // `throwId` is the card a Kovam throws at the next player (D204).
+  // `throwId` is the card a Kovam throws at the next player (D204); `swapWith` is who a swap
+  // trades hands with (D261).
   | {
       type: "play"
       playerId: PlayerId
@@ -12,6 +13,7 @@ export type Move =
       colour?: Colour
       call?: true
       throwId?: CardId
+      swapWith?: PlayerId
     }
   | { type: "draw"; playerId: PlayerId }
   | { type: "pass"; playerId: PlayerId }
@@ -24,7 +26,15 @@ export type Move =
 // A move that only the player whose turn it is may make.
 export type TurnMove = Exclude<Move, { type: "call-onnu" | "catch" | "ok" }>
 
-const PLAY_KEYS: readonly string[] = ["type", "playerId", "cardId", "colour", "call", "throwId"]
+const PLAY_KEYS: readonly string[] = [
+  "type",
+  "playerId",
+  "cardId",
+  "colour",
+  "call",
+  "throwId",
+  "swapWith",
+]
 const OTHER_KEYS: readonly string[] = ["type", "playerId"]
 const OTHER_TYPES: readonly unknown[] = [
   "draw",
@@ -45,7 +55,8 @@ export function hasMoveShape(input: unknown): boolean {
       typeof input.cardId === "string" &&
       hasOnlyKeys(input, PLAY_KEYS) &&
       (!("call" in input) || input.call === true) &&
-      (!("throwId" in input) || typeof input.throwId === "string")
+      (!("throwId" in input) || typeof input.throwId === "string") &&
+      (!("swapWith" in input) || typeof input.swapWith === "string")
     )
   return OTHER_TYPES.includes(input.type) && hasOnlyKeys(input, OTHER_KEYS)
 }
@@ -54,7 +65,7 @@ export function hasMoveShape(input: unknown): boolean {
 // because a Move can only hold a known colour.
 export function parseMove(input: unknown): Move | null {
   if (!hasMoveShape(input) || !isRecord(input)) return null
-  const { type, playerId, cardId, colour, call, throwId } = input
+  const { type, playerId, cardId, colour, call, throwId, swapWith } = input
   if (typeof playerId !== "string") return null
   if (type === "play") {
     if (typeof cardId !== "string") return null
@@ -63,6 +74,7 @@ export function parseMove(input: unknown): Move | null {
     if (colour !== undefined) move.colour = colour
     if (call === true) move.call = true
     if (typeof throwId === "string") move.throwId = throwId
+    if (typeof swapWith === "string") move.swapWith = swapWith
     return move
   }
   if (

@@ -18,6 +18,7 @@ function toIntent(move: Move): MoveIntent {
   if (move.colour !== undefined) intent.colour = move.colour
   if (move.call === true) intent.call = true
   if (move.throwId !== undefined) intent.throwId = move.throwId
+  if (move.swapWith !== undefined) intent.swapWith = move.swapWith
   return intent
 }
 

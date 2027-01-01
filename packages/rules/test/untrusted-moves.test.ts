@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { applyMove } from "../src/apply-move"
-import { parseMove } from "../src/moves"
+import { hasMoveShape, parseMove } from "../src/moves"
 import { seededRng } from "./seeded-rng"
 import { stateWith } from "./state-with"
 
@@ -64,5 +64,35 @@ describe("D29 untrusted moves", () => {
     expect(
       parseMove({ type: "play", playerId: "a", cardId: "rainbow-da-1", colour: "purple" })
     ).toBeNull()
+  })
+})
+
+describe("D261 move shape", () => {
+  const PLAY = { type: "play", playerId: "a", cardId: "swap-1", colour: "red" }
+
+  it("accepts a swap target on a play and keeps it", () => {
+    const move = { ...PLAY, swapWith: "c" }
+    expect(hasMoveShape(move)).toBe(true)
+    expect(parseMove(JSON.parse(JSON.stringify(move)))).toEqual(move)
+  })
+
+  it("rejects a target that is not text, on another move, or under another name", () => {
+    const bad: unknown[] = [
+      { ...PLAY, swapWith: 5 },
+      { ...PLAY, swapWith: null },
+      { type: "draw", playerId: "a", swapWith: "c" },
+      { ...PLAY, swapTo: "c" },
+    ]
+    for (const raw of bad) {
+      expect(hasMoveShape(raw)).toBe(false)
+      expect(parseMove(raw)).toBeNull()
+    }
+  })
+
+  it("refuses a target on any other card", () => {
+    const onWild = { ...PLAY, cardId: "rainbow-da-1", swapWith: "b" }
+    expect(applyRaw(onWild)).toEqual({ ok: false, error: "swap_target_invalid" })
+    const onNumber = { type: "play", playerId: "a", cardId: "red-3-1", swapWith: "b" }
+    expect(applyRaw(onNumber)).toEqual({ ok: false, error: "swap_target_invalid" })
   })
 })
