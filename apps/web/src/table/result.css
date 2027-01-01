@@ -7,6 +7,19 @@
   min-height: 2rem;
 }
 
+/* D301: a message covers the last-move line, so it hides no card and no button. */
+.last-move-spot {
+  position: relative;
+}
+
+.last-move-spot .toast {
+  position: absolute;
+  top: -0.2rem;
+  bottom: auto;
+  /* Wider than the line, so a short message leaves no ends showing. */
+  min-width: calc(100% + 0.5rem);
+}
+
 .last-move-line,
 .chip,
 .pile-count {

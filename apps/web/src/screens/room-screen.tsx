@@ -18,7 +18,14 @@ type Props = {
   pings?: ReactNode
 }
 
-function RoomBody({ roomId, model, me, send, pings }: Props): ReactNode {
+// D301: the table shows a message itself, over its last-move line.
+function showsTable({ room, state }: RoomModel): boolean {
+  return room !== null && room.phase !== "lobby" && state !== null
+}
+
+type BodyProps = Props & { message: ReactNode }
+
+function RoomBody({ roomId, model, me, send, pings, message }: BodyProps): ReactNode {
   const { room, state } = model
   // Nothing can be sent while the socket is down, so nothing should look tappable.
   const locked = model.pending || model.status !== "open"
@@ -29,7 +36,15 @@ function RoomBody({ roomId, model, me, send, pings }: Props): ReactNode {
   // The room frame comes just before its state frame, so this lasts a moment at most.
   if (state === null) return <RoomStatusScreen kind="connecting" />
   return (
-    <TableScreen roomId={roomId} room={room} state={state} me={me} send={send} pending={locked} />
+    <TableScreen
+      roomId={roomId}
+      room={room}
+      state={state}
+      me={me}
+      send={send}
+      pending={locked}
+      message={message}
+    />
   )
 }
 
@@ -37,6 +52,9 @@ function RoomBody({ roomId, model, me, send, pings }: Props): ReactNode {
 export function RoomScreen({ roomId, model, me, send, pings }: Props): ReactNode {
   if (model.status === "room-not-found") return <RoomStatusScreen kind="not-found" />
   const { error } = model
+  // D49: a game already open elsewhere has a banner with a link in place of the message.
+  const openRoomId = error?.code === "game_already_open" ? error.roomId : undefined
+  const message = openRoomId === undefined ? <Toast error={error} /> : null
   return (
     <>
       {model.status === "reconnecting" ? (
@@ -44,12 +62,9 @@ export function RoomScreen({ roomId, model, me, send, pings }: Props): ReactNode
           Reconnecting…
         </p>
       ) : null}
-      {error?.code === "game_already_open" && error.roomId !== undefined ? (
-        <AlreadyOpenBanner roomId={error.roomId} />
-      ) : (
-        <Toast error={error} />
-      )}
-      <RoomBody roomId={roomId} model={model} me={me} send={send} pings={pings} />
+      {openRoomId === undefined ? null : <AlreadyOpenBanner roomId={openRoomId} />}
+      {showsTable(model) ? null : message}
+      <RoomBody roomId={roomId} model={model} me={me} send={send} pings={pings} message={message} />
     </>
   )
 }
