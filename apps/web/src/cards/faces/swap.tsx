@@ -60,14 +60,14 @@ function MaskTails({ ink }: InkProps): ReactNode {
 }
 
 // The left eye looks sideways through its hole; the right one winks. D277: the hole sits in the
-// middle of the band, so the white of the eye never runs into the face.
+// middle of the band, so the white of the eye never runs into the face. D278: so does the wink.
 function Mask({ ink }: InkProps): ReactNode {
   return (
     <>
       <path d="M-28.1 -9.2Q0 -15.7 28.1 -9.2L27 2.7Q0 -2.7 -27 2.7Z" fill={ink} />
       <ellipse cx="-11.3" cy="-5.7" rx="5.3" ry="4" fill={WHITE} />
-      <circle cx="-9" cy="-5.2" r="2.4" fill={ink} />
-      <path d="M6.4 -2.7q5-5 9.9 0" {...lines(WHITE, 2.6)} />
+      <circle cx="-9.7" cy="-5.2" r="2.4" fill={ink} />
+      <path d="M6.4 -4.45q5-5 9.9 0" {...lines(WHITE, 2.6)} />
     </>
   )
 }

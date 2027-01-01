@@ -164,27 +164,61 @@ describe("D276 the bandit's size", () => {
   })
 })
 
-describe("D277 the bandit's open eye", () => {
+describe("the bandit's eyes in the mask", () => {
   // The height of a quadratic curve at `x`, for a curve whose middle point is at x = 0.
   function curveAt(x: number, [edgeX, edgeY, middleY]: [number, number, number]): number {
     const t = (x + edgeX) / (2 * edgeX)
     return edgeY * ((1 - t) ** 2 + t ** 2) + middleY * 2 * t * (1 - t)
   }
 
-  it("sits inside the mask, clear of its edges", () => {
+  function numbersIn(path: Element | null): number[] {
+    return (path?.getAttribute("d")?.match(/-?[\d.]+/g) ?? []).map(Number)
+  }
+
+  // How much mask shows above and below something from `top` to `bottom` at `x`.
+  function maskAround(bandit: Element, x: number, top: number, bottom: number) {
+    const band = numbersIn(bandit.querySelector("circle[r='27'] + path"))
+    const [left = 0, topY = 0, , topMid = 0, , , right = 0, lowY = 0, , lowMid = 0] = band
+    return {
+      above: top - curveAt(x, [-left, topY, topMid]),
+      below: curveAt(x, [right, lowY, lowMid]) - bottom,
+    }
+  }
+
+  it("keeps the open eye inside the mask, clear of its edges (D277)", () => {
     const bandit = renderCard({ id: "swap-1", kind: "swap" })
-    const band = bandit.querySelector("circle[r='27'] + path")
-    const [left = 0, topY = 0, , topMid = 0, , , right = 0, lowY = 0, , lowMid = 0] = (
-      band?.getAttribute("d")?.match(/-?[\d.]+/g) ?? []
-    ).map(Number)
     const eye = bandit.querySelector("circle[r='27'] ~ ellipse")
     const [cx = 0, cy = 0, ry = 0] = ["cx", "cy", "ry"].map((name) =>
       Number(eye?.getAttribute(name))
     )
-    const above = cy - ry - curveAt(cx, [-left, topY, topMid])
-    const below = curveAt(cx, [right, lowY, lowMid]) - (cy + ry)
+    const { above, below } = maskAround(bandit, cx, cy - ry, cy + ry)
     expect(above).toBeGreaterThan(1.5)
     expect(below).toBeGreaterThan(1.5)
+  })
+
+  it("leaves white showing on the far side of the pupil (D278)", () => {
+    const bandit = renderCard({ id: "swap-1", kind: "swap" })
+    const eye = bandit.querySelector("circle[r='27'] ~ ellipse")
+    const pupil = bandit.querySelector("circle[r='27'] ~ ellipse + circle")
+    const eyeEdge = Number(eye?.getAttribute("cx")) + Number(eye?.getAttribute("rx"))
+    const pupilEdge = Number(pupil?.getAttribute("cx")) + Number(pupil?.getAttribute("r"))
+    expect(eyeEdge - pupilEdge).toBeGreaterThan(1)
+  })
+
+  it("centres the wink in the mask (D278)", () => {
+    const bandit = renderCard({ id: "swap-1", kind: "swap" })
+    const pupil = bandit.querySelector("circle[r='27'] ~ ellipse + circle")
+    const wink = pupil?.nextElementSibling ?? null
+    const [startX = 0, startY = 0, , bend = 0, width = 0] = numbersIn(wink)
+    const halfLine = Number(wink?.getAttribute("stroke-width")) / 2
+    const { above, below } = maskAround(
+      bandit,
+      startX + width / 2,
+      startY + bend / 2 - halfLine,
+      startY + halfLine
+    )
+    expect(wink?.tagName).toBe("path")
+    expect(Math.abs(above - below)).toBeLessThan(0.5)
   })
 })
 
