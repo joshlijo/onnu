@@ -6,6 +6,7 @@ const handCss = read("src/table/hand.css")
 const tableCss = read("src/table/table.css")
 const pairCss = read("src/table/pair-wild.css")
 const homeCss = read("src/styles/home.css")
+const resultCss = read("src/table/result.css")
 
 describe("D99 the phone fan stays inside the screen", () => {
   it("pulls the tilted outer cards in from both sides", () => {
@@ -61,5 +62,24 @@ describe("D291 the pair line keeps clear of your character", () => {
     const tall = block(pairCss, "(min-width: 701px) and (min-height: 800px)")
     expect(tall).toMatch(/\.hand-seat:has\(\.pair-wild\)\s*{[^}]*margin-top/)
     expect(tall).toMatch(/\.pair-wild\s*{[^}]*left:\s*max\(\s*50%/)
+  })
+})
+
+describe("D301 a message on the table covers the last-move line and nothing to tap", () => {
+  const layer = (css: string, selector: RegExp) =>
+    Number(new RegExp(selector.source + /\s*{[^}]*z-index:\s*(\d+)/.source).exec(css)?.[1])
+  const message = /\.last-move-spot \.toast/
+
+  it("is placed by the line, not at the bottom of the screen", () => {
+    expect(resultCss).toMatch(/\.last-move-spot\s*{[^}]*position:\s*relative/)
+    const rule = /\.last-move-spot \.toast\s*{([^}]*)}/.exec(resultCss)?.[1]
+    expect(rule).toMatch(/position:\s*absolute/)
+    expect(rule).toMatch(/bottom:\s*auto/)
+  })
+
+  it("shows over the result card, but under a pop-up and its shade", () => {
+    expect(layer(resultCss, message)).toBeGreaterThan(layer(resultCss, /\.result/))
+    expect(layer(resultCss, message)).toBeLessThan(layer(tableCss, /\.table-shade/))
+    expect(layer(resultCss, message)).toBeLessThan(layer(handCss, /\.picker/))
   })
 })

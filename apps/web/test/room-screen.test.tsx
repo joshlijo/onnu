@@ -42,6 +42,7 @@ describe("D49 room screen", () => {
     renderModel({ status: "open", room: roomFrame(), error: clash })
     const banner = screen.getByTestId("already-open")
     expect(banner.querySelector("a")?.getAttribute("href")).toBe(roomPath(OTHER_ROOM))
+    expect(screen.queryByTestId("toast")).toBeNull()
   })
 
   it("any other error shows its line in a toast", () => {

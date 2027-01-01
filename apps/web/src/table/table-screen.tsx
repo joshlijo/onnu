@@ -32,6 +32,8 @@ type Props = {
   me: Me
   send: (frame: ClientFrame) => void
   pending: boolean
+  /** D301: why a move was refused, shown over the last-move line. */
+  message?: ReactNode
   /** The device clock unless a test fixes the day and hour. */
   now?: () => Date
 }
@@ -49,7 +51,16 @@ function isAddiVenumaPlay(event: GameEvent | null): boolean {
 // D23: opponents on top, the piles in the middle, then the hand and the action bar, on today's
 // place in the current band (D121, D122). A finished game keeps its last board under the result
 // (D60).
-export function TableScreen({ roomId, room, state, me, send, pending, now }: Props): ReactNode {
+export function TableScreen({
+  roomId,
+  room,
+  state,
+  me,
+  send,
+  pending,
+  message,
+  now,
+}: Props): ReactNode {
   const { place, band } = useSceneClock(now)
   const shape = useSceneShape()
   const seat = state.role === "seat" ? state.view : null
@@ -123,7 +134,10 @@ export function TableScreen({ roomId, room, state, me, send, pending, now }: Pro
           top={pile.top}
           under={pile.under}
         />
-        <LastMove state={state} room={room} viewer={viewer} />
+        <div className="last-move-spot">
+          <LastMove state={state} room={room} viewer={viewer} />
+          {message}
+        </div>
       </div>
       {seat === null ? (
         <SpectatorPill full={room.seats.length >= MAX_PLAYERS} />
