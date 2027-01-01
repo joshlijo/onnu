@@ -136,6 +136,24 @@ describe("D274 a traded hand arrives like a draw", () => {
     called: false,
   })
 
+  it("hides a traded hand of one card until it lands", () => {
+    const { rerender } = render(table(withHand(1, [RED_7, RAINBOW])))
+    const event: StateFrame["event"] = {
+      kind: "swapped",
+      by: "a",
+      target: "b",
+      card: { id: "swap-1", kind: "swap" },
+      colour: "green",
+      byCount: 1,
+      targetCount: 2,
+      called: false,
+    }
+    rerender(table(withHand(2, [GREEN_3], event)))
+    expect(handCard(GREEN_3.id).classList.contains("arriving")).toBe(true)
+    advance(arrivalMs(0, 1))
+    expect(handCard(GREEN_3.id).classList.contains("arriving")).toBe(false)
+  })
+
   it.each([
     ["the mover", swapped("a", "b")],
     ["the player swapped with", swapped("b", "a")],

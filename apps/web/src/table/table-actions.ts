@@ -46,6 +46,7 @@ export function tableActions(view: PlayerView): TableActions {
     canTakeStack: myTurn && view.stack !== null,
     canTake,
     // D118: the Onnu! toggle shows while I hold exactly two cards on my turn and can play one.
+    // D273: and with two players, when a swap can take their one card.
     canArmCall:
       myTurn &&
       ((view.hand.length === ARMABLE_HAND_SIZE && view.playableCardIds.length > 0) ||

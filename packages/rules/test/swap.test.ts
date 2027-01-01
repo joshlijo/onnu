@@ -93,6 +93,16 @@ describe("D258 when it can be played", () => {
     expect(swap(state, "c")).toEqual({ ok: false, error: "only_drawn_card" })
   })
 
+  it("can be played as the card just drawn, which ends the draw", () => {
+    const after = ok(swap(table({ drawnCardId: "swap-1" }), "c"))
+    expect(handOf(after, "a")).toEqual(C_HAND)
+    expect(after.drawnCardId).toBeNull()
+  })
+
+  it("trades with stacking off", () => {
+    expect(handOf(ok(swap(table({ rules: { stacking: false } }), "c")), "a")).toEqual(C_HAND)
+  })
+
   it("goes out as a plain wild with no colour as the last card and wins", () => {
     const after = ok(play(table({ hands: LAST }), "a", "swap-1"))
     expect(after.status).toBe("finished")
@@ -123,6 +133,11 @@ describe("D260 after the swap", () => {
     const after = ok(swap(table({ hands: { ...HANDS, a: ["swap-1", "red-1-1"] } }), "c"))
     expect(handOf(after, "c")).toEqual(["red-1-1"])
     expect(after.onnu).toBeNull()
+  })
+
+  it("leaves an unread notice with its player (D198)", () => {
+    const notices = [{ playerId: "c", reason: "caught" as const, count: 4 }]
+    expect(ok(swap({ ...table(), notices }, "c")).notices).toEqual(notices)
   })
 
   it("never ends the game", () => {

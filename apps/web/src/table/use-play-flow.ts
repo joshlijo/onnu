@@ -36,8 +36,8 @@ export function usePlayFlow(
   if (step !== null && !actions.myTurn) setStep(null)
 
   // D118: an armed toggle rides on the next play that can leave one card, unless a pop-up with
-  // its own toggle has answered. It is not cleared here: an accepted play moves the turn on,
-  // which drops it above, and a refused play keeps it.
+  // its own toggle has answered. It is not cleared here, so a refused play keeps it. An accepted
+  // one drops it above when the turn moves on; a turn that comes straight back may keep it.
   function play(card: Card, { colour, throwId, swapWith, call }: PlayExtras = {}): void {
     const intent: Extract<MoveIntent, { type: "play" }> = { type: "play", cardId: card.id }
     if (colour !== undefined) intent.colour = colour
