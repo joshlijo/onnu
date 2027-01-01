@@ -63,6 +63,11 @@ export function pickedUpLine(who: string, count: number): string {
   return `${who} picked up ${count === 0 ? "nothing" : cards(count)}`
 }
 
+// D274: the line under the piles after a trade. "You" and "you" are the viewer.
+export function swappedWith(who: string, target: string): string {
+  return `${who} swapped with ${target}`
+}
+
 // D206: the pop-up for picking the card a Kovam throws.
 export function throwHeading(name: string): string {
   return `Throw a card at ${name}`

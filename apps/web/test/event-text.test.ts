@@ -123,3 +123,29 @@ describe("D155 D156 the challenge line", () => {
     )
   })
 })
+
+describe("D274 the swap line", () => {
+  const swapped = (called: boolean): GameEvent => ({
+    kind: "swapped",
+    by: "b",
+    target: "c",
+    card: { id: "swap-1", kind: "swap" },
+    colour: "green",
+    byCount: 1,
+    targetCount: 2,
+    called,
+  })
+
+  it("says who swapped with whom and the colour, from each side", () => {
+    expect(text(swapped(false), "b")).toBe("You swapped with Player C and picked Green")
+    expect(text(swapped(false), "c")).toBe("Player B swapped with you and picked Green")
+    expect(text(swapped(false), "a")).toBe("Player B swapped with Player C and picked Green")
+    expect(text(swapped(false), null)).toBe("Player B swapped with Player C and picked Green")
+  })
+
+  it("says when the swap was called", () => {
+    expect(text(swapped(true), "a")).toBe(
+      `Player B swapped with Player C and picked Green and called ${WORDS.callLastCard}`
+    )
+  })
+})

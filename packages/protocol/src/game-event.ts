@@ -1,7 +1,7 @@
 import type { Card, Colour, ForcedReason, PlayerId } from "@onnu/rules"
 
-// D41: a safe summary of what just happened. Only `played` names a card, and that card is
-// public on the pile; draws carry counts only.
+// D41: a safe summary of what just happened. An event names a card only when that card is public
+// on the pile; draws and trades carry counts only.
 export type GameEvent =
   | { kind: "dealt"; firstPlayerId: PlayerId }
   | { kind: "played"; by: PlayerId; card: Card; colour: Colour | null; called: boolean }
@@ -23,4 +23,16 @@ export type GameEvent =
       colour: Colour
       count: number
       called: boolean // a call-play that left the caller on one card (A39)
+    }
+  // D261: `by` traded whole hands with `target`. `card` is the public pile top; the counts are
+  // the two new hand sizes. Never a card from either hand.
+  | {
+      kind: "swapped"
+      by: PlayerId
+      target: PlayerId
+      card: Card
+      colour: Colour
+      byCount: number
+      targetCount: number
+      called: boolean
     }

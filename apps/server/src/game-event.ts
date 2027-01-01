@@ -1,8 +1,10 @@
-import { isWild, type GameState, type Move, type PlayerId } from "@onnu/rules"
+import { isWild, type Card, type GameState, type Move, type PlayerId } from "@onnu/rules"
 import type { GameEvent } from "@onnu/protocol"
 
-// D41: `GameEvent` (in @onnu/protocol) is a safe summary of what just happened. Only `played`
-// names a card, and that card is public on the pile; draws carry counts only.
+type PlayMove = Extract<Move, { type: "play" }>
+
+// D41: `GameEvent` (in @onnu/protocol) is a safe summary of what just happened. An event names
+// a card only when that card is public on the pile; draws and trades carry counts only.
 
 function handSize(state: GameState, playerId: PlayerId): number {
   return state.players.find((player) => player.id === playerId)?.hand.length ?? 0
@@ -32,6 +34,22 @@ function challengeEvent(before: GameState, after: GameState, by: PlayerId): Game
   }
 }
 
+// D261: the trade the move asked for, told in hand sizes. Null when the play was no trade: any
+// other card, or a swap that went out as a last card (D258).
+function swappedEvent(after: GameState, top: Card, move: PlayMove): GameEvent | null {
+  if (top.kind !== "swap" || move.swapWith === undefined) return null
+  return {
+    kind: "swapped",
+    by: move.playerId,
+    target: move.swapWith,
+    card: { ...top },
+    colour: after.activeColour,
+    byCount: handSize(after, move.playerId),
+    targetCount: handSize(after, move.swapWith),
+    called: move.call === true,
+  }
+}
+
 // `after` is the state applyMove returned for `move` from `before`. Null only for a pair
 // applyMove never returns (a play with no top card, a catch with no Onnu window), and for an OK.
 export function eventFor(before: GameState, after: GameState, move: Move): GameEvent | null {
@@ -41,6 +59,8 @@ export function eventFor(before: GameState, after: GameState, move: Move): GameE
       const top = after.discardPile.at(-1)
       if (top === undefined) return null
       if (top.kind === "unmaiya" && before.stack !== null) return challengeEvent(before, after, by)
+      const swapped = swappedEvent(after, top, move)
+      if (swapped !== null) return swapped
       return {
         kind: "played",
         by,

@@ -123,3 +123,31 @@ describe("D116 the draw landing", () => {
     expect(document.querySelectorAll(".hand-card.arriving")).toHaveLength(0)
   })
 })
+
+describe("D274 a traded hand arrives like a draw", () => {
+  const swapped = (by: string, target: string): StateFrame["event"] => ({
+    kind: "swapped",
+    by,
+    target,
+    card: { id: "swap-1", kind: "swap" },
+    colour: "green",
+    byCount: 2,
+    targetCount: 2,
+    called: false,
+  })
+
+  it.each([
+    ["the mover", swapped("a", "b")],
+    ["the player swapped with", swapped("b", "a")],
+  ])("hides the new hand from %s until it lands, with the old one gone", (_who, event) => {
+    const { rerender } = render(table(withHand(1, [RED_7, RAINBOW])))
+    rerender(table(withHand(2, [GREEN_3, BLUE_9], event)))
+    const cards = [...document.querySelectorAll("[data-card-id]")]
+    expect(cards.map((card) => card.getAttribute("data-card-id")).sort()).toEqual(
+      [GREEN_3.id, BLUE_9.id].sort()
+    )
+    expect(cards.every((card) => card.classList.contains("arriving"))).toBe(true)
+    advance(arrivalMs(1, 2))
+    expect(document.querySelectorAll(".hand-card.arriving")).toHaveLength(0)
+  })
+})

@@ -274,3 +274,48 @@ describe("D198 an OK on the server", () => {
     }
   })
 })
+
+describe("D261 D262 a swap at the table", () => {
+  it("shows the two players their new hands and everyone else only counts", async () => {
+    const names = ["Player A", "Player B", "Player C", "Player D"]
+    const [a, b, c, d] = await Promise.all(names.map(createPlayer))
+    if (a === undefined || b === undefined || c === undefined || d === undefined) {
+      throw new Error("no players")
+    }
+    const roomId = await createRoom(a.token)
+    const seats: JoinedSocket[] = []
+    for (const player of [a, b, c]) seats.push(await joinRoom(roomId, player.token))
+    seats[0]?.send({ type: "start" })
+    for (const seat of seats) await seat.next("state")
+    const watcher = await joinRoom(roomId, d.token)
+    await watcher.next("state")
+    const aHand = ["red-1-1", "red-2-1"]
+    const bHand = ["blue-5-1"]
+    const cHand = ["green-3-1", "green-4-1", "green-6-1"]
+    await runInDurableObject(roomStub(roomId), (_room, state) => {
+      const hands = {
+        [a.playerId]: ["swap-1", ...aHand],
+        [b.playerId]: bHand,
+        [c.playerId]: cHand,
+      }
+      new RoomStore(state.storage).commit({ game: stateWith({ hands, top: "red-9-1" }) })
+    })
+
+    const move = { type: "play", cardId: "swap-1", colour: "green", swapWith: c.playerId }
+    seats[0]?.send({ type: "move", move })
+
+    const expected = [cHand, bHand, aHand]
+    for (const [index, socket] of [...seats, watcher].entries()) {
+      const state = await socket.next("state")
+      const own = expected[index] ?? []
+      expect(field(state, "event", "kind")).toBe("swapped")
+      expect(idsIn(state).filter((id) => id !== "swap-1" && !own.includes(id))).toEqual([])
+      if (index < seats.length) expect(cardIds(field(state, "view", "hand"))).toEqual(own)
+      else expect(field(state, "view", "hand")).toBeUndefined()
+      const counts = list(field(state, "view", "players")).map((player) =>
+        field(player, "cardCount")
+      )
+      expect(counts).toEqual([3, 1, 2])
+    }
+  })
+})

@@ -1,7 +1,7 @@
 import type { PlayerId, PlayerView, SpectatorView } from "@onnu/rules"
 import type { GameEvent } from "@onnu/protocol"
 import { cardLabel, COLOUR_NAME } from "../cards/card-label"
-import { hasToTake, pickedUpLine, WORDS } from "../content/words"
+import { hasToTake, pickedUpLine, swappedWith, WORDS } from "../content/words"
 
 const YOU = "You"
 
@@ -10,6 +10,7 @@ type NameOf = (id: PlayerId) => string
 // D61: one plain line for the last state frame's event. "You" is the viewer (null: watching).
 export function eventText(event: GameEvent, viewer: PlayerId | null, nameOf: NameOf): string {
   const who = (id: PlayerId) => (id === viewer ? YOU : nameOf(id))
+  const whom = (id: PlayerId) => (id === viewer ? "you" : nameOf(id))
   switch (event.kind) {
     case "dealt":
       return event.firstPlayerId === viewer
@@ -37,9 +38,12 @@ export function eventText(event: GameEvent, viewer: PlayerId | null, nameOf: Nam
       const called = event.called ? ` and called ${WORDS.callLastCard}` : ""
       return `${who(event.by)} played ${cardLabel(event.card)} and picked ${picked}${called}: ${result}`
     }
-    case "caught": {
-      const target = event.target === viewer ? "you" : nameOf(event.target)
-      return `${who(event.by)} caught ${target}: +${String(event.count)}`
+    case "caught":
+      return `${who(event.by)} caught ${whom(event.target)}: +${String(event.count)}`
+    case "swapped": {
+      const trade = swappedWith(who(event.by), whom(event.target))
+      const called = event.called ? ` and called ${WORDS.callLastCard}` : ""
+      return `${trade} and picked ${COLOUR_NAME[event.colour]}${called}`
     }
   }
 }
