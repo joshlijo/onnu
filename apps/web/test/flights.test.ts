@@ -190,3 +190,31 @@ describe("D225 who threw it", () => {
     expect(throwerOf("b", players, -1)).toBe("c")
   })
 })
+
+describe("D274 the trade flies", () => {
+  const card: Card = { id: "swap-1", kind: "swap" }
+  const swapped: GameEvent = {
+    kind: "swapped",
+    by: "b",
+    target: "c",
+    card,
+    colour: "green",
+    byCount: 4,
+    targetCount: 2,
+    called: false,
+  }
+  const seat = (playerId: string) => ({ kind: "seat", playerId })
+  const hand = { kind: "hand" }
+
+  it.each([
+    ["a watcher", "a", seat("b"), seat("c")],
+    ["the mover", "b", hand, seat("c")],
+    ["the player swapped with", "c", seat("b"), hand],
+  ])("for %s, the card goes to the pile and the hands cross", (_who, viewer, by, target) => {
+    expect(flightsFor(swapped, viewer)).toEqual([
+      { from: by, to: { kind: "pile" }, card, count: 1 },
+      { from: by, to: target, card: null, count: 2 },
+      { from: target, to: by, card: null, count: 4 },
+    ])
+  })
+})

@@ -277,3 +277,45 @@ describe("D197 the took event", () => {
     })
   })
 })
+
+describe("D261 the swapped event", () => {
+  const HANDS = {
+    a: ["swap-1", "red-1-1", "red-2-1"],
+    b: ["blue-5-1"],
+    c: ["green-3-1", "green-4-1", "green-6-1", "green-7-1"],
+  }
+
+  function swapEvent(swapWith: string, call?: true) {
+    const state = stateWith({ hands: HANDS, top: "red-9-1" })
+    const move: Move = { type: "play", playerId: "a", cardId: "swap-1", colour: "green", swapWith }
+    return eventOf(state, call === true ? { ...move, call } : move)
+  }
+
+  it("names both players, the card on the pile, the colour and the two new hand sizes", () => {
+    expect(swapEvent("c")).toEqual({
+      kind: "swapped",
+      by: "a",
+      target: "c",
+      card: { id: "swap-1", kind: "swap" },
+      colour: "green",
+      byCount: 4,
+      targetCount: 2,
+      called: false,
+    })
+  })
+
+  it("says when the swap was called", () => {
+    expect(swapEvent("b", true)).toMatchObject({ kind: "swapped", byCount: 1, called: true })
+  })
+
+  it("carries no card id but the public swap card", () => {
+    const json = JSON.stringify(swapEvent("c"))
+    expect([...DECK_IDS].filter((id) => json.includes(`"${id}"`))).toEqual(["swap-1"])
+  })
+
+  it("is an ordinary played event for a last card", () => {
+    const state = stateWith({ hands: { ...HANDS, a: ["swap-1"] }, top: "red-9-1" })
+    const event = eventOf(state, { type: "play", playerId: "a", cardId: "swap-1" })
+    expect(event).toMatchObject({ kind: "played", by: "a", card: { id: "swap-1" } })
+  })
+})

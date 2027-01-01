@@ -116,6 +116,17 @@ export function flightsFor(
           ? []
           : drawFlight(event.bluff ? event.target : event.by, event.count, viewer)),
       ]
+    // D274: the card lands on the pile while the two hands cross. Each bundle is as big as the
+    // hand it carries, which is the new hand of whoever it flies to.
+    case "swapped": {
+      const mover = seatAnchor(event.by, viewer)
+      const target = seatAnchor(event.target, viewer)
+      return [
+        { from: mover, to: { kind: "pile" }, card: event.card, count: 1 },
+        { from: mover, to: target, card: null, count: event.targetCount },
+        { from: target, to: mover, card: null, count: event.byCount },
+      ]
+    }
     case "dealt":
     case "passed":
     case "called-onnu":
