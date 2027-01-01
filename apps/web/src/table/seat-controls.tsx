@@ -91,6 +91,7 @@ export function SeatControls(props: Props): ReactNode {
           targetName={nameOf(throwTarget(view))}
           // D206: from the smallest hand that throws, the throw leaves one card.
           canCall={view.hand.length === HAND_SIZE_THAT_THROWS}
+          startsCalled={flow.callArmed}
           locked={pending}
           onThrow={(throwId, call) => {
             flow.finish({ throwId, call })

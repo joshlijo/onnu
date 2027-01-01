@@ -1,4 +1,9 @@
 /* D272: whom to swap with, one full-width row per player in the throw picker's box. */
+/* The column may not grow to a long name, so the name is cut short and the count stays in view. */
+.swapper {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .swap-target {
   display: flex;
   gap: 0.75rem;

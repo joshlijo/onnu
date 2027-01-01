@@ -1,10 +1,8 @@
 import type { Card } from "./cards"
+import { HAND_SIZE_THAT_TRADES } from "./constants"
 import type { RuleErrorCode } from "./errors"
 import type { GameState, PlayerId } from "./state"
 import { endTurn, seatAfter } from "./turn-order"
-
-// D258: with no other card in hand there is nothing to trade, so a last swap is a plain wild.
-const HAND_SIZE_THAT_TRADES = 2
 
 // D257, D261: a swap names who to trade with exactly when there is a hand to trade, and
 // nothing else ever does. `hand` is the mover's hand before the card leaves it.

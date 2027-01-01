@@ -1,13 +1,12 @@
 import {
   HAND_SIZE_THAT_THROWS,
+  HAND_SIZE_THAT_TRADES,
   isWild,
   type Card,
   type PlayerId,
   type PlayerView,
 } from "@onnu/rules"
 import { opponentsClockwise } from "./opponent-order"
-
-const HAND_SIZE_THAT_TRADES = 2
 
 // D208: every wild asks for a colour, except one that wins. Unmaiya? answering a Neraiya
 // still asks, because whether it wins is secret until it is played.

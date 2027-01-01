@@ -145,6 +145,18 @@ describe("D273 the call in the list", () => {
   })
 })
 
+describe("D273 a list left open while the counts change", () => {
+  it("drops the call when the one-card player is caught", () => {
+    const { sent, next } = show(table(HAND, { b: 1, c: 5 }))
+    playSwap()
+    fireEvent.click(screen.getByTestId("swap-call"))
+    next(table(HAND, { b: 5, c: 5 }))
+    expect(screen.queryByTestId("swap-call")).toBeNull()
+    pick("b")
+    expect(sent).toEqual([{ type: "move", move: swapMove("b") }])
+  })
+})
+
 describe("D118 D273 the action bar's call with a swap", () => {
   const arm = () => {
     fireEvent.click(screen.getByTestId("arm-call"))
@@ -163,6 +175,20 @@ describe("D118 D273 the action bar's call with a swap", () => {
     arm()
     playSwap()
     expect(sent).toEqual([{ type: "move", move: { ...swapMove("b"), call: true } }])
+  })
+
+  it("carries over to a Kovam's throw that leaves me on one card", () => {
+    const kovam: Card = { id: "kovam-1", kind: "kovam" }
+    const { sent } = show(table([SWAP, kovam, RED_1], { b: 1 }))
+    arm()
+    fireEvent.click(handCard(kovam.id))
+    fireEvent.click(screen.getByTestId("colour-green"))
+    expect(screen.getByTestId("throw-call").getAttribute("aria-pressed")).toBe("true")
+    const thrower = within(screen.getByTestId("throw-picker"))
+    fireEvent.click(thrower.getByRole("button", { name: "Red 1" }))
+    fireEvent.click(screen.getByTestId("throw-confirm"))
+    const move = { type: "play", cardId: kovam.id, colour: "green", throwId: RED_1.id, call: true }
+    expect(sent).toEqual([{ type: "move", move }])
   })
 
   it("does not ride on another card that leaves me with more than one", () => {

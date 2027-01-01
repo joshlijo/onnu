@@ -27,7 +27,7 @@ export function SwapPicker(props: Props): ReactNode {
     <>
       <div className="table-shade" />
       <div
-        className="picker thrower"
+        className="picker thrower swapper"
         role="dialog"
         aria-label={WORDS.swapHeading}
         data-testid="swap-picker"

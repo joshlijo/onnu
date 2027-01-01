@@ -9,6 +9,8 @@ type Props = {
   cards: CardData[]
   targetName: string
   canCall: boolean
+  /** Whether the action bar's own call was armed when this opened (D118). */
+  startsCalled: boolean
   locked: boolean
   onThrow: (throwId: CardId, call: boolean) => void
   onCancel: () => void
@@ -19,12 +21,13 @@ export function ThrowPicker({
   cards,
   targetName,
   canCall,
+  startsCalled,
   locked,
   onThrow,
   onCancel,
 }: Props): ReactNode {
   const [chosen, setChosen] = useState<CardId | null>(null)
-  const [called, setCalled] = useState(false)
+  const [called, setCalled] = useState(startsCalled)
   const heading = throwHeading(targetName)
   const held = cards.some((card) => card.id === chosen) ? chosen : null
   return (
