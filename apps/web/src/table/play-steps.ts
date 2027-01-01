@@ -8,6 +8,9 @@ import {
 } from "@onnu/rules"
 import { opponentsClockwise } from "./opponent-order"
 
+// D256: from this many Unmaiya? in hand, one may go out as a plain wild.
+const UNMAIYA_PAIR = 2
+
 // D208: every wild asks for a colour, except one that wins. Unmaiya? answering a Neraiya
 // still asks, because whether it wins is secret until it is played.
 export function needsColour(card: Card, view: PlayerView): boolean {
@@ -45,4 +48,13 @@ export function needsSwapTarget(card: Card, view: PlayerView): boolean {
 export function soleSwapTarget(card: Card, view: PlayerView): PlayerId | null {
   const [only, ...rest] = swapTargets(view)
   return trades(card, view) && only !== undefined && rest.length === 0 ? only.id : null
+}
+
+// D290: how many Unmaiya? I hold, when holding that many is why one can be played; null otherwise.
+export function pairWildCount(view: PlayerView): number | null {
+  const myTurn = view.status === "playing" && view.turn === view.me
+  if (!myTurn || view.stack !== null) return null
+  const held = view.hand.filter((card) => card.kind === "unmaiya")
+  const canPlayOne = held.some((card) => view.playableCardIds.includes(card.id))
+  return held.length >= UNMAIYA_PAIR && canPlayOne ? held.length : null
 }

@@ -2,13 +2,14 @@ import type { ReactNode } from "react"
 import { HAND_SIZE_THAT_THROWS, type PlayerView } from "@onnu/rules"
 import type { ClientFrame, MoveIntent, RoomFrame } from "@onnu/protocol"
 import { moodFor } from "../avatars/mood"
+import { pairWild } from "../content/words"
 import { ActionBar } from "./action-bar"
 import { ColourPicker } from "./colour-picker"
 import { ForcedPill } from "./forced-pill"
 import { Hand } from "./hand"
 import { NoticeCard } from "./notice-card"
 import { OwnCharacter } from "./own-character"
-import { swapTargets, throwTarget } from "./play-steps"
+import { pairWildCount, swapTargets, throwTarget } from "./play-steps"
 import { SwapPicker } from "./swap-picker"
 import { tableActions } from "./table-actions"
 import { ThrowPicker } from "./throw-picker"
@@ -45,6 +46,9 @@ export function SeatControls(props: Props): ReactNode {
   const locked = pending || dealing || waitingToRead || step !== null
   const playable = actions.myTurn ? new Set(view.playableCardIds) : NO_PLAYABLE
 
+  // D290: a card still on its way is not named before it lands.
+  const pairCount = dealing || arriving.size > 0 ? null : pairWildCount(view)
+
   const seatOf = (id: string) => room.seats.find((seat) => seat.id === id)
   const nameOf = (id: string) => seatOf(id)?.name ?? UNKNOWN_NAME
   // D233: you are at your own screen, so you are never asleep on it.
@@ -64,6 +68,11 @@ export function SeatControls(props: Props): ReactNode {
         </p>
       ) : null}
       <div className="hand-seat">
+        {pairCount === null ? null : (
+          <p className="pair-wild" data-testid="pair-wild">
+            {pairWild(pairCount)}
+          </p>
+        )}
         <OwnCharacter avatar={seatOf(view.me)?.avatar ?? ""} mood={mood} />
         <Hand
           arriving={arriving}
