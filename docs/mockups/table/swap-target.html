@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Swap card: whom to swap with, and how the table shows it (mockup, A68, Q48)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  body { margin: 24px; font-family: "Fredoka", system-ui, sans-serif; color: #3a2d57; background: #faf6ee; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 26px 0 6px; }
+  p { margin: 2px 0 10px; font-weight: 600; font-size: 13px; max-width: 80ch; }
+  .row { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+  figure { margin: 0; text-align: center; font-size: 12px; font-weight: 700; }
+  figcaption { margin-top: 4px; max-width: 200px; }
+  .phone { display: block; width: 200px; border: 3px solid #3a2d57; border-radius: 16px; overflow: hidden; }
+  .grid { display: grid; grid-template-columns: 90px repeat(3, auto); gap: 12px 22px; align-items: center; justify-content: start; }
+  .grid .lab { font-size: 12px; font-weight: 700; }
+  .pair { display: flex; gap: 6px; }
+  .pair .phone { width: 140px; }
+  .steps { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 18px; }
+  .steps .phone { width: 220px; }
+  .steps .lab { width: 110px; font-size: 13px; font-weight: 700; padding-top: 12px; }
+  .arrowsep { align-self: center; font-size: 22px; }
+</style>
+</head>
+<body>
+<h1>Swap card with three or more players: whom to swap with (Q48)</h1>
+<p>Four players: you, Eli, Fay and Gus. You play the swap card from 7 cards; Gus holds 3. The colour is always named first, blind (D257). With two players none of this shows: you only name the colour, as today.</p>
+
+<h2>0. Step by step, one row per picker (with T1, the cards fly)</h2>
+<p>Each row is one way to choose, from tapping the swap card to the trade. Read left to right.</p>
+<div id="steps"></div>
+
+<h2>1. Picking whom to swap with</h2>
+<div class="row" id="pickers"></div>
+
+<h2>2. How the table shows the trade (your screen, then Eli's, who is only watching)</h2>
+<div class="row" id="trades"></div>
+
+<h2>3. Every picker with every trade (your screen)</h2>
+<div class="grid" id="grid"></div>
+
+<script>
+const INK = "#3a2d57", WILD = "#c4622d", BLUE_T = "#e1e7ff", BLUE_I = "#3755cc";
+const PLAYERS = [
+  { name: "Eli", colour: "#9fd18b", count: 6, x: 10 },
+  { name: "Fay", colour: "#f3b7c8", count: 5, x: 128 },
+  { name: "Gus", colour: "#d8d2c4", count: 3, x: 246 },
+];
+const t = (x, y, s, size = 15, anchor = "middle", fill = INK) =>
+  `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" fill="${fill}" font-weight="700">${s}</text>`;
+const back = (x, y, w = 12, h = 17, rot = 0) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="#fff" stroke="${INK}" stroke-width="2" transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"/>`;
+const avatar = (cx, cy, r, colour) =>
+  `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${colour}" stroke="${INK}" stroke-width="2.5"/>` +
+  `<circle cx="${cx - r / 3}" cy="${cy - 2}" r="2" fill="${INK}"/><circle cx="${cx + r / 3}" cy="${cy - 2}" r="2" fill="${INK}"/>`;
+
+function chip(p, { ring = false, count = p.count } = {}) {
+  const ringRect = ring ? `<rect x="${p.x - 5}" y="7" width="114" height="62" rx="18" fill="none" stroke="${WILD}" stroke-width="5"/>` : "";
+  return `${ringRect}<rect x="${p.x}" y="12" width="104" height="52" rx="14" fill="#fff" stroke="${INK}" stroke-width="2"/>
+    ${avatar(p.x + 24, 38, 15, p.colour)}${t(p.x + 66, 33, p.name)}
+    ${back(p.x + 48, 40)}${back(p.x + 54, 40)}${t(p.x + 84, 54, count, 14)}`;
+}
+function fan(n, y = 520) {
+  let s = "";
+  for (let i = 0; i < n; i++) {
+    const off = i - (n - 1) / 2, x = 180 + off * 34, rot = off * 6;
+    s += `<rect x="${x - 26}" y="${y + Math.abs(off) * 4}" width="52" height="76" rx="9" fill="#fff" stroke="${i % 3 ? WILD : "#c23434"}" stroke-width="3" transform="rotate(${rot} ${x} ${y + 120})"/>`;
+  }
+  return s;
+}
+function table({ rings = false, counts = {}, hand = 7, line = "", pickedBlue = false, turn = "Your turn" } = {}) {
+  const sea = [150, 190, 260, 330, 400].map((y) => `<path d="M20 ${y}q20-6 40 0t40 0" stroke="#bfe6ea" stroke-width="3" fill="none"/>`).join("");
+  return `<rect width="360" height="640" fill="#cfe9ef"/><rect y="110" width="360" height="330" fill="#3e9aa6"/>${sea}
+    <rect y="430" width="360" height="210" fill="#e9d3a6"/>
+    ${PLAYERS.map((p) => chip(p, { ring: rings, count: counts[p.name] ?? p.count })).join("")}
+    <rect x="90" y="190" width="80" height="118" rx="12" fill="${INK}"/><rect x="98" y="198" width="64" height="102" rx="8" fill="#fff"/>${t(130, 255, "Onnu", 16)}
+    <rect x="190" y="190" width="80" height="118" rx="12" fill="#fff" stroke="${WILD}" stroke-width="4"/>${t(230, 296, "Swap", 12, "middle", WILD)}
+    <circle cx="230" cy="245" r="20" fill="none" stroke="${INK}" stroke-width="3"/>
+    ${pickedBlue ? `<rect x="280" y="232" width="70" height="28" rx="14" fill="${BLUE_T}" stroke="${BLUE_I}" stroke-width="2.5"/>${t(315, 251, "Blue", 14, "middle", BLUE_I)}` : ""}
+    ${line ? `<rect x="20" y="326" width="320" height="30" rx="15" fill="#fff" opacity=".92"/>${t(180, 346, line, 13)}` : ""}
+    ${avatar(60, 470, 20, "#e8c28f")}
+    <rect x="125" y="455" width="110" height="28" rx="14" fill="#ffd98a" stroke="${INK}" stroke-width="2"/>${t(180, 474, turn, 14)}
+    ${fan(hand)}`;
+}
+const shade = (from = 0) => `<rect y="${from}" width="360" height="${640 - from}" fill="${INK}" opacity=".5"/>`;
+const button = (x, y, w, label, { fill = "#fff", ink = INK, h = 40 } = {}) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${fill}" stroke="${ink}" stroke-width="3"/>${t(x + w / 2, y + h / 2 + 5, label, 15, "middle", ink)}`;
+const panel = (x, y, w, h) => `<rect x="${x}" y="${y + 4}" width="${w}" height="${h}" rx="20" fill="${INK}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="20" fill="#fff" stroke="${INK}" stroke-width="3"/>`;
+const phone = (inner) => `<svg class="phone" viewBox="0 0 360 640">${inner}</svg>`;
+
+// P1: the table stays in view; the opponents' chips light up and you tap one.
+const P1 = table({ rings: true, pickedBlue: true }) + shade(80) +
+  panel(50, 360, 260, 120) + t(180, 396, "Tap who to swap with", 17) + `<path d="M180 352v-60M170 302l10-12 10 12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>` +
+  button(120, 418, 120, "Cancel");
+// P2: a pop-up list after the colour, like the Kovam throw picker.
+const rowBtn = (p, y) => `<rect x="60" y="${y}" width="240" height="58" rx="14" fill="#fff" stroke="${INK}" stroke-width="3"/>
+  ${avatar(92, y + 29, 17, p.colour)}${t(124, y + 35, p.name, 18, "start")}${back(222, y + 18, 14, 20)}${back(229, y + 18, 14, 20)}${t(268, y + 35, p.count, 17)}`;
+const P2 = table({ pickedBlue: true }) + shade() + panel(40, 150, 280, 330) + t(180, 188, "Swap with?", 20) +
+  PLAYERS.map((p, i) => rowBtn(p, 206 + i * 68)).join("") + button(120, 420, 120, "Cancel");
+// P3: one panel holds both choices, then Swap.
+const colourBtn = (x, y, name, tint, ink) => `<rect x="${x}" y="${y}" width="118" height="40" rx="12" fill="${tint}" stroke="${ink}" stroke-width="3"/>${t(x + 59, y + 26, name, 15, "middle", ink)}`;
+const pickBtn = (p, x, on) => `<rect x="${x}" y="318" width="76" height="76" rx="14" fill="#fff" stroke="${on ? WILD : INK}" stroke-width="${on ? 5 : 3}"/>
+  ${avatar(x + 38, 346, 16, p.colour)}${t(x + 38, 384, `${p.name} ${p.count}`, 13)}`;
+const P3 = table() + shade() + panel(30, 110, 300, 400) + t(180, 146, "1. Name a colour", 17) +
+  colourBtn(54, 160, "Red", "#ffe1e1", "#c23434") + colourBtn(188, 160, "Yellow", "#fff0cc", "#a86d00") +
+  colourBtn(54, 208, "Green", "#d6f4e7", "#17845a") + `<rect x="185" y="205" width="124" height="46" rx="14" fill="none" stroke="${INK}" stroke-width="3"/>` + colourBtn(188, 208, "Blue", BLUE_T, BLUE_I) +
+  t(180, 300, "2. Swap with", 17) + PLAYERS.map((p, i) => pickBtn(p, 54 + i * 88, i === 2)).join("") +
+  button(54, 420, 120, "Swap", { fill: "#ffd98a" }) + button(188, 420, 118, "Cancel");
+
+// The trade, seen by you: Gus held 3, you held 6 after the swap card left your hand.
+const bundle = (x, y, n, rot) => Array.from({ length: n }, (_, i) => back(x + i * 5, y, 22, 32, rot)).join("");
+const path = (d) => `<path d="${d}" stroke="#fff" stroke-width="3.5" fill="none" stroke-dasharray="7 7" stroke-linecap="round"/>`;
+const AFTER = { counts: { Gus: 6 }, hand: 3, pickedBlue: true, line: "You swapped with Gus and named Blue", turn: "Eli's turn" };
+const T1 = table(AFTER) + path("M180 500C120 400 260 200 300 70") + path("M290 70C330 200 230 380 200 500") +
+  bundle(224, 150, 3, 20) + bundle(250, 370, 6, -15);
+const T2 = table(AFTER) + `<rect x="241" y="7" width="114" height="62" rx="18" fill="none" stroke="${WILD}" stroke-width="5"/>
+  <circle cx="60" cy="470" r="27" fill="none" stroke="${WILD}" stroke-width="5"/>` +
+  `<circle cx="337" cy="14" r="13" fill="${WILD}"/><path d="M331 10h11M339 7l3 3-3 3M343 18h-11M335 15l-3 3 3 3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+const T3 = table(AFTER) + path("M180 500C120 400 260 200 300 70") + path("M290 70C330 200 230 380 200 500") +
+  bundle(224, 150, 3, 20) + bundle(250, 370, 6, -15) + shade() + panel(50, 220, 260, 170) +
+  t(180, 262, "Your new hand", 19) + t(180, 292, "You swapped with Gus", 15) + t(180, 314, "and named Blue", 15) + button(130, 334, 100, "OK");
+// The same moment on Eli's screen: Fay swapped with Gus; Eli is not in it.
+const eliView = (extra) => {
+  const ps = [{ name: "Fay", colour: "#f3b7c8", count: 3, x: 10 }, { name: "Gus", colour: "#d8d2c4", count: 4, x: 128 }, { name: "You", colour: "#e8c28f", count: 7, x: 246 }];
+  const save = PLAYERS.splice(0, 3, ...ps);
+  const s = table({ pickedBlue: true, line: "Fay swapped with Gus and named Blue" }).replace(">Your turn<", ">Gus's turn<") + extra;
+  PLAYERS.splice(0, 3, ...save);
+  return s;
+};
+const E1 = eliView(path("M62 70C90 140 150 140 180 70") + path("M180 74C150 170 90 170 62 74") + bundle(100, 100, 3, 15) + bundle(115, 150, 4, -15));
+const E2 = eliView(`<rect x="5" y="7" width="114" height="62" rx="18" fill="none" stroke="${WILD}" stroke-width="5"/><rect x="123" y="7" width="114" height="62" rx="18" fill="none" stroke="${WILD}" stroke-width="5"/>`);
+
+const PICKERS = [
+  ["P1 Tap a chip", P1, "Name the colour as today, then the opponents' chips light up and you tap one. The table stays in view"],
+  ["P2 A list", P2, "Name the colour, then a pop-up lists the other players with their card counts (like Kovam's throw)"],
+  ["P3 One panel", P3, "Colour and player in one panel, then Swap. One extra tap, but you can change either before sending"],
+];
+const TRADES = [
+  ["T1 Cards fly", T1, E1, "Two face-down bundles cross between the two seats, about half a second, like a draw (D100). The line under the piles says who and which colour"],
+  ["T2 Glow only", T2, E2, "No flight: both seats glow for a moment and the counts change; the line says who and which colour"],
+  ["T3 Fly, then a notice", T3, E1, "T1, then the two in the trade get a notice to tap OK (like a forced pick-up, D197). Watchers see only T1"],
+];
+const fig = (html, cap) => `<figure>${html}<figcaption>${cap}</figcaption></figure>`;
+document.getElementById("pickers").innerHTML = PICKERS.map(([k, s, note]) => fig(phone(s), `${k}: ${note}`)).join("");
+document.getElementById("trades").innerHTML = TRADES.map(([k, s, e, note]) =>
+  fig(`<div class="pair">${phone(s)}${phone(e)}</div>`, `${k}: ${note}`)).join("");
+document.getElementById("grid").innerHTML = `<div></div>${TRADES.map(([k]) => `<div class="lab">${k}</div>`).join("")}` +
+  PICKERS.map(([pk, ps]) => `<div class="lab">${pk}</div>` + TRADES.map(([, ts]) => `<div class="pair">${phone(ps)}${phone(ts)}</div>`).join("")).join("");
+
+// Step frames. Step 1: the swap card lifted from your hand; step 2: today's colour picker (D57).
+const lifted = table() + `<rect x="150" y="395" width="72" height="106" rx="11" fill="#fff" stroke="${WILD}" stroke-width="4" transform="rotate(-4 186 448)"/>
+  <circle cx="186" cy="436" r="16" fill="none" stroke="${INK}" stroke-width="3"/>${t(186, 485, "Swap", 12, "middle", WILD)}
+  <path d="M186 380v-18M178 370l8-8 8 8" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+const colourPicker = table() + shade() + panel(50, 200, 260, 220) +
+  colourBtn(66, 220, "Red", "#ffe1e1", "#c23434") + colourBtn(176, 220, "Yellow", "#fff0cc", "#a86d00") +
+  colourBtn(66, 272, "Green", "#d6f4e7", "#17845a") + colourBtn(176, 272, "Blue", BLUE_T, BLUE_I) + button(120, 352, 120, "Cancel");
+const P3pick = P3.replace(`stroke="${INK}" stroke-width="3"/>${t(338, 383, "x", 1)}`, "");
+const STEPS = [
+  ["P1 Tap a chip", [["1. Tap the swap card", lifted], ["2. Name a colour", colourPicker], ["3. Tap a player's chip", P1], ["4. The cards fly", T1]]],
+  ["P2 A list", [["1. Tap the swap card", lifted], ["2. Name a colour", colourPicker], ["3. Tap a name in the list", P2], ["4. The cards fly", T1]]],
+  ["P3 One panel", [["1. Tap the swap card", lifted], ["2. Colour and player, then Swap", P3pick], ["3. The cards fly", T1]]],
+];
+document.getElementById("steps").innerHTML = STEPS.map(([k, frames]) =>
+  `<div class="steps"><div class="lab">${k}</div>${frames.map(([cap, sv]) => fig(phone(sv), cap)).join('<div class="arrowsep">&rarr;</div>')}</div>`).join("");
+</script>
+</body>
+</html>
