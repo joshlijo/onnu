@@ -1244,7 +1244,7 @@ At the real table at night, a draw's frames took 74 ms over the procession, and 
 
 **D293. A tap shows at once (revises D56).** A playable card jumps up as soon as it is touched and stays up until the table answers: a new hand, a refused move, or a closed pop-up. A button dips to 93% while pressed, then greys as before. Both take 90 ms, and neither animates with reduced motion. · Why: a tapped card showed nothing until the server answered, so a tap felt lost. · Options: lift, or the other looks on the options page (`docs/mockups/performance/tap-and-draw-options.html`). · (Joshua, by MCQ: 1B)
 
-**D294. A played card leaves from where it was lifted.** It starts at the lifted card's place, size and tilt. If the card was not tapped on this screen, it starts at the middle of the hand as before. · Why: with D293 the card stands raised under the finger, and a flight from the middle of the hand would make it jump sideways first. · **Provisional** (Claude's call)
+**D294. A played card leaves from where it was lifted.** It starts at the lifted card's place, size and tilt. If the card was not tapped on this screen, it starts at the middle of the hand as before. · Why: with D293 the card stands raised under the finger, and a flight from the middle of the hand would make it jump sideways first. · Options: the middle of the hand, as before. · (Joshua, by MCQ, after seeing both side by side)
 
 **D295. A flying card is the size of the card it becomes (revises D102, D116, D119 and D274; closes Q53).**
 
