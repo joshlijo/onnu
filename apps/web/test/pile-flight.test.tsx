@@ -1,5 +1,5 @@
 import { act, render } from "@testing-library/react"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { FLIGHT_MS, type Flight } from "../src/table/flights"
 import { LANDING_LIMIT_MS, PileFlightPiece } from "../src/table/pile-flight"
 import { RED_7 } from "./table-fixtures"
@@ -46,6 +46,11 @@ describe("D285 the pile changes when the flight ends", () => {
     ends.length = 0
   })
 
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.useRealTimers()
+  })
+
   it("lands when the animation ends, once", async () => {
     const landed = vi.fn()
     render(piece(landed))
@@ -67,6 +72,20 @@ describe("D285 the pile changes when the flight ends", () => {
     const { rerender } = render(piece(vi.fn()))
     rerender(piece(vi.fn(), flight()))
     expect(ends).toHaveLength(1)
+  })
+
+  it("follows the pile when a newer frame moves it, so it still lands on it", () => {
+    let pileTop = 300
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: Element
+    ) {
+      return new DOMRect(200, this.matches('[data-anchor="pile"]') ? pileTop : 0, 80, 120)
+    })
+    const { rerender, getByTestId } = render(piece(vi.fn()))
+    expect(getByTestId("flight").style.translate).toBe("")
+    pileTop = 278
+    rerender(piece(vi.fn()))
+    expect(getByTestId("flight").style.translate).toBe("calc(-50% + 0px) calc(-50% + -22px)")
   })
 
   it("a removed card reports nothing", async () => {

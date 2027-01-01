@@ -16,7 +16,6 @@ afterEach(() => {
   vi.restoreAllMocks()
   vi.useRealTimers()
   vi.unstubAllGlobals()
-  vi.restoreAllMocks()
 })
 
 describe("D100 pile", () => {
@@ -130,6 +129,17 @@ describe("D286 moves that overlap on the table", () => {
     rerender(table(playedBy(2, RED_7, "gone")))
     expect(topLabel()).toBe("Red 7")
     expect(screen.queryByTestId("flight")).toBeNull()
+  })
+
+  it("D285 a winning card still flies from an empty hand", () => {
+    const { rerender } = render(table(stateFrame(1, topOf(RED_5))))
+    const won = playerView({ ...myHand, hand: [], playableCardIds: [], topCard: RED_7 })
+    const win: StateFrame = {
+      ...stateFrame(2, won),
+      event: { kind: "played", by: "a", card: RED_7, colour: null, called: true },
+    }
+    rerender(table(win))
+    expect(screen.getAllByTestId("flight")).toHaveLength(1)
   })
 
   it("a hidden page shows the newest pile", () => {
