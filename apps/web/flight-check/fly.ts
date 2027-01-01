@@ -1,5 +1,5 @@
 import { animate } from "motion/react"
-import { FLIGHT_MS, PILE_LANDING_EASE, startScale } from "../src/table/flights"
+import { FLIGHT_MS, LANDING_EASE, startScale } from "../src/table/flights"
 
 // D288: the game's own flight (pile-flight.tsx), from a seat's place to the pile's.
 
@@ -24,7 +24,7 @@ async function flyOnce(card: HTMLElement): Promise<void> {
       scale: [startScale(SEAT_CARD_PX, PILE_CARD_PX), 1],
       opacity: [1, 1],
     },
-    { duration: FLIGHT_MS / MS_PER_SECOND, ease: PILE_LANDING_EASE }
+    { duration: FLIGHT_MS / MS_PER_SECOND, ease: LANDING_EASE }
   ).finished
   await wait(AFTER_LANDING_MS)
 }

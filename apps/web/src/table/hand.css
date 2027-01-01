@@ -12,7 +12,9 @@
   padding: 0;
   background: none;
   border: 0;
-  transition: transform 0.15s ease;
+  transition: transform 0.09s ease-out;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* D279: a card shows all but 1.4rem of itself while the hand fits. Once it does not, a playable
@@ -59,6 +61,12 @@
 .hand-card.raised:focus-visible {
   z-index: 2;
   transform: translateY(-1.1rem);
+}
+
+/* D293: up under the finger at once, and up until the table answers. */
+.hand-card.raised:not(:disabled):active,
+.hand-card.raised.lifted {
+  transform: translateY(-1.9rem);
 }
 
 .hand-card:focus-visible {

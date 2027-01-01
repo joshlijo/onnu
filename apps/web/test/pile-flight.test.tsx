@@ -8,10 +8,12 @@ import { RED_7 } from "./table-fixtures"
 // happy-dom never ends an animation, so the end is called by hand here.
 const ends = vi.hoisted((): (() => void)[] => [])
 const startScales = vi.hoisted((): (number | undefined)[] => [])
+const asked = vi.hoisted((): unknown[] => [])
 vi.mock("motion/react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("motion/react")>()),
-  animate: (_element: Element, { scale }: { scale: number[] }) => {
-    startScales.push(scale[0])
+  animate: (_element: Element, props: { scale: number[] }) => {
+    startScales.push(props.scale[0])
+    asked.push(props)
     return {
       finished: new Promise<void>((resolve) => ends.push(resolve)),
       stop: () => undefined,
@@ -109,6 +111,32 @@ describe("D285 the pile changes when the flight ends", () => {
     )
     expect(startScales).toHaveLength(2)
     for (const scale of startScales) expect(scale).toBeCloseTo(54 / 86)
+  })
+
+  it("a tapped card leaves from where it was lifted, not the middle of the hand (D294)", () => {
+    const from: Flight = { ...flight(), from: { kind: "hand" } }
+    const lifted = { current: { cardId: RED_7.id, x: 300, y: 600, width: 82, tilt: 7 } }
+    render(
+      <>
+        <i data-anchor="hand" />
+        <i data-anchor="pile" />
+        <PileFlightPiece flight={from} card={RED_7} onLanded={vi.fn()} lifted={lifted} />
+      </>
+    )
+    expect(asked.at(-1)).toMatchObject({ x: [300, 0], y: [600, 0], rotate: [7, 0] })
+  })
+
+  it("another card's lift is not used", () => {
+    const from: Flight = { ...flight(), from: { kind: "hand" } }
+    const lifted = { current: { cardId: "other", x: 300, y: 600, width: 82, tilt: 7 } }
+    render(
+      <>
+        <i data-anchor="hand" />
+        <i data-anchor="pile" />
+        <PileFlightPiece flight={from} card={RED_7} onLanded={vi.fn()} lifted={lifted} />
+      </>
+    )
+    expect(asked.at(-1)).toMatchObject({ x: [0, 0], rotate: [0, 0] })
   })
 
   it("a removed card reports nothing", async () => {

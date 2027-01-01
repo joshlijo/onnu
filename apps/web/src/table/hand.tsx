@@ -1,8 +1,18 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react"
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+} from "react"
 import type { Card as CardData } from "@onnu/rules"
 import { Card } from "../cards/card"
+import { cardSpot, type Lifted } from "./card-spots"
 import { MAX_SLICE_PER_UNIT, fanLayout, wideFan } from "./fan-slots"
+import { cardSelector } from "./flights"
 import { sortHand } from "./sort-hand"
+import { useLiftedCard } from "./use-lifted-card"
 
 // The mockup's slight fan: a few degrees per card, less as the hand grows.
 const FAN_STEP_DEG = 3
@@ -26,16 +36,18 @@ type Props = {
   playable: ReadonlySet<string>
   locked: boolean
   onPlay: (card: CardData) => void
+  /** D294: where the tapped card stands once lifted. */
+  onLift?: (lifted: Lifted) => void
 }
 
 // An arriving card keeps its resting look, so the back lands where the card will sit.
-function handCardClass(canPlay: boolean, waiting: boolean): string {
+function handCardClass(canPlay: boolean, waiting: boolean, lifted: boolean): string {
   const look = canPlay ? "hand-card raised" : "hand-card dimmed"
-  return waiting ? `${look} arriving` : look
+  return [look, waiting ? "arriving" : "", lifted ? "lifted" : ""].filter(Boolean).join(" ")
 }
 
 // D56: playable cards sit raised; the rest lie flat, dimmed, and cannot be tapped.
-export function Hand({ cards, arriving, playable, locked, onPlay }: Props): ReactNode {
+export function Hand({ cards, arriving, playable, locked, onPlay, onLift }: Props): ReactNode {
   // One tap until the table answers: a second tap before the lock arrives sends nothing.
   // A new hand (a state frame) or any change of lock (sent, answered, picker closed) clears it.
   const tapped = useRef(false)
@@ -43,9 +55,27 @@ export function Hand({ cards, arriving, playable, locked, onPlay }: Props): Reac
     tapped.current = false
   }, [cards, locked])
 
+  const { lifted, lift } = useLiftedCard(cards, locked)
+  const reportLift = useEffectEvent((cardId: string) => {
+    const spot = cardSpot(cardSelector(cardId))
+    if (spot !== null) onLift?.({ cardId, ...spot })
+  })
+  useLayoutEffect(() => {
+    if (lifted === null) return
+    // The finger has already started the lift; ending it here gives the place the card stops at.
+    document
+      .querySelector(cardSelector(lifted))
+      ?.getAnimations()
+      .forEach((motion) => {
+        motion.finish()
+      })
+    reportLift(lifted)
+  }, [lifted])
+
   function tap(card: CardData): void {
     if (locked || tapped.current) return
     tapped.current = true
+    lift(card.id)
     onPlay(card)
   }
 
@@ -70,7 +100,7 @@ export function Hand({ cards, arriving, playable, locked, onPlay }: Props): Reac
           <button
             key={card.id}
             type="button"
-            className={handCardClass(canPlay, waiting)}
+            className={handCardClass(canPlay, waiting, card.id === lifted)}
             disabled={locked || !canPlay || waiting}
             onClick={() => {
               tap(card)

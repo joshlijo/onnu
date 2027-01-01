@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { useRef, type ReactNode } from "react"
 import { MAX_PLAYERS, type SpectatorView } from "@onnu/rules"
 import type { ClientFrame, GameEvent, Me, RoomFrame, StateFrame } from "@onnu/protocol"
 import { PlaceScene } from "../places/place-scene"
@@ -12,6 +12,7 @@ import { useCrying } from "./use-crying"
 import { useDeal } from "./use-deal"
 import { useLiveFlights } from "./use-live-flights"
 import { useSkipTap } from "./use-skip-tap"
+import type { Lifted } from "./card-spots"
 import { ChappalMarker } from "./chappal-marker"
 import { FlightLayer } from "./flight-layer"
 import type { Anchor } from "./flights"
@@ -67,6 +68,7 @@ export function TableScreen({ roomId, room, state, me, send, pending, now }: Pro
   })
   const skipTap = useSkipTap(dealing, skip)
   const live = useLiveFlights(state, viewer)
+  const lifted = useRef<Lifted | null>(null)
   const pile = usePileFlow(state, live.pileFlight)
   // D286: the winning card lands in full view before the result covers the pile.
   const resultShown = finished && pile.flying.length === 0
@@ -96,6 +98,7 @@ export function TableScreen({ roomId, room, state, me, send, pending, now }: Pro
             key={key}
             flight={flight}
             card={card}
+            lifted={lifted}
             onLanded={() => {
               pile.land(key)
             }}
@@ -136,6 +139,9 @@ export function TableScreen({ roomId, room, state, me, send, pending, now }: Pro
           dealing={dealing}
           arriving={live.arriving}
           crying={crying}
+          onLift={(card) => {
+            lifted.current = card
+          }}
         />
       )}
       {resultShown ? (

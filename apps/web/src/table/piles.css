@@ -125,7 +125,7 @@
   width: 100%;
 }
 
-/* The face a drawn card turns over into as it lands, laid over its back. */
+/* The face a drawn card turns over into, laid over its back. */
 .flight-face {
   position: absolute;
   inset: 0;

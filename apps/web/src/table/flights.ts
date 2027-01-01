@@ -10,8 +10,9 @@ export type Flight = { from: Anchor; to: Anchor; card: Card | null; count: numbe
 
 export const FLIGHT_MS = 450
 export const FLIGHT_STAGGER_MS = 60
-// Half of a card's turn-over: the back narrows to nothing, then the face widens again.
-export const TURN_OVER_MS = 100
+// D295: a single drawn card turns over on its way, so it lands face up.
+export const TURN_AT_MS = 90
+export const TURN_MS = 220
 
 // D120: the pace of two or more cards arriving together, in ms. Claude's numbers, tuned by eye.
 export const GROUP_FLY_MS = 350
@@ -41,7 +42,7 @@ export function groupTimes(index: number, count: number): GroupTimes {
 // D116, D120: when the index-th of `count` new cards has landed, so its slot may show it.
 export function arrivalMs(index: number, count: number): number {
   if (count >= 2) return groupTimes(index, count).landedAt
-  return index * FLIGHT_STAGGER_MS + FLIGHT_MS + 2 * TURN_OVER_MS
+  return index * FLIGHT_STAGGER_MS + FLIGHT_MS
 }
 
 // D119: two or more of my own cards from one draw arrive as a group. If the faces and the flight
@@ -55,8 +56,8 @@ export function isGroupDraw(flight: Flight, faces: readonly Card[]): boolean {
   )
 }
 
-// D285: a back-out curve. A played card overshoots a little, then settles, as a small bounce.
-export const PILE_LANDING_EASE = [0.34, 1.18, 0.64, 1] as const
+// D285, D295: a back-out curve. A card overshoots a little, then settles, as a small bounce.
+export const LANDING_EASE = [0.34, 1.18, 0.64, 1] as const
 
 // D285: a flying card is laid out at the pile card's size, so it lands at full sharpness and the
 // right size. This is how far it is shrunk to match the card it leaves. 1 when there is nothing

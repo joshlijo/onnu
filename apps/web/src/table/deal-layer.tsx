@@ -4,10 +4,11 @@ import type { Card as CardData, PlayerId } from "@onnu/rules"
 import { Card } from "../cards/card"
 import { CardBack } from "../cards/card-back"
 import { Chappal } from "./chappal"
+import { cardSpot, setWidth, sizesBetween, type Spot } from "./card-spots"
 import { CARD_FLIGHT_MS, dealGapMs } from "./deal-order"
 import { anchorSelector, type Anchor } from "./flights"
 import { HOP_MS } from "./chappal-marker"
-import { anchorCentre, standingPoint, type Point } from "./seat-anchors"
+import { standingPoint } from "./seat-anchors"
 
 const MS_PER_SECOND = 1000
 const CARD_FLIGHT_S = CARD_FLIGHT_MS / MS_PER_SECOND
@@ -23,7 +24,7 @@ const PILE = anchorSelector({ kind: "pile" })
 function useAnchors(
   ref: RefObject<HTMLDivElement | null>,
   selectors: readonly string[],
-  run: (element: HTMLDivElement, points: Point[], layer: Element) => void
+  run: (element: HTMLDivElement, spots: Spot[], layer: Element) => void
 ): void {
   const key = selectors.join("|")
   const play = useEffectEvent(run)
@@ -32,9 +33,9 @@ function useAnchors(
     if (element === null) return
     const layer = element.parentElement
     if (layer === null) return
-    const points = key.split("|").map((selector) => anchorCentre(selector, layer))
-    const found = points.filter((point) => point !== null)
-    if (found.length === points.length) play(element, found, layer)
+    const spots = key.split("|").map((selector) => cardSpot(selector, layer))
+    const found = spots.filter((spot) => spot !== null)
+    if (found.length === spots.length) play(element, found, layer)
   }, [key, ref])
 }
 
@@ -45,9 +46,11 @@ function DealBack({ toSelector, delayS, mine, turnOverAtS }: BackProps): ReactNo
   const ref = useRef<HTMLDivElement>(null)
   useAnchors(ref, [DECK, toSelector], (element, [from, to]) => {
     if (from === undefined || to === undefined) return
+    const { width, start, end } = sizesBetween(from.width, to.width)
+    setWidth(element, width)
     animate(
       element,
-      { x: [from.x, to.x], y: [from.y, to.y], opacity: [1, 1] },
+      { x: [from.x, to.x], y: [from.y, to.y], scale: [start, end], opacity: [1, 1] },
       { duration: CARD_FLIGHT_S, delay: delayS, ease: "easeOut" }
     )
     if (mine) animate(element, { scaleX: [1, 0] }, { duration: TURN_OVER_S, delay: turnOverAtS })
@@ -65,6 +68,7 @@ function DealTopCard({ card, atS }: { card: CardData; atS: number }): ReactNode 
   const ref = useRef<HTMLDivElement>(null)
   useAnchors(ref, [DECK, PILE], (element, [from, to]) => {
     if (from === undefined || to === undefined) return
+    setWidth(element, to.width ?? from.width)
     animate(
       element,
       { x: [from.x, to.x], y: [from.y, to.y], scaleX: [0, 1], opacity: [1, 1] },

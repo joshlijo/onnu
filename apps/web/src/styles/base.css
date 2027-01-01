@@ -118,6 +118,20 @@ h1 {
   border-radius: 0.9rem;
   box-shadow: var(--lip);
   cursor: pointer;
+  transition: scale 0.09s ease-out;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* D293: a button dips under the finger. */
+.button:not(:disabled):active {
+  scale: 0.93;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
 }
 
 .button:disabled {

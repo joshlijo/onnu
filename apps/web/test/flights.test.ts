@@ -107,7 +107,7 @@ describe("D120 group timings", () => {
   })
 
   it("one card keeps the A26 time", () => {
-    expect(arrivalMs(0, 1)).toBe(450 + 2 * 100)
+    expect(arrivalMs(0, 1)).toBe(450)
   })
 })
 

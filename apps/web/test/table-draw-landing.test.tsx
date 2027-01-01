@@ -77,6 +77,32 @@ describe("D116 the draw landing", () => {
     expect(isRecord(props) ? props.y : null).toEqual([expect.any(Number), centre.y])
   })
 
+  it("leaves at the deck's size and lands at the slot's size and tilt (D295)", () => {
+    const sizes = <style>{".deck .card { width: 86px } .hand-card .card { width: 82px }"}</style>
+    const page = (state: StateFrame) => (
+      <>
+        {sizes}
+        {table(state)}
+      </>
+    )
+    const { rerender } = render(page(withHand(1, [RED_7, RAINBOW])))
+    rerender(page(withHand(2, [RED_7, RAINBOW, GREEN_3], drewBy("a", 1))))
+    const [target, props] = backCalls().at(-1) ?? []
+    expect(target instanceof HTMLElement && target.style.width).toBe("86px")
+    expect(isRecord(props) ? props.scale : null).toEqual([1, 82 / 86])
+    expect(isRecord(props) && "rotate" in props).toBe(true)
+  })
+
+  it("turns over in the air, so it lands face up", () => {
+    const { rerender } = render(table(withHand(1, [RED_7, RAINBOW])))
+    rerender(table(withHand(2, [RED_7, RAINBOW, GREEN_3], drewBy("a", 1))))
+    const turn = vi
+      .mocked(animate)
+      .mock.calls.find(([, props]) => isRecord(props) && "scaleX" in props)?.[2]
+    const ends = isRecord(turn) ? Number(turn.delay) + Number(turn.duration) : Infinity
+    expect(ends * 1000).toBeLessThan(arrivalMs(0, 1))
+  })
+
   it("two drawn cards land one after the other", () => {
     const { rerender } = render(table(withHand(1, [RED_7])))
     rerender(table(withHand(2, [RED_7, GREEN_3, BLUE_9], drewBy("a", 2))))
