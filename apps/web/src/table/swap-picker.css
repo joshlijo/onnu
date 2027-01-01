@@ -1,0 +1,31 @@
+/* D272: whom to swap with, one full-width row per player in the throw picker's box. */
+.swap-target {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  width: 100%;
+  padding-inline: 0.9rem;
+}
+
+.swap-target-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The same round badge as the chips' card count (D254), a little bigger. */
+.swap-target-count {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.3rem;
+  color: #ffffff;
+  font-size: 0.85rem;
+  background: var(--ink);
+  border-radius: 99px;
+}

@@ -27,6 +27,7 @@ import "./table/hand.css"
 import "./table/own-character.css"
 import "./table/piles.css"
 import "./table/result.css"
+import "./table/swap-picker.css"
 import "./places/movers.css"
 import "./ui/corner-menu.css"
 

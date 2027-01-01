@@ -81,6 +81,30 @@ describe("D118 canArmCall", () => {
   })
 })
 
+describe("D273 canArmCall with a swap and one other player", () => {
+  const swap = { id: "swap-1", kind: "swap" } as const
+  const red = (value: number) =>
+    ({ id: `red-${String(value)}-1`, kind: "number", colour: "red", value }) as const
+  const hand = [swap, red(1), red(2)]
+  const players = (...counts: number[]) =>
+    counts.map((cardCount, index) => ({ id: ["a", "b", "c"][index] ?? "", cardCount }))
+  const view = playerView({ hand, playableCardIds: [swap.id], players: players(3, 1) })
+
+  it("is true when my swap can be played and they hold one card", () => {
+    expect(tableActions(view).canArmCall).toBe(true)
+  })
+
+  it.each([
+    ["they hold more", { players: players(3, 2) }],
+    ["the swap cannot be played", { playableCardIds: ["red-1-1"] }],
+    ["the swap is my last card", { hand: [swap] }],
+    ["there are three players, who get the list", { players: players(3, 1, 1) }],
+    ["it is not my turn", { turn: "b" }],
+  ])("is false when %s", (_why, change) => {
+    expect(tableActions({ ...view, ...change }).canArmCall).toBe(false)
+  })
+})
+
 describe("D197 canTake", () => {
   const take = { playerId: "a", reason: "konjo", count: 2, keepsTurn: false } as const
 
