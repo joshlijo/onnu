@@ -1,17 +1,10 @@
-import {
-  useEffect,
-  useEffectEvent,
-  useLayoutEffect,
-  useRef,
-  type CSSProperties,
-  type ReactNode,
-} from "react"
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react"
 import type { Card as CardData } from "@onnu/rules"
 import { Card } from "../cards/card"
-import { cardSpot, type Lifted } from "./card-spots"
+import type { Lifted } from "./card-spots"
 import { MAX_SLICE_PER_UNIT, fanLayout, wideFan } from "./fan-slots"
-import { cardSelector } from "./flights"
 import { sortHand } from "./sort-hand"
+import { useLiftReport } from "./use-lift-report"
 import { useLiftedCard } from "./use-lifted-card"
 
 // The mockup's slight fan: a few degrees per card, less as the hand grows.
@@ -36,8 +29,8 @@ type Props = {
   playable: ReadonlySet<string>
   locked: boolean
   onPlay: (card: CardData) => void
-  /** D294: where the tapped card stands once lifted. */
-  onLift?: (lifted: Lifted) => void
+  /** D294: where the tapped card stands once lifted, and null once it lies down. */
+  onLift?: (lifted: Lifted | null) => void
 }
 
 // An arriving card keeps its resting look, so the back lands where the card will sit.
@@ -56,21 +49,7 @@ export function Hand({ cards, arriving, playable, locked, onPlay, onLift }: Prop
   }, [cards, locked])
 
   const { lifted, lift } = useLiftedCard(cards, locked)
-  const reportLift = useEffectEvent((cardId: string) => {
-    const spot = cardSpot(cardSelector(cardId))
-    if (spot !== null) onLift?.({ cardId, ...spot })
-  })
-  useLayoutEffect(() => {
-    if (lifted === null) return
-    // The finger has already started the lift; ending it here gives the place the card stops at.
-    document
-      .querySelector(cardSelector(lifted))
-      ?.getAnimations()
-      .forEach((motion) => {
-        motion.finish()
-      })
-    reportLift(lifted)
-  }, [lifted])
+  useLiftReport(lifted, cards, onLift)
 
   function tap(card: CardData): void {
     if (locked || tapped.current) return

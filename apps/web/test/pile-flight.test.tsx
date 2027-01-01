@@ -1,9 +1,12 @@
 import { StrictMode } from "react"
-import { act, render } from "@testing-library/react"
+import type { StateFrame } from "@onnu/protocol"
+import { act, fireEvent, render } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { FLIGHT_MS, type Flight } from "../src/table/flights"
 import { LANDING_LIMIT_MS, PileFlightPiece } from "../src/table/pile-flight"
-import { RED_7 } from "./table-fixtures"
+import { alreadyDealt } from "./dealt"
+import { playerView, stateFrame } from "./frames"
+import { handCard, myHand, RAINBOW, RED_7, tableOf } from "./table-fixtures"
 
 // happy-dom never ends an animation, so the end is called by hand here.
 const ends = vi.hoisted((): (() => void)[] => [])
@@ -11,9 +14,12 @@ const startScales = vi.hoisted((): (number | undefined)[] => [])
 const asked = vi.hoisted((): unknown[] => [])
 vi.mock("motion/react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("motion/react")>()),
-  animate: (_element: Element, props: { scale: number[] }) => {
-    startScales.push(props.scale[0])
-    asked.push(props)
+  animate: (_element: Element, props: { scale?: number[] }) => {
+    // On a whole table other pieces move too; only a played card has a size.
+    if (props.scale !== undefined) {
+      startScales.push(props.scale[0])
+      asked.push(props)
+    }
     return {
       finished: new Promise<void>((resolve) => ends.push(resolve)),
       stop: () => undefined,
@@ -145,5 +151,25 @@ describe("D285 the pile changes when the flight ends", () => {
     await endFlight()
     vi.advanceTimersByTime(LANDING_LIMIT_MS)
     expect(landed).not.toHaveBeenCalled()
+  })
+})
+
+describe("D294 on the table, a lifted place serves one play", () => {
+  const played = (seq: number): StateFrame => ({
+    ...stateFrame(seq, playerView({ ...myHand, hand: [RAINBOW], topCard: RED_7 })),
+    event: { kind: "played", by: "a", card: RED_7, colour: null, called: false },
+  })
+
+  it("the tapped card leaves from it, and the same card played later does not", () => {
+    alreadyDealt()
+    const { rerender } = render(tableOf(stateFrame(1, myHand)))
+    handCard(RED_7.id).getBoundingClientRect = () => new DOMRect(270, 555, 60, 90)
+    fireEvent.click(handCard(RED_7.id))
+    rerender(tableOf(played(2)))
+    expect(asked.at(-1)).toMatchObject({ x: [300, 0], y: [600, 0] })
+    // Drawn again, then played from my other device.
+    rerender(tableOf(stateFrame(3, myHand)))
+    rerender(tableOf(played(4)))
+    expect(asked.at(-1)).toMatchObject({ x: [0, 0], y: [0, 0] })
   })
 })

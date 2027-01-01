@@ -24,7 +24,7 @@ type Props = {
   dealing: boolean
   arriving: ReadonlySet<string>
   crying: ReadonlySet<string>
-  onLift?: (lifted: Lifted) => void
+  onLift?: (lifted: Lifted | null) => void
 }
 
 const NO_PLAYABLE: ReadonlySet<string> = new Set()
