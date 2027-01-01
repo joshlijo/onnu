@@ -15,8 +15,38 @@
   transition: transform 0.15s ease;
 }
 
-.hand-card + .hand-card {
-  margin-left: -1.4rem;
+/* D279: a card shows all but 1.4rem of itself while the hand fits. Once it does not, a playable
+   card keeps at least its share of the room and the dimmed cards tuck in to what is left. The
+   overlap is a margin, so each card's box stays whole for a flying back to land on. */
+@media (min-width: 701px) {
+  .hand {
+    --card-w: clamp(3.4rem, 8vw, 5.6rem);
+    --slot: calc(var(--card-w) - 1.4rem);
+    --room: calc(100% - var(--card-w));
+    --raised-slot: min(var(--slot), calc(var(--room) * var(--share)));
+    --tucked-slot: min(
+      var(--slot),
+      calc((var(--room) - var(--raised) * var(--raised-slot)) / max(var(--tucked), 1))
+    );
+  }
+
+  /* A set width, so the percentages above have something to measure. */
+  .hand-seat .hand {
+    width: calc((var(--raised) + var(--tucked)) * var(--slot) + var(--card-w) + 2rem);
+    min-width: 100%;
+  }
+
+  .hand-card {
+    flex: none;
+  }
+
+  .hand-card.raised:not(:last-child) {
+    margin-right: calc(var(--raised-slot) - var(--card-w));
+  }
+
+  .hand-card.dimmed:not(:last-child) {
+    margin-right: calc(var(--tucked-slot) - var(--card-w));
+  }
 }
 
 /* D56: playable cards sit raised at full colour; the rest lie flat and dimmed. */
@@ -158,10 +188,6 @@
       (100% - var(--phone-card-w) - var(--total) * var(--slice)) / 2 + var(--units) * var(--slice)
     );
     width: var(--phone-card-w);
-  }
-
-  .hand-card + .hand-card {
-    margin-left: 0;
   }
 
   .hand .card-hand {

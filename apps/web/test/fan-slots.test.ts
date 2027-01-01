@@ -4,6 +4,7 @@ import {
   MAX_SLICE_PER_UNIT,
   PLAYABLE_SLICE_WEIGHT,
   fanLayout,
+  wideFan,
 } from "../src/table/fan-slots"
 
 describe("D117 fan layout", () => {
@@ -54,5 +55,25 @@ describe("D117 fan layout", () => {
   it("the cap keeps the 3 to 1.3 ratio", () => {
     expect(MAX_SLICE_PER_UNIT * PLAYABLE_SLICE_WEIGHT).toBeCloseTo(0.9, 6)
     expect(MAX_SLICE_PER_UNIT * DIMMED_SLICE_WEIGHT).toBeCloseTo(0.39, 6)
+  })
+})
+
+describe("D279 wide fan", () => {
+  it("counts the cards that overlap the next one, which the last card does not", () => {
+    expect(wideFan([true, false, false, true])).toMatchObject({ raised: 1, dimmed: 2 })
+  })
+
+  it("gives a playable card its weighted share of the room", () => {
+    expect(wideFan([true, false, false]).share).toBeCloseTo(3 / 4.3, 6)
+  })
+
+  it("never gives the cards more than the whole room", () => {
+    const { share, raised } = wideFan(Array.from({ length: 30 }, (_, index) => index % 3 === 0))
+    expect(share * raised).toBeLessThan(1)
+    expect(wideFan(Array.from({ length: 30 }, () => true)).share * 29).toBeCloseTo(1, 6)
+  })
+
+  it("one card takes the whole room", () => {
+    expect(wideFan([true])).toEqual({ share: 1, raised: 0, dimmed: 0 })
   })
 })
