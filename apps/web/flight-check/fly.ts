@@ -46,9 +46,23 @@ export async function frameTimes(during: () => Promise<void>): Promise<number[]>
   return times
 }
 
+// On a phone he needs 7 seconds to reach the screen and 7 more to cross it, in both versions.
+const WAITER_ARRIVES_MS = 7000
+const WAITER_WALK = "bar-walk"
+
+/** Puts the waiter at the edge of the screen, so he crosses it while the flights are timed. */
+function bringWaiterIn(): void {
+  for (const animation of document.getAnimations()) {
+    if (animation instanceof CSSAnimation && animation.animationName.startsWith(WAITER_WALK)) {
+      animation.currentTime = WAITER_ARRIVES_MS
+    }
+  }
+}
+
 /** One flight to warm up, then `count` timed ones. */
 export async function timeFlights(card: HTMLElement, count: number): Promise<number[]> {
   await flyOnce(card)
+  bringWaiterIn()
   const times: number[] = []
   for (let flight = 0; flight < count; flight += 1) {
     await wait(GAP_MS)
