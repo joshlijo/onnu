@@ -26,7 +26,7 @@ describe("D123 D125 every ported scene has a mover and no words", () => {
       for (const shape of SHAPES) {
         const { container, unmount } = render(<Art shape={shape} />)
         const label = `${place} ${band} ${shape}`
-        expect(container.querySelector("svg.scene-frame"), label).not.toBeNull()
+        expect(container.querySelector('[data-testid="scene-frame"]'), label).not.toBeNull()
         expect(container.querySelectorAll("[data-mover]").length, label).toBeGreaterThan(0)
         expect(container.querySelector("text"), label).toBeNull()
         unmount()
@@ -41,7 +41,8 @@ describe("D123 D125 every ported scene has a mover and no words", () => {
       for (const shape of SHAPES) {
         const { container, unmount } = render(<Art shape={shape} />)
         const waiter = container.querySelector('[data-mover="waiter"]')
-        expect(waiter?.getAttribute("class"), `${band} ${shape}`).toBe("bar-walk")
+        const walk = shape === "wide" ? "bar-walk" : "bar-walk-tall"
+        expect(waiter?.classList.contains(walk), `${band} ${shape}`).toBe(true)
         unmount()
       }
     }

@@ -2,7 +2,8 @@ import type { ReactNode } from "react"
 import { Fill, path, Stroke } from "../draw/paint"
 import { blob, pts, rough, wob } from "../draw/paths"
 import { BAR } from "./palette"
-import { HAIR, place, skinOf, Stand, type Person, type Tray } from "./people"
+import { HAIR, place, skinOf, Stand, type Person } from "./people"
+import type { WaiterPlace } from "./room-places"
 
 // bar-parts.js seat and chairBack, bar-seated.js emptyChair, bar-seat.js waiter and bar-four.js
 // mopper: the people at the tables, the one who crosses the room and the one who mops it.
@@ -117,24 +118,31 @@ export function EmptyChair({
   )
 }
 
-const WAITER_X = 1250
+/** The column of the room he is drawn at; his walk carries him from there. */
+export const WAITER_X = 1250
 const WAITER_DRESS = "#1e1e22"
 
-/** D123 the bar's mover: the waiter crossing the room with the band's drinks on his tray. */
-export function Waiter(props: { y: number; s: number; seed: number; tray: Tray }): ReactNode {
-  const { y, s, seed, tray } = props
+/** The waiter with the band's drinks on his tray. */
+export function WaiterFigure({ y, s, seed, tray }: WaiterPlace): ReactNode {
+  return (
+    <Stand
+      x={WAITER_X}
+      y={y}
+      s={s}
+      shirt={WAITER_DRESS}
+      seed={seed}
+      legs={WAITER_DRESS}
+      tray={tray}
+    />
+  )
+}
+
+/** D123 the wide bar's mover: the waiter crossing the room. */
+export function Waiter(props: WaiterPlace): ReactNode {
   return (
     <g className="bar-walk" data-mover="waiter">
       <g className="bar-bob">
-        <Stand
-          x={WAITER_X}
-          y={y}
-          s={s}
-          shirt={WAITER_DRESS}
-          seed={seed}
-          legs={WAITER_DRESS}
-          tray={tray}
-        />
+        <WaiterFigure {...props} />
       </g>
     </g>
   )

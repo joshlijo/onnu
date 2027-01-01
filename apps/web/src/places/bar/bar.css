@@ -32,3 +32,28 @@
     opacity: 0.6;
   }
 }
+
+/* D281: the phone's waiter, in scene units: the wide walk and bob through the room's 1.25 scale.
+   He is drawn 562.5 units left of his place, so the walk starts and ends that much further right,
+   and with no motion he rests at his place, off the screen. */
+.bar-walk-tall {
+  transform: translateX(calc(562.5 * var(--u)));
+  animation: bar-walk-tall 28s linear infinite;
+  animation-delay: -4s;
+}
+.bar-bob-tall {
+  animation: bar-bob-tall 0.55s ease-in-out infinite alternate;
+}
+@keyframes bar-walk-tall {
+  from {
+    transform: translateX(calc(-1312.5 * var(--u)));
+  }
+  to {
+    transform: translateX(calc(1262.5 * var(--u)));
+  }
+}
+@keyframes bar-bob-tall {
+  to {
+    transform: translateY(calc(-5 * var(--u)));
+  }
+}

@@ -6,6 +6,30 @@
   pointer-events: none;
 }
 
+/* D281: a phone scene as a stack of sheets, with its movers as elements between them. --u is one
+   scene unit on this screen: the art covers the screen at the larger of the two ratios. */
+.scene-stack {
+  position: relative;
+  overflow: hidden;
+  container-type: size;
+}
+
+.scene-sheet,
+.scene-mover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.scene-sheet.spill {
+  overflow: visible;
+}
+
+.scene-mover {
+  --u: max(calc(100cqw / 390), calc(100cqh / 844));
+}
+
 /* D98: under reduce motion the movers stand still and the scene still shows. */
 .scene-frame.still * {
   animation: none;
