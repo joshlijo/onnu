@@ -48,9 +48,9 @@ describe("D123 D138 the beach's four bands", () => {
     })
   }
 
-  it.each(BANDS)("%s tall is one flat svg with no arch and no scaled wide copy", async (band) => {
+  it.each(BANDS)("%s tall is one scene with no arch and no scaled wide copy", async (band) => {
     const { container } = await draw(band, "tall")
-    expect(container.querySelectorAll("svg").length).toBe(1)
+    expect(container.querySelectorAll('[data-testid="scene-frame"]').length).toBe(1)
     expect(container.innerHTML).not.toContain("scale(0.36)")
   })
 

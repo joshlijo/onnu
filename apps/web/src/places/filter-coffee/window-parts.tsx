@@ -74,8 +74,10 @@ export function Ledge(props: {
   )
 }
 
-/** a2.js a2Lamp: a brass oil lamp, its flame flickering. */
-export function OilLamp({ x, y, scale }: { x: number; y: number; scale: number }): ReactNode {
+type LampPlace = { x: number; y: number; scale: number }
+
+/** The oil lamp without its flame: the brass and its still glow. */
+export function OilLampBody({ x, y, scale }: LampPlace): ReactNode {
   return (
     <g transform={at(x, y, scale)}>
       <Fill d={blob(0, -30, 40, 46, 3, 3)} fill="#ffcf6b" opacity={0.25} />
@@ -83,11 +85,29 @@ export function OilLamp({ x, y, scale }: { x: number; y: number; scale: number }
       <Fill d={wob(pts([-20, 0, 20, 0, 12, -26, -12, -26]), 1.5, 5)} fill="#c8923a" />
       <Fill d={blob(0, -30, 26, 9, 1, 6)} fill="#d9a84a" />
       <Fill d={wob(pts([-4, -34, 4, -34, 3, -40, -3, -40]), 0.5, 7)} fill="#8a5a2a" />
+    </g>
+  )
+}
+
+/** The oil lamp's flickering flame, apart from it so that it can stay out of a filter (D281). */
+export function OilLampFlame({ x, y, scale }: LampPlace): ReactNode {
+  return (
+    <g transform={at(x, y, scale)}>
       <g className="place-flick" data-mover="flame">
         <Fill d="M0 -42q-9 -16 0 -34q9 18 0 34z" fill="#ffd36b" />
         <Fill d="M0 -42q-4 -8 0 -18q4 10 0 18z" fill="#fff3c4" />
       </g>
     </g>
+  )
+}
+
+/** a2.js a2Lamp: a brass oil lamp, its flame flickering. */
+export function OilLamp(place: LampPlace): ReactNode {
+  return (
+    <>
+      <OilLampBody {...place} />
+      <OilLampFlame {...place} />
+    </>
   )
 }
 

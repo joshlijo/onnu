@@ -17,7 +17,6 @@ const NOT_YET: Partial<Record<PlaceId, readonly TimeBand[]>> = {
   "filter-coffee": ["morning", "evening", "night"],
   metro: ["evening", "night"],
   "big-temple": ["evening", "night"],
-  beach: ["evening", "night"],
 }
 
 // The names come from the stylesheets, not from data-mover, which some movers lack.

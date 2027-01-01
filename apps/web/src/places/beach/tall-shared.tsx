@@ -31,49 +31,60 @@ export function HeroCoconuts({ dim }: { dim: number }): ReactNode {
   )
 }
 
-/** Sky bands then sea bands, each as [colour, y it reaches to / starts at]. */
+/** Bands of colour, each as [colour, y it reaches to] or, for the sea, [colour, y it starts at]. */
+type Bands = readonly (readonly [string, number])[]
+
+export function TallSky({ bands }: { bands: Bands }): ReactNode {
+  return bands.map(([fill, to], i) => {
+    const from = i === 0 ? 0 : (bands[i - 1]?.[1] ?? 0)
+    return (
+      <Band
+        key={fill}
+        points={pts([-20, from - 6, 410, from - 10, 410, to, -20, to + 6])}
+        fill={fill}
+        seed={400 + i}
+        jitter={5}
+      />
+    )
+  })
+}
+
+export function TallWater({ bands }: { bands: Bands }): ReactNode {
+  return bands.map(([fill, from], i) => (
+    <Band
+      key={fill}
+      points={pts([
+        -20,
+        from,
+        200,
+        from - 5,
+        410,
+        from + 2,
+        410,
+        STRIP_BASE + 10,
+        -20,
+        STRIP_BASE + 10,
+      ])}
+      fill={fill}
+      seed={420 + i}
+      jitter={4}
+    />
+  ))
+}
+
+/** The sky, what hangs in it, the sea, and what lies on it. */
 export function TallSea(props: {
-  sky: readonly (readonly [string, number])[]
-  sea: readonly (readonly [string, number])[]
+  sky: Bands
+  sea: Bands
   between: ReactNode
   over: ReactNode
 }): ReactNode {
   const { sky, sea, between, over } = props
   return (
     <>
-      {sky.map(([fill, to], i) => {
-        const from = i === 0 ? 0 : (sky[i - 1]?.[1] ?? 0)
-        return (
-          <Band
-            key={fill}
-            points={pts([-20, from - 6, 410, from - 10, 410, to, -20, to + 6])}
-            fill={fill}
-            seed={400 + i}
-            jitter={5}
-          />
-        )
-      })}
+      <TallSky bands={sky} />
       {between}
-      {sea.map(([fill, from], i) => (
-        <Band
-          key={fill}
-          points={pts([
-            -20,
-            from,
-            200,
-            from - 5,
-            410,
-            from + 2,
-            410,
-            STRIP_BASE + 10,
-            -20,
-            STRIP_BASE + 10,
-          ])}
-          fill={fill}
-          seed={420 + i}
-          jitter={4}
-        />
-      ))}
+      <TallWater bands={sea} />
       {over}
     </>
   )
