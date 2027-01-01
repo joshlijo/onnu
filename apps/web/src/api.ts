@@ -2,6 +2,7 @@ import { isRecord } from "@onnu/rules"
 import type {
   EditMeBody,
   ErrorCode,
+  FrameReport,
   GamesList,
   LinkCode,
   Me,
@@ -150,6 +151,21 @@ export function savePush(
     method: "PUT",
     headers: { ...bearer(token), "content-type": "application/json" },
     body: JSON.stringify(body),
+  })
+  return call(request, NOTHING, fetchFn)
+}
+
+// D298: this page's frame times. `keepalive` lets it finish while the page is being closed.
+export function sendFrames(
+  token: string,
+  report: FrameReport,
+  fetchFn: Fetch = browserFetch
+): Promise<ApiResult<true>> {
+  const request = new Request("/api/frames", {
+    method: "POST",
+    headers: { ...bearer(token), "content-type": "application/json" },
+    body: JSON.stringify(report),
+    keepalive: true,
   })
   return call(request, NOTHING, fetchFn)
 }

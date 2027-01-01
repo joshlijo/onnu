@@ -53,6 +53,21 @@ export type FunStats = { biggestStack: number; mostDrawn: number; timesCaught: n
 // `stats` are the first card's (D213); `partnerAvatar` is for the empty tile (D216).
 export type Score = { cards: ScoreCard[]; stats: FunStats; partnerAvatar: string | null }
 
+// POST /api/frames (D297, D298): how smoothly this page drew. Whole milliseconds between frames;
+// for a tap, from the touch until the screen shows it. Never a card, a name or a room.
+export type FrameMove = "play" | "draw" | "deal" | "tap"
+export type FrameRow = {
+  move: FrameMove
+  count: number
+  /** The 10th percentile: about 33 means the phone itself is held to 30 frames a second. */
+  fast: number
+  median: number
+  worst: number
+  /** How many were slower than 25 ms. */
+  slow: number
+}
+export type FrameReport = { place: string; band: string; rows: FrameRow[] }
+
 // POST /api/welcome (D176): the key and a link code from the sender's profile.
 export type WelcomeKeyBody = { key: string; code: string }
 // The path of the new link, "/hi#<token>".
