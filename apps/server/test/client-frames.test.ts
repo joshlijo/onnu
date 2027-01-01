@@ -123,3 +123,16 @@ describe("D209 a Kovam throw frame", () => {
     expect(parseClientFrame(frame({ type: "move", move: draw }))).toBeNull()
   })
 })
+
+describe("D261 a swap frame", () => {
+  const move = { type: "play", cardId: "swap-1", colour: "red", swapWith: "player-c" }
+
+  it("passes the player to swap with through", () => {
+    const value = { type: "move", move }
+    expect(parseClientFrame(frame(value))).toEqual(value)
+  })
+
+  it.each([3, null, true])("refuses a swapWith of %s", (swapWith) => {
+    expect(parseClientFrame(frame({ type: "move", move: { ...move, swapWith } }))).toBeNull()
+  })
+})

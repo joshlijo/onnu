@@ -7,6 +7,7 @@ import type { Move } from "../moves"
 import { playBlocker } from "../playable"
 import type { Rng } from "../rng"
 import type { GameState, PlayerId } from "../state"
+import { swapError } from "../swap"
 
 type PlayMove = Extract<Move, { type: "play" }>
 
@@ -49,13 +50,18 @@ export function playCard(draft: GameState, move: PlayMove, rng: Rng): RuleErrorC
   if (blocker !== null) return blocker
   const badThrow = throwError(card, hand, move.throwId)
   if (badThrow !== null) return badThrow
+  const badSwap = swapError(draft, move.playerId, card, hand, move.swapWith)
+  if (badSwap !== null) return badSwap
 
   const before = pileBefore(draft)
   const handBefore = hand.length
   hand.splice(index, 1)
   draft.discardPile.push(card)
   draft.activeColour = colour
-  applyCardEffect(draft, move.playerId, card, rng, move.throwId)
+  applyCardEffect(draft, move.playerId, card, rng, {
+    throwId: move.throwId,
+    swapWith: move.swapWith,
+  })
   // D152: the answer is worked out once, here, and any later play or take clears it.
   draft.neraiyaBluff =
     before !== null && leftNeraiyaStack(draft, card) ? neraiyaHeldLegalCard(before, hand) : null

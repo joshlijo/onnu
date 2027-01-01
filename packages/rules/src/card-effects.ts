@@ -4,8 +4,12 @@ import { drawCards } from "./draw-pile"
 import { deliverTake, drawWithNotice } from "./forced-take"
 import type { Rng } from "./rng"
 import type { ForcedReason, GameState, PlayerId } from "./state"
+import { applySwap } from "./swap"
 import { noteStackDealt } from "./tally"
 import { endTurn, seatAfter } from "./turn-order"
+
+// What a play names beyond its card and colour: a Kovam's throw, a swap's target.
+export type PlayExtras = { throwId?: CardId | undefined; swapWith?: PlayerId | undefined }
 
 // D197: the turn moves to the target, who has to tap Take before anything else.
 function forceTake(
@@ -78,7 +82,7 @@ function applyEffect(
   playerId: PlayerId,
   card: Card,
   rng: Rng,
-  throwId: CardId | undefined
+  extras: PlayExtras
 ): void {
   switch (card.kind) {
     case "poda":
@@ -102,7 +106,10 @@ function applyEffect(
       applyUnmaiya(draft, playerId, rng)
       return
     case "kovam":
-      applyKovam(draft, playerId, throwId)
+      applyKovam(draft, playerId, extras.throwId)
+      return
+    case "swap":
+      applySwap(draft, playerId, extras.swapWith)
       return
     default:
       endTurn(draft, seatAfter(draft, playerId, 1))
@@ -133,11 +140,11 @@ export function applyCardEffect(
   playerId: PlayerId,
   card: Card,
   rng: Rng,
-  throwId?: CardId
+  extras: PlayExtras = {}
 ): void {
   // D154: calling an honest Neraiya a lie can never win the game.
   const honestCall = card.kind === "unmaiya" && draft.neraiyaBluff === false
-  applyEffect(draft, playerId, card, rng, throwId)
+  applyEffect(draft, playerId, card, rng, extras)
   const cardsLeft = draft.players.find((player) => player.id === playerId)?.hand.length
   if (cardsLeft === 0 && !honestCall) finishGame(draft, playerId, rng)
   else if (cardsLeft === 1) draft.onnu = { playerId, called: false }

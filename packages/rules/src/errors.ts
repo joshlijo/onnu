@@ -27,6 +27,8 @@ export type RuleErrorCode =
   | "throw_required"
   | "throw_not_allowed"
   | "bad_throw"
+  | "swap_target_required"
+  | "swap_target_invalid"
 
 export type MoveResult = { ok: true; state: GameState } | { ok: false; error: RuleErrorCode }
 

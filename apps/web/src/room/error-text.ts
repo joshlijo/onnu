@@ -29,6 +29,8 @@ export const ERROR_TEXT: Record<ErrorCode, string> = {
   throw_required: "Pick a card to throw. Reload if you can't",
   throw_not_allowed: "You can't throw a card with that",
   bad_throw: "You can't throw that card",
+  swap_target_required: "Pick who to swap with",
+  swap_target_invalid: "You can't swap with them",
   invalid_player_count: "A game needs two to six players",
   duplicate_player: "Someone is seated twice",
   first_player_not_seated: "The first player isn't seated",
