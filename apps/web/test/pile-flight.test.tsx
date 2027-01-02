@@ -1,17 +1,25 @@
 import { StrictMode } from "react"
-import { act, render } from "@testing-library/react"
+import type { StateFrame } from "@onnu/protocol"
+import { act, fireEvent, render } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { FLIGHT_MS, type Flight } from "../src/table/flights"
 import { LANDING_LIMIT_MS, PileFlightPiece } from "../src/table/pile-flight"
-import { RED_7 } from "./table-fixtures"
+import { alreadyDealt } from "./dealt"
+import { playerView, stateFrame } from "./frames"
+import { handCard, myHand, RAINBOW, RED_7, tableOf } from "./table-fixtures"
 
 // happy-dom never ends an animation, so the end is called by hand here.
 const ends = vi.hoisted((): (() => void)[] => [])
 const startScales = vi.hoisted((): (number | undefined)[] => [])
+const asked = vi.hoisted((): unknown[] => [])
 vi.mock("motion/react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("motion/react")>()),
-  animate: (_element: Element, { scale }: { scale: number[] }) => {
-    startScales.push(scale[0])
+  animate: (_element: Element, props: { scale?: number[] }) => {
+    // On a whole table other pieces move too; only a played card has a size.
+    if (props.scale !== undefined) {
+      startScales.push(props.scale[0])
+      asked.push(props)
+    }
     return {
       finished: new Promise<void>((resolve) => ends.push(resolve)),
       stop: () => undefined,
@@ -111,11 +119,62 @@ describe("D285 the pile changes when the flight ends", () => {
     for (const scale of startScales) expect(scale).toBeCloseTo(54 / 86)
   })
 
+  it("a tapped card leaves from where it was lifted, not the middle of the hand (D294)", () => {
+    const from: Flight = { ...flight(), from: { kind: "hand" } }
+    const lifted = { current: { cardId: RED_7.id, x: 300, y: 600, width: 82, tilt: 7 } }
+    render(
+      <>
+        <i data-anchor="hand" />
+        <i data-anchor="pile" />
+        <PileFlightPiece flight={from} card={RED_7} onLanded={vi.fn()} lifted={lifted} />
+      </>
+    )
+    expect(asked.at(-1)).toMatchObject({ x: [300, 0], y: [600, 0], rotate: [7, 0] })
+  })
+
+  it("another card's lift is not used", () => {
+    const from: Flight = { ...flight(), from: { kind: "hand" } }
+    const lifted = { current: { cardId: "other", x: 300, y: 600, width: 82, tilt: 7 } }
+    render(
+      <>
+        <i data-anchor="hand" />
+        <i data-anchor="pile" />
+        <PileFlightPiece flight={from} card={RED_7} onLanded={vi.fn()} lifted={lifted} />
+      </>
+    )
+    expect(asked.at(-1)).toMatchObject({ x: [0, 0], rotate: [0, 0] })
+  })
+
   it("a removed card reports nothing", async () => {
     const landed = vi.fn()
     render(piece(landed)).unmount()
     await endFlight()
     vi.advanceTimersByTime(LANDING_LIMIT_MS)
     expect(landed).not.toHaveBeenCalled()
+  })
+})
+
+describe("D294 on the table, a lifted place serves one play", () => {
+  const played = (seq: number): StateFrame => ({
+    ...stateFrame(seq, playerView({ ...myHand, hand: [RAINBOW], topCard: RED_7 })),
+    event: { kind: "played", by: "a", card: RED_7, colour: null, called: false },
+  })
+
+  it.each([
+    ["in the built game", false],
+    ["on a dev server, where React runs each effect twice", true],
+  ])("the tapped card leaves from it, and the same card later does not, %s", (_, strict) => {
+    alreadyDealt()
+    const shown = (state: StateFrame) =>
+      strict ? <StrictMode>{tableOf(state)}</StrictMode> : tableOf(state)
+    const { rerender } = render(shown(stateFrame(1, myHand)))
+    handCard(RED_7.id).getBoundingClientRect = () => new DOMRect(270, 555, 60, 90)
+    fireEvent.click(handCard(RED_7.id))
+    rerender(shown(played(2)))
+    expect(asked.at(-1)).toMatchObject({ x: [300, 0], y: [600, 0] })
+    // Drawn again, then played from my other device.
+    rerender(shown(stateFrame(3, myHand)))
+    rerender(shown(played(4)))
+    expect(asked.at(-1)).toMatchObject({ x: [0, 0], y: [0, 0] })
   })
 })

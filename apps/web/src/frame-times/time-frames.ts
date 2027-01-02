@@ -1,8 +1,13 @@
 // D297: the times between this page's frames for a while. `done` gets what was measured, also when
-// it is stopped early. The returned function stops it.
-export function timeFrames(forMs: number, done: (gaps: number[]) => void): () => void {
+// it is stopped early. The returned function stops it. Nothing counts until `moving` is first true,
+// and if that never comes it ends with nothing.
+export function timeFrames(
+  forMs: number,
+  done: (gaps: number[]) => void,
+  moving: () => boolean = () => true
+): () => void {
   const gaps: number[] = []
-  const start = performance.now()
+  let start = performance.now()
   let last: number | null = null
   let request = 0
   const stop = (): void => {
@@ -10,8 +15,13 @@ export function timeFrames(forMs: number, done: (gaps: number[]) => void): () =>
     done(gaps)
   }
   const tick = (now: number): void => {
-    if (last !== null) gaps.push(now - last)
-    last = now
+    if (last !== null) {
+      gaps.push(now - last)
+      last = now
+    } else if (moving()) {
+      start = now
+      last = now
+    }
     if (now - start >= forMs) done(gaps)
     else request = requestAnimationFrame(tick)
   }

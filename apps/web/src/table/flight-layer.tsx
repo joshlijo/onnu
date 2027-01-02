@@ -1,72 +1,69 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react"
 import { animate, useReducedMotion } from "motion/react"
 import type { Card as CardData } from "@onnu/rules"
-import { Card } from "../cards/card"
 import { CardBack } from "../cards/card-back"
+import { cardSpot, setWidth, sizesBetween } from "./card-spots"
+import { DrawRowPiece } from "./draw-row-piece"
 import {
   anchorSelector,
   cardSelector,
   FLIGHT_MS,
   FLIGHT_STAGGER_MS,
   isGroupDraw,
-  TURN_OVER_MS,
+  LANDING_EASE,
+  TURN_AT_MS,
+  TURN_MS,
   type Flight,
 } from "./flights"
-import { DrawRowPiece } from "./draw-row-piece"
-import { anchorCentre } from "./seat-anchors"
+import { seenUntilLanded } from "./seen-until-landed"
+import { TurningCard } from "./turning-card"
 
 const MS_PER_SECOND = 1000
 const FADE_S = 0.12
+// The landed card stays a moment over the real one, so a late timer never shows an empty slot.
+const HOLD_S = 0.06
 const STAGGER_S = FLIGHT_STAGGER_MS / MS_PER_SECOND
-const TURN_OVER_S = TURN_OVER_MS / MS_PER_SECOND
-// A back-out curve: the card overshoots a little, then settles, which reads as a bounce.
-const LANDING_EASE: [number, number, number, number] = [0.34, 1.4, 0.64, 1]
 
 type PieceProps = { flight: Flight; index: number; face: CardData | null }
 
 // One card in the air. It is invisible (CSS) until its anchors are read after layout, so the
 // table has its real positions; a missing anchor leaves it invisible. The effect depends on the
 // anchors' selectors, not the flight object, so a re-render does not restart the flight. A back
-// flying to my hand with a known face turns over into it as it lands (D100).
+// flying to my hand with a known face turns over into it on the way (D295).
 function FlightPiece({ flight, index, face }: PieceProps): ReactNode {
   const ref = useRef<HTMLDivElement>(null)
-  const back = useRef<HTMLDivElement>(null)
-  const front = useRef<HTMLDivElement>(null)
   const fromSelector = anchorSelector(flight.from)
-  const faceId = face?.id ?? null
   // D116: a drawn card's back lands in that card's own slot, not the middle of the hand.
-  const toSelector = faceId === null ? anchorSelector(flight.to) : cardSelector(faceId)
+  const toSelector = face === null ? anchorSelector(flight.to) : cardSelector(face.id)
+  const delayMs = index * FLIGHT_STAGGER_MS
   useLayoutEffect(() => {
     const element = ref.current
-    const from = anchorCentre(fromSelector)
-    const to = anchorCentre(toSelector)
+    const from = cardSpot(fromSelector)
+    const to = cardSpot(toSelector)
     if (element === null || from === null || to === null) return
     const duration = FLIGHT_MS / MS_PER_SECOND
     const delay = index * STAGGER_S
-    const landed = delay + duration
+    const { width, start, end } = sizesBetween(from.width, to.width)
+    setWidth(element, width)
+    const seen = seenUntilLanded(delay, duration + HOLD_S, FADE_S)
     animate(
       element,
-      { x: [from.x, to.x], y: [from.y, to.y], opacity: [1, 1] },
-      { duration, delay, ease: LANDING_EASE }
+      {
+        x: [from.x, to.x],
+        y: [from.y, to.y],
+        scale: [start, end],
+        rotate: [0, to.tilt],
+        opacity: seen.opacity,
+      },
+      { duration, delay, ease: LANDING_EASE, opacity: seen.transition }
     )
-    let fadeAt = landed
-    if (faceId !== null && back.current !== null && front.current !== null) {
-      animate(element, { scaleX: [1, 0, 1] }, { duration: TURN_OVER_S * 2, delay: landed })
-      animate(back.current, { opacity: 0 }, { duration: 0, delay: landed + TURN_OVER_S })
-      animate(front.current, { opacity: 1 }, { duration: 0, delay: landed + TURN_OVER_S })
-      fadeAt = landed + TURN_OVER_S * 2
-    }
-    animate(element, { opacity: 0 }, { duration: FADE_S, delay: fadeAt })
-  }, [fromSelector, toSelector, index, faceId])
+  }, [fromSelector, toSelector, index])
   return (
     <div ref={ref} className="flight-card" data-testid="flight">
-      <div ref={back}>
+      {face === null ? (
         <CardBack />
-      </div>
-      {face === null ? null : (
-        <div ref={front} className="flight-face">
-          <Card card={face} size="pile" />
-        </div>
+      ) : (
+        <TurningCard face={face} turnAtMs={delayMs + TURN_AT_MS} turnMs={TURN_MS} />
       )}
     </div>
   )

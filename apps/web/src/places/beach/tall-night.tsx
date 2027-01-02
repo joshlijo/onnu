@@ -1,9 +1,11 @@
 import type { ReactNode } from "react"
+import { Glow } from "../draw/glow"
 import { Fill, Stroke } from "../draw/paint"
 import { blob, marks, pts, rough } from "../draw/paths"
+import { MoverSheet, Still } from "../draw/scene-stack"
 import { Stars } from "../draw/scenery"
 import { Jasmine } from "../filter-coffee/window-parts"
-import type { SceneArt } from "../place-band"
+import type { StackArt } from "../place-band"
 import { COCONUT_DIM } from "./coconuts"
 import {
   HeroCoconuts,
@@ -13,7 +15,8 @@ import {
   TALL_GRAIN,
   TallCurtain,
   TallLedge,
-  TallSea,
+  TallSky,
+  TallWater,
   TallWave,
 } from "./tall-shared"
 
@@ -43,58 +46,60 @@ function ShoreLights(): ReactNode {
   ))
 }
 
-function art(): ReactNode {
+function Sky(): ReactNode {
   return (
     <>
       <rect width="390" height="844" fill="#2e2a4f" />
-      <TallSea
-        sky={[
+      <TallSky
+        bands={[
           ["#141c3d", 140],
           ["#1d2a55", 205],
           ["#2a3b6e", HORIZON],
         ]}
-        sea={[
+      />
+      <g data-part="moon" data-cx={MOON_X} data-cy={MOON_Y}>
+        <Glow
+          x={MOON_X}
+          y={MOON_Y}
+          rx={MOON_R * HALO_SCALE}
+          ry={MOON_R * HALO_SCALE}
+          fill={MOON}
+          opacity={0.13}
+        />
+        <Fill d={blob(MOON_X, MOON_Y, MOON_R, MOON_R, 0.8, 62, 20)} fill={MOON} />
+        <Fill
+          d={blob(MOON_X + 10, MOON_Y - 6, MOON_R * 0.22, MOON_R * 0.19, 1, 63)}
+          fill="#e6dcb4"
+        />
+      </g>
+    </>
+  )
+}
+
+function SeaAndLedge(): ReactNode {
+  return (
+    <>
+      <TallWater
+        bands={[
           ["#14284a", HORIZON],
           ["#0f2040", 330],
         ]}
-        between={
-          <>
-            <g data-part="moon" data-cx={MOON_X} data-cy={MOON_Y}>
-              <Fill
-                d={blob(MOON_X, MOON_Y, MOON_R * HALO_SCALE, MOON_R * HALO_SCALE, 3, 61, 20)}
-                fill={MOON}
-                opacity={0.13}
-              />
-              <Fill d={blob(MOON_X, MOON_Y, MOON_R, MOON_R, 0.8, 62, 20)} fill={MOON} />
-              <Fill
-                d={blob(MOON_X + 10, MOON_Y - 6, MOON_R * 0.22, MOON_R * 0.19, 1, 63)}
-                fill="#e6dcb4"
-              />
-            </g>
-            <Stars count={40} x={10} y={10} w={370} h={220} seed={66} fill="#fff7d6" rMax={2.4} />
-          </>
-        }
-        over={
-          <>
-            <Stroke
-              d={marks(MOON_X - TRACK_OFFSET, HORIZON + 6, 56, 160, 22, 65, 24, 0, 0.04)}
-              stroke={MOON}
-              width={3}
-              opacity={0.7}
-            />
-            <ShoreLights />
-            <Fill
-              d={rough(
-                pts([60, HORIZON + 30, 130, HORIZON + 26, 124, HORIZON + 38, 66, HORIZON + 40]),
-                1,
-                21
-              )}
-              fill="#0a1530"
-            />
-            <circle cx="96" cy={HORIZON + 22} r="3.5" fill={SHORE_LIGHT} />
-          </>
-        }
       />
+      <Stroke
+        d={marks(MOON_X - TRACK_OFFSET, HORIZON + 6, 56, 160, 22, 65, 24, 0, 0.04)}
+        stroke={MOON}
+        width={3}
+        opacity={0.7}
+      />
+      <Fill
+        d={rough(
+          pts([60, HORIZON + 30, 130, HORIZON + 26, 124, HORIZON + 38, 66, HORIZON + 40]),
+          1,
+          21
+        )}
+        fill="#0a1530"
+      />
+      <circle cx="96" cy={HORIZON + 22} r="3.5" fill={SHORE_LIGHT} />
       <Posts wood="#4d3328" highlight="#8a5a3b" />
       <Jasmine x={26} y={-10} flower="#fff6dc" leaf="#4d6a3a" />
       <TallLedge top="#6b4a3a" face="#4d352c" wall="#241f42" lit="#f0b866" litOpacity={0.5} />
@@ -103,13 +108,27 @@ function art(): ReactNode {
   )
 }
 
-function movers(): ReactNode {
+// D281: back to front, with everything that moves on sheets of its own. The shore lights share the
+// last one: nothing on the sheet below them reaches the shoreline where they stand.
+function sheets(): ReactNode {
   return (
     <>
-      <TallWave colour="#ffe9c4" />
-      <TallCurtain fill="#6f4a6a" pleat="#573a55" back="#4a2f48" top="#7d5a78" seed={18} />
+      <Still>
+        <Sky />
+      </Still>
+      <MoverSheet>
+        <Stars count={40} x={10} y={10} w={370} h={220} seed={66} fill="#fff7d6" rMax={2.4} />
+      </MoverSheet>
+      <Still>
+        <SeaAndLedge />
+      </Still>
+      <MoverSheet>
+        <ShoreLights />
+        <TallWave colour="#ffe9c4" />
+        <TallCurtain fill="#6f4a6a" pleat="#573a55" back="#4a2f48" top="#7d5a78" seed={18} />
+      </MoverSheet>
     </>
   )
 }
 
-export const NIGHT_TALL: SceneArt = { edge: TALL_EDGE, grain: TALL_GRAIN, art, movers }
+export const NIGHT_TALL: StackArt = { edge: TALL_EDGE, grain: TALL_GRAIN, sheets }

@@ -93,15 +93,24 @@ describe("D119 the show-off row", () => {
       // The row's cards are 1.5 times the flight card, and stand 12 px above the hand.
       const rowY = HAND_RECT.top - 12 - (FLIGHT_RECT.height * 1.5) / 2
       expect(numbers(props.y)).toContain(rowY)
-      expect(numbers(props.scale)).toContain(1.5)
+      expect(numbers(props.scale)).toContain(1)
     })
+  })
+
+  it("the row's cards are laid out at their full size, never blown up (D295)", () => {
+    twoDrawn()
+    for (const [target] of pieceCalls()) {
+      expect(target instanceof HTMLElement && target.style.width).toBe("90px")
+    }
   })
 
   it("every card of the group turns over at the same moment", () => {
     twoDrawn()
-    const turns = pieceCalls().flatMap(([, props, options]) =>
-      isRecord(props) && "scaleX" in props && isRecord(options) ? [options.delay] : []
-    )
+    const turns = vi
+      .mocked(animate)
+      .mock.calls.flatMap(([, props, options]) =>
+        isRecord(props) && "scaleX" in props && isRecord(options) ? [options.delay] : []
+      )
     expect(turns).toHaveLength(2)
     expect(new Set(turns).size).toBe(1)
   })

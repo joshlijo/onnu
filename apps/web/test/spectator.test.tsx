@@ -1,5 +1,6 @@
-import { render, screen } from "@testing-library/react"
-import { beforeEach, describe, expect, it } from "vitest"
+import { act, render, screen } from "@testing-library/react"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import { SCENE_WAIT_MS } from "../src/places/use-scene-ready"
 import { TableScreen } from "../src/table/table-screen"
 import {
   ME_A,
@@ -95,6 +96,7 @@ describe("D39 spectators", () => {
 describe("D113 spectators see the deal", () => {
   it("a spectator is dealt to the seats only", () => {
     window.localStorage.clear()
+    vi.useFakeTimers()
     render(
       <TableScreen
         roomId={ROOM_ID}
@@ -105,6 +107,10 @@ describe("D113 spectators see the deal", () => {
         pending={false}
       />
     )
+    act(() => {
+      vi.advanceTimersByTime(SCENE_WAIT_MS)
+    })
+    vi.useRealTimers()
     expect(screen.getByTestId("table").getAttribute("data-dealing")).toBe("true")
     expect(screen.getByTestId("deal-layer")).not.toBeNull()
     expect(screen.queryByTestId("hand")).toBeNull()

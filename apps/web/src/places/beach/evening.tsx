@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { Glow } from "../draw/glow"
 import { Band, Clip, Fill, Stroke } from "../draw/paint"
 import { blob, marks, pts } from "../draw/paths"
 import { Cloud, Stars } from "../draw/scenery"
@@ -12,7 +13,7 @@ import {
 } from "../filter-coffee/window-parts"
 import type { SceneArt } from "../place-band"
 import { COCONUT_DIM, Coconuts } from "./coconuts"
-import { Birds, Boat, WaveLine } from "./parts"
+import { Birds, Boat, EVENING_SUN, WaveLine } from "./parts"
 import { SeaLayers, VESSELS_SHIFT, Wall, WIDE_WAVE } from "./wide-shared"
 
 // D123 beach, 4 pm to 9 pm: violet and rose sky, a crescent moon, copper sea, the first oil lamp
@@ -42,7 +43,8 @@ function Outside(): ReactNode {
       />
       <Band points={pts([60, 320, 1600, 326, 1600, 392, 60, 386])} fill="#e08a6a" seed={42} />
       <Band points={pts([60, 384, 1600, 390, 1600, 440, 60, 434])} fill="#f6b872" seed={45} />
-      <Fill d={blob(1190, 430, 210, 120, 3, 6, 20)} fill="#fbd48a" opacity={0.5} />
+      <Glow x={1190} y={430} rx={210} ry={120} fill="#fbd48a" opacity={0.5} />
+      <Fill d={blob(1190, 428, 70, 70, 1, 6, 20)} fill={EVENING_SUN} />
       <Fill d={blob(560, 170, 26, 26, 0.8, 70, 18)} fill="#f6e7c8" />
       <Fill d={blob(574, 164, 24, 24, 0.8, 71, 18)} fill="#6d5a98" />
       <Stars count={8} x={300} y={90} w={600} h={80} seed={9} fill="#fff0d0" rMax={1.6} />

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { Glow } from "../draw/glow"
 import { at, Fill, path, Stroke, seconds } from "../draw/paint"
 import { blob, pts, rough } from "../draw/paths"
 
@@ -83,6 +84,9 @@ export function WaveLine(props: {
   )
 }
 
+/** D303: the half sun of the evening, paler than the sky behind it. */
+export const EVENING_SUN = "#ffd98a"
+
 const BULB_WIRE = "#1a1530"
 
 /** A hanging bulb lighting the ledge; `halo` holds the three glows' radii, core first. */
@@ -97,8 +101,8 @@ export function Bulb(props: {
     <g className="place-sway" data-mover="bulb" style={{ transformOrigin: `${String(x)}px 0px` }}>
       <path d={path`M${x} 0V118`} stroke={BULB_WIRE} strokeWidth={3} fill="none" />
       <Fill d={blob(x, 136, core[0], core[1], 1, 72)} fill="#ffe19a" />
-      <Fill d={blob(x, 136, mid[0], mid[1], 4, 73)} fill="#ffcf6b" opacity={0.25} />
-      <Fill d={blob(x, 136, wide[0], wide[1], 6, 74)} fill="#ffcf6b" opacity={0.12} />
+      <Glow x={x} y={136} rx={mid[0]} ry={mid[1]} fill="#ffcf6b" opacity={0.25} />
+      <Glow x={x} y={136} rx={wide[0]} ry={wide[1]} fill="#ffcf6b" opacity={0.12} />
     </g>
   )
 }

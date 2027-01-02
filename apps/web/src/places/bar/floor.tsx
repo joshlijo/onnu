@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { Fill, Stroke } from "../draw/paint"
 import { f, marks, rng, type Point } from "../draw/paths"
-import { useGradientId } from "./halo"
+import { useGradientId } from "../draw/gradient-id"
 import { BAR } from "./palette"
 
 // bar-parts.js octFloor: black-and-white octagon tiles in perspective, the bar's warm light

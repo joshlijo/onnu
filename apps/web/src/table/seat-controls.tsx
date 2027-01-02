@@ -4,6 +4,7 @@ import type { ClientFrame, MoveIntent, RoomFrame } from "@onnu/protocol"
 import { moodFor } from "../avatars/mood"
 import { pairWild } from "../content/words"
 import { ActionBar } from "./action-bar"
+import type { Lifted } from "./card-spots"
 import { ColourPicker } from "./colour-picker"
 import { ForcedPill } from "./forced-pill"
 import { Hand } from "./hand"
@@ -23,6 +24,7 @@ type Props = {
   dealing: boolean
   arriving: ReadonlySet<string>
   crying: ReadonlySet<string>
+  onLift?: (lifted: Lifted | null) => void
 }
 
 const NO_PLAYABLE: ReadonlySet<string> = new Set()
@@ -31,7 +33,7 @@ const UNKNOWN_NAME = "Player"
 // The seat's own controls: the hand, the action bar, and the pop-ups a play or a notice
 // needs (D57, D198, D206, D272).
 export function SeatControls(props: Props): ReactNode {
-  const { room, view, send, pending, dealing, arriving, crying } = props
+  const { room, view, send, pending, dealing, arriving, crying, onLift } = props
   const actions = tableActions(view)
   const [notice] = view.notices
 
@@ -80,6 +82,7 @@ export function SeatControls(props: Props): ReactNode {
           playable={playable}
           locked={locked}
           onPlay={flow.tapCard}
+          {...(onLift === undefined ? {} : { onLift })}
         />
       </div>
       <ActionBar

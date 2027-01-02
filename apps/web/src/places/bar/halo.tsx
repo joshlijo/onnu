@@ -1,14 +1,8 @@
-import { useId, type ReactNode } from "react"
+import type { ReactNode } from "react"
+import { useGradientId } from "../draw/gradient-id"
 import { f } from "../draw/paths"
 
 // D126: the bar's soft lamp glows keep their radial gradients (bar-parts.js halo).
-
-const GRADIENT_ID = /[^A-Za-z0-9_-]/g
-
-/** A gradient id unique in the page: React's useId without characters a url() would trip on. */
-export function useGradientId(): string {
-  return `g${useId().replace(GRADIENT_ID, "")}`
-}
 
 export function Halo(props: {
   x: number

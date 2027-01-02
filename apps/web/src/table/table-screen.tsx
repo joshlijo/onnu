@@ -1,9 +1,10 @@
-import type { ReactNode } from "react"
+import { useRef, type ReactNode } from "react"
 import { MAX_PLAYERS, type SpectatorView } from "@onnu/rules"
 import type { ClientFrame, GameEvent, Me, RoomFrame, StateFrame } from "@onnu/protocol"
 import { PlaceScene } from "../places/place-scene"
 import { useSceneShape } from "../places/scene-shape"
 import { useSceneClock } from "../places/use-scene-clock"
+import { useSceneReady } from "../places/use-scene-ready"
 import { CornerMenu } from "../ui/corner-menu"
 import { deckHint } from "./deck"
 import { DealLayer } from "./deal-layer"
@@ -12,6 +13,7 @@ import { useCrying } from "./use-crying"
 import { useDeal } from "./use-deal"
 import { useLiveFlights } from "./use-live-flights"
 import { useSkipTap } from "./use-skip-tap"
+import type { Lifted } from "./card-spots"
 import { ChappalMarker } from "./chappal-marker"
 import { FlightLayer } from "./flight-layer"
 import type { Anchor } from "./flights"
@@ -68,16 +70,19 @@ export function TableScreen({
   const finished = state.view.status === "finished"
   const { players } = state.view
   const totalCards = players.reduce((sum, player) => sum + player.cardCount, 0)
-  const { dealing, handShown, skip } = useDeal({
+  const scene = useSceneReady()
+  const { dealing, cardsMoving, handShown, skip } = useDeal({
     roomId,
     game: state.game,
     status: state.view.status,
     seq: state.seq,
+    ready: scene.ready,
     durationMs: dealDurationMs(totalCards),
     handRevealMs: dealLandedMs(totalCards),
   })
   const skipTap = useSkipTap(dealing, skip)
   const live = useLiveFlights(state, viewer)
+  const lifted = useRef<Lifted | null>(null)
   const pile = usePileFlow(state, live.pileFlight)
   // D286: the winning card lands in full view before the result covers the pile.
   const resultShown = finished && pile.flying.length === 0
@@ -92,7 +97,7 @@ export function TableScreen({
       data-hand-shown={handShown ? "true" : undefined}
       {...skipTap}
     >
-      <PlaceScene place={place} band={band} shape={shape} />
+      <PlaceScene place={place} band={band} shape={shape} onShown={scene.onShown} />
       <CornerMenu
         canEnd={room.hostId === me.id && room.phase === "playing"}
         locked={pending}
@@ -107,13 +112,14 @@ export function TableScreen({
             key={key}
             flight={flight}
             card={card}
+            lifted={lifted}
             onLanded={() => {
               pile.land(key)
             }}
           />
         ))}
       </div>
-      {dealing ? (
+      {cardsMoving ? (
         <DealLayer
           order={dealOrder(players, state.view.turn, state.view.direction)}
           viewer={viewer}
@@ -150,6 +156,9 @@ export function TableScreen({
           dealing={dealing}
           arriving={live.arriving}
           crying={crying}
+          onLift={(card) => {
+            lifted.current = card
+          }}
         />
       )}
       {resultShown ? (
