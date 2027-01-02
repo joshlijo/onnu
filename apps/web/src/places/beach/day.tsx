@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { Glow } from "../draw/glow"
 import { Band, Clip, Fill, Stroke } from "../draw/paint"
 import { blob, marks, pts } from "../draw/paths"
 import { Cloud } from "../draw/scenery"
@@ -27,7 +28,7 @@ function Outside(): ReactNode {
         jitter={8}
       />
       <Band points={pts([60, 350, 1600, 356, 1600, 436, 60, 430])} fill="#f3f9f1" seed={42} />
-      <Fill d={blob(1400, 100, 150, 100, 3, 5, 20)} fill="#fff" opacity={0.6} />
+      <Glow x={1400} y={100} rx={150} ry={100} fill="#fff" opacity={0.6} />
       <SeaLayers colours={["#58bdb6", "#43a8a8", "#3a98a0"]} />
       <Stroke
         d={marks(100, 440, 1400, 230, 170, 9, 30, 0, 0.08)}

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { Glow } from "../draw/glow"
 import { at, Fill, path, Stroke } from "../draw/paint"
 import { blob, pts, rng, rough, wob } from "../draw/paths"
 
@@ -80,8 +81,8 @@ type LampPlace = { x: number; y: number; scale: number }
 export function OilLampBody({ x, y, scale }: LampPlace): ReactNode {
   return (
     <g transform={at(x, y, scale)}>
-      <Fill d={blob(0, -30, 40, 46, 3, 3)} fill="#ffcf6b" opacity={0.25} />
-      <Fill d={blob(0, -30, 80, 90, 6, 4)} fill="#ffcf6b" opacity={0.11} />
+      <Glow x={0} y={-30} rx={40} ry={46} fill="#ffcf6b" opacity={0.25} />
+      <Glow x={0} y={-30} rx={80} ry={90} fill="#ffcf6b" opacity={0.11} />
       <Fill d={wob(pts([-20, 0, 20, 0, 12, -26, -12, -26]), 1.5, 5)} fill="#c8923a" />
       <Fill d={blob(0, -30, 26, 9, 1, 6)} fill="#d9a84a" />
       <Fill d={wob(pts([-4, -34, 4, -34, 3, -40, -3, -40]), 0.5, 7)} fill="#8a5a2a" />

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { Glow } from "../draw/glow"
 import { Fill, Stroke } from "../draw/paint"
 import { blob, marks } from "../draw/paths"
 import { Cloud } from "../draw/scenery"
@@ -39,7 +40,7 @@ function art(): ReactNode {
           ["#43a8a8", 320],
           ["#3a98a0", 410],
         ]}
-        between={<Fill d={blob(300, 70, 90, 50, 3, 5, 20)} fill="#fff" opacity={0.6} />}
+        between={<Glow x={300} y={70} rx={90} ry={50} fill="#fff" opacity={0.6} />}
         over={
           <>
             <Stroke

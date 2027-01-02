@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { Glow } from "../draw/glow"
 import { Band, Clip, Fill, Stroke } from "../draw/paint"
 import { blob, marks, pts, rough } from "../draw/paths"
 import { Stars } from "../draw/scenery"
@@ -45,7 +46,7 @@ function Outside(): ReactNode {
         jitter={8}
       />
       <Band points={pts([60, 340, 1600, 348, 1600, 440, 60, 432])} fill="#2a3b6e" seed={42} />
-      <Fill d={blob(1240, 236, 128, 128, 3, 61, 20)} fill={MOON} opacity={0.13} />
+      <Glow x={1240} y={236} rx={128} ry={128} fill={MOON} opacity={0.13} />
       <Fill d={blob(1240, 236, 62, 62, 0.8, 62, 20)} fill={MOON} />
       <Fill d={blob(1262, 224, 14, 12, 1, 63)} fill="#e6dcb4" />
       <Fill d={blob(1224, 258, 10, 8, 1, 64)} fill="#e6dcb4" />
@@ -74,7 +75,7 @@ function art(sceneId: string): ReactNode {
   return (
     <>
       <Wall fill="#2e2a4f" streak="#3a3562" opacity={0.8} />
-      <Fill d={blob(380, 380, 330, 360, 14, 60)} fill="#f0b866" opacity={0.13} />
+      <Glow x={380} y={380} rx={330} ry={360} fill="#f0b866" opacity={0.13} />
       <Clip id={sceneId} d={WINDOW_EDGE}>
         <Outside />
       </Clip>

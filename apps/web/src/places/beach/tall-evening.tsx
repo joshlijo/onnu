@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { Glow } from "../draw/glow"
 import { Fill, Stroke } from "../draw/paint"
 import { blob, marks } from "../draw/paths"
 import { MoverSheet, Still } from "../draw/scene-stack"
@@ -6,7 +7,7 @@ import { Cloud, Stars } from "../draw/scenery"
 import { Jasmine, OilLampBody, OilLampFlame } from "../filter-coffee/window-parts"
 import type { StackArt } from "../place-band"
 import { COCONUT_DIM } from "./coconuts"
-import { Birds, Boat } from "./parts"
+import { Birds, Boat, EVENING_SUN } from "./parts"
 import {
   HeroCoconuts,
   HORIZON,
@@ -45,7 +46,8 @@ function Sky(): ReactNode {
           ["#f6b872", HORIZON],
         ]}
       />
-      <Fill d={blob(250, HORIZON, 130, 80, 3, 6, 20)} fill="#fbd48a" opacity={0.5} />
+      <Glow x={250} y={HORIZON} rx={130} ry={80} fill="#fbd48a" opacity={0.5} />
+      <Fill d={blob(250, HORIZON - 2, 46, 46, 1, 6, 20)} fill={EVENING_SUN} />
       <Fill d={blob(90, 100, 18, 18, 0.8, 70, 18)} fill="#f6e7c8" />
       <Fill d={blob(100, 95, 17, 17, 0.8, 71, 18)} fill="#6d5a98" />
     </>

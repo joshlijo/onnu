@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { Glow } from "../draw/glow"
 import { Fill, Stroke } from "../draw/paint"
 import { blob, marks, pts, rough } from "../draw/paths"
 import { MoverSheet, Still } from "../draw/scene-stack"
@@ -57,8 +58,11 @@ function Sky(): ReactNode {
         ]}
       />
       <g data-part="moon" data-cx={MOON_X} data-cy={MOON_Y}>
-        <Fill
-          d={blob(MOON_X, MOON_Y, MOON_R * HALO_SCALE, MOON_R * HALO_SCALE, 3, 61, 20)}
+        <Glow
+          x={MOON_X}
+          y={MOON_Y}
+          rx={MOON_R * HALO_SCALE}
+          ry={MOON_R * HALO_SCALE}
           fill={MOON}
           opacity={0.13}
         />
