@@ -26,6 +26,7 @@ type Props = {
 export function PileFlightPiece({ flight, card, onLanded, lifted }: Props): ReactNode {
   const ref = useRef<HTMLDivElement>(null)
   const aim = useRef<Point | null>(null)
+  const origin = useRef<Lifted | null>(null)
   const land = useEffectEvent(onLanded)
   const fromSelector = anchorSelector(flight.from)
   const toSelector = anchorSelector(flight.to)
@@ -33,7 +34,9 @@ export function PileFlightPiece({ flight, card, onLanded, lifted }: Props): Reac
   const cardId = card.id
   useLayoutEffect(() => {
     const element = ref.current
-    const tapped = fromHand && lifted?.current?.cardId === cardId ? lifted.current : null
+    // Kept from the first run: the hand forgets the place at once, and a dev server runs this twice.
+    origin.current ??= fromHand && lifted?.current?.cardId === cardId ? lifted.current : null
+    const tapped = origin.current
     const from = tapped ?? anchorCentre(fromSelector)
     const to = anchorCentre(toSelector)
     if (element === null || from === null || to === null) {

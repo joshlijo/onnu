@@ -9,6 +9,9 @@ import { timeFrames, timeTap } from "./time-frames"
 // Long enough for one card's flight and its landing (D100).
 export const MOVE_WINDOW_MS = 700
 const DEAL_WINDOW_MS = 3000
+// D302: the cards of a deal wait for the scene, and this layer comes with the first of them.
+const DEAL_CARDS = ".deal-layer"
+const cardsDealt = (): boolean => document.querySelector(DEAL_CARDS) !== null
 const TAPPED = ".hand-card, .button"
 
 function moveOf(event: GameEvent): FrameMove | null {
@@ -72,11 +75,15 @@ export function useFrameReport(
     if (state === null || move === null || document.hidden) return
     const over = state.view.status === "finished"
     stop.current?.()
-    stop.current = timeFrames(move === "deal" ? DEAL_WINDOW_MS : MOVE_WINDOW_MS, (gaps) => {
+    const done = (gaps: number[]): void => {
       stop.current = null
       times.add(sceneNow(), move, gaps)
       if (!over) return
       for (const report of times.take()) void sendFrames(token, report, fetchFn)
-    })
+    }
+    stop.current =
+      move === "deal"
+        ? timeFrames(DEAL_WINDOW_MS, done, cardsDealt)
+        : timeFrames(MOVE_WINDOW_MS, done)
   }, [state, times, token, fetchFn])
 }

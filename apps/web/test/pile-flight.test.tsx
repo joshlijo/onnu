@@ -160,16 +160,21 @@ describe("D294 on the table, a lifted place serves one play", () => {
     event: { kind: "played", by: "a", card: RED_7, colour: null, called: false },
   })
 
-  it("the tapped card leaves from it, and the same card played later does not", () => {
+  it.each([
+    ["in the built game", false],
+    ["on a dev server, where React runs each effect twice", true],
+  ])("the tapped card leaves from it, and the same card later does not, %s", (_, strict) => {
     alreadyDealt()
-    const { rerender } = render(tableOf(stateFrame(1, myHand)))
+    const shown = (state: StateFrame) =>
+      strict ? <StrictMode>{tableOf(state)}</StrictMode> : tableOf(state)
+    const { rerender } = render(shown(stateFrame(1, myHand)))
     handCard(RED_7.id).getBoundingClientRect = () => new DOMRect(270, 555, 60, 90)
     fireEvent.click(handCard(RED_7.id))
-    rerender(tableOf(played(2)))
+    rerender(shown(played(2)))
     expect(asked.at(-1)).toMatchObject({ x: [300, 0], y: [600, 0] })
     // Drawn again, then played from my other device.
-    rerender(tableOf(stateFrame(3, myHand)))
-    rerender(tableOf(played(4)))
+    rerender(shown(stateFrame(3, myHand)))
+    rerender(shown(played(4)))
     expect(asked.at(-1)).toMatchObject({ x: [0, 0], y: [0, 0] })
   })
 })

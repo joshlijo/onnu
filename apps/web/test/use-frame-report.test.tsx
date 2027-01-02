@@ -17,9 +17,20 @@ const fetchFn: typeof fetch = async (input) => {
   return new Response(null, { status: 204 })
 }
 
-function Page({ state }: { state: StateFrame | null }): ReactNode {
+function Page({
+  state,
+  dealing = false,
+}: {
+  state: StateFrame | null
+  dealing?: boolean
+}): ReactNode {
   useFrameReport(state, "token-1", fetchFn)
-  return <button className="button">Draw</button>
+  return (
+    <>
+      <button className="button">Draw</button>
+      {dealing ? <div className="deal-layer" /> : null}
+    </>
+  )
 }
 
 const frame = (seq: number, event: StateFrame["event"], over = false): StateFrame => ({
@@ -96,6 +107,36 @@ describe("D297 D298 the frame report", () => {
     await pass(1000)
     await setHidden(true)
     expect(rows()).toMatchObject([{ worst: 16 }])
+  })
+
+  it("times a deal from its first moving card, not while it waits for the scene (D302)", async () => {
+    const dealt = frame(2, { kind: "dealt", firstPlayerId: "a" })
+    const { rerender } = render(<Page state={dealt} />)
+    await pass(FRAME_MS * 2)
+    // The scene's first paint holds up one frame for half a second.
+    vi.stubGlobal("requestAnimationFrame", (run: FrameRequestCallback) =>
+      window.setTimeout(() => {
+        run(performance.now())
+      }, 500)
+    )
+    await pass(FRAME_MS * 2)
+    vi.stubGlobal("requestAnimationFrame", (run: FrameRequestCallback) =>
+      window.setTimeout(() => {
+        run(performance.now())
+      }, FRAME_MS)
+    )
+    await pass(600)
+    rerender(<Page state={dealt} dealing />)
+    await pass(2900)
+    await setHidden(true)
+    expect(rows()).toMatchObject([{ move: "deal", worst: 16, slow: 0 }])
+  })
+
+  it("times no deal when no card moves, as in a game already dealt here", async () => {
+    render(<Page state={frame(2, { kind: "dealt", firstPlayerId: "a" })} />)
+    await pass(4000)
+    await setHidden(true)
+    expect(rows()).toEqual([])
   })
 
   it("times a tap on a card or a button until it shows", async () => {
